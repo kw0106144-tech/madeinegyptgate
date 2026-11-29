@@ -401,7 +401,9 @@
   }
   function armGesture() {
     if (armed) return; armed = true;
-    var evs = ["pointerdown", "keydown", "touchend"];
+    /* each event of the visitor's touch is tried (iPhone Safari counts only some of them as a tap: a refused try is answered before the
+       next event of the same touch, which then tries again) */
+    var evs = ["pointerdown", "keydown", "touchend", "click"];
     var go = function (e) {
       var t = e && e.target;
       if (t && t.closest && t.closest(".jw-sb,.jw-st")) return;   /* her own buttons do it themselves */
@@ -506,6 +508,25 @@
     try { var p = vIdle.play(); if (p && p.catch) p.catch(function () { if (!drawn) showStill(); }); } catch (e) { if (!drawn) showStill(); }
   }
   function pauseIdle() { try { if (vIdle && !vIdle.paused) vIdle.pause(); } catch (e) {} }
+  /* iPhone in Low Power Mode (2026-11-29, as for Kuwait's Dana): Safari refuses every play() without a tap, even her muted idle loop, so
+     she stood as her still cut-out after her welcome. Every tap or key on the page (pointerdown, touchend, click, keydown: each is tried,
+     whichever Safari counts as a tap) starts her idle loop INSIDE that gesture until it has played once; from then on Safari lets it play
+     again by itself (after her welcome, after a call or Bassem, after a rest, back in the tab) through playIdle(). When the same tap starts
+     her welcome, the idle loop only unlocks and pauses again at once (her voice clip is on). idleOk: it has played once. */
+  var idleOk = false, idleTry = 0;
+  function idleTap() {
+    if (idleOk || idleTry || !vIdle || !stand || !CAN || STILL) return;
+    var now = !talking && !handed && !held && !awayOn && !D.hidden;   /* she may move now: the idle loop is her picture again */
+    if (now) { rest = false; if (stand) stand.classList.remove("talk"); useVideo(vIdle); }
+    idleTry = 1;
+    var p = null; try { p = vIdle.play(); } catch (e) { p = null; }
+    if (p && p.then) p.then(idleDone, function () { idleTry = 0; });   /* refused: answered before the next event, which tries again */
+    else idleDone();
+  }
+  function idleDone() {
+    idleTry = 0; idleOk = true;
+    if (!stand || talking || cur !== vIdle || handed || held || awayOn || D.hidden) pauseIdle();   /* unlocked; another clip has her now */
+  }
   function pauseAll() {
     pauseIdle();
     if (talking) stopTalk();
@@ -1053,7 +1074,8 @@
     if (bassemOn() || liveUp()) held = true;
     if (CAN && !STILL) {
       vIdle = mkVideo(BASE + "janna-cut-idle.mp4", true);
-      vIdle.addEventListener("playing", function () { if (!talking) useVideo(vIdle); });
+      vIdle.addEventListener("playing", function () { idleOk = true; if (!talking) useVideo(vIdle); });
+      ["pointerdown", "touchend", "click", "keydown"].forEach(function (x) { W.addEventListener(x, idleTap, true); });
       vIdle.addEventListener("error", function () { vIdle = null; if (!talking) playIdle(); });
       stillT = setTimeout(function () { if (!drawn && !awayOn) showStill(); }, 3500);
       if (held) showStill(); else playIdle();
