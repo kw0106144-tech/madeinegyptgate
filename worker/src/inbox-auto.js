@@ -237,7 +237,7 @@ export async function findProfile(env, { sender, displayName = "", subject = "",
 /* ---------- the answer ---------- */
 const reSubject = s => { let x = line(s, LIM.subject); for (let i = 0; i < 4; i++) x = x.replace(/^\s*(re|aw|fw|fwd|tr|رد|إعادة توجيه|تحويل)\s*[:：]\s*/i, ""); return x; };
 export function inboxReply(env, { cls, member = null, profile = null, subject = "", autoroute = true, dailyReport = true }) {
-  const S = site(env), reg = S + "register/", rfq = S + "contact/#rfq-form", dir = S + "factories/", login = S + "login/";
+  const S = site(env), reg = S + "register/", rfq = S + "contact/#rfq-form", dir = S + "factories/", login = S + "login/", janna = S + "?live=1";
   const who = line((member && member.company) || (profile && profile.name) || "", 80);
   const head = [`السلام عليكم${who ? " " + who : ""}،\nشكراً لتواصلكم مع منصة صنع في مصر — رسالتكم وصلتنا.`, `Hello${who ? " " + who : ""},\nThank you for writing to Made in Egypt Gate — we have received your message.`];
   const page = profile ? [`صفحة شركتكم الحالية على المنصة: ${profile.url}`, `Your company's current page on the platform: ${profile.url}`] : null;
@@ -251,27 +251,30 @@ export function inboxReply(env, { cls, member = null, profile = null, subject = 
     if (page) add(page[0], page[1]);
     if (cls === "update") add("فريق المنصة استلم رسالتكم وهيراجع التعديل.", "The platform team has received your message and will review the change.");
     if (cls === "rfq") add(`ولو عندكم طلب شراء، ابعتوه من نموذج طلب عرض السعر:\n${rfq}\n${routeAr}`, `If you have a purchase request, send it with the request-for-quotation form:\n${rfq}\n${routeEn}`);
-  } else if (cls === "update") {
-    add(`عشان تحدّثوا بيانات شركتكم بنفسكم (العنوان والتليفون والمنتجات والصور) وتتابعوا طلبات عروض الأسعار والمناقصات اللي في مجالكم، سجّلوا شركتكم على المنصة من هنا:\n${reg}\nوبعد التسجيل تقدروا تعدّلوا صفحة الشركة من لوحة التحكم.`,
-      `To update your company's details yourselves (address, phone, products and photos) and follow the requests for quotation and the tenders in your field, register your company on the platform here:\n${reg}\nOnce registered you can edit your company's page from your dashboard.`);
-    if (page) add(page[0], page[1]);
-    add("فريق المنصة استلم رسالتكم وهيراجع التعديل.", "The platform team has received your message and will review the change.");
-  } else if (cls === "join") {
-    const ba = ["• متابعة المناقصات وطلبات عروض الأسعار المنشورة في قطاعكم"], be = ["• follow the tenders and the requests for quotation published in your sector"];
-    if (autoroute) { ba.unshift("• طلبات المشترين اللي بتطابق منتجاتكم بتتبعتلكم تلقائياً على الإيميل"); be.unshift("• buyers' requests that match your products are sent to you automatically by e-mail"); }
-    if (dailyReport) { ba.push("• تقرير يومي على الإيميل بالفرص الجديدة اللي تطابق منتجاتكم وقطاعكم"); be.push("• a daily e-mail report of the new opportunities matching your products and sector"); }
-    add(`عشان توصلكم طلبات عروض الأسعار اللي في مجالكم وتتابعوا المناقصات، سجّلوا شركتكم على المنصة من هنا:\n${reg}\nبعد التسجيل، وحسب الباقة اللي تختاروها:\n${ba.join("\n")}\nوتقدروا تعدّلوا صفحة شركتكم بنفسكم من لوحة التحكم. الباقات ومميزات كل واحدة موجودة في صفحة التسجيل.`,
-      `To receive the requests for quotation in your field and follow the tenders, register your company on the platform here:\n${reg}\nOnce registered, depending on the plan you choose:\n${be.join("\n")}\nYou can also edit your company's page yourselves from your dashboard. The plans and what each one includes are on the registration page.`);
-    if (page) add(page[0], page[1]);
-  } else if (cls === "rfq") {
-    add(`عشان طلبكم يوصل للمصانع، ابعتوه من نموذج طلب عرض السعر على المنصة:\n${rfq}\n${routeAr}\nوتقدروا كمان تدوّروا في دليل المصانع: ${dir}\nأو تسألوا جنة، مساعدة المنصة، من أي صفحة على الموقع.`,
-      `To get your request to the factories, send it with the platform's request-for-quotation form:\n${rfq}\n${routeEn}\nYou can also search the factory directory: ${dir}\nor ask Janna, the platform's assistant, on any page of the site.`);
   } else {
-    add(`• لو شركتكم مصنع أو مورد وحابين توصلكم طلبات عروض الأسعار والمناقصات اللي في مجالكم، سجّلوا شركتكم من هنا:\n${reg}\n• لو بتدوّروا على منتج أو مورد، ابعتوا طلب عرض سعر من هنا:\n${rfq}\n• دليل المصانع على المنصة:\n${dir}`,
-      `• If your company is a factory or a supplier and you want the requests for quotation and the tenders in your field, register your company here:\n${reg}\n• If you are looking for a product or a supplier, send a request for quotation here:\n${rfq}\n• The platform's factory directory:\n${dir}`);
+    /* owner 2026-11-29: EVERY sender who is not a member learns that registering is required, with the benefits, the link, and Janna's
+       live link for any question */
+    const ba = ["• تعدّلوا صفحة شركتكم بنفسكم (العنوان والتليفون والمنتجات والصور) من لوحة التحكم", "• تتابعوا المناقصات وطلبات عروض الأسعار المنشورة في قطاعكم",
+      "• تبعتوا عروض أسعاركم للمشترين من لوحة التحكم، ولو المشتري وافق يوصلكم أمر الشراء على المنصة"];
+    const be = ["• edit your company's page yourselves (address, phone, products and photos) from your dashboard", "• follow the tenders and the requests for quotation published in your sector",
+      "• send your quotations to buyers from your dashboard; when a buyer accepts, the purchase order reaches you on the platform"];
+    if (autoroute) { ba.unshift("• طلبات المشترين اللي بتطابق منتجاتكم بتتبعتلكم تلقائياً"); be.unshift("• buyers' requests that match your products are sent to you automatically"); }
+    if (dailyReport) { ba.push("• تقرير يومي على الإيميل بالفرص الجديدة اللي تطابق منتجاتكم وقطاعكم"); be.push("• a daily e-mail report of the new opportunities matching your products and sector"); }
+    const regAr = `${cls === "rfq" ? "ولو شركتكم مصنع أو مورد، " : ""}لازم تسجّلوا شركتكم على المنصة عشان توصلكم الطلبات وتردّوا عليها، لأن الرد على الطلبات وعروض الأسعار بيتم من لوحة التحكم على المنصة بس. سجّلوا من هنا:\n${reg}\nفوايد التسجيل، حسب الباقة اللي تختاروها:\n${ba.join("\n")}\nالباقات ومميزات كل واحدة موجودة في صفحة التسجيل.`;
+    const regEn = `${cls === "rfq" ? "If your company is a factory or a supplier, " : ""}${cls === "rfq" ? "you" : "You"} need to register your company on the platform to receive requests and answer them: answers and quotations are sent only from the dashboard on the platform. Register here:\n${reg}\nWhat registration gives you, depending on the plan you choose:\n${be.join("\n")}\nThe plans and what each one includes are on the registration page.`;
+    if (cls === "update") add("عشان تحدّثوا بيانات شركتكم بنفسكم (العنوان والتليفون والمنتجات والصور) وتتابعوا طلبات عروض الأسعار والمناقصات اللي في مجالكم، سجّلوا شركتكم على المنصة وبعد التسجيل تقدروا تعدّلوا صفحة الشركة من لوحة التحكم.",
+      "To update your company's details yourselves (address, phone, products and photos) and follow the requests for quotation and the tenders in your field, register your company on the platform; once registered you can edit your company's page from your dashboard.");
+    if (cls === "other") add(`• لو بتدوّروا على منتج أو مورد، ابعتوا طلب عرض سعر من هنا:\n${rfq}\n• دليل المصانع على المنصة:\n${dir}`,
+      `• If you are looking for a product or a supplier, send a request for quotation here:\n${rfq}\n• The platform's factory directory:\n${dir}`);
+    if (cls === "rfq") add(`عشان طلبكم يوصل للمصانع، ابعتوه من نموذج طلب عرض السعر على المنصة:\n${rfq}\n${routeAr}\nوتقدروا كمان تدوّروا في دليل المصانع: ${dir}`,
+      `To get your request to the factories, send it with the platform's request-for-quotation form:\n${rfq}\n${routeEn}\nYou can also search the factory directory: ${dir}`);
+    add(regAr, regEn);
     if (page) add(page[0], page[1]);
-    add("رسالتكم وصلت لفريق المنصة.", "Your message has reached the platform team.");
+    if (cls === "update") add("فريق المنصة استلم رسالتكم وهيراجع التعديل.", "The platform team has received your message and will review the change.");
+    else if (cls !== "rfq" && cls !== "join") add("رسالتكم وصلت لفريق المنصة.", "Your message has reached the platform team.");
   }
+  add(`لو عندكم أي سؤال عن المنصة أو التسجيل أو الطلبات، كلّموا جنة، مساعدة المنصة، صوت وصورة من هنا:\n${janna}`,
+    `For any question about the platform, registration or requests, talk to Janna, the platform's assistant, by live video here:\n${janna}`);
   add("ده رد تلقائي. لو حابين تكمّلوا مع فريق المنصة، ردّوا على الإيميل ده وهيوصلنا.", "This is an automatic answer. To continue with the platform team, simply reply to this e-mail.");
   const orig = reSubject(subject);
   return { subject: line(orig ? "رد: " + orig : "رد: رسالتكم إلى منصة صنع في مصر / Your message to Made in Egypt Gate", LIM.subject), ar: ar.join("\n\n"), en: en.join("\n\n") };
