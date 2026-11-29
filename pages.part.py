@@ -597,6 +597,8 @@ html[lang=en] .cinfo .ar-only { display: none; }
 .rq-add { border: 1px dashed var(--green); background: var(--green-soft); color: var(--green-deep, #8E0B20); border-radius: 10px; padding: 9px 16px; font: inherit; font-weight: 800; font-size: .9rem; cursor: pointer; }
 .rq-add[disabled] { opacity: .5; cursor: not-allowed; }
 .rq-send { align-self: flex-start; min-width: 220px; }
+.rqf .fgrid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rqf .f2 > input, .rqf .f2 > select, .rqf .f2 > textarea { width: 100%; box-sizing: border-box; min-width: 0; }
+@media (max-width: 600px) { .rqf .fgrid2 { grid-template-columns: minmax(0, 1fr); } }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 760px) {
   .rq-tw { border: 0; border-radius: 0; overflow: visible; background: none; }
