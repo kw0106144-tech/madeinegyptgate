@@ -186,7 +186,8 @@ describe("janna_lookup on the real directory (the investigation's queries)", () 
   test("places are whole words: «قناطر» is not قنا, «السويسرية» is not السويس", () => {
     assert.equal(search("factories", "قناطر").governorate, null);
     assert.equal(search("factories", "مصنع منتجات السويسرية").governorate, null);
-    assert.equal(search("factories", "بلاستيك في قنا").governorate, "قنا");
+    const qena = search("factories", "بلاستيك في قنا"); // no plastics maker in قنا: the words again in all of Egypt, said first (2026-11-29)
+    assert.equal(qena.governorate || qena.relaxed_from, "قنا");
     assert.equal(search("factories", "بلاستيك بالإسكندرية").governorate, "الإسكندرية");
   });
   test("the response shape is the old one plus count_all / partial / ambiguous and each result's match / matched", async () => {

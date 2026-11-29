@@ -249,17 +249,21 @@ describe("/api/janna/item — one item in full + a spoken Egyptian summary", () 
        translate-and-search-again text */
     const ac = await call("/api/janna/lookup", { method: "POST", body: { section: "factories", query: "acier" } });
     assert.ok(ac.data.count > 0 && ac.data.results.every(r => /حديد|صلب|steel|iron/i.test(JSON.stringify(r)) || r.match), "acier = steel"); assert.doesNotMatch(ac.data.text, /ترجم/);
-    const fr = await call("/api/janna/lookup", { method: "POST", body: { section: "factories", query: "Stahl" } });
+    /* 2026-11-29: «Stahl» / «сталь» / «钢铁» are now translated by the lookup itself (index.js FOREIGN); a word it does not know («Schrauben»,
+       «болты», «螺丝») keeps the translate-and-search-again text */
+    const fr = await call("/api/janna/lookup", { method: "POST", body: { section: "factories", query: "Schrauben" } });
     assert.deepEqual([fr.status, fr.data.count], [200, 0]);
     assert.match(fr.data.text, /ترجميها للعربي \(acier = حديد\) ودوّري تاني قبل ما تقولي مفيش/, "Janna: feminine");
-    const bassem = await call("/api/janna/lookup", { method: "POST", body: { section: "tenders", query: "Stahl", page: 1 } });
+    const bassem = await call("/api/janna/lookup", { method: "POST", body: { section: "tenders", query: "Schrauben", page: 1 } });
     assert.equal(bassem.data.count, 0); assert.match(bassem.data.text, /ترجمها للعربي \(acier = حديد\) ودوّر تاني قبل ما تقول مفيش/, "Bassem (pages): masculine");
-    for (const q of ["сталь", "钢铁"]) { const r = search("factories", q, ""); assert.equal(r.count, 0); assert.match(r.text, /ترجم/, q); }
+    for (const q of ["болты", "螺丝"]) { const r = search("factories", q, ""); assert.equal(r.count, 0); assert.match(r.text, /ترجم/, q); }
+    for (const q of ["Stahl", "сталь", "钢铁"]) assert.ok(search("factories", q, "").count > 0, q);
     const ar = search("factories", "حديد", "");
     assert.ok(ar.count > 0); assert.doesNotMatch(ar.text, /ترجم/);
     const arNone = search("factories", "خخخظظظ ذذذضضض", "");
     assert.equal(arNone.count, 0);
-    assert.equal(arNone.text, "لا توجد نتائج مطابقة في دليل المنصة لهذا البحث. لا تخترعي نتائج؛ اقترحي كلمات بحث أخرى أو نشر طلب عرض سعر مجاني.", "exactly today's text");
+    assert.ok(arNone.text.startsWith("لا توجد نتائج مطابقة في دليل المنصة لهذا البحث. لا تخترعي نتائج؛ اقترحي كلمات بحث أخرى أو نشر طلب عرض سعر مجاني."), "today's text first");
+    assert.doesNotMatch(arNone.text, /ترجم/); assert.match(arNone.text, /اسأليه الشركة دي بتعمل إيه/); assert.match(arNone.text, /الخطوة الجاية/);
     const mixed = search("factories", "مصنع xyzqq", "");
     assert.equal(mixed.count, 0); assert.doesNotMatch(mixed.text, /ترجم/, "an Arabic letter in the query: today's text");
     assert.ok(foreignQuery("acier") && foreignQuery("钢铁") && !foreignQuery("حديد") && !foreignQuery("") && !foreignQuery("123"));

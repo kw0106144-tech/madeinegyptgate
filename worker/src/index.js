@@ -1,7 +1,9 @@
 /* Janna lookup API — Cloudflare Worker for madeinegyptgate.com
    Lets the live assistant «جنة» (Anam persona, SERVER_WEBHOOK tool "janna_lookup") search the platform's real public
    directory (factories & companies, products, tenders, RFQs, retail offers, industrial cities) and SAY the results.
-   - POST /api/janna/lookup   body {section, query, governorate?, limit?, page?, market?}  → {count, page, pages, has_more, results[], text}
+   - POST /api/janna/lookup   body {section, query, governorate?, limit?, page?, market?}  → {count, page, pages, has_more, results[], text,
+     next_step} (+ relaxed_from when a place with nothing was widened, governorate_unknown when the governorate is no place the directory
+     knows: search() below; `text` always ends with «الخطوة الجاية», src/next-step.js)
      (lean for the model: leanLookup below; a malformed request still answers 200 with a `text` the model can act on — never a bare 400)
      sections (LOOKUP_SECTIONS): the directory, products, tenders, rfqs, offers, cities + customers (a seller's customer industries →
      directory factories, src/lookup-customers.js), projects, events, news, awards; the members' approved products / companies come from D1
@@ -52,6 +54,7 @@ import { dailyMemory } from "./daily.js";              // day digests + «ملخ
 import { dailyJobs, newCountFor } from "./digest.js";
 import { oppCron, oppAlerts, handleMeOpps, OPP as OPP_LIM } from "./matching-opps.js"; // «فرص مناسبة لمصنعك»: 0016, switch opp_matching
 import { cairoDay, addDays, toolSoftError, toolBody } from "./common.js";
+import { nextStep, stepText } from "./next-step.js"; // «الخطوة الجاية»: the one concrete action every lookup answer ends with
 // ---- web search (src/websearch.js) + the opportunity hunt (src/web-hunt.js): Bassem POST /api/advisor/web|hunt, Janna POST /api/janna/web|hunt ----
 import { handleWebSearch, handleJannaWebSearch, WS_MARKETS } from "./websearch.js";
 import { handleJannaHunt, handleBassemHunt } from "./web-hunt.js";
@@ -91,6 +94,75 @@ function lookupEnglishToArabic(q) {
   for (const k of Object.keys(EN).sort((a, b) => b.length - a.length)) if (k !== "and") s = s.split(" " + k + " ").join(" " + EN[k] + " ");
   return s.trim();
 }
+/* the lookup's own foreign words (the daily calls report 2026-11-28: a French-speaking visitor — «des fabricants de tissus … la zone franche
+   d'Alexandrie» — got 2 zero-result searches out of 3: «Alexandrie» was taken for a governorate no row is in; German / Spanish / Italian /
+   Turkish / Russian / Chinese names of the same products found nothing). Places in French / English spellings, «zone franche» / «free
+   zone», and the common product names of those languages → the Arabic the directory writes. Applied BEFORE text.js EN, as whole words
+   (any script; Chinese as it is written). Lookup only: matching.js keeps text.js as it is. Ambiguous words (English «mobile», «cam»,
+   «dates») are left out on purpose. */
+const FOREIGN_RAW = {
+  "الإسكندرية": "alexandrie|alessandria|alejandría|alejandria|alexandria city|al iskandariyah|iskandariya",
+  "القاهرة": "le caire|caire|kairo|el cairo|il cairo|al qahirah",
+  "الجيزة": "gizeh|guizeh|gizah|el giza",
+  "بورسعيد": "port-saïd|port saïd|port-said|portsaid",
+  "دمياط": "damiette|dumyat",
+  "الإسماعيلية": "ismaïlia|ismailiya|ismailiyah",
+  "أسوان": "assouan|asswan",
+  "الأقصر": "louxor",
+  "أسيوط": "assiout|asyut|assyout",
+  "المنيا": "minia|el minya|menia",
+  "الفيوم": "faiyum|fayum|el fayoum",
+  "بني سويف": "beni souef|bani suwayf",
+  "كفر الشيخ": "kafr el sheikh|kafr el-sheikh|kafrelsheikh|kafr elsheikh",
+  "مطروح": "marsa matrouh|marsa matruh|matrouh|matruh",
+  "الدقهلية": "dakahliya|daqahliya|daqahlia|dakahleya|dakahlya",
+  "الشرقية": "charqiya|sharqiya|sharkeya|sharkiya",
+  "الغربية": "gharbiya|gharbeya|gharbiyah",
+  "المنوفية": "menufia|minufiya|monofia|menoufiya",
+  "القليوبية": "qalyubiya|kalyoubia|qaliubiya|kalyubia",
+  "البحيرة": "behera|buhayrah|beheria",
+  "البحر الأحمر": "red sea|mer rouge|mar rojo",
+  "الوادي الجديد": "new valley|nouvelle vallée",
+  "شمال سيناء": "north sinai|nord sinaï|nord sinai",
+  "جنوب سيناء": "south sinai|sud sinaï|sud sinai",
+  "المنصورة": "mansoura|mansourah|el mansoura|al mansoura|al mansurah",
+  "طنطا": "tanta", "الزقازيق": "zagazig", "دمنهور": "damanhour|damanhur", "بنها": "benha|banha", "الغردقة": "hurghada|hurgada",
+  "شرم الشيخ": "sharm el sheikh|sharm el-sheikh|charm el-cheikh|charm el cheikh", "العريش": "arish|el arish|al arish",
+  "شبين الكوم": "shebin el kom|shibin el kom", "المحلة الكبرى": "mahalla|el mahalla|mahalla el kubra",
+  "السادس من أكتوبر": "6 october|6th october|6 octobre|six octobre|october city|6th of october city",
+  "العاشر من رمضان": "10th ramadan|10 ramadan|tenth ramadan|10th of ramadan city|10 de ramadan",
+  "برج العرب": "borg el arab|burg al arab|borg al arab", "العين السخنة": "ain sokhna|ain el sokhna|ain al sokhna",
+  "مصر": "égypte|egypte|egypt|ägypten|aegypten|egipto|egitto|egito|mısır|misir|египет|埃及",
+  "المنطقة الحرة": "zone franche|zones franches|free zone|free zones|freezone|zona franca|zona franka|serbest bölge|freihandelszone|freizone|свободная зона|自由区|自贸区",
+  "قماش": "stoff|stoffe|textilien|tela|telas|tejido|tejidos|tessuto|tessuti|tecido|tecidos|kumaş|kumas|ткань|ткани|текстиль|面料|布料|纺织",
+  "ملابس": "vetements|kleidung|bekleidung|ropa|abbigliamento|roupas|giyim|одежда|服装",
+  "أثاث": "möbel|moebel|mueble|muebles|mobili|mobilia|móveis|moveis|mobilya|мебель|家具",
+  "حديد": "stahl|eisen|acero|hierro|acciaio|ferro|aço|çelik|celik|demir|сталь|железо|钢铁|钢材",
+  "زجاج": "glas|vidrio|vetro|vidro|стекло|玻璃",
+  "ورق": "papel|kağıt|kagit|бумага|纸张",
+  "بلاستيك": "kunststoff|plástico|plastico|plastik|пластик|塑料",
+  "أخشاب": "holz|madera|legno|madeira|ahşap|ahsap|древесина|木材",
+  "أحذية": "schuhe|zapatos|calzado|scarpe|sapatos|ayakkabı|ayakkabi|обувь|鞋",
+  "جلود": "leder|cuero|pelle|couro|deri|кожа|皮革",
+  "أدوية": "medicaments|medikamente|arzneimittel|medicamentos|farmaci|medicinali|ilaç|ilac|лекарства|药品",
+  "زيت": "huile|huiles|aceite|olio|óleo|oleo|масло",
+  "صوف": "laine|wolle|lana|yün|шерсть|羊毛",
+  "قطن": "baumwolle|algodón|algodon|cotone|algodão|pamuk|хлопок|棉花",
+  "ألومنيوم": "aluminio|alluminio|alüminyum|aluminyum|алюминий|铝材",
+  "نحاس": "kupfer|cobre|rame|bakır|bakir|медь",
+  "أسمنت": "zement|cemento|cimento|çimento|цемент|水泥",
+  "سيراميك": "keramik|cerámica|ceramica|seramik|керамика|陶瓷",
+  "رخام": "marmor|mármol|marmol|marmo|mármore|mermer|мрамор|大理石",
+  "تغليف": "verpackung|embalaje|imballaggio|embalagem|ambalaj|упаковка|包装",
+  "كيماويات": "chemikalien|químicos|quimicos|chimici|kimyasal|химикаты|化工",
+  "أغذية": "lebensmittel|alimentos|alimentari|gıda|gida|продукты питания|食品",
+  "قطع غيار": "pièces détachées|pieces detachees|pieces auto|ersatzteile|repuestos|ricambi|yedek parça|запчасти|配件",
+  "اكسسوارات": "accessoires|zubehör|accesorios|accessori|aksesuar|аксессуары|配件",
+};
+const FOREIGN = new Map(); for (const [ar, ws] of Object.entries(FOREIGN_RAW)) for (const w of ws.split("|")) FOREIGN.set(w, ar);
+const escRx = a => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const FOREIGN_RX = new RegExp("(^|[^\\p{L}\\p{M}\\p{N}])(" + [...FOREIGN.keys()].sort((a, b) => b.length - a.length).map(escRx).join("|") + ")(?=[^\\p{L}\\p{M}\\p{N}]|$)", "giu");
+export const foreignToArabic = q => String(q == null ? "" : q).toLowerCase().replace(FOREIGN_RX, (m, pre, w) => pre + " " + (FOREIGN.get(w) || w) + " ");
 /* a governorate or industrial city named in the (normalised) query, as whole words with its article after one attached و / ب / ل / ف,
    or without it after «في» / «من» / an attached ب / ل («في اسكندرية») (lookup-index 2026-11-20: «قنا» was found inside «قناطر», «السويس»
    inside «السويسرية»; review 2026-11-20: a bare «جيزة» / «بحيرة» is also a word of a name — «جيزة باور إندستري», «أسماك بحيرة ناصر») */
@@ -105,14 +177,44 @@ function placeIn(nq, name) {
   return rx.exec(nq);
 }
 const cutOut = (s, m) => (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+/* the governorate capitals and big cities the directory does NOT write (it writes the governorate: «المنصورة» 0 rows, «الدقهلية» 33 —
+   the calls report 2026-11-28, «اكسسوارات الألوميتال في المنصورة» gave nothing): read as their governorate, and the text says so */
+const CAPITALS = { المنصورة: "الدقهلية", "ميت غمر": "الدقهلية", طنطا: "الغربية", المحلة: "الغربية", الزقازيق: "الشرقية", بلبيس: "الشرقية",
+  دمنهور: "البحيرة", "كفر الدوار": "البحيرة", بنها: "القليوبية", "شبين الكوم": "المنوفية", الغردقة: "البحر الأحمر", سفاجا: "البحر الأحمر", "مرسى مطروح": "مطروح",
+  "شرم الشيخ": "جنوب سيناء", العريش: "شمال سيناء", الخارجة: "الوادي الجديد", حلوان: "القاهرة", العامرية: "الإسكندرية", "ملوي": "المنيا", "نجع حمادي": "قنا", "كوم أمبو": "أسوان", إدفو: "أسوان" };
+/* «المنطقة الحرة» / «zone franche» (after foreignToArabic): the directory writes no free-zone mark of its own, so for the directory it is
+   left out of the words and of the place (the text says the results are the governorate's) — the cities section keeps it (its free zones) */
+const FZ_RX = /(?:^| )[وبلف]?(?:ال)?(?:منطقه|مناطق) (?:ال)?حره(?= |$)/g, FZ_ONE = new RegExp(FZ_RX.source);
+/* a big city in the QUERY is a place only after «في» / «من» / an attached ب / ل, or as the query's last word («الوميتال المنصورة»): many
+   companies carry their city's name («المنصورة للراتنجات», «طنطا للكتان», «حلوان للأسمدة») and keep it as a word of the name */
+function capitalIn(q, c) {
+  const m = placeIn(q, c); if (!m) return null;
+  const before = q.slice(0, m.index).trim(), w = m[0].trim(), last = m.index + m[0].length >= q.length && before.length > 0;
+  return /(?:^| )(?:في|فى|من)$/.test(before) || /^[بل]/.test(w) && !/^[بل]/.test(norm(c)) || last ? m : null;
+}
+/* a governorate argument that only says «all of Egypt»: no filter, nothing to say */
+const ALL_EGYPT = new Set(["مصر", "كل مصر", "جمهوريه مصر العربيه", "مصر كلها", "كل المحافظات", "all", "any", "كل"]);
 function parse(query, governorate) {
-  let q = norm(lookupEnglishToArabic(query)), gov = governorate ? lookupEnglishToArabic(governorate) : "", place = "";
+  let q = norm(lookupEnglishToArabic(foreignToArabic(query))), gov = governorate ? lookupEnglishToArabic(foreignToArabic(governorate)) : "", place = "", city = "", govUnknown = "";
+  const fz = FZ_ONE.test(q) || FZ_ONE.test(norm(gov));
+  if (ALL_EGYPT.has(norm(gov).replace(FZ_RX, " ").trim())) gov = "";
   const ng = norm(gov);
   for (const c of Object.keys(CITY_GOV)) { const m = placeIn(q, c); if (m || placeIn(ng, c)) { place = c; if (m) q = cutOut(q, m); } }
   for (const g of Object.keys(GOV)) { const m = placeIn(q, g); if (m) { gov = gov || g; q = cutOut(q, m); } }
+  for (const c of Object.keys(CAPITALS)) { const m = capitalIn(q, c); if (m) { q = cutOut(q, m).replace(/(?:^| )(?:في|فى|من)$/, "").trim(); if (!gov) { gov = CAPITALS[c]; city = c; } } }
+  /* the governorate argument in its own words (2026-11-28: «Alexandrie», «المنطقة الحرة بالإسكندرية», «المنصورة» were used as they were
+     written, so no row was «in» them): the governorate it names, a big city's governorate, an industrial city's governorate — else no
+     filter at all (the text says «X» is no place the directory knows) */
+  if (gov && !GOV[gov] && !CITY_GOV[gov]) {
+    const n = norm(gov);
+    let found = Object.keys(GOV).find(g => placeIn(n, g)) || "";
+    if (!found) { const c = Object.keys(CAPITALS).find(x => placeIn(n, x)); if (c) { found = CAPITALS[c]; city = city || c; } }
+    if (!found && place && placeIn(n, place)) found = CITY_GOV[place];
+    if (found) gov = found; else { govUnknown = String(governorate || "").trim().slice(0, 40); gov = ""; }
+  }
   /* the visitor's own spelling of each word, for the text («تعبئة», not the normalised «تعبئه») */
   const said = new Map(); for (const w of String(query || "").split(/[\s,،؛;/|()«»"'!?؟.:]+/)) { const k = norm(w); if (k && !said.has(k)) said.set(k, w); }
-  return { q, gov: gov ? (GOV[gov] || gov) : "", place, said };
+  return { q, gov: gov ? (GOV[gov] || gov) : "", place, said, city, govUnknown, fz };
 }
 /* L = a normalised location: in the industrial city, or in the governorate (or one of its industrial cities) */
 const GOV_CITIES = new Map(); for (const [c, g] of Object.entries(CITY_GOV)) { if (!GOV_CITIES.has(g)) GOV_CITIES.set(g, []); GOV_CITIES.get(g).push(norm(c)); }
@@ -349,12 +451,18 @@ const dayNum = d => (d ? Date.parse(d + "T12:00:00Z") / 86400000 : 0);
 /* lock (members-only opportunities, src/opp-lock.js): the caller's access from viewerOf — tenders / RFQs / awards / projects it may not see
    come back as teasers (lockResult) and the text says the details are for members (lockAnswer); no lock (the calls report, Bassem's deep
    research: internal, member contexts) = the full records as before */
-function search(section, query, governorate, limit, page, market, { members = null, web = null, nowMs = Date.now(), lock = null } = {}) {
+let LAST_P = null; // the parse of the last search0 call (synchronous: read by search() right after it)
+function search0(section, query, governorate, limit, page, market, { members = null, web = null, nowMs = Date.now(), lock = null } = {}) {
   /* the paging / open-one hint only for a caller that pages or picks markets (Bassem's new definition); Janna's tool has neither */
+  LAST_P = null;
   const paged = (page != null && page !== "") || (market != null && market !== "");
   const MX = memberIx(members);
-  if (section === "customers") return withWeb(section, customers(query, governorate, paged, MX), query, governorate, market, web, paged, nowMs, lock);
-  const P = parse(query, governorate), { gov, place } = P;
+  /* «الخطوة الجاية» (next-step.js): the platform's own text ends with it, BEFORE «فرص السوق» (withWeb adds them after the platform's text) */
+  const tail = " " + stepText(section, { bassem: paged });
+  if (section === "customers") { const cu = customers(query, governorate, paged, MX); return withWeb(section, { ...cu, text: cu.text + tail }, query, governorate, market, web, paged, nowMs, lock); }
+  const P = parse(query, governorate), { gov, place } = P; LAST_P = P;
+  /* the directory writes no free-zone mark: «المنطقة الحرة» is no word of a company there (the cities section keeps it) */
+  if (P.fz && /^(factories|suppliers|products|market|offers)$/.test(section)) P.q = P.q.replace(FZ_RX, " ").replace(/\s+/g, " ").trim();
   const L = Math.min(Math.max(+limit || 6, 1), 10), res = [], M = marketOf(market), mk = M.mk || "local";
   if (section === "tenders" && M.bad) return { section, query, governorate: gov || null, place: place || null, market: null, market_unknown: M.bad, markets: MARKETS, widened_to: null, count: 0, page: 1, pages: 1, per_page: L, has_more: false, results: [],
     text: `السوق «${M.bad}» مش من أسواق بحث المناقصات على المنصة، فمادورتش. الأسواق المتاحة: local (مصر)، gulf (الخليج)، africa (أفريقيا)، asia (آسيا)، europe (أوروبا)، intl (كل الدولية)، all (مصر والدولية). دوّر تاني بواحد منهم، ومتقولش نتايج من سوق تاني على إنها من السوق ده.` };
@@ -440,9 +548,40 @@ function search(section, query, governorate, limit, page, market, { members = nu
     ...(section === "tenders" ? { open: res.filter(r => isOpen(r[1].status)).length, q: String(query || "").trim().slice(0, 80) } : {}) };
   const ans = withWeb(section, { section, query, governorate: gov || null, place: place || null, market: section === "tenders" ? mk : undefined, widened_to: widened, count: res.length, count_all: nAll, partial: res.length > nAll,
     ...(amb ? { ambiguous: { word: amb.word, meanings: amb.note } } : {}), page: pg, pages, per_page: L, has_more: more > 0, results: top,
-    text: (widened ? "نتائج قليلة داخل " + place + " نفسها، فتمت إضافة نتائج من محافظة " + widened + ". " : "") + (pg > pages && res.length ? `دي كانت كل النتائج (${res.length}) في ${pages === 1 ? "صفحة واحدة" : pages + " صفحات"}؛ مفيش صفحة ${pg}.` : summary(section, res.length, top.slice(0, 6), gov || place, paged, query, st)) + (more && paged ? ` وفيه كمان ${more} نتيجة: اطلب page=${pg + 1}، أو هات تفاصيل نتيجة بالـ id بتاعها من platform_item.` : "") },
+    text: (widened ? "نتائج قليلة داخل " + place + " نفسها، فتمت إضافة نتائج من محافظة " + widened + ". " : "") + (pg > pages && res.length ? `دي كانت كل النتائج (${res.length}) في ${pages === 1 ? "صفحة واحدة" : pages + " صفحات"}؛ مفيش صفحة ${pg}.` : summary(section, res.length, top.slice(0, 6), gov || place, paged, query, st)) + (more && paged ? ` وفيه كمان ${more} نتيجة: اطلب page=${pg + 1}، أو هات تفاصيل نتيجة بالـ id بتاعها من platform_item.` : "") + tail },
     query, governorate, market, web, paged, nowMs, lock);
   return lock ? lockAnswer(section, ans, lock, paged) : ans;
+}
+
+/* the lookup as the tools get it (the daily calls report 2026-11-28: «tissus» in «Alexandrie», «اكسسوارات الألوميتال» in «المنصورة»,
+   a company name the directory does not hold — zero results, a web tool after each, and no next step at all):
+   - a place no row is in (a governorate filter that leaves nothing while the words find rows elsewhere): the same words again in the
+     industrial city's governorate, then in all of Egypt, and the text says so FIRST (never as if they were in the place asked for);
+   - a governorate argument the directory does not know is no filter (parse: govUnknown), a big city is its governorate (parse: city),
+     «المنطقة الحرة» is no word of a company: each said in one short line before the results;
+   - every answer carries `next_step` (next-step.js) and ends its text with that one concrete action (an RFQ through the platform's form,
+     registration, a follow, the intro meeting), so the persona always closes with something a tool can do. */
+function search(section, query, governorate, limit, page, market, opts = {}) {
+  const r = search0(section, query, governorate, limit, page, market, opts), P = LAST_P;
+  const bassem = (page != null && page !== "") || (market != null && market !== ""); // the Bassem definition of the tool (holo5 `paged`)
+  let out = r, pre = "";
+  if (P && !opts._relaxed && r && r.count === 0 && !r.market_unknown && section !== "customers" && (P.gov || P.place) && P.q.trim()) {
+    const from = P.place || (P.city ? P.gov + " (" + P.city + ")" : P.gov), to = P.place && CITY_GOV[P.place] && norm(CITY_GOV[P.place]) !== norm(P.gov || "") ? CITY_GOV[P.place] : "";
+    const again = g => search0(section, P.q, g, limit, page, market, { ...opts, _relaxed: true });
+    let r2 = to ? again(to) : null, where = to;
+    if (!r2 || !r2.count) { r2 = again(""); where = ""; }
+    if (r2 && r2.count) {
+      out = { ...r2, query, governorate: where || null, relaxed_from: from };
+      pre = `مفيش نتيجة في ${from} نفسها، فوسّعت البحث ${where ? "لمحافظة " + where : "لكل مصر"}: النتايج دي مش في ${from}، ${bassem ? "قولها كده بوضوح" : "قوليها كده بوضوح"}. `;
+    }
+  }
+  if (P && out === r) {
+    if (P.govUnknown) pre += `«${P.govUnknown}» مش محافظة ولا مدينة في دليل المنصة، فدوّرت في كل مصر. `;
+    else if (P.city && P.gov) pre += `الدليل بيكتب المحافظة مش المدينة، فدوّرت في محافظة ${P.gov} (اللي فيها ${P.city}). `;
+  }
+  if (P && P.fz && /^(factories|suppliers|products|market|offers)$/.test(section)) pre += `الدليل مابيفصلش شركات المنطقة الحرة عن باقي المحافظة، فدي نتايج ${out.governorate ? "محافظة " + out.governorate : "كل مصر"}؛ والمناطق الحرة نفسها في قسم المدن الصناعية (section=cities). `;
+  if (P && P.govUnknown && out === r) out = { ...out, governorate_unknown: P.govUnknown };
+  return { ...out, text: pre + (out.text || ""), next_step: nextStep(section, { bassem }) };
 }
 
 /* ---------- «فرص السوق» in janna_lookup (src/web-public.js; owner switch web_leads_lookup) ----------
@@ -648,6 +787,9 @@ function summary(section, n, top, where, m, query, st = null) {
   const LN = LIST_NAME[section] || "دليل المنصة";
   if (!n) return "لا توجد نتائج مطابقة في " + LN + " لهذا البحث" + (where ? " في " + where : "") + (LIST_NAME[section] ? (m ? ". لا تخترع نتائج؛ اقترح كلمات بحث أخرى." : ". لا تخترعي نتائج؛ اقترحي كلمات بحث أخرى.")
     : m ? ". لا تخترع نتائج؛ اقترح كلمات بحث أخرى أو نشر طلب عرض سعر مجاني." : ". لا تخترعي نتائج؛ اقترحي كلمات بحث أخرى أو نشر طلب عرض سعر مجاني.")
+    /* a company name the directory does not hold («كوماكس», the calls report 2026-11-28): it is not «not in Egypt» — ask what it makes */
+    + (!/^(factories|suppliers|products|market)$/.test(section) ? "" : m ? " لو ده اسم شركة: الاسم مش في دليل المنصة، ومش معناه إنها مش موجودة؛ اسأله الشركة دي بتعمل إيه (المنتج أو النشاط) ودوّر بيه في نفس الرد."
+      : " لو ده اسم شركة: الاسم مش في دليل المنصة، ومش معناه إنها مش موجودة؛ اسأليه الشركة دي بتعمل إيه (المنتج أو النشاط) ودوّري بيه في نفس الرد.")
     + (!foreignQuery(query) ? "" : m ? " بيانات المنصة بالعربي والإنجليزي: لو الكلمة بلغة تانية ترجمها للعربي (acier = حديد) ودوّر تاني قبل ما تقول مفيش."
       : " بيانات المنصة بالعربي والإنجليزي: لو الكلمة بلغة تانية ترجميها للعربي (acier = حديد) ودوّري تاني قبل ما تقولي مفيش.");
   const has = r => (r.match && r.match !== "all" && r.matched && r.matched.length ? (r.match === "related" ? "؛ من نفس المجال: " : "؛ فيها: ") + r.matched.join(" و") : "");
@@ -764,7 +906,9 @@ const WORKER = {
     let a = Object.fromEntries(url.searchParams);
     if (post) { const b = await toolBody(req); if (!b) { toolSoftError("/api/janna/lookup", "bad_json"); return json({ error: "bad json", count: 0, results: [], text: LOOKUP_TEXT.bad_json }, 200); } a = Object.assign(a, b); }
     const section = lookupSection(a.section); // LOOKUP_SECTIONS (+ customers, projects, events, news, awards — U2 / U15); unknown → factories, as before
-    if (!a.query && !a.governorate) { if (post) toolSoftError("/api/janna/lookup", "query_required"); return json({ error: "query required", count: 0, results: [], text: LOOKUP_TEXT.no_query }, post ? 200 : 400); }
+    /* a bare listing of the dated sections («آخر الأخبار», «المعارض الجاية») has no query: it is answered (the newest / next first), never
+       a soft error the calls report counts as a failed tool; the directory, tenders and RFQs still need words */
+    if (!a.query && !a.governorate && !/^(events|news|projects|awards|cities|offers)$/.test(section)) { if (post) toolSoftError("/api/janna/lookup", "query_required"); return json({ error: "query required", count: 0, results: [], text: LOOKUP_TEXT.no_query }, post ? 200 : 400); }
     /* U16: the members' approved products / companies (D1, at most one read per isolate per 10 minutes; fail-soft) for the sections that list
        them — only those approved since this bundle was built (data.json v): the older ones are in it already */
     /* the members' records and «فرص السوق» (the published web opportunities of the sections they belong to, with the owner's switch
@@ -797,7 +941,8 @@ export default WORKER;
 CC.self = { fetch: (req, env, ctx) => WORKER.fetch(req, env, ctx) };
 /* the daily calls report (calls-report.js) re-runs searches on the bundled data and counts today's open tenders: the lookup's own code
    (section: how the route reads a section — LOOKUP_SECTIONS, their aliases, unknown → factories) */
-CC.lookup = { search: (...a) => search(...a), tenderStatus, GOV, CITY_GOV, section: lookupSection };
+/* (no relaxing there: «كان ممكن» says what the place itself returns now — a search widened to all of Egypt is not «في المنصورة») */
+CC.lookup = { search: (s, q, g, l, p, m, o) => search(s, q, g, l, p, m, { ...(o || {}), _relaxed: true }), tenderStatus, GOV, CITY_GOV, section: lookupSection };
 /* «بحث وكتابة عميقة» (research.js): the platform's own search + items, handed in once (no import cycle — the CC pattern) */
 RESEARCH.useDeps({ search: (...a) => search(...a), findItem: (...a) => findItem(...a), enrichResult: (...a) => enrichResult(...a), memberData: (...a) => memberData(...a), DATA });
 CC.research = RESEARCH;

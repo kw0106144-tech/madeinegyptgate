@@ -64,7 +64,18 @@ const GENERIC_RAW = "صناعه صناعات صناعي صناعيه الصنا�
   "عاوزين عايزين مين ازاي إزاي امتي امتى كام قريب قريبه جنبي كويس كويسه كويسين محترم محترمه رخيص رخيصه ارخص بتاع بتوع بتاعه " +
   "عميل عملاء زباين زبائن زبون مشتري مشترين جاهز جاهزه want looking find who where buyer buyers customer customers client clients cheap near " +
   "industrial industry manufacturer manufacturers manufacturing maker makers supplier suppliers producer producers products product " +
-  "services service company companies factory factories egypt egyptian best quality general new all types type kind kinds";
+  "services service company companies factory factories egypt egyptian best quality general new all types type kind kinds " +
+  /* a request in another language (the calls report 2026-11-28: «Non, je cherche des tissus, des fabricants de tissus en Égypte, dans la
+     franche…» — eight filler words took the query's eight concept slots and «tissus» was a «partial» match): French, English, Spanish,
+     Italian, German and Turkish request words and role words; the visitor's product words stay (lookup-terms EQUIV knows them) */
+  "je cherche cherchons recherche recherchons voudrais veux besoin non oui bonjour merci svp des du de la le les un une en dans pour avec au aux sur " +
+  "fabricant fabricants fournisseur fournisseurs usine usines entreprise entreprises société sociétés societe societes producteur producteurs " +
+  "distributeur distributeurs grossiste grossistes importateur importateurs égypte egypte égyptien égyptienne egyptien franche " +
+  "i im am looking search searching some any me my can could would like help there located based distributor distributors wholesaler wholesalers " +
+  "dealer dealers vendor vendors agent agents trader traders exporter exporters importer importers " +
+  "busco buscamos necesito fabricantes proveedores empresas cerco produttori fornitori aziende ich suche hersteller lieferanten firmen " +
+  "arıyorum ariyorum üretici uretici tedarikçi tedarikci firmalar " +
+  "موزع موزعين موزعي وكيل وكلاء مستورد مستوردين";
 const GENERIC = new Set(GENERIC_RAW.split(/\s+/).map(w => canon(norm(w))).filter(Boolean));
 const LIST_WORDS = new Set(["و", "او", "أو", "ولا", "and", "or", "et", "ou"]);
 /* the words of a company description that say nothing about what it makes (measured on data/oldfacd.js, 2026-11-20: «كما» 569

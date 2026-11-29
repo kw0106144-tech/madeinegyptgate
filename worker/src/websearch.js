@@ -88,26 +88,26 @@ export const WS_VOICES = Object.freeze({
     product: "محتاج أعرف بتبيع إيه بالظبط علشان أدوّرلك على فرص. قولّي اسم المنتج.",
     industries: "محتاج أعرف الصناعات اللي بتستخدم منتجك (زي الورق أو الأسمنت أو السكر) علشان أدوّرلك على عملاء ومشاريع جديدة." }),
   janna_ar: Object.freeze({
-    off: "البحث ده لسه مش متفعّل عندي. أقدر أدوّرلك دلوقتي في بيانات المنصة نفسها.",
-    cap: "خلّصنا حد البحث ده النهارده. أقدر أدوّرلك في بيانات المنصة، وبكرة نقدر ندوّر تاني.",
-    failed: "البحث ده مش متاح دلوقتي. أقدر أدوّرلك في بيانات المنصة، ونجرّب تاني كمان شوية.",
+    off: "البحث ده لسه مش متفعّل عندي. اللي أقدر أعمله دلوقتي: أبعت طلبك مجاناً للمصانع المسجّلة على المنصة، أو أسجّل شركتك لو حضرتك اللي بتبيع.",
+    cap: "خلّصنا حد البحث ده النهارده. اللي أقدر أعمله دلوقتي: أبعت طلبك مجاناً للمصانع المسجّلة على المنصة، أو أسجّل شركتك لو حضرتك اللي بتبيع، وبكرة نقدر ندوّر تاني.",
+    failed: "البحث ده مش متاح دلوقتي. اللي أقدر أعمله: أبعت طلبك مجاناً للمصانع المسجّلة على المنصة، أو أسجّل شركتك لو حضرتك اللي بتبيع، ونجرّب تاني كمان شوية.",
     query: "محتاجة كلمة بحث واضحة زي اسم المنتج أو الشركة أو البلد. قولّي بتدوّر على إيه بالظبط.",
     url: "مقدرش أفتح روابط. قولّي اسم الشركة أو الموضوع وأنا أدوّر عليه.",
     pii: "مش بدوّر بإيميل أو رقم تليفون. قولّي اسم الشركة أو المنتج وأنا أدوّر عليه.",
-    busy: "فيه طلبات بحث كتير دلوقتي. نستنى دقيقة ونجرّب تاني، ولحد ما نجرّب أقدر أدوّرلك في بيانات المنصة.",
-    busy_hour: "فيه طلبات بحث كتير الساعة دي. نجرّب تاني بعد شوية، ولحد ما نجرّب أقدر أدوّرلك في بيانات المنصة.",
+    busy: "فيه طلبات بحث كتير دلوقتي. نستنى دقيقة ونجرّب تاني، ولحد ما نجرّب أقدر أبعت طلبك مجاناً للمصانع المسجّلة على المنصة، أو أسجّل شركتك لو حضرتك اللي بتبيع.",
+    busy_hour: "فيه طلبات بحث كتير الساعة دي. نجرّب تاني بعد شوية، ولحد ما نجرّب أقدر أبعت طلبك مجاناً للمصانع المسجّلة على المنصة، أو أسجّل شركتك لو حضرتك اللي بتبيع.",
     person: "مش بدوّر على أشخاص بالاسم. قولّي اسم الشركة أو المنتج أو السوق وأنا أدوّر عليه.",
     product: "محتاجة أعرف بتبيع إيه بالظبط علشان أدوّرلك على فرص. قولّي اسم المنتج.",
     industries: "محتاجة أعرف الصناعات اللي بتستخدم منتجك (زي الورق أو الأسمنت أو السكر) علشان أدوّرلك على عملاء ومشاريع جديدة." }),
   en: Object.freeze({
-    off: "That search isn't switched on for me yet. I can search the platform's own data for you right now.",
-    cap: "Today's limit for that search is used up. I can search the platform's data for you, and we can try again tomorrow.",
-    failed: "That search isn't available right now. I can search the platform's data, and we can try again shortly.",
+    off: "That search isn't switched on for me yet. What I can do right now: send your request free to the registered factories on the platform, or register your company if you are the one selling.",
+    cap: "Today's limit for that search is used up. What I can do right now: send your request free to the registered factories on the platform, or register your company if you are the one selling; we can search again tomorrow.",
+    failed: "That search isn't available right now. What I can do: send your request free to the registered factories on the platform, or register your company if you are the one selling, and we can try again shortly.",
     query: "I need a clear search word, like the product, the company or the country. Tell me exactly what you're looking for.",
     url: "I can't open links. Tell me the company's name or the topic and I'll search for it.",
     pii: "I don't search with an e-mail address or a phone number. Tell me the company or the product and I'll search for it.",
-    busy: "There are a lot of searches right now. Let's try again in a minute; meanwhile I can search the platform's data.",
-    busy_hour: "There have been a lot of searches this hour. Let's try again a little later; meanwhile I can search the platform's data.",
+    busy: "There are a lot of searches right now. Let's try again in a minute; meanwhile I can send your request free to the registered factories on the platform, or register your company if you are the one selling.",
+    busy_hour: "There have been a lot of searches this hour. Let's try again a little later; meanwhile I can send your request free to the registered factories on the platform, or register your company if you are the one selling.",
     person: "I don't search for people by name. Tell me the company, the product or the market and I'll search for it.",
     product: "I need to know exactly what you sell to look for opportunities. Tell me the product's name.",
     industries: "I need to know which industries use your product (for example paper, cement or sugar) to look for buyers and new projects." }),
@@ -570,9 +570,14 @@ function secondsToCairoMidnight(nowMs) {
 const HDR = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 export const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: { ...HDR, ...(extra || {}) } }); // no CORS: server-to-server only
 /* a model-facing error: HTTP 200 + {error, code, http, count 0, results [], text} in the caller's voice + one "tool-soft-error" log line */
+/* Janna (the calls report 2026-11-28): a refusal that is no fault of the question (switch off, no key, the cap, busy, the provider failed)
+   carries the platform step she can take at once instead of searching the platform's data again — an RFQ for a search (janna_web_search),
+   registration for a seller's hunt (janna_web_hunt); her texts above say the same in her words (no link: these answers carry none) */
+const NO_SEARCH = new Set(["websearch_off", "feature_off", "websearch_cap", "websearch_busy", "websearch_failed"]);
 export function soft(path, voice, code, http, extra, headers) {
   toolSoftError(path, code);
-  return out({ error: code, code, http, ...(extra || {}), count: 0, results: [], text: voiceText(voice, code, extra && extra.reason) }, 200, headers);
+  const step = /^janna/.test(String(voice || "")) && NO_SEARCH.has(code) ? (/\/hunt$/.test(String(path || "")) ? { action: "register", tool: "janna_fill_registration", or: "janna_fill_rfq" } : { action: "rfq", tool: "janna_fill_rfq", or: "janna_fill_registration" }) : null;
+  return out({ error: code, code, http, ...(extra || {}), count: 0, results: [], text: voiceText(voice, code, extra && extra.reason), ...(step ? { next_step: step } : {}) }, 200, headers);
 }
 /* a counter refusal → its soft answer */
 export function refusal(path, voice, r, nowMs) {
