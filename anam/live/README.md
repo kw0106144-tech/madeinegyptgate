@@ -506,3 +506,17 @@ After a write, replace the file with the new live text and update its row above.
 The persona prompts still describe the customer search as «janna_lookup بـ section factories بكلمة واحدة لكل صناعة»; that still works, and the
 next prompt round moves them to section=customers. Details and rollback: `janna_lookup.tool.json`.
 
+
+
+## Round 2026-11-29 — a next step every time, no cue tag right after a tool (owner's OK 2026-11-29 «موافق»)
+
+Files from `anam/rounds/2026-11-29-next-step/` (the tool description shortened to Anam's 1,024-character limit). Each write sent only the
+field below with `expectedUpdatedAt`.
+
+| UTC | Write | `updatedAt` before → after | Length the API returned |
+|---|---|---|---|
+| 13:02:36 | tool `janna_lookup` `29fd5087…`, `description` | `2026-11-28T09:27:54.863Z` → `2026-11-29T13:02:36.881Z` | 1,010 |
+| 13:05:40 | Janna AR `5f06d835…`, `systemPrompt` | `2026-11-28T12:07:00.199Z` → `2026-11-29T13:05:40.584Z` | 31,066 = the file (31,065) + 1 for 🌐 |
+| 13:07:26 | Janna EN `e5101653…`, `systemPrompt` | `2026-11-28T14:47:48.021Z` → `2026-11-29T13:07:26.517Z` | 36,765 = the file (36,764) + 1 for 🌐 |
+
+Rollback: send back the previous versions of these files from git history (`git show <commit before this round>:anam/live/…`).

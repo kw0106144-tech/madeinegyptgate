@@ -1,6 +1,6 @@
 # 2026-11-29 — Janna: a next step every time, no cue tag right after a tool (PREPARED, NOT APPLIED)
 
-**Status: PREPARED, NOT APPLIED.** Nothing was written to Anam. Every write below needs the owner's OK (CLAUDE.md 1.1, `anam/APPLY.md`).
+**Status: APPLIED 2026-11-29 with the owner's OK (see `anam/live/README.md`).**
 
 Why (the owner's daily calls report of 2026-11-28, three Janna calls — «كوماكس للأبواب الخشبية», «اكسسوارات الألوميتال» in Dakahlia /
 Mansoura, a French-speaking visitor looking for fabric makers in the Alexandria free zone): every call ended with no request, no meeting,
