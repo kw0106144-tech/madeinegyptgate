@@ -280,6 +280,16 @@
     }).join("") + "</ol>";
   }
   var KINDS = { contact: ["رسالة تواصل", "Contact message"], rfq: ["طلب عرض سعر", "Request for quotation"], basket: ["طلب من السلة", "Basket request"], opp_offer: ["عرض على فرصة", "Offer on an opportunity"], lead_interest: ["اهتمام بفرصة", "Lead interest"], project_interest: ["اهتمام بمشروع", "Project interest"], entity_contact: ["تواصل مع جهة", "Entity contact"], signup: ["طلب اشتراك", "Membership application"], profile_fix: ["تصحيح بيانات", "Profile correction"] };
+  /* the units of the RFQ form's line items (pages.part.py RQ_UNITS: the request stores the Arabic word) in the page language: «500 قطعة» /
+     «قطعة» → "500 piece" / "piece" on an English page; anything else stays as written (audit 2026-11-29: order pages showed Arabic units) */
+  var UNIT_EN = { "قطعة": "piece", "كرتونة": "carton", "عبوة": "pack", "كجم": "kg", "طن": "ton", "لتر": "litre", "متر": "metre", "م²": "m²", "م³": "m³", "طقم": "set", "لفة": "roll", "شيكارة": "bag", "حاوية": "container" };
+  function unitText(v) {
+    v = String(v == null ? "" : v);
+    if (window.MIGLANG !== "en" || !v) return v;
+    if (UNIT_EN[v]) return UNIT_EN[v];
+    var m = /^([\d.,\s]*\d)\s+(\S+)$/.exec(v);
+    return m && UNIT_EN[m[2]] ? m[1] + " " + UNIT_EN[m[2]] : v;
+  }
   function kindLabel(k) { var x = KINDS[k]; return x ? T(x[0], x[1]) : String(k || ""); }
 
   /* ---------- optional Cloudflare Turnstile (the Worker asks for it only when TURNSTILE_SECRET is set; the page gets a token only when a
@@ -835,7 +845,7 @@
     linkLogin: function () { return LINKP; }, linkSession: linkSession, legacySession: legacySession,
     /* the optional Turnstile token (resolves "" when no site key is configured) — the /login/ old-password card sends it like the code form */
     human: human,
-    ui: { toast: toast, errText: errText, offline: OFFMSG, statusLabel: statusLabel, statusChip: statusChip, timeline: timeline, kindLabel: kindLabel, date: fDate, esc: esc, shortName: shortName, titleOf: titleOf, fixUrl: fixUrl, nIcon: nIcon, nTitle: nTitle }
+    ui: { toast: toast, errText: errText, offline: OFFMSG, statusLabel: statusLabel, statusChip: statusChip, timeline: timeline, kindLabel: kindLabel, date: fDate, esc: esc, unit: unitText, shortName: shortName, titleOf: titleOf, fixUrl: fixUrl, nIcon: nIcon, nTitle: nTitle }
   };
 
   /* ---------- start ---------- */

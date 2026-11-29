@@ -55,8 +55,15 @@ PAGES['winners'] = ('الشركات الفائزة – صنع في مصر', 'rfq
   <div class="tw2"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 ''', HELP + '''
-var T = cTotals(), top = Object.keys(T).sort(function (a, b) { return T[b].v - T[a].v || T[b].u - T[a].u; }).slice(0, 6);
-$("#rk").innerHTML = top.map(function (id, i) { var c = REG.c(id); return '<a href="entity.html#' + id + '"><span class="pos num">' + (i + 1) + '</span><b>' + c[1] + '</b><small class="muted">' + c[2] + ' · 📍 ' + c[3] + '</small><b class="v">' + amt(T[id].v, T[id].u) + '</b><small class="muted"><b class="num">' + T[id].n + '</b> ترسية</small></a>'; }).join("");
+/* members-only (owner 2026-11-28): the public copy of the awards carries no winner, awarding entity or value. A viewer whose plan has no
+   award details («تسجيل بيانات الشركة فقط»), or a page drawn before the member's own copy arrived, gets such rows: they are listed with
+   «🔒 للأعضاء فقط» in place of the locked fields and stay out of the ranking — the page used to stop on them with a script error and show
+   an empty table (audit 2026-11-29) */
+var LOCKED = '<span class="muted">🔒 للأعضاء فقط</span>';
+function CO(id) { return (id && REG.c(id)) || null; }
+var T = cTotals(), top = Object.keys(T).filter(function (id) { return !!CO(id); }).sort(function (a, b) { return T[b].v - T[a].v || T[b].u - T[a].u; }).slice(0, 6);
+if (!top.length) $("#rk").parentNode.hidden = true;
+$("#rk").innerHTML = top.map(function (id, i) { var c = CO(id); return '<a href="entity.html#' + id + '"><span class="pos num">' + (i + 1) + '</span><b>' + c[1] + '</b><small class="muted">' + c[2] + ' · 📍 ' + c[3] + '</small><b class="v">' + amt(T[id].v, T[id].u) + '</b><small class="muted"><b class="num">' + T[id].n + '</b> ترسية</small></a>'; }).join("");
 opts("#ag", REG.awards.map(function (w) { return AG(w[2])[1]; })); opts("#sc", REG.awards.map(function (w) { return w[6]; })); $("#rg").innerHTML = MIGREG.opts(MIGREG.take());
 /* hide the sector filter and the bidders column while the data has nothing to tell apart */
 var SEC = $("#sc").options.length > 2; if (!SEC) { $("#sc").hidden = true; $$(".tw2 thead th")[3].style.display = "none"; }
@@ -78,9 +85,10 @@ function render() {
   var q = $("#q").value.trim(), ag = $("#ag").value, sc = $("#sc").value, rg = $("#rg").value;
   if (EXACT && q !== EXACT.v) EXACT = null;
   q = q.toLowerCase();
-  var l = REG.awards.filter(function (w) { var c = REG.c(w[3]), a = AG(w[2]); return (!ag || a[1] === ag) && (!sc || w[6] === sc) && (!rg || MIGREG.of(c[3]) === rg) && (EXACT ? w[EXACT.k] === EXACT.id : (!q || HAY([w[1], c[1], a[1], w[0]]).indexOf(q) > -1)); });
-  $("#cnt").innerHTML = '<span>' + l.length + ' ترسية</span> · <span>إجمالي</span> ' + amt(l.reduce(function (s, w) { return s + w[4]; }, 0), l.reduce(function (s, w) { return s + (w[9] || 0); }, 0));
-  $("#tb").innerHTML = l.map(function (w) { var c = REG.c(w[3]), a = AG(w[2]); return '<tr><td><b>' + w[1] + '</b><br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td><a href="entity.html#' + c[0] + '">' + c[1] + '</a></td><td>' + (a[0] ? '<a href="entity.html#' + a[0] + '">' + a[1] + '</a>' : a[1]) + '</td>' + (SEC ? '<td>' + LB(w[6]) + '</td>' : '') + '<td class="num"><b>' + amt(w[4], w[9]) + '</b></td>' + (BID ? '<td class="num">' + w[7] + '</td>' : '') + '<td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
+  var l = REG.awards.filter(function (w) { var c = CO(w[3]) || ["", "", "", ""], a = AG(w[2]); return (!ag || a[1] === ag) && (!sc || w[6] === sc) && (!rg || MIGREG.of(c[3]) === rg) && (EXACT ? w[EXACT.k] === EXACT.id : (!q || HAY([w[1], c[1], a[1], w[0]]).indexOf(q) > -1)); });
+  /* the total only when the values are in this viewer's copy (a teaser row has none: «إجمالي غير معلنة» was wrong for it) */
+  $("#cnt").innerHTML = '<span>' + l.length + ' ترسية</span>' + (l.some(function (w) { return !!CO(w[3]) || w[4] || w[9]; }) || !l.length ? ' · <span>إجمالي</span> ' + amt(l.reduce(function (s, w) { return s + w[4]; }, 0), l.reduce(function (s, w) { return s + (w[9] || 0); }, 0)) : '');
+  $("#tb").innerHTML = l.map(function (w) { var c = CO(w[3]), a = AG(w[2]), lk = !c && !a[0] && !w[4] && !w[9]; /* lk: a teaser row (see above) */ return '<tr><td><b>' + w[1] + '</b><br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td>' + (c ? '<a href="entity.html#' + c[0] + '">' + c[1] + '</a>' : LOCKED) + '</td><td>' + (a[0] ? '<a href="entity.html#' + a[0] + '">' + a[1] + '</a>' : lk ? LOCKED : a[1]) + '</td>' + (SEC ? '<td>' + LB(w[6]) + '</td>' : '') + '<td class="num">' + (lk ? LOCKED : '<b>' + amt(w[4], w[9]) + '</b>') + '</td>' + (BID ? '<td class="num">' + w[7] + '</td>' : '') + '<td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
 }
 $("#q").addEventListener("input", render); ["#ag", "#sc", "#rg"].forEach(function (id) { $(id).addEventListener("change", render); });
 render();
@@ -197,3 +205,6 @@ HEROS['agencies'] = ('m1.jpg', '<a href="tenders.html">طلبات الأسعار
 HEROS['contractors'] = ('m0.jpg', '<a href="projects.html">المشاريع</a> › دليل المقاولين', 'دليل المقاولين والموردين', 'المنشآت المدرجة في دليل المنصة ضمن قطاع المقاولات والإنشاءات، ومصانع وشركات مصرية موثّقة من فريق المنصة بترسياتها المعلنة، بتخصصاتها ومحافظاتها.', '<a class="btn btn-gold" href="leads.html">طلبات المواد من المقاولين</a>')
 
 en_add([("قطاع المقاولات والإنشاءات", "Contracting & Construction sector"), ("مصانع وشركات موثّقة من فريق المنصة", "Factories & companies verified by the platform team"), ("مقاولون فائزون بترسيات معلنة", "Contractors with published contract awards"), ("المنشآت المدرجة في دليل المنصة ضمن قطاع المقاولات والإنشاءات، ومصانع وشركات مصرية موثّقة من فريق المنصة بترسياتها المعلنة، بتخصصاتها ومحافظاتها.", "Listings in the platform directory under the Contracting & Construction sector, and Egyptian factories and companies verified by the platform team with their published awards, by speciality and governorate."), ("اعرض منتجاتك على الشركة", "Offer your products to the company"), ("تابع الجهة", "Follow the entity"), ("تابع الشركة", "Follow the company")])
+
+# the awards search page: the members-only label of a teaser row and the empty result line (audit 2026-11-29)
+en_add([("🔒 للأعضاء فقط", "🔒 Members only"), ("لا توجد نتائج.", "No results.")])
