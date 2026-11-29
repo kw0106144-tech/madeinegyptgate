@@ -297,7 +297,7 @@ function linkify(text, env) {
   const own = [site(env), SITE];
   return esc(text).replace(/(https:\/\/[^\s<]+)/g, u => (own.some(o => u.startsWith(esc(o))) ? `<a href="${u}">${u}</a>` : u)).replace(/\r?\n/g, "<br>");
 }
-/* bilingual mail: {to, subject, ar, en, lang, list?, replyTo?, id?, why?, attachments?, company?} — Arabic first unless lang=en; list → unsubscribe
+/* bilingual mail: {to, subject, ar, en, lang, list?, replyTo?, id?, why?, attachments?, company?, headers?} — Arabic first unless lang=en; list → unsubscribe
    footer; attachments go to deliver() as they are (Resend / Brevo carry them); company names the recipient in the owner's daily report */
 export async function mail(env, m) {
   if (!m.to || !isEmail(m.to)) return { sent: false, error: "no valid recipient" };
@@ -313,6 +313,8 @@ export async function mail(env, m) {
     foot += `\nلإيقاف هذا النوع من الرسائل / Unsubscribe: ${u}`;
     headers = { "List-Unsubscribe": `<${u}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
   }
+  /* m.headers: extra headers of one e-mail (inbox-auto.js: Auto-Submitted, In-Reply-To / References); the list headers win */
+  if (m.headers && typeof m.headers === "object") headers = { ...m.headers, ...(headers || {}) };
   foot += "\nبياناتك محمية وفق قانون حماية البيانات الشخصية المصري 151/2020 · Your data is handled under Egypt's PDPL (Law 151/2020).";
   const text = `${first}\n\n—\n\n${second}\n\n${foot}`;
   const html = `<div dir="auto" style="font-family:Arial,Tahoma,sans-serif;font-size:15px;line-height:1.8;color:#222"><div dir="${m.lang === "en" ? "ltr" : "rtl"}">${linkify(first, env)}</div><hr style="border:none;border-top:1px solid #ddd;margin:20px 0"><div dir="${m.lang === "en" ? "rtl" : "ltr"}">${linkify(second, env)}</div><div style="color:#777;font-size:12px;margin-top:24px">${linkify(foot, env)}</div></div>`;

@@ -18,6 +18,8 @@
      request_teasers           teasers.js        no teaser to unregistered directory factories (locked until migration 0015)
      owner_daily_report        daily-mail.js     the owner's daily report to TEAM_EMAIL skipped (locked until migration 0015)
      info_alerts               info-alerts.js    no instant alert to TEAM_EMAIL (a member's e-mail stop, «couldn't register»)
+     inbox_auto_reply          inbox-auto.js     no automatic answer to the messages forwarded from info@ to inbox@<REPLY_DOMAIN> (the
+                                                 team still reads info@); locked until migration 0015 (its per-sender limit lives there)
      whatsapp_send             whatsapp.js       waLive() false → every send is a dry run: an extra OFF on top of «مفاتيح الخدمات»
                                acc-keys.js       POST /keys/wa-test (the owner's test message) → 409 feature_off; can_send_test false
      bassem_web_search         websearch.js      POST /api/advisor/web → feature_off (200, the model hears the text)
@@ -162,6 +164,13 @@ export const FEATURES = Object.freeze([
     desc_ar: "إيميل فوري لإيميل المنصة لما عضو يوقّف الإيميلات (الشركة والإيميل والوقت — الإيقاف بيوقف الإيميلات بس، مفيش حذف حساب ولا بيانات)، ولما حد يقول لجنة أو باسم إنه كان عايز يسجّل ومعرفش (قال إيه، بيانات التواصل اللي ادّاها، والوقت). لو قفلته، مفيش تنبيهات.",
     desc_en: "An instant e-mail to the platform's mailbox when a member stops e-mails (company, address, time — only the e-mails stop, no account or data is deleted) and when someone tells Janna or Bassem they wanted to register but could not (what they said, the contact they gave, the time). Off: no alerts.",
     enforced_by: ["POST /api/unsub (a member's stop) → alert", "POST /api/janna/register-help · /api/advisor/register-help", "the call memory (user turns)", "POST /api/inquiries (the message)"] },
+  /* inbox-auto.js (owner 2026-11-28: the platform never answered the people who write to info@): ON by default (his request) */
+  { key: "inbox_auto_reply", default: true, scope: "server",
+    label_ar: "الرد التلقائي على إيميلات info@", label_en: "Automatic answer to the e-mails sent to info@",
+    desc_ar: "أي حد يبعت لإيميل المنصة (info@madeinegyptgate.com) بيوصله رد تلقائي واحد بالعربي والإنجليزي حسب رسالته: عايز يحدّث بيانات شركته (رابط التسجيل عشان يعدّل صفحته بنفسه + صفحة شركته الحالية لو اتعرفت)، عايز يسجّل أو توصله طلبات ومناقصات (رابط التسجيل)، عايز يشتري (نموذج طلب عرض السعر)، أو غيره (الروابط التلاتة). رد واحد بس لكل مرسل كل 7 أيام وحد يومي، ومفيش رد على الرسايل الجماعية أو الآلية أو اللي شكلها نصب (مرفقات مشبوهة، «تأكيد حسابك»، «إيصال دفع» …) أو اللي مرسلها مش موثّق. الفريق بيفضل يقرا info@ ويرد زي الأول. لو قفلته، مفيش رد تلقائي.",
+    desc_en: "Whoever writes to the platform's mailbox (info@madeinegyptgate.com) gets ONE automatic answer in Arabic and English by what the message is about: updating the company's details (the registration link to edit the page themselves + their current company page when it is recognised), registering or receiving requests and tenders (the registration link), buying (the request-for-quotation form), or anything else (the three links). One answer per sender every 7 days and a daily cap; no answer to bulk, automatic or phishing-like mail (suspicious attachments, «verify your account», «payment receipt» …) or to a sender that fails authentication. The team still reads and answers info@ as before. Off: no automatic answer.",
+    lock_rule_ar: "مقفول لحد ما ملف قاعدة البيانات 0015_mail_reports.sql يتشغّل (GitHub ← Actions ← d1-migrate)", lock_rule_en: "Locked until the database file 0015_mail_reports.sql is applied (GitHub → Actions → d1-migrate)",
+    enforced_by: ["email(): inbox@<REPLY_DOMAIN> (the copy Hostinger forwards from info@)"] },
   { key: "calls_report", default: true, scope: "server",
     label_ar: "تقرير مكالمات جنة وباسم اليومي (إيميل)", label_en: "Daily Janna & Bassem calls report (e-mail)",
     desc_ar: "كل يوم الصبح في الميعاد اللي بتحدده (الافتراضي ٨:٣٠ بتوقيت القاهرة) بيوصل لمستلمي التقرير إيميل بمكالمات جنة وباسم في اليوم اللي فات: مين كلّم، سأل عن إيه، اتقاله إيه، الأدوات رجّعت إيه، النتيجة، وتقييم تلقائي لكل مكالمة. لو قفلته، مفيش تقرير ولا أي قراية من Anam علشانه.",
@@ -429,7 +438,7 @@ export async function stateOf(env, d) {
       if (!(await researchStoreOn(env))) return { locked: T("migration_needed", "مقفول لحد ما ملف قاعدة البيانات 0014_research.sql يتشغّل (GitHub ← Actions ← d1-migrate)", "Locked until the database file 0014_research.sql is applied (GitHub → Actions → d1-migrate)"), needs: null, ready: false };
       return NONE;
     }
-    if (d.key === "member_daily_report" || d.key === "request_teasers" || d.key === "owner_daily_report") return (await mailStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
+    if (d.key === "member_daily_report" || d.key === "request_teasers" || d.key === "owner_daily_report" || d.key === "inbox_auto_reply") return (await mailStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
     if (d.key === "opp_matching") return (await oppStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
     if (d.key === "web_leads" || d.key === "web_leads_public" || d.key === "web_leads_lookup") return (await leadsStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
     // the daily calls report (calls-report.js): an e-mail route (the e-mail center's config, RESEND_API_KEY or the SEND_EMAIL binding) and a recipient

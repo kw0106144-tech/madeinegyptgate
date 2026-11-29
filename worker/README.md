@@ -254,6 +254,8 @@ Check `https://madeinegyptgate.com/api/advisor/health` → `{"ok":true,"store":"
 2. **Routing rules → Catch-all address** of `reply.madeinegyptgate.com` → action **Send to a Worker** → `janna-lookup`.
 3. (Only if no sending provider is used) add each member address under *Destination addresses* so `forward()` may reach it.
 If another subdomain is preferred, change `REPLY_DOMAIN` in `wrangler.toml` to match.
+The platform mailbox's auto-reply needs only the custom address `inbox@reply.madeinegyptgate.com` → `janna-lookup` (no catch-all, no
+`INBOUND_REPLY_ENABLED` change): see «Auto-reply for the platform mailbox» below.
 
 ### 4) Sending — pick one
 **a) Resend (recommended).** Create an account, *Domains → Add domain* `madeinegyptgate.com` (or a sending subdomain), add
@@ -722,6 +724,42 @@ Refs look like `MIG-26-7KQ4PX` (6 random characters). The buyer's receipt links 
   phone?, page?}`, X-Janna-Key when JANNA_KEY is set, 6 an hour per network, always 200 with a `text` for the persona; definitions:
   `docs/janna/REGISTER-HELP-TOOL.md`), the user turns of Janna's / Bassem's call memory (`memory.js` → `checkTurns`, `regTrouble()`), and
   a request / message that says it (`inquiries.js`). One alert per speaker per day, 40 a day at most.
+- **Auto-reply for the platform mailbox** (`inbox-auto.js`, switch `inbox_auto_reply`, default ON, template `inbox_auto_reply`, ids
+  `inbox-…`; owner 2026-11-28: «Rady Plast» wrote to info@ to update its old address and nobody answered). info@ stays at Hostinger;
+  Hostinger forwards a COPY of every message to `inbox@reply.madeinegyptgate.com`, Email Routing hands it to `email()`, and the Worker
+  sends ONE bilingual answer from `MAIL_FROM` with Reply-To `TEAM_EMAIL` (a human answer continues the thread; In-Reply-To / References
+  = the original Message-ID, `Auto-Submitted: auto-replied`). The team keeps reading and answering info@ as before.
+  - Who is answered: the From of the forwarded copy (a Hostinger forwarder keeps it; the envelope is the forwarder's and is never used);
+    `X-Original-From` only when From is one of our own addresses; `Reply-To` only when it is on the sender's own registrable domain (a
+    Reply-To elsewhere is ignored — it could make us mail a third party).
+  - What it says, by class (Arabic + English keywords, `text.js` norm): a data update / correction → «عشان تحدّثوا بيانات شركتكم بنفسكم …
+    سجّلوا شركتكم … `/register/` … وبعد التسجيل تقدروا تعدّلوا صفحة الشركة من لوحة التحكم» + «صفحة شركتكم الحالية» + «فريق المنصة استلم
+    رسالتكم وهيراجع التعديل»; registration / a supplier wanting requests and tenders → `/register/` + what members get (the automatic
+    routing line only while `rfq_autoroute` is on, the daily report line only while `member_daily_report` is on; no price: the plans are on
+    `/register/`); a buyer → the RFQ form `/contact/#rfq-form`, the directory and Janna; anything else → the three links. A registered
+    member (the address of a `members` row) gets the sign-in link `/login/` instead of the registration link.
+  - The sender's profile, only when found with confidence: the member's own `factory_ref`; the team's `directory_contacts` /
+    `cc_legacy_companies` (the exact address, then the company's own non-free domain), the official e-mails of the researched rows
+    (`data.json` `oe`); then the company name — Arabic, or its Latin spelling by consonant skeleton («الراضي بلاست» = "Rady Plast") — in the
+    sender's name, the subject, the signature (the whole text for a data update). Two different profiles → none. Not for a buyer.
+  - Never answered (and never rejected — a reject would bounce Hostinger's copy): our own addresses and `*.madeinegyptgate.com`, robots
+    (no-reply, mailer-daemon, postmaster, bounces, notifications …), List-* / Feedback-ID / Precedence bulk·list·junk, Auto-Submitted ≠ no,
+    X-Auto-Response-Suppress, bounces, X-Spam-Flag yes, a DMARC fail of the sender's domain in any Authentication-Results (or an SPF fail
+    below the topmost one — the topmost is the Hostinger → Cloudflare hop, where SPF checks the forwarder), executables / scripts / web
+    pages / macro files / double extensions («x.pdf.exe») / a space before the extension («payment-receipt .pdf») / bidi names, archives
+    from non-members, phishing words (mailbox suspended, verify your account, password, payment successful / receipt …), blocked or fully
+    unsubscribed addresses, more than 10 MiB. Known trade-off: a forged From still gets the harmless answer (backscatter), at most once per
+    address per 7 days and within the daily cap — unless its domain publishes DMARC and the result says fail.
+  - Limits (`mail_sends`, migration 0015, kind `inbox_reply`, ref = the Cairo day): one answer per address per 7 days, `INBOX_REPLY_DAILY_CAP`
+    a Cairo day (default 100, max 1000). Without 0015 nothing is sent (the switch shows «locked»).
+  - Owner setup (two steps, once): (1) Cloudflare dashboard → `madeinegyptgate.com` → **Email → Email Routing** → enable it for the subdomain
+    `reply.madeinegyptgate.com` (Settings → *Subdomains*, let Cloudflare add its MX + SPF records; the apex MX of info@ at Hostinger is not
+    touched) → **Routing rules → Custom addresses → Create address** `inbox@reply.madeinegyptgate.com` → action **Send to a Worker** →
+    `janna-lookup`. A custom address is enough: the catch-all can stay off (inquiry / deal replies stay off while
+    `INBOUND_REPLY_ENABLED="0"`). (2) Hostinger hPanel → **Emails** → the domain → **Email Forwarders** (or the info@ mailbox → *Forwarding*)
+    → forward `info@madeinegyptgate.com` to `inbox@reply.madeinegyptgate.com`, keeping a copy in the info@ mailbox. Then send a test
+    message to info@ from an outside address: the answer arrives within a minute and the owner's daily report lists it.
+  - Tests: `test/inbox-auto.test.mjs`.
 - Without migration `0015_mail_reports.sql` the teasers and reports are skipped (`mailCron` → `no_0015`; the three switches show «locked»).
 - Tests: `test/mail-reports.test.mjs`.
 

@@ -66,6 +66,7 @@ import { callsReportCron } from "./calls-report.js"; // «تقرير مكالم�
 // and the instant alerts to info@ (a member's e-mail stop: ev.js; «couldn't register»: the tool below, memory.js turns, inquiries.js)
 import { mailCron } from "./daily-mail.js";
 import { handleRegisterHelp } from "./info-alerts.js";
+import { isInboxAddress, handleInboxEmail } from "./inbox-auto.js"; // inbox@REPLY_DOMAIN: the automatic answer to the platform's mailbox (switch inbox_auto_reply)
 // Admin Control Center (docs/janna/ACC-CONTRACT.md §0.2): one CC object handed to every new handler (no cross-area imports)
 import * as ACC from "./acc.js"; import * as CONTENT from "./content.js"; import * as PAY from "./payments.js"; import * as MAILC from "./email-center.js";
 import { handlePortalSso } from "./portal-sso.js"; // team portal (panel.gcctendersgate.org) sign-in: POST /api/auth/portal
@@ -774,11 +775,13 @@ const WORKER = {
     const r = search(section, String(a.query || "").slice(0, 200), String(a.governorate || "").slice(0, 60), a.limit, a.page, a.market, { members, web, lock });
     return json(post ? leanLookup(r) : r);
   },
-  /* Cloudflare Email Routing → replies to deal-<id>@reply.madeinegyptgate.com (AI Deal Advisor) */
+  /* Cloudflare Email Routing → replies to deal-<id>@reply.madeinegyptgate.com (AI Deal Advisor), inq-<ref>-<key>@… (requests), inbox@… (auto-reply) */
   async email(message, env, ctx) {
     try { await CC.acc.ccBoot(env, CC); } catch (e) { /* defaults */ }
     // inq-<ref>[-<key>]@REPLY_DOMAIN → inquiry thread (factory reply / buyer message); deal-<id>@… → AI Deal Advisor
+    // inbox@REPLY_DOMAIN → the automatic answer to the copy of info@ that Hostinger forwards (inbox-auto.js; never rejected)
     if (isInquiryAddress(message.to, env || {})) await handleInquiryEmail(message, env || {}, ctx);
+    else if (isInboxAddress(message.to, env || {})) await handleInboxEmail(message, env || {}, ctx);
     else await handleEmail(message, env, ctx);
   },
   /* Cron Trigger (wrangler.toml [triggers]): meeting reminders + recording/summary processing retries */
