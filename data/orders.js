@@ -13,6 +13,8 @@
   function T(a, e) { return W.MIGLANG === "en" ? e : a; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function A() { return W.MIGAPI; }
+  /* a unit of the RFQ form in the page language (MIGAPI.ui.unit: «500 قطعة» → "500 piece" on an English page) */
+  function un(v) { var U = A() && A().ui; return U && U.unit ? U.unit(v) : v; }
   function date(s, wt) { var U = A() && A().ui; return U && U.date ? U.date(s, wt) : String(s || "").slice(0, 10); }
   /* the server's bilingual message «عربي / English» → the page language; else the shared error text */
   function errMsg(e) {
@@ -54,7 +56,7 @@
       + '<span class="mo-t ok">' + esc(T(STEPS[r][2], STEPS[r][3])) + "</span></div>"
       + '<ol class="mo-steps">' + STEPS.map(function (s, i) { return '<li class="' + (i <= r ? "on" : "") + '"><span aria-hidden="true">' + s[1] + "</span>" + esc(T(s[2], s[3])) + (o[s[4]] ? "<small>" + esc(date(o[s[4]])) + "</small>" : "") + "</li>"; }).join("") + "</ol>"
       + (o.price ? '<div class="mo-p"><bdi dir="ltr">' + esc(o.price) + " " + esc(o.currency || "") + "</bdi></div>" : "")
-      + kv([[T("الموضوع", "Subject"), o.about], [T("الكمية", "Quantity"), [t.quantity, t.unit].filter(Boolean).join(" ")], [T("مدة التوريد", "Lead time"), t.lead_time], [T("التسليم", "Delivery"), [t.delivery, t.city, W.MIGLANG === "en" ? t.governorate_en || t.governorate : t.governorate].filter(Boolean).join(" — ")]])
+      + kv([[T("الموضوع", "Subject"), o.about], [T("الكمية", "Quantity"), un([t.quantity, t.unit].filter(Boolean).join(" "))], [T("مدة التوريد", "Lead time"), t.lead_time], [T("التسليم", "Delivery"), [t.delivery, t.city, W.MIGLANG === "en" ? t.governorate_en || t.governorate : t.governorate].filter(Boolean).join(" — ")]])
       + (o.ship_note ? '<div class="mo-n" dir="auto">' + T("ملاحظة المورّد: ", "Supplier's note: ") + esc(o.ship_note) + "</div>" : "")
       + '<div class="mo-b">' + (o.url ? '<a class="btn btn-line btn-sm" href="' + esc(o.url) + '" target="_blank" rel="noopener">📄 ' + T("أمر الشراء (للطباعة)", "Purchase order (printable)") + "</a>" : "") + (o.pdf_url ? '<a class="btn btn-line btn-sm" href="' + esc(o.pdf_url) + '" target="_blank" rel="noopener">PDF</a>' : "") + "</div>";
     if (o.status !== "received") h += '<div class="mo-box"><b>' + T("الطلبية وصلتك؟", "Did the order reach you?") + "</b><small class=\"muted\">" + T("لما تستلم الطلبية كاملة اضغط «تم الاستلام»، وبعدها قيّم المورّد والمنصة.", "Once you have received the whole order press «Received», then rate the supplier and the platform.") + '</small><div class="mo-b"><button type="button" class="btn btn-green btn-sm" data-mo="rcv">📦 ' + T("تم الاستلام", "Received") + "</button></div></div>";

@@ -1034,6 +1034,9 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   /* the opportunity's page (stub key = the platform id, MIGOID / IN<n>, as in /_seo/hash/opportunity.json) */
   function OPU(t) { return t[10] || "opportunity.html#" + String(t[8] || t[0]).toLowerCase(); }
   function OPI(id) { for (var i = 0; i < T.length; i++) if (T[i][0] === id) return OPU(T[i]); return "opportunity.html#" + String(id).toLowerCase(); }
+  /* the number a visitor sees: the list key of the official rows carries an internal «OFF:» prefix (data/oldtend.js) — never shown; a row
+     whose only key is that prefix has no published number, so the label is left out (audit 2026-11-29) */
+  function refT(t) { var r = String(t[0] == null ? "" : t[0]).replace(/^OFF:/, ""); return r ? "رقم الفرصة: " + r : ""; }
   function closeOf(t) { var x = new Date(NOW); x.setDate(x.getDate() + t[7]); x.setHours(15, 0, 0, 0); return x; }
   function dAr(x) { return new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", { day: "numeric", month: "long" }).format(x); }
   function chipDays(t) { var d = t[7]; return '<span class="chip ' + (d <= 3 ? "chip-red" : d <= 10 ? "chip-amber" : "chip-green") + '">' + (d === 0 ? "تغلق اليوم" : d === 1 ? "تغلق بكرة" : d === 2 ? "تغلق بعد يومين" : d <= 10 ? "تغلق بعد " + d + " أيام" : "تغلق بعد " + d + " يوم") + '</span>'; }
@@ -1056,7 +1059,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
     var l = matched().sort(function (a, b) { return a[7] - b[7]; });
     $("#fCount").textContent = l.length + " فرصة" + (F.s ? " في " + F.s : "") + (F.r ? " · " + MIGREG.name(F.r) : "");
     $("#feed").innerHTML = l.slice(0, 4).map(function (t) {
-      return '<article class="ti' + (F.sel === t[0] ? " sel" : "") + (F.fresh === t[0] ? " flash" : "") + '" data-id="' + t[0] + '"><div class="r1"><span class="ref">رقم الفرصة: ' + t[0] + '</span><div style="display:flex;gap:6px;flex-wrap:wrap">' + (F.fresh === t[0] ? '<span class="chip chip-gold">جديد الآن</span>' : '') + '<span class="chip ' + (t[1] === "gov" ? "chip-green" : "chip-gold") + '">' + (t[1] === "gov" ? "مناقصة حكومية" : "طلب عرض سعر") + '</span>' + chipDays(t) + '</div></div><h4>' + t[2] + '</h4><div class="meta"><div><small>الجهة</small>' + (t[3] || "🔒 التفاصيل للأعضاء") + '</div><div><small>السوق</small>' + t[5] + ' · ' + t[4] + '</div><div><small>الإغلاق</small>' + dAr(closeOf(t)) + ' <span class="cd" data-end="' + closeOf(t).getTime() + '"></span></div></div><div class="r3"><span class="chip chip-gray">' + t[6] + '</span><a class="btn btn-sm btn-green" href="' + OPU(t) + '">قدّم عرضك</a></div></article>';
+      return '<article class="ti' + (F.sel === t[0] ? " sel" : "") + (F.fresh === t[0] ? " flash" : "") + '" data-id="' + t[0] + '"><div class="r1"><span class="ref">' + refT(t) + '</span><div style="display:flex;gap:6px;flex-wrap:wrap">' + (F.fresh === t[0] ? '<span class="chip chip-gold">جديد الآن</span>' : '') + '<span class="chip ' + (t[1] === "gov" ? "chip-green" : "chip-gold") + '">' + (t[1] === "gov" ? "مناقصة حكومية" : "طلب عرض سعر") + '</span>' + chipDays(t) + '</div></div><h4>' + t[2] + '</h4><div class="meta"><div><small>الجهة</small>' + (t[3] || "🔒 التفاصيل للأعضاء") + '</div><div><small>السوق</small>' + t[5] + ' · ' + t[4] + '</div><div><small>الإغلاق</small>' + dAr(closeOf(t)) + ' <span class="cd" data-end="' + closeOf(t).getTime() + '"></span></div></div><div class="r3"><span class="chip chip-gray">' + t[6] + '</span><a class="btn btn-sm btn-green" href="' + OPU(t) + '">قدّم عرضك</a></div></article>';
     }).join("") || '<div class="panel" style="text-align:center;color:var(--muted)">لم يرصد الرادار فرصاً بهذا الفلتر. جرّب قطاعاً آخر.</div>';
     tickCd();
   }

@@ -213,7 +213,10 @@ describe("the 10:00 member reports", () => {
     await addMember(env, { id: "r1", email: "rfq@member.test", sector: "الصناعات البلاستيكية", products: "براميل بلاستيك" });
     await api(env, "POST", "/api/inquiries", { body: RFQ });
     sent.length = 0;
-    await memberReportsCron(env, Date.now() > cairoToUtc(cairoDay(), "10:00") ? Date.now() : cairoToUtc(cairoDay(), "10:00"));
+    // the request above is stamped with the real clock, so the cron runs "today": now when the sending window (10:00 to 21:00 Cairo) is open,
+    // else the window's nearest edge (the test used to fail on every run after 21:00 Cairo, and a Worker deploy at night with it)
+    const open = cairoToUtc(cairoDay(), "10:00"), shut = cairoToUtc(cairoDay(), "21:00");
+    await memberReportsCron(env, Math.min(Math.max(Date.now(), open), shut));
     const m = sent.find(s => s.to === "rfq@member.test");
     assert.ok(m, "report sent");
     assert.match(m.text, /طلبات وصلتك في آخر 24 ساعة: 1/); assert.match(m.text, /طلبات لسه مستنية ردك: 1/);
