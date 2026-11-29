@@ -253,7 +253,9 @@ describe("one e-mail a day for a partner: Bassem's morning note inside the 10:00
     assert.match(p.headers["List-Unsubscribe"], /l=daily/, "the footer's stop link stays the report's");
     assert.ok(p.text.includes(MORNING_WHY_IN_REPORT.off));
     assert.equal(await env.DB.prepare("SELECT morning_sent_day AS d FROM members WHERE id = 'pp1'").first("d"), day, "once a day across channels");
-    const R = await ownerReport(env, day);
+    // the outbox row carries the real clock's Cairo day (mail() takes no test clock): report on that day, not on the test's fixed day
+    const outDay = await env.DB.prepare("SELECT day FROM mail_outbox ORDER BY id DESC LIMIT 1").first("day");
+    const R = await ownerReport(env, outDay || day);
     assert.equal(R.sent, 1); assert.match(R.ar, /تقرير باسم اليومي \(PDF\): 1/); assert.ok(!/صباح الخير من باسم/.test(R.ar));
   });
   test("a basic member still gets the plain 10:00 report: no PDF, no Bassem note; Bassem's cron sends him nothing", async () => {
