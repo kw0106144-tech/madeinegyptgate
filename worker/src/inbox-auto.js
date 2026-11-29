@@ -6,6 +6,7 @@
    - Who is answered (the ORIGINAL sender, documented choice):
        · the From header of the forwarded copy (a Hostinger forwarder re-sends the message as it is, so From stays the writer's address;
          the envelope sender is the forwarder's and is never used);
+       · From = JANNA_RELAY_FROM (janna@madeinegyptgate.com): the customer is the Reply-To, when the relay is authenticated (DKIM / DMARC pass for our domain);
        · X-Original-From only when From is one of OUR addresses (a forwarder that rewrites From to info@ keeps the writer there);
        · Reply-To only when it is on the same registrable domain as the sender (a colleague's mailbox of the same company); a Reply-To on
          another domain is ignored (the classic phishing / backscatter trick: it could make us mail a third party).
@@ -102,6 +103,29 @@ export function inboxAuth(headers, from, env) {
   hAll(list, "received-spf").forEach((v, i) => { if (i > 0 && /^\s*fail\b/i.test(v)) { const ef = v.match(/envelope-from\s*=\s*"?([^\s;"]+)/i); if (ef && domainOf(ef[1]) === dom) top.__spf = true; } });
   if (top.__spf) return { ok: false, why: "spf_fail", verified: false, summary: top.summary };
   return { ok: true, why: "", verified: !!top.verified, summary: top.summary };
+}
+
+/* ---------- Janna's relay mailbox ---------- */
+export const relayFrom = env => { const a = line((env && env.JANNA_RELAY_FROM) || "janna@madeinegyptgate.com", 254).toLowerCase(); return isEmail(a) ? a : ""; };
+/* the relay message really comes from our domain: an Authentication-Results (or ARC) with dkim=pass for its domain, or dmarc=pass for it */
+export function relayAuthentic(headers, from) {
+  const dom = domainOf(from); if (!dom) return false;
+  for (const h of (Array.isArray(headers) ? headers : []).filter(x => x && (x.key === "authentication-results" || x.key === "arc-authentication-results"))) {
+    const v = String(h.value || "").replace(/\([^()]*\)/g, " ");
+    for (const p of v.split(";").map(x => x.trim())) {
+      if (/^dmarc\s*=\s*fail\b/i.test(p)) { const hf = p.match(/header\.from\s*=\s*([^\s;]+)/i); if (!hf || hf[1].toLowerCase() === dom) return false; }
+    }
+  }
+  for (const h of (Array.isArray(headers) ? headers : []).filter(x => x && (x.key === "authentication-results" || x.key === "arc-authentication-results"))) {
+    const v = String(h.value || "").replace(/\([^()]*\)/g, " ");
+    for (const p of v.split(";").map(x => x.trim())) {
+      const dk = p.match(/^dkim\s*=\s*pass\b/i) && p.match(/header\.(?:d|i)\s*=\s*@?([^\s;]+)/i);
+      if (dk && (dk[1].toLowerCase() === dom || dk[1].toLowerCase().endsWith("." + dom))) return true;
+      const dm = p.match(/^dmarc\s*=\s*pass\b/i) && p.match(/header\.from\s*=\s*([^\s;]+)/i);
+      if (dm && dm[1].toLowerCase() === dom) return true;
+    }
+  }
+  return false;
 }
 
 /* ---------- attachments and phishing ---------- */
@@ -306,13 +330,23 @@ export async function handleInboxEmail(message, env, ctx, { nowMs = Date.now() }
     let sender = line(parsed.from && parsed.from.address, 254).toLowerCase(), displayName = line(parsed.from && parsed.from.name, 120).replace(/[<>"]/g, "");
     if ((!sender || isOwnAddress(env, sender)) && hGet(H, "x-original-from")) { const x = addrIn(hGet(H, "x-original-from")); if (x) { sender = x; displayName = line(hGet(H, "x-original-from").replace(/<[^>]*>/g, "").replace(/"/g, ""), 120); } }
     if (!isEmail(sender)) return no("no_sender");
-    const rt = addrIn((Array.isArray(parsed.replyTo) && parsed.replyTo[0] && parsed.replyTo[0].address) || "");
-    const to = rt && isEmail(rt) && baseDomain(domainOf(rt)) === baseDomain(domainOf(sender)) ? rt : sender;
+    let rt = addrIn((Array.isArray(parsed.replyTo) && parsed.replyTo[0] && parsed.replyTo[0].address) || "");
+    /* a message relayed by Janna's own mailbox (owner 2026-11-29): From = JANNA_RELAY_FROM (default janna@madeinegyptgate.com), the
+       customer in Reply-To. Taken only when the relay itself is authenticated (DKIM pass for our domain, or DMARC pass), so a forged
+       «janna@» From can't make us mail a third party; the customer must not be one of our own addresses. */
+    let relayed = false;
+    if (sender === relayFrom(env)) {
+      if (!rt || !isEmail(rt) || isOwnAddress(env, rt)) return no("relay_no_reply_to");
+      if (!relayAuthentic(H, sender)) return no("relay_unverified");
+      const rn = Array.isArray(parsed.replyTo) && parsed.replyTo[0] && parsed.replyTo[0].name;
+      sender = rt; displayName = line(rn || "", 120).replace(/[<>"]/g, ""); relayed = true;
+    }
+    const to = relayed ? sender : rt && isEmail(rt) && baseDomain(domainOf(rt)) === baseDomain(domainOf(sender)) ? rt : sender;
     if (isOwnAddress(env, sender) || isOwnAddress(env, to)) return no("own_address");          // loops: our own mail, info@ itself
     if (isRobot(sender) || isRobot(to)) return no("robot_sender");
     const subject = line(parsed.subject || "", LIM.subject);
     const b0 = bulkReason(H, subject); if (b0) return no(b0);
-    const auth = inboxAuth(H, sender, env); if (!auth.ok) return no(auth.why);
+    const auth = relayed ? { ok: true } : inboxAuth(H, sender, env); if (!auth.ok) return no(auth.why);
     let member = null;
     try { member = await env.DB.prepare("SELECT id, company, plan, factory_ref FROM members WHERE email != '' AND lower(email) IN (?, ?) ORDER BY created_at LIMIT 1").bind(sender, to).first(); } catch (e) { member = null; }
     const att = attachmentReason(parsed.attachments, { member: !!member }); if (att) return no(att);

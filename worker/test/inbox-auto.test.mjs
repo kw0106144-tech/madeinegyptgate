@@ -202,3 +202,22 @@ describe("inbox@ automatic answer", () => {
     assert.equal(d.rejected, "Unknown recipient");
   });
 });
+
+describe("a message relayed by Janna's mailbox: the customer is read from Reply-To (owner 2026-11-29)", () => {
+  const DKIM = "Authentication-Results: mx.cloudflare.net; dkim=pass header.d=madeinegyptgate.com header.s=default; spf=pass smtp.mailfrom=hostinger.example";
+  test("From janna@ + an authenticated relay → the answer goes to the Reply-To customer", async () => {
+    const env = env0();
+    const r = await handleInboxEmail(msg({ from: "Janna <janna@madeinegyptgate.com>", replyTo: "Customer Co <buyer@customer-co.example>", subject: "Registration", body: "We are a manufacturer and want to receive tenders.", headers: [DKIM] }), env, {});
+    assert.equal(r.replied, true, JSON.stringify(r));
+    assert.equal(sent.length, 1); assert.equal(sent[0].to, "buyer@customer-co.example");
+    assert.ok(sent[0].text.includes("https://madeinegyptgate.com/register/"));
+  });
+  test("no Reply-To, an own-domain Reply-To, or an unauthenticated «janna@» From → no answer", async () => {
+    const env = env0();
+    assert.equal((await handleInboxEmail(msg({ from: "janna@madeinegyptgate.com", subject: "x", body: "hello", headers: [DKIM] }), env, {})).reason, "relay_no_reply_to");
+    assert.equal((await handleInboxEmail(msg({ from: "janna@madeinegyptgate.com", replyTo: "info@madeinegyptgate.com", subject: "x", body: "hello", headers: [DKIM] }), env, {})).reason, "relay_no_reply_to");
+    assert.equal((await handleInboxEmail(msg({ from: "janna@madeinegyptgate.com", replyTo: "victim@third.example", subject: "x", body: "hello" }), env, {})).reason, "relay_unverified");
+    assert.equal((await handleInboxEmail(msg({ from: "janna@madeinegyptgate.com", replyTo: "victim@third.example", subject: "x", body: "hello", headers: ["Authentication-Results: mx.cloudflare.net; dkim=pass header.d=evil.example; dmarc=fail header.from=madeinegyptgate.com"] }), env, {})).reason, "relay_unverified");
+    assert.equal(sent.length, 0);
+  });
+});
