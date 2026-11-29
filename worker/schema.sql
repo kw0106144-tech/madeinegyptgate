@@ -1317,3 +1317,55 @@ CREATE TABLE IF NOT EXISTS opp_cursors (
   cursor_id   TEXT NOT NULL DEFAULT '',                -- intel: the last id at that first_seen_at; platform: kind|item_id
   updated_at  TEXT NOT NULL DEFAULT ''
 );
+-- ---- 0017_orders.sql: «الطلبيات» — quote decisions, purchase orders, delivery and the buyer's ratings (src/orders.js) — see the migration file for the full notes ----
+CREATE TABLE IF NOT EXISTS quote_decisions (
+  quote_id     INTEGER PRIMARY KEY,                     -- quotes.id
+  inquiry_id   TEXT NOT NULL,
+  route_id     TEXT NOT NULL,
+  decision     TEXT NOT NULL CHECK (decision IN ('accepted', 'declined')),
+  reason       TEXT NOT NULL DEFAULT '',                -- the buyer's reason for a decline (optional; reaches the supplier)
+  created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS quote_decisions_inq ON quote_decisions(inquiry_id);
+CREATE TABLE IF NOT EXISTS purchase_orders (
+  id            TEXT PRIMARY KEY,                       -- random 16 hex (the printable page's signed link names it)
+  po_no         TEXT NOT NULL UNIQUE,                   -- PO-<ref without MIG->-<n>, e.g. PO-26-7KQ2MX-1
+  inquiry_id    TEXT NOT NULL UNIQUE,                   -- one purchase order per request
+  ref           TEXT NOT NULL,                          -- inquiries.ref
+  quote_id      INTEGER NOT NULL,                       -- the accepted quotes.id
+  route_id      TEXT NOT NULL,                          -- inquiry_routes.id of the supplier
+  supplier_id   TEXT NOT NULL,                          -- members.id of the supplier
+  buyer_user_id TEXT NOT NULL DEFAULT '',               -- members.id of the buyer when known
+  buyer_name    TEXT NOT NULL DEFAULT '',               -- snapshots at issue time (first name, company): never an e-mail or a phone
+  buyer_company TEXT NOT NULL DEFAULT '',
+  supplier_name TEXT NOT NULL DEFAULT '',
+  about         TEXT NOT NULL DEFAULT '',               -- what is ordered (the request's product / title)
+  items_json    TEXT NOT NULL DEFAULT '[]',             -- the request's items
+  terms_json    TEXT NOT NULL DEFAULT '{}',             -- the quote (price, currency, moq, lead_time, validity, note) + delivery details of the request
+  price         TEXT NOT NULL DEFAULT '',               -- the quote's price, as the member wrote it
+  currency      TEXT NOT NULL DEFAULT 'EGP',
+  status        TEXT NOT NULL DEFAULT 'issued' CHECK (status IN ('issued', 'shipped', 'delivered', 'received')),
+  ship_note     TEXT NOT NULL DEFAULT '',               -- the supplier's note when shipping (carrier, expected date …)
+  issued_at     TEXT NOT NULL,
+  shipped_at    TEXT NOT NULL DEFAULT '',
+  delivered_at  TEXT NOT NULL DEFAULT '',
+  received_at   TEXT NOT NULL DEFAULT '',
+  reminded_at   TEXT NOT NULL DEFAULT '',               -- the one reminder to confirm receipt / rate ('' = not yet)
+  created_at    TEXT NOT NULL,
+  updated_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS purchase_orders_supplier ON purchase_orders(supplier_id, issued_at);
+CREATE INDEX IF NOT EXISTS purchase_orders_status ON purchase_orders(status, delivered_at);
+CREATE INDEX IF NOT EXISTS purchase_orders_buyer ON purchase_orders(buyer_user_id, issued_at);
+CREATE TABLE IF NOT EXISTS order_ratings (
+  po_id            TEXT PRIMARY KEY,                    -- purchase_orders.id (one rating per order)
+  inquiry_id       TEXT NOT NULL,
+  supplier_id      TEXT NOT NULL,
+  supplier_stars   INTEGER NOT NULL CHECK (supplier_stars BETWEEN 1 AND 5),
+  supplier_comment TEXT NOT NULL DEFAULT '',            -- reaches the supplier and the platform team
+  platform_stars   INTEGER NOT NULL CHECK (platform_stars BETWEEN 1 AND 5),
+  platform_comment TEXT NOT NULL DEFAULT '',            -- the platform team only
+  created_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS order_ratings_supplier ON order_ratings(supplier_id, created_at);
+CREATE INDEX IF NOT EXISTS order_ratings_day ON order_ratings(created_at);

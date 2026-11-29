@@ -10,13 +10,16 @@
                         replies_count, events:[{type, body, created_at}]} (buyer-visible events only; &lang=en → English bodies)
    GET  /api/inquiries/health
    GET|POST /api/inquiries/respond?t=<signed>  → a small server-rendered page, no sign-in needed (BACKLOG 24: works without Email
-                        Routing): t = r.<route>.<sig> → that factory answers (quote / message / decline); t = b.<route>.<sig> → the
-                        buyer writes to that factory. Every email / WhatsApp to a factory or buyer carries its link.
+                        Routing): t = b.<route>.<sig> → the buyer writes to that factory (every buyer e-mail about a factory carries it);
+                        t = r.<route>.<sig> (links of factory e-mails sent before 2026-11-29) → the request, read only, and the way to the
+                        dashboard: owner decision 2026-11-29 — a factory answers and quotes ONLY from its dashboard («طلبات واردة لي»),
+                        signed in; factory e-mails carry the dashboard link only.
+   The buyer's side after a quote (accept / decline, the purchase order, delivery, receipt, ratings): orders.js (migration 0017).
    Flow: received → matching engine (matching.js) picks up to 10 REGISTERED member factories (basic+; premium+ first) →
    email (Resend) + WhatsApp when the member opted in → status "routed" with the TRUE number of factories it was delivered to
    (email accepted by the provider, or the WhatsApp text itself — a template "ping" alone is not a delivery). 0 matches →
    "no_match": the buyer is told honestly, the request stays open 30 days and is sent automatically to matching members who
-   join later (rematchForMember). Factory replies / quotes / declines (respond page, dashboard, or email when INBOUND_EMAIL=1)
+   join later (rematchForMember). Factory replies / quotes / declines (the dashboard; a reply by email when INBOUND_EMAIL=1 — off)
    are forwarded to the buyer automatically.
    Email replies (INBOUND_EMAIL=1, needs Cloudflare Email Routing for REPLY_DOMAIN): only KEYED addresses are accepted —
    inq-<ref>-<route>@ (that factory), inq-<ref>-b<route>@ (the buyer to that factory), inq-<ref>-<reply_key>@ (the buyer).
@@ -26,7 +29,7 @@
    buyer's email is not confirmed yet. Cron: one reminder to silent factories after 48 h, retries of failed sends, auto-close
    after 30 days with a final email.
    Factory emails (route, 48 h reminder, buyer message) carry a signed one-time LOGIN link (auth.js dashLoginUrl:
-   dashboard.html#lt=<t>&tab=incoming&ref=<REF>, 7 days, single use) — «رد من هنا» — plus the no-sign-in answer page.
+   dashboard.html#lt=<t>&tab=incoming&ref=<REF>, 7 days, single use) — the ONLY way to answer or quote (owner 2026-11-29).
    NO REGISTERED MATCH (owner decision 19): status "in_progress" («جاري معالجة طلبك» / "We're working on your request") is set
    automatically, the buyer is told so, and teamFlow() (1) lists candidate factories for the admins only — platform directory
    (non-registered, with source) + the web when BRAVE_SEARCH_KEY / GOOGLE_CSE_KEY+GOOGLE_CSE_CX is set (candidates.js), (2) puts a
@@ -82,6 +85,15 @@ export const inboundOn = env => inboundOnC(env);
 const replyTo = (env, ref, key) => (inboundOn(env) ? replyAddr(env, ref, key) : noReply(env));
 async function trackToken(env, ref) { return (await hmac(secretOf(env) || "mig", "track|" + ref)).slice(0, 24); }
 export async function trackUrl(env, ref) { return `${site(env)}track.html#${ref}~${await trackToken(env, ref)}`; }
+/* the buyer's proof for a request (orders.js): "link" = the signed token of the tracking link (receipt / update e-mails), "owner" = signed in
+   with that request's account or the same confirmed mailbox — never the last 4 digits of the phone (they only show the redacted timeline) */
+export async function trackProof(req, env, row, t) {
+  if (!row) return "";
+  if (t && safeEq(String(t), await trackToken(env, row.ref))) return "link";
+  const u = await authUser(req, env);
+  if (u && (u.id === row.user_id || (u.email_verified_at && sameMailbox(u.email, row.email)))) return "owner";
+  return "";
+}
 /* signed answer links: r.<route> = the factory of that route answers; b.<route> = the buyer writes to that factory */
 const RESP_DAYS = 60;
 const respSig = async (env, kind, routeId, exp) => (await hmac(secretOf(env) || "mig", "inqresp|" + kind + "|" + routeId + "|" + exp)).slice(0, 24);
@@ -111,11 +123,11 @@ function cleanItems(a) {
   return a.slice(0, 50).filter(x => x && typeof x === "object" && !Array.isArray(x)).map(x => { const o = {}; for (const k of Object.keys(x).slice(0, 10)) { if (!/^[A-Za-z_][\w-]{0,30}$/.test(k)) continue; const v = x[k]; if (typeof v === "string") o[k] = line(v, 200); else if (typeof v === "number") o[k] = v; } return o; });
 }
 export const asInq = r => ({ ...r, payload: jparse(r.payload_json, {}), items: jparse(r.items_json, []) });
-async function ev(env, inqId, type, { body = "", en = "", actor = "system", meta = {}, visible = 0 } = {}) {
+export async function ev(env, inqId, type, { body = "", en = "", actor = "system", meta = {}, visible = 0 } = {}) {
   await env.DB.prepare("INSERT INTO inquiry_events (inquiry_id, type, actor, body, meta_json, buyer_visible, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
     .bind(inqId, type, line(actor, 120), str(body, 8000), JSON.stringify({ ...meta, ...(en ? { en: str(en, 8000) } : {}) }), visible ? 1 : 0, now()).run();
 }
-const getInq = (env, ref) => env.DB.prepare("SELECT * FROM inquiries WHERE ref = ?").bind(ref).first();
+export const getInq = (env, ref) => env.DB.prepare("SELECT * FROM inquiries WHERE ref = ?").bind(ref).first();
 const firstName = n => line(n, 80).split(" ")[0] || "";
 const n2 = n => (n === 1 ? "مصنع/شركة واحدة" : n === 2 ? "مصنعين/شركتين" : `${n} مصانع/شركات`);
 const nEn = n => `${n} registered factor${n === 1 ? "y" : "ies"}`;
@@ -342,18 +354,20 @@ export async function routeInquiry(env, inq, { only } = {}) {
 async function sendRoute(env, inq, r, m) {
   const t = now(), target = isTargetRoute(r), plan = PLAN_NAME[effPlan(m)] || PLAN_NAME.basic;
   const about = aboutOf(env, inq, target), what = summaryLines(env, inq, { target }), v = factoryView(env, inq, { target });
-  const respond = await respondUrl(env, "r", r.id), dash = await dashLoginUrl(env, m, inq.ref); // signed one-time login link (7 days)
+  const dash = await dashLoginUrl(env, m, inq.ref); // signed one-time login link (7 days)
+  /* owner 2026-11-29: a quote reaches the buyer ONLY from the member's dashboard («طلبات واردة لي» → the quote form); this e-mail is the
+     notice, with the dashboard link — no quote by e-mail and no quote from a page without sign-in */
   const unconfirmed = anon(inq) ? "\n(المشتري بعت من غير تسجيل دخول — بريده لسه ماتأكدش، والروابط اللي في رسالته اتشالت للأمان.)" : "";
-  const viaMail = inboundOn(env) ? "\nأو اضغط «رد» على الإيميل ده وردك هيوصل للمشتري تلقائياً." : "\n(ماتردش على الإيميل ده — الرد بيتم من الرابط.)";
+  const viaMail = "\n(ماتردش على الإيميل ده — الرد وعرض السعر بيتبعتوا من لوحة التحكم بس.)";
   const e = await mail(env, { id: `route-${r.id}-${r.attempts}`, to: m.email, lang: "ar", list: "incoming", replyTo: replyTo(env, inq.ref, r.id),
     subject: `طلب جديد من منصة صنع في مصر: ${about} (${inq.ref})`,
-    ar: `أهلاً ${m.name || m.company || ""}،\nوصلك ${KIND_AR[inq.kind]} جديد عن طريق منصة صنع في مصر (${inq.ref}) لأن نشاطك/منتجاتك المسجّلة تطابقه.\n\nالمشتري: ${v.buyer.first_name}${v.buyer.company ? " — " + v.buyer.company : ""}${unconfirmed}\n${what}\n\n${v.message ? "الرسالة:\n" + v.message + "\n\n" : ""}رد من هنا — الرابط بيفتح لوحة التحكم على الطلب ده مباشرةً («طلبات واردة لي») ومعاه فورم عرض السعر، من غير كلمة سر (لمرة واحدة، صالح 7 أيام):\n${dash}\n\nأو رد سريع / عرض سعر (السعر، الحد الأدنى، مدة التوريد، الصلاحية) / اعتذار من غير تسجيل دخول:\n${respond}${viaMail}\nياريت تردّ على الطلب خلال يوم عمل واحد من المنصة (لوحة التحكم أو الرابط اللي فوق).\nلو مافيش رد خلال 48 ساعة هيوصلك تذكير واحد بس.`,
-    en: `Hello ${m.name || m.company || ""},\nYou received a new ${KIND_EN[inq.kind].toLowerCase()} through Made in Egypt Gate (${inq.ref}) because your registered activity/products match it.\n\nBuyer: ${v.buyer.first_name}${v.buyer.company ? " — " + v.buyer.company : ""}${anon(inq) ? " (email not confirmed yet; links removed)" : ""}\n\nAnswer here — this link opens your dashboard on this request ("Incoming requests") with the quote form, no password (single use, valid 7 days):\n${dash}\n\nOr answer, quote or decline without signing in:\n${respond}${inboundOn(env) ? "\nOr just reply to this email." : "\n(Please do not reply to this email — use the links.)"}\nPlease answer within one business day through the platform (your dashboard or the link above).`,
+    ar: `أهلاً ${m.name || m.company || ""}،\nوصلك ${KIND_AR[inq.kind]} جديد عن طريق منصة صنع في مصر (${inq.ref}) لأن نشاطك/منتجاتك المسجّلة تطابقه.\n\nالمشتري: ${v.buyer.first_name}${v.buyer.company ? " — " + v.buyer.company : ""}${unconfirmed}\n${what}\n\n${v.message ? "الرسالة:\n" + v.message + "\n\n" : ""}الرد وعرض السعر بيتبعتوا من لوحة التحكم بتاعتك على المنصة بس («طلبات واردة لي»): الرابط ده بيفتحها على الطلب ده مباشرةً ومعاه فورم عرض السعر (السعر، الحد الأدنى، مدة التوريد، الصلاحية)، من غير كلمة سر (لمرة واحدة، صالح 7 أيام):\n${dash}\nلو الرابط انتهى: ادخل بكود على إيميلك من ${site(env)}dashboard.html${viaMail}\nلو المشتري وافق على عرضك هيوصلك أمر شراء من المنصة على الإيميل وفي لوحة التحكم.\nياريت تردّ على الطلب خلال يوم عمل واحد من لوحة التحكم.\nلو مافيش رد خلال 48 ساعة هيوصلك تذكير واحد بس.`,
+    en: `Hello ${m.name || m.company || ""},\nYou received a new ${KIND_EN[inq.kind].toLowerCase()} through Made in Egypt Gate (${inq.ref}) because your registered activity/products match it.\n\nBuyer: ${v.buyer.first_name}${v.buyer.company ? " — " + v.buyer.company : ""}${anon(inq) ? " (email not confirmed yet; links removed)" : ""}\n\nAnswers and quotes are sent from your dashboard on the platform only ("Incoming requests"): this link opens it on this request with the quote form, no password (single use, valid 7 days):\n${dash}\nIf the link has expired, sign in with an e-mail code at ${site(env)}dashboard.html\n(Please do not reply to this email — quotes are sent from the dashboard only.)\nIf the buyer accepts your quote, the platform sends you a purchase order by e-mail and in your dashboard.\nPlease answer within one business day from your dashboard.`,
     why: `وصلتك لأنك عضو في ${plan[0]} على المنصة / You are a ${plan[1]} member.` });
   let w = { sent: false }, waStatus = r.wa_status || "";
   const waWanted = prefsOf(m).wa_optin && m.phone && waOn(env);
   if (waWanted && !/^(sent|template)$/.test(waStatus)) { // a retry never pings the same factory twice on WhatsApp
-    w = await sendToMember(env, m, { text: `طلب جديد ${inq.ref} من منصة صنع في مصر يطابق منتجاتك: ${about}\nتفاصيله والرد عليه (من غير تسجيل دخول): ${respond}`, template: "bassem_update", queueText: true });
+    w = await sendToMember(env, m, { text: `طلب جديد ${inq.ref} من منصة صنع في مصر يطابق منتجاتك: ${about}\nتفاصيله والرد وعرض السعر من لوحة التحكم بتاعتك على المنصة: ${dashUrl(env, inq.ref)}`, template: "bassem_update", queueText: true });
     waStatus = w.sent ? (w.via === "text" ? "sent" : "template") : "failed";
   } else if (!waWanted) waStatus = "skipped";
   // delivered = the email was accepted by the provider, or the WhatsApp TEXT itself went out (a template ping alone is not the request)
@@ -387,7 +401,7 @@ export async function rematchForMember(env, memberId) {
 async function sendReceipt(env, inq, res = {}) {
   const track = await trackUrl(env, inq.ref), meet = site(env) + "meeting.html#book";
   let ar, en;
-  if (inq.status === "routed") { ar = `اتبعت طلبك تلقائياً إلى ${n2(inq.routed_count)} مسجّلة على المنصة تطابق طلبك.\nالمصانع بترد بنفسها، وأي رد أو عرض سعر بيوصلك على الإيميل ده ويظهر في صفحة التتبع فوراً. لو مصنع ما ردّش خلال 48 ساعة المنصة بتفكّره مرة واحدة تلقائياً، والطلب بيتقفل تلقائياً بعد 30 يوم.`; en = `Your request was sent automatically to ${nEn(inq.routed_count)} matching it.\nFactories answer directly; every reply or quote reaches this inbox and the tracking page right away. A factory that has not answered after 48 h gets one automatic reminder; the request closes automatically after 30 days.`; }
+  if (inq.status === "routed") { ar = `اتبعت طلبك تلقائياً إلى ${n2(inq.routed_count)} مسجّلة على المنصة تطابق طلبك.\nالمصانع بترد بنفسها، وأي رد أو عرض سعر بيوصلك على الإيميل ده ويظهر في صفحة التتبع فوراً. لو مصنع ما ردّش خلال 48 ساعة المنصة بتفكّره مرة واحدة تلقائياً، والطلب بيتقفل تلقائياً بعد 30 يوم.\nعروض الأسعار بتوصلك من مصانع مسجّلة بس، من لوحة التحكم بتاعتهم على المنصة؛ ولو عرض عجبك وافق عليه من صفحة التتبع وهيتبعت أمر شراء للمورّد ولك.`; en = `Your request was sent automatically to ${nEn(inq.routed_count)} matching it.\nFactories answer directly; every reply or quote reaches this inbox and the tracking page right away. A factory that has not answered after 48 h gets one automatic reminder; the request closes automatically after 30 days.\nQuotes reach you only from registered factories, sent from their dashboard on the platform; accept the one you like on the tracking page and a purchase order goes to the supplier and to you.`; }
   else if (inq.status === "in_progress") { const T = res.held ? HELD : IN_PROGRESS; ar = `${T.ar}${team(env) ? "\nلو عندك تفاصيل زيادة (مواصفات، كمية، موعد) رد على الإيميل ده — ردك بيوصل لإدارة المنصة مباشرةً." : ""}\nتقدر كمان تحجز اجتماع تعريفي مع جنة: ${meet}`; en = `${T.en}${team(env) ? "\nMore details (specs, quantity, dates)? Reply to this email — it reaches the platform's administrators directly." : ""}\nYou can also book an introductory meeting with Janna: ${meet}`; }
   else if (inq.status === "no_match") { ar = "لا يوجد حالياً مصنع مسجّل على المنصة يطابق طلبك، فما اتبعتش لأي جهة لسه — ومش هنقول غير كده.\nالطلب هيفضل مفتوح 30 يوم، وأول ما ينضم مصنع مطابق هيوصله تلقائياً وهنبلغك على الإيميل ده.\nتقدر كمان توسّع وصف المنتج في طلب جديد، أو تحجز اجتماع تعريفي مع جنة (هي اللي بتحدد الموعد وتبعتلك اللينك): " + meet; en = "No registered factory on the platform matches your request yet, so it has not been sent to anyone.\nIt stays open for 30 days and is sent automatically to matching factories that join; you will be emailed.\nYou can also send a broader description or book a meeting with Janna (she books it and emails you the link): " + meet; }
   else if (inq.status === "received") {
@@ -410,7 +424,7 @@ export async function buyerUpdate(env, inq, what, x = {}) {
   const from = x.from || "مصنع مسجّل", fromEn = x.from || "a registered factory";
   const M = {
     reply: [`وصلك رد جديد على طلبك ${inq.ref} من ${from}:\n\n${x.body || ""}`, `New reply on your request ${inq.ref} from ${fromEn}:\n\n${x.body || ""}`, `رد جديد على طلبك ${inq.ref}`, `New reply: ${inq.ref}`],
-    quote: [`وصلك ${x.revised ? "عرض سعر معدّل" : "عرض سعر"} على طلبك ${inq.ref} من ${from}:\n\n${x.body || ""}`, `${x.revised ? "Revised quote" : "New quote"} on your request ${inq.ref} from ${fromEn}:\n\n${x.body || ""}`, `${x.revised ? "عرض سعر معدّل" : "عرض سعر جديد"} على ${inq.ref}`, `${x.revised ? "Revised quote" : "New quote"}: ${inq.ref}`],
+    quote: [`وصلك ${x.revised ? "عرض سعر معدّل" : "عرض سعر"} على طلبك ${inq.ref} من ${from} (عضو مسجّل على المنصة، من لوحة التحكم بتاعته):\n\n${x.body || ""}\n\nلو العرض مناسب: افتح صفحة تتبّع الطلب (الرابط تحت) واضغط «✅ موافقة على العرض» — المنصة بتبعت أمر شراء للمورّد ولك على الإيميل. وتقدر كمان ترفضه من نفس الصفحة.`, `${x.revised ? "Revised quote" : "New quote"} on your request ${inq.ref} from ${fromEn} (a registered member, from their dashboard):\n\n${x.body || ""}\n\nIf it suits you: open the tracking page (link below) and press "✅ Accept this quote" — the platform sends a purchase order to the supplier and to you by e-mail. You can also decline it on the same page.`, `${x.revised ? "عرض سعر معدّل" : "عرض سعر جديد"} على ${inq.ref}`, `${x.revised ? "Revised quote" : "New quote"}: ${inq.ref}`],
     declined: [`${from} اعتذر عن طلبك ${inq.ref}.${x.body ? "\nالسبب: " + x.body : ""}\nباقي المصانع اللي وصلها الطلب لسه ممكن ترد.`, `${fromEn} declined your request ${inq.ref}.${x.body ? "\nReason: " + x.body : ""}\nThe other factories that received it can still answer.`, `مصنع اعتذر عن ${inq.ref}`, `A factory declined ${inq.ref}`],
     rematched: [`طلبك ${inq.ref} اتبعت تلقائياً لمصنع جديد انضم للمنصة ويطابقه. الإجمالي دلوقتي: ${x.count}.`, `Your request ${inq.ref} was sent automatically to a newly registered matching factory. Total now: ${x.count}.`, `طلبك ${inq.ref} وصل لمصنع جديد`, `${inq.ref} reached a new factory`],
     closed: [`طلبك ${inq.ref} اتقفل تلقائياً بعد 30 يوم. اتبعت إلى ${n2(inq.routed_count || 0)}، ووصلك ${inq.replies_count || 0} رد/عرض. لو لسه محتاج، ابعت طلب جديد في أي وقت.`, `Your request ${inq.ref} was closed automatically after 30 days. It was sent to ${inq.routed_count || 0} factories and received ${inq.replies_count || 0} replies/quotes. Send a new request any time.`, `تم إغلاق الطلب ${inq.ref}`, `Request ${inq.ref} closed`],
@@ -464,6 +478,7 @@ export async function factoryAction(env, inq, route, member, action, b) {
     return { ok: true, buyer_notified: !!(r && r.sent) };
   }
   if (action === "quote") {
+    if (inq.status === "ordered" || inq.status === "completed") return { ok: false, status: 409, code: "ordered", error: "المشتري وافق على عرض واتبعت أمر شراء — الطلب مبقاش بياخد عروض / the buyer accepted a quote and a purchase order was issued: no more quotes" };
     const q = { price: line(b.price, 60), currency: (line(b.currency, 3) || "EGP").toUpperCase(), moq: line(b.moq, 60), lead_time: line(b.lead_time, 60), validity: line(b.validity, 60), note: str(b.note, 2000) };
     if (!q.price && !q.note) return { ok: false, status: 400, code: "price_required", error: "price or note required" };
     if (!/^[A-Z]{3}$/.test(q.currency)) return { ok: false, status: 400, code: "invalid_currency", error: "currency must be a 3-letter code" };
@@ -488,10 +503,10 @@ export async function factoryAction(env, inq, route, member, action, b) {
 async function relayToFactory(env, inq, route, body, via) {
   const m = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(route.member_id).first();
   if (!m) return { sent: false };
-  const respond = await respondUrl(env, "r", route.id), b2 = bt(env, inq, body), dash = await dashLoginUrl(env, m, inq.ref);
+  const b2 = bt(env, inq, body), dash = await dashLoginUrl(env, m, inq.ref);
   const s = await mail(env, { id: `bmsg-${route.id}-${hex(4)}`, to: m.email, list: "incoming", replyTo: replyTo(env, inq.ref, route.id), subject: `رسالة من المشتري على الطلب ${inq.ref} / Buyer message`,
-    ar: `المشتري (${firstName(inq.name)}${inq.company ? " — " + bt(env, inq, inq.company) : ""}) كتب على الطلب ${inq.ref}:\n\n${b2}\n\nرد من هنا (لوحة التحكم على الطلب ده، من غير كلمة سر — لمرة واحدة، صالح 7 أيام):\n${dash}\nأو رد سريع من غير تسجيل دخول: ${respond}${inboundOn(env) ? "\n(أو اضغط «رد» على الإيميل ده.)" : "\n(ماتردش على الإيميل ده — الرد بيتم من الرابط.)"}`,
-    en: `The buyer wrote on request ${inq.ref}:\n\n${b2}\n\nAnswer here (your dashboard on this request, no password — single use, valid 7 days):\n${dash}\nOr answer without signing in: ${respond}${inboundOn(env) ? "\n(or just reply to this email)" : "\n(Please do not reply to this email — use the links.)"}` });
+    ar: `المشتري (${firstName(inq.name)}${inq.company ? " — " + bt(env, inq, inq.company) : ""}) كتب على الطلب ${inq.ref}:\n\n${b2}\n\nالرد من لوحة التحكم بتاعتك على الطلب ده (من غير كلمة سر — لمرة واحدة، صالح 7 أيام):\n${dash}\n(ماتردش على الإيميل ده — الرد وعرض السعر من لوحة التحكم بس.)`,
+    en: `The buyer wrote on request ${inq.ref}:\n\n${b2}\n\nAnswer from your dashboard on this request (no password — single use, valid 7 days):\n${dash}\n(Please do not reply to this email — answers and quotes go through the dashboard only.)` });
   await notify(env, m.id, { kind: "incoming_msg", title: `رسالة من المشتري على ${inq.ref}`, title_en: `Buyer message on ${inq.ref}`, body: line(b2, 300), body_en: line(b2, 300), url: "dashboard.html#incoming=" + inq.ref, ref: inq.ref });
   return { sent: !!s.sent, via };
 }
@@ -519,12 +534,8 @@ async function respondPage(req, env, url) {
     let b = {};
     try { if (/application\/x-www-form-urlencoded|multipart\/form-data/i.test(ct)) { const fd = await req.formData(); for (const [k, v] of fd.entries()) if (typeof v === "string") b[k] = v.slice(0, 6000); } else { const j = await readJson(req, 16384); if (!j.bad && !j.tooLarge) b = j; } } catch (e) { b = {}; }
     if (tk.kind === "r") {
-      if (!planCan(member, "respond")) notice = `<div class="er">الرد على الطلبات متاح من الباقة الأساسية — باقتك الحالية مش بتسمح. / Answering requests needs the Basic plan or higher.</div>`;
-      else {
-        const r = await factoryAction(env, inq, route, member, String(b.action || ""), b);
-        notice = r.ok ? `<div class="ok">✅ ${r.already ? "اتسجّل قبل كده." : b.action === "decline" ? "اتسجّل اعتذارك واتبعت للمشتري تلقائياً." : b.action === "quote" ? "اتبعت عرضك للمشتري تلقائياً." : "اتبعتت رسالتك للمشتري تلقائياً."}${r.ok && !r.already && r.buyer_notified === false ? " (الإيميل للمشتري لسه بيتعاد إرساله — بيظهر في صفحة التتبع بتاعته.)" : ""}<br><span class="en">${r.already ? "Already recorded." : "Sent to the buyer automatically."}</span></div>`
-          : `<div class="er">⚠️ ${esc(r.code === "quote_limit" ? `الحد الأقصى ${LIM.quotesPerRoute} عروض للطلب الواحد (العرض الأول + تعديلين).` : r.code === "closed" ? "الطلب ده اتقفل." : r.code === "already_answered" ? "انت رديت على الطلب ده قبل كده." : r.code === "price_required" ? "اكتب السعر." : r.code === "message_required" ? "اكتب رسالتك." : r.code === "rate_limited" ? "رسايل كتير النهارده، جرّب بكرة." : "ماتبعتش: " + r.code)}<br><span class="en">Not sent: ${esc(r.code)}</span></div>`;
-      }
+      /* owner 2026-11-29: answers and quotes go through the member's dashboard only — this page (links of e-mails sent before) takes none */
+      notice = `<div class="er">الرد وعرض السعر بيتبعتوا من لوحة التحكم بتاعتك على المنصة بس — ماتبعتش حاجة من الصفحة دي. ادخل بكود على إيميلك وافتح «طلبات واردة لي». <br><span class="en">Answers and quotes are sent from your dashboard on the platform only — nothing was sent from this page. Sign in with an e-mail code and open «Incoming requests».</span></div>`;
     } else {
       const body = str(b.message, 4000).trim();
       if (closed) notice = `<div class="er">الطلب ده اتقفل. / This request is closed.</div>`;
@@ -543,21 +554,15 @@ async function respondPage(req, env, url) {
   if (tk.kind === "r") {
     const v = factoryView(env, fresh, { target: isTargetRoute(rt) });
     const q = await env.DB.prepare("SELECT price, currency, moq, lead_time, validity, created_at FROM quotes WHERE route_id = ? ORDER BY id DESC LIMIT 1").bind(rt.id).first();
-    const nq = (await env.DB.prepare("SELECT COUNT(*) AS n FROM quotes WHERE route_id = ?").bind(rt.id).first("n")) || 0;
     const st = rt.status === "quoted" ? "بعت عرضك / quote sent" : rt.status === "replied" ? "رديت / replied" : rt.status === "declined" ? "اعتذرت / declined" : "جديد / new";
-    const cur = ["EGP", "USD", "EUR", "SAR", "AED"].map(c => `<option>${c}</option>`).join("");
-    const forms = isClosed ? `<p class="er">الطلب ده اتقفل ومبقاش بيقبل ردود. / This request is closed.</p>`
-      : `${rt.status !== "declined" && nq < LIM.quotesPerRoute ? `<h2>${nq ? "عرض سعر معدّل" : "ابعت عرض سعر"} <span class="en">/ ${nq ? "Revised quote" : "Send a quote"}</span></h2><form method="post"><input type="hidden" name="action" value="quote">
-<label>السعر * / Price *<input name="price" required inputmode="decimal" dir="ltr" maxlength="60"></label><label>العملة / Currency<select name="currency">${cur}</select></label>
-<label>أقل كمية للطلب / MOQ<input name="moq" maxlength="60"></label><label>مدة التوريد / Lead time<input name="lead_time" maxlength="60" placeholder="مثلاً: 14 يوم"></label>
-<label>العرض ساري لحد / Valid until<input name="validity" maxlength="60" dir="ltr"></label><label>ملاحظة للمشتري / Note<textarea name="note" maxlength="2000"></textarea></label>
-<p class="muted">ماتكتبش أرقام تليفونات شخصية — التواصل بيكمل عن طريق المنصة. / No personal phone numbers.</p><button type="submit">📤 ابعت العرض للمشتري / Send</button></form>` : ""}
-${rt.status !== "declined" ? `<details><summary>رسالة للمشتري / Message the buyer</summary><form method="post"><input type="hidden" name="action" value="reply"><label>رسالتك / Your message<textarea name="message" required maxlength="4000"></textarea></label><button type="submit">إرسال / Send</button></form></details>` : ""}
-${rt.status !== "quoted" && rt.status !== "replied" && rt.status !== "declined" ? `<details><summary>اعتذار عن الطلب / Decline</summary><form method="post"><input type="hidden" name="action" value="decline"><label>السبب (اختياري) — بيوصل للمشتري تلقائياً / Reason (optional) — sent to the buyer<input name="reason" maxlength="300"></label><button class="alt" type="submit">اعتذار / Decline</button></form></details>` : ""}`;
+    const dash = dashUrl(env, fresh.ref);
     return page(`${fresh.ref} — الرد على الطلب`, `<h1>${esc(KIND_AR[fresh.kind])} ${esc(fresh.ref)}</h1><p class="muted">${esc(factoryName(member))} · حالتك: ${esc(st)}</p>${notice}
 <div class="box">${nl(`المشتري: ${v.buyer.first_name}${v.buyer.company ? " — " + v.buyer.company : ""}${v.buyer.email_confirmed ? "" : " (بريده لسه ماتأكدش)"}\n${summaryLines(env, fresh, { target: isTargetRoute(rt) })}${v.message ? "\n\n" + v.message : ""}`)}</div>
-${q ? `<p class="ok">آخر عرض بعته: ${esc(q.price)} ${esc(q.currency)}${q.moq ? " · MOQ " + esc(q.moq) : ""}${q.lead_time ? " · " + esc(q.lead_time) : ""}</p>` : ""}${forms}
-<p class="muted">أو من لوحة التحكم: <a href="${esc(dashUrl(env, fresh.ref))}">${esc(dashUrl(env, fresh.ref))}</a></p>`);
+${q ? `<p class="ok">آخر عرض بعته: ${esc(q.price)} ${esc(q.currency)}${q.moq ? " · MOQ " + esc(q.moq) : ""}${q.lead_time ? " · " + esc(q.lead_time) : ""}</p>` : ""}
+${isClosed ? `<p class="er">الطلب ده اتقفل ومبقاش بياخد ردود. / This request is closed.</p>` : `<h2>الرد وعرض السعر من لوحة التحكم <span class="en">/ Answer from your dashboard</span></h2>
+<p>عروض الأسعار والردود بتوصل للمشتري من لوحة التحكم بتاعتك على المنصة بس («طلبات واردة لي»): ادخل بكود على إيميلك، وهتلاقي الطلب ده ومعاه فورم عرض السعر. لو المشتري وافق على عرضك هيوصلك أمر شراء من المنصة.</p>
+<p class="en">Quotes and answers reach the buyer from your dashboard on the platform only ("Incoming requests"): sign in with an e-mail code and you will find this request with the quote form. If the buyer accepts your quote, the platform sends you a purchase order.</p>`}
+<p><a href="${esc(dash)}">${esc(dash)}</a></p>`);
   }
   // buyer → this factory
   const last = await env.DB.prepare("SELECT body, created_at FROM inquiry_events WHERE inquiry_id = ? AND type IN ('reply', 'quote', 'declined') AND buyer_visible = 1 AND meta_json LIKE ? ORDER BY id DESC LIMIT 1").bind(fresh.id, `%"route_id":"${rt.id}"%`).first();
@@ -598,7 +603,7 @@ async function track(req, env, ref, url) {
       body: redact && REDACTED.has(e.type) ? (en ? REDACT_NOTE[1] : REDACT_NOTE[0]) : en ? jparse(e.meta_json, {}).en || e.body : e.body, created_at: e.created_at })) });
 }
 const LONG_WINDOW = 10 * 365 * 86400; // "for good" (an rl window the daily clean-up never reaches)
-const REDACTED = new Set(["quote", "reply", "declined", "buyer_message", "team_reply"]);
+const REDACTED = new Set(["quote", "reply", "declined", "buyer_message", "team_reply", "po_issued", "quote_declined", "shipped", "delivered", "order_received", "rated"]); // + the order steps (orders.js): they name the supplier
 const REDACT_NOTE = ["التفاصيل وصلتك على الإيميل — افتحها من رابط التتبع اللي في إيميلك أو سجّل دخول بنفس الإيميل.", "The details reached you by e-mail — open them with the tracking link in your e-mail, or sign in with the same address."];
 export function inquiryListItem(r) { return { ref: r.ref, kind: r.kind, status: r.status, target_name: r.target_name, created_at: r.created_at, updated_at: r.updated_at, routed_count: r.routed_count, replies_count: r.replies_count }; }
 
@@ -670,7 +675,7 @@ export async function handleInquiryEmail(message, env) {
 
 /* ---------- no registered match: the administrators act (owner decision 19) ---------- */
 const STATUS_LABEL = { received: ["تم الاستلام", "Received"], routed: ["اتبعت للمصانع المطابقة", "Sent to matching factories"], in_progress: ["جاري معالجة طلبك", "We're working on your request"],
-  no_match: ["لا يوجد مصنع مطابق بعد", "No matching factory yet"], replied: ["وصلك رد", "Answered"], recorded: ["اتسجّل", "Recorded"], closed: ["اتقفل", "Closed"], blocked: ["موقوف", "Blocked"] };
+  no_match: ["لا يوجد مصنع مطابق بعد", "No matching factory yet"], replied: ["وصلك رد", "Answered"], ordered: ["اتبعت أمر شراء", "Purchase order issued"], completed: ["الطلبية اكتملت", "Order completed"], recorded: ["اتسجّل", "Recorded"], closed: ["اتقفل", "Closed"], blocked: ["موقوف", "Blocked"] };
 export const statusLabel = (st, en) => (STATUS_LABEL[st] || ["حالة أخرى", "Other status"])[en ? 1 : 0];
 /* admin accounts (console bell): role admin, or a confirmed address listed in ADMIN_EMAILS */
 async function adminMembers(env) {
@@ -787,17 +792,17 @@ export async function inquiriesCron(env, nowMs = Date.now()) {
     const m = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(r.member_id).first();
     const inq = asInq(await getInq(env, r.ref));
     if (!m || !inq) continue;
-    const respond = await respondUrl(env, "r", r.id), about = aboutOf(env, inq, isTargetRoute(r)), dash = await dashLoginUrl(env, m, inq.ref, nowMs);
+    const about = aboutOf(env, inq, isTargetRoute(r)), dash = await dashLoginUrl(env, m, inq.ref, nowMs);
     const s = await mail(env, { id: `remind-${r.id}`, to: m.email, list: "incoming", replyTo: replyTo(env, inq.ref, r.id), subject: `تذكير: طلب ${inq.ref} لسه مستني ردك / Reminder`,
-      ar: `تذكير واحد بس: الطلب ${inq.ref} (${about}) لسه مستني ردك.\n${summaryLines(env, inq, { target: isTargetRoute(r) })}\n\nرد من هنا — لوحة التحكم على الطلب ده ومعاه فورم عرض السعر، من غير كلمة سر (لمرة واحدة، صالح 7 أيام):\n${dash}\nأو رد سريع / عرض سعر / اعتذار من غير تسجيل دخول: ${respond}${inboundOn(env) ? "\nأو اضغط «رد» على الإيميل ده." : "\n(ماتردش على الإيميل ده — الرد بيتم من الرابط.)"}`,
-      en: `One reminder only: request ${inq.ref} is still waiting for your answer.\nAnswer here — your dashboard on this request with the quote form, no password (single use, valid 7 days): ${dash}\nOr answer, quote or decline without signing in: ${respond}` });
+      ar: `تذكير واحد بس: الطلب ${inq.ref} (${about}) لسه مستني ردك.\n${summaryLines(env, inq, { target: isTargetRoute(r) })}\n\nالرد وعرض السعر من لوحة التحكم بتاعتك بس — الرابط ده بيفتحها على الطلب ده ومعاه فورم عرض السعر، من غير كلمة سر (لمرة واحدة، صالح 7 أيام):\n${dash}\n(ماتردش على الإيميل ده.)`,
+      en: `One reminder only: request ${inq.ref} is still waiting for your answer.\nAnswers and quotes go through your dashboard only — this link opens it on this request with the quote form, no password (single use, valid 7 days): ${dash}` });
     await ev(env, inq.id, "reminder", { meta: { route_id: r.id, sent: !!s.sent } });
     if (s.sent) out.reminded++;
   }
   // 3) auto-close after 30 days with a final email
-  const { results: old } = await env.DB.prepare("SELECT * FROM inquiries WHERE status NOT IN ('closed', 'blocked') AND created_at < ? LIMIT 50").bind(iso(nowMs - LIM.closeDays * 86400000)).all();
+  const { results: old } = await env.DB.prepare("SELECT * FROM inquiries WHERE status NOT IN ('closed', 'blocked', 'ordered', 'completed') AND created_at < ? LIMIT 50").bind(iso(nowMs - LIM.closeDays * 86400000)).all();
   for (const row of old || []) {
-    const claim = await env.DB.prepare("UPDATE inquiries SET status = 'closed', closed_at = ?, updated_at = ? WHERE id = ? AND status NOT IN ('closed', 'blocked')").bind(iso(nowMs), iso(nowMs), row.id).run();
+    const claim = await env.DB.prepare("UPDATE inquiries SET status = 'closed', closed_at = ?, updated_at = ? WHERE id = ? AND status NOT IN ('closed', 'blocked', 'ordered', 'completed')").bind(iso(nowMs), iso(nowMs), row.id).run();
     if (!claim.meta || !claim.meta.changes) continue;
     await ev(env, row.id, "closed", { visible: 1, body: "اتقفل الطلب تلقائياً بعد 30 يوم.", en: "The request was closed automatically after 30 days." });
     if (routable(row)) await buyerUpdate(env, asInq({ ...row, status: "closed" }), "closed");

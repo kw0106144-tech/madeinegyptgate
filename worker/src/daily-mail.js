@@ -36,6 +36,7 @@ import { featureOn } from "./flags.js";
 import { storeOn, claim, settle, statusOf, ownerBox, planForMarket } from "./mail-sends.js";
 import { hasTable, dayStartIso, dayAfterIso } from "./acc-base.js";
 import { teasersCron } from "./teasers.js";
+import { ordersDayBlock } from "./orders.js";
 
 export const DM_LIM = Object.freeze({ time: "10:00", until: "21:00", ownerTime: "00:30", batch: 15, mailOpps: 15, mailNews: 8, pdfOpps: 60, pdfNews: 20, received: 20, titles: 30, outbox: 3000, csvRows: 3000 });
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -242,15 +243,18 @@ export async function ownerReport(env, D) {
   const tplName = k => (TPL[k] ? TPL[k].name_ar : k || "أخرى");
   const stops = await rows("SELECT list, COUNT(*) AS n FROM unsubscribes WHERE created_at >= ? AND created_at < ? GROUP BY list", from, to);
   const teasers = await rows("SELECT status, COUNT(*) AS n FROM mail_sends WHERE kind = 'teaser' AND day = ? GROUP BY status", D);
+  /* «الطلبيات» (orders.js, 0017; nothing without it): new purchase orders, shipped / delivered / received, the day's ratings, the average */
+  let orders = ""; try { orders = await ordersDayBlock(env, from, to); } catch (e) { orders = ""; }
   const ar = [`تقرير المنصة اليومي — ${D} (بتوقيت القاهرة)`,
     "١) اللي اتنشر على المنصة:\n" + (pub.length ? pub.join("\n\n") : "مفيش حاجة جديدة اتنشرت اليوم ده."),
+    orders ? "الطلبيات وأوامر الشراء:\n" + orders : "",
     `٢) الإيميلات اللي المنصة بعتتها: ${sent.length}${sent.length >= DM_LIM.outbox ? "+" : ""}\n` + ([...byTpl.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `  ${tplName(k)}: ${n}`).join("\n") || "  مفيش") +
       (sent.length ? "\n\nالتفاصيل (الوقت · الشركة · الإيميل · اتبعتله إيه):\n" + sent.slice(0, 400).map(r => `  ${String(r.at).slice(11, 16)} UTC · ${companyOf(r) || "—"} · ${r.to_addr}${r.more ? " +" + r.more : ""} · ${tplName(r.template)}: ${r.subject}`).join("\n") + (sent.length > 400 ? `\n  … و${sent.length - 400} كمان في الملف المرفق` : "") : ""),
     teasers.length ? "دعوات الطلبات للمصانع غير المسجّلة: " + teasers.map(t => `${t.status}: ${t.n}`).join("، ") : "",
     stops.length ? "إيقافات الإيميلات: " + stops.map(s => `${s.list}: ${s.n}`).join("، ") : ""].filter(Boolean).join("\n\n");
   const en = `Daily platform report for ${D} (Cairo time): ${pub.length} published section(s), ${sent.length} e-mail(s) sent. Details above in Arabic; the full e-mail list is in the attached CSV where attachments are supported.`;
   const csv = ["at_utc,company,email,more,template,subject", ...sent.slice(0, DM_LIM.csvRows).map(r => [r.at, companyOf(r), r.to_addr, r.more, r.template, r.subject].map(csvCell).join(","))].join("\n");
-  return { ar, en, csv, sent: sent.length, published: pub.length };
+  return { ar, en, csv, sent: sent.length, published: pub.length, orders };
 }
 export async function ownerReportCron(env, nowMs = Date.now()) {
   if (!(await featureOn(env, "owner_daily_report"))) return { off: "feature_off" };

@@ -238,6 +238,8 @@
     in_progress: ["جاري معالجة طلبك", "We're working on your request", "s-w"], processing: ["جاري معالجة طلبك", "We're working on your request", "s-w"],
     replied: ["وصل رد", "Reply received", "s-q"], reply: ["وصل رد", "Reply received", "s-q"], quoted: ["وصل عرض سعر", "Quote received", "s-q"], quote: ["وصل عرض سعر", "Quote received", "s-q"],
     recorded: ["اتسجّل", "Recorded", "s-ok"],
+    /* «الطلبيات» (worker/src/orders.js, 0017): the buyer accepted a quote → a purchase order; the buyer confirmed receipt */
+    ordered: ["اتبعت أمر شراء", "Purchase order issued", "s-ok"], completed: ["الطلبية اكتملت", "Order completed", "s-ok"],
     closed: ["مغلق", "Closed", ""], declined: ["اعتذار", "Declined", "s-w"], blocked: ["موقوف", "Blocked", "s-w"], spam: ["موقوف", "Blocked", "s-w"],
     pending: ["في انتظار الإرسال", "Waiting to be sent", "s-w"], sent: ["اتبعت", "Sent", "s-ok"], failed: ["الإرسال فشل (بيتعاد تلقائي)", "Sending failed (retried automatically)", "s-w"]
   };
@@ -261,7 +263,11 @@
     recorded: ["📝", "اتسجّل طلبك", "Request recorded", ""],
     status: ["🔄", "تحديث الحالة", "Status update", ""], closed: ["✅", "الطلب اتقفل", "Request closed", ""], note: ["ℹ️", "ملاحظة", "Note", ""],
     send_failed: ["⚠️", "الإرسال فشل وبيتعاد تلقائي", "Sending failed; retried automatically", "w"], reminder: ["⏰", "تذكير تلقائي للمصنع", "Automatic reminder to the factory", ""],
-    auto_reply: ["🤖", "رد آلي (خارج المكتب)", "Automatic out-of-office reply", "w"], resend: ["↻", "إعادة تشغيل الإرسال التلقائي", "Automatic sending re-run", ""]
+    auto_reply: ["🤖", "رد آلي (خارج المكتب)", "Automatic out-of-office reply", "w"], resend: ["↻", "إعادة تشغيل الإرسال التلقائي", "Automatic sending re-run", ""],
+    /* «الطلبيات» (worker/src/orders.js, 0017) */
+    po_issued: ["📄", "اتبعت أمر الشراء", "Purchase order issued", "q"], quote_declined: ["✋", "رفضت عرض سعر", "You declined a quote", ""],
+    shipped: ["🚚", "تم الشحن / جاري التسليم", "Shipped / being delivered", ""], delivered: ["📦", "المورّد سجّل «تم التسليم»", "The supplier marked it delivered", "q"],
+    order_received: ["✅", "أكّدت استلام الطلبية", "You confirmed receipt", ""], rated: ["⭐", "تقييمك", "Your rating", ""]
   };
   function timeline(events) {
     events = (events || []).slice().sort(function (a, b) { return String(a.created_at || "").localeCompare(String(b.created_at || "")); });

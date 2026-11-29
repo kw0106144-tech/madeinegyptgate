@@ -17,14 +17,17 @@
    GET   /api/me/incoming                 → {items}                     (inquiries routed to me automatically; basic+)
          item: {ref, kind, my_status: new|replied|quoted|declined|closed, status, title, target_name, routed_at, created_at,
                 payload{product, quantity, governorate, deadline, …}, buyer{first_name, company, type, email_confirmed},
-                message, items, quote, quotes_count, quotes_left, respond_url, closed}
+                message, items, quote, quotes_count, quotes_left, closed, ordered, po}
+         ordered = the buyer accepted a quote (a purchase order exists: no more quotes); po = {mine:true, po_no, status} when it is this
+         member's quote, {mine:false} when the buyer chose another supplier (never named) — orders.js, migration 0017
    POST  /api/me/incoming/:ref/quote {price, currency, moq, lead_time, validity, note} → {ok, buyer_notified, revised, quotes_left}
          (forwarded to the buyer automatically; the first quote + 2 revisions per request)
    POST  /api/me/incoming/:ref/decline {reason} → {ok, buyer_notified}   (the reason reaches the buyer automatically) */
 import { planCan, plansWith } from "./common.js";
 import { json, err, preflight, readJson, bodyErr, line, str, now, jparse, userOut, prefsOf, prefsOut, PREF_DEFAULT, effPlan, PLAN_LV, emailKey, cairoDay, dayIndex, hasLink, hasEmailAddr, impersonates, isGmail, resubscribe, mail, unsubUrl, iso } from "./common.js";
 import { authUser, isLinkSession, linkSessionErr } from "./auth.js";
-import { inquiryListItem, asInq, rematchForMember, REF_RX, factoryAction, factoryView, factoryName, respondUrl } from "./inquiries.js";
+import { inquiryListItem, asInq, rematchForMember, REF_RX, factoryAction, factoryView, factoryName } from "./inquiries.js";
+import { poForSupplier } from "./orders.js";
 import { e164 } from "./whatsapp.js";
 import { resolveItem } from "./digest.js";
 
@@ -249,14 +252,14 @@ async function incoming(env, me) {
   for (const row of results || []) {
     const q = await env.DB.prepare("SELECT price, currency, moq, lead_time, validity, note, created_at FROM quotes WHERE route_id = ? ORDER BY id DESC LIMIT 1").bind(row.route_id).first();
     const nq = (await env.DB.prepare("SELECT COUNT(*) AS n FROM quotes WHERE route_id = ?").bind(row.route_id).first("n")) || 0;
-    const inq = asInq(row), target = /(^|,)target(,|$)/.test(row.route_reason || ""), closed = row.status === "closed" || row.status === "blocked";
+    const inq = asInq(row), target = /(^|,)target(,|$)/.test(row.route_reason || ""), closed = row.status === "closed" || row.status === "blocked", ordered = row.status === "ordered" || row.status === "completed";
     const v = factoryView(env, inq, { target }); // no buyer e-mail / phone, no competitor's name, links removed for anonymous buyers
     const my = row.route_status === "quoted" ? "quoted" : row.route_status === "declined" ? "declined" : row.route_status === "replied" ? "replied" : closed ? "closed" : "new";
     items.push({ ref: row.ref, kind: row.kind, my_status: my, status: row.route_status, inquiry_status: row.status, title: v.about, target_name: target ? row.target_name : v.about,
       routed_at: row.sent_at || row.routed_created, received_at: row.sent_at, created_at: row.created_at, replied_at: row.replied_at,
       buyer: v.buyer, message: v.message, items: v.items, payload: v.payload, product: v.payload.product || v.payload.title || "", quantity: v.payload.quantity || "",
       sector: row.sector, governorate: v.payload.governorate || "", market: row.market,
-      quote: q || null, quotes_count: nq, quotes_left: closed ? 0 : Math.max(0, QUOTES_PER_ROUTE - nq), respond_url: closed ? "" : await respondUrl(env, "r", row.route_id), closed });
+      quote: q || null, quotes_count: nq, quotes_left: closed || ordered ? 0 : Math.max(0, QUOTES_PER_ROUTE - nq), closed, ordered, po: ordered ? await poForSupplier(env, row.id, me.id) : null });
   }
   return json({ items });
 }

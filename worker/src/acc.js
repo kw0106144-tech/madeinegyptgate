@@ -23,6 +23,7 @@ import { portalAllowed } from "./portal-map.js"; // team-portal sessions (portal
 import { ccJson, ccErr, ccPreflight, csvRes, csvText, errOf, HttpErr, fail, all, first, paging, hasTable, body as readBody, audit as auditInsert, auditStmt, auditDone, rid, roleOf, sessionVia, ROLE_PERMS, TEAM_ROLES, OWNER_ONLY, isBootstrap, jget, dateOk, dayStartIso, dayAfterIso } from "./acc-base.js";
 import * as MEM from "./acc-members.js";
 import * as ORD from "./acc-orders.js";
+import * as POS from "./orders.js"; // 0017 «الطلبيات وأوامر الشراء»: the pipeline after the quote (purchase orders, delivery, ratings)
 import * as PL from "./acc-plans.js";
 import * as ST from "./acc-stats.js";
 import * as IMP from "./acc-import.js";
@@ -163,6 +164,8 @@ const ROUTES = [
   R("POST", P("/orders/:id/team-reply"), "orders.reply", (q, e, c, a, u, m) => ORD.orderTeamReply(q, e, c, a, m[1], false)),
   R("POST", P("/orders/:id/note"), "orders.note", (q, e, c, a, u, m) => ORD.orderNote(q, e, c, a, m[1])),
   R("POST", P("/orders/:id/close"), "orders.close", (q, e, c, a, u, m) => ORD.orderTeamReply(q, e, c, a, m[1], true)),
+  R("GET", P("/purchase-orders"), "orders.read", (q, e, c, a, u) => POS.pipeline(e, u)),
+  R("GET", P("/purchase-orders\\.csv"), "orders.read", async (q, e, c, a, u) => ({ csv: "purchase-orders", text: await POS.pipelineCsv(e, u) }), { adminOnly: true }),
   R("GET", P("/orders/:id/candidates"), "orders.read", (q, e, c, a, u, m) => ORD.orderCandidates(e, m[1], a, false)),
   R("POST", P("/orders/:id/candidates/refresh"), "orders.read", (q, e, c, a, u, m) => ORD.orderCandidates(e, m[1], a, true)),
   R("GET", P("/approvals"), ["approvals.products", "approvals.company", "content.publish"], (q, e, c, a, u) => ORD.listApprovals(e, u, a)),

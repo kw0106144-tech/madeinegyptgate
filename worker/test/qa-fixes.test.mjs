@@ -65,7 +65,7 @@ beforeEach(() => { realFetch = globalThis.fetch; mockFetch(); });
 afterEach(() => { globalThis.fetch = realFetch; });
 
 describe("journeys: links, incoming tab contract, quotes, declines", () => {
-  test("factory email: signed login link dashboard.html#lt=…&tab=incoming&ref=REF + signed answer link (never dash.html); competitor's name and governorate code never shown", async () => {
+  test("factory email: signed login link dashboard.html#lt=…&tab=incoming&ref=REF, no answer page without sign-in (owner 2026-11-29; never dash.html); competitor's name and governorate code never shown", async () => {
     const env = env0();
     await member(env, "own@f.test", "basic", { ...PLAST, factory_ref: "12" });
     await member(env, "other@f.test", "basic", PLAST);
@@ -75,7 +75,7 @@ describe("journeys: links, incoming tab contract, quotes, declines", () => {
     for (const m of [own, other]) {
       assert.ok(!m.text.includes("dash.html"), "no dash.html link");
       assert.match(m.text, new RegExp(`dashboard\\.html#lt=l1\\.[\\w.-]+&tab=incoming&ref=${r.data.ref}`)); // one-time login link (contract)
-      assert.ok(respLink(m.text), "signed answer link");
+      assert.ok(!respLink(m.text), "no answer link without sign-in: quotes go through the dashboard only");
       assert.match(m.text, /القاهرة/); assert.ok(!/: CAI\b/.test(m.text));
     }
     assert.ok(own.subject.includes("مصنع النيل للبلاستيك")); // the factory the buyer chose sees its own name
@@ -96,7 +96,8 @@ describe("journeys: links, incoming tab contract, quotes, declines", () => {
     assert.equal(inc.title, "براميل بلاستيك");
     assert.equal(inc.target_name, "براميل بلاستيك"); // not "Competitor Plast"
     assert.ok(!JSON.stringify(inc).includes("Competitor"));
-    assert.ok(inc.respond_url.includes("/api/inquiries/respond?t=r."));
+    assert.equal(inc.respond_url, undefined); // no answer page without sign-in (owner 2026-11-29)
+    assert.deepEqual([inc.ordered, inc.po], [false, null]);
     sent.length = 0;
     const q = await api(env, "POST", `/api/me/incoming/${r.data.ref}/quote`, { token: fac.token, body: { price: "450", currency: "EGP" } });
     assert.deepEqual([q.status, q.data.revised, q.data.quotes_left], [200, false, 2]);
@@ -129,23 +130,34 @@ describe("journeys: links, incoming tab contract, quotes, declines", () => {
     t = await api(env, "GET", `/api/inquiries/${r.data.ref}?t=${tt}`);
     assert.match(t.data.events.at(-1).body, /كل المصانع/);
   });
-  test("signed answer page (no sign-in): quote, message, decline; buyer page relays to that factory only; forged token → 404", async () => {
+  test("answer page of an older factory e-mail (no sign-in): read only, no quote / decline from it (owner 2026-11-29); buyer page relays to that factory only; forged token → 404", async () => {
     const env = env0();
     await member(env, "plast@f.test", "basic", PLAST);
     await member(env, "p2@f.test", "basic", PLAST);
+    const fac = await signIn(env, "plast@f.test");
     const r = await api(env, "POST", "/api/inquiries", { body: RFQ });
-    const tok = respLink(sent.find(s => s.to === "plast@f.test").text);
+    const route = await env.DB.prepare("SELECT r.id FROM inquiry_routes r JOIN members m ON m.id = r.member_id WHERE m.email = 'plast@f.test'").first("id");
+    const { respondUrl } = await import("../src/inquiries.js");
+    const tok = respLink(await respondUrl(env, "r", route)); // the link e-mails carried before 2026-11-29
     const g = await api(env, "GET", `/api/inquiries/respond?t=${tok}`);
     assert.equal(g.status, 200);
     assert.match(g.res.headers.get("Content-Security-Policy"), /default-src 'none'/);
     assert.ok(g.text.includes(r.data.ref) && g.text.includes("براميل بلاستيك"));
     assert.ok(!g.text.includes("buyer@buyer.test") && !g.text.includes("4567"));
+    assert.ok(!/name="price"/.test(g.text) && !/name="action"/.test(g.text), "no quote / decline form on the page");
+    assert.match(g.text, /dashboard\.html#incoming=/);
     sent.length = 0;
-    const p = await api(env, "POST", `/api/inquiries/respond?t=${tok}`, { form: { action: "quote", price: "455", currency: "EGP", moq: "100", note: "شامل النقل" } });
-    assert.equal(p.status, 200); assert.match(p.text, /اتبعت عرضك/);
+    const p = await api(env, "POST", `/api/inquiries/respond?t=${tok}`, { form: { action: "quote", price: "455", currency: "EGP" } });
+    assert.equal(p.status, 200); assert.match(p.text, /من لوحة التحكم بتاعتك على المنصة بس/);
+    assert.equal(sent.length, 0); assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM quotes").first("n"), 0);
+    assert.equal((await api(env, "POST", `/api/inquiries/respond?t=${tok}`, { form: { action: "decline" } })).status, 200);
+    assert.equal(await env.DB.prepare("SELECT status FROM inquiry_routes WHERE id = ?").bind(route).first("status"), "sent");
+    // the quote from the dashboard reaches the buyer, with the buyer's signed page to answer that factory
+    assert.equal((await api(env, "POST", `/api/me/incoming/${r.data.ref}/quote`, { token: fac.token, body: { price: "455", currency: "EGP", moq: "100", note: "شامل النقل" } })).status, 200);
     const bm = sent.find(s => s.to === "buyer@buyer.test");
     assert.match(bm.text, /455 EGP/);
     assert.match(bm.text, /المنصة عمرها ما بتطلب منك تحويل فلوس/); // payment-safety note on every quote / reply
+    assert.match(bm.text, /موافقة على العرض/); // how to accept it (orders.js)
     const btok = respLink(bm.text);
     assert.match(btok, /^b\./);
     sent.length = 0;
@@ -493,7 +505,7 @@ describe("meetings: no human step", () => {
 });
 
 describe("cron reminder links", () => {
-  test("48 h reminder points at the answer page and the real dashboard", async () => {
+  test("48 h reminder points at the real dashboard only (no answer page without sign-in)", async () => {
     const env = env0();
     await member(env, "plast@f.test", "basic", PLAST);
     await api(env, "POST", "/api/inquiries", { body: RFQ });
@@ -501,6 +513,6 @@ describe("cron reminder links", () => {
     sent.length = 0;
     assert.equal((await inquiriesCron(env)).reminded, 1);
     const m = sent.find(s => /تذكير/.test(s.subject));
-    assert.ok(respLink(m.text) && /dashboard\.html#lt=l1\.[\w.-]+&tab=incoming&ref=MIG-/.test(m.text) && !m.text.includes("dash.html"));
+    assert.ok(!respLink(m.text) && /dashboard\.html#lt=l1\.[\w.-]+&tab=incoming&ref=MIG-/.test(m.text) && !m.text.includes("dash.html"));
   });
 });
