@@ -984,7 +984,7 @@ function intlState(code) {
   return null;
 }
 function drawIntl() {
-var SOON = { gcc: 1, bh: 1, af: 1, as: 1, eu: 1 }; /* owner 2026-11-29: ours, not launched yet: the card stays, «قريباً», no link until the platform exists */
+var SOON = { bh: 1, af: 1, as: 1, eu: 1 }; /* madeingcc.org works: linked */ /* owner 2026-11-29: ours, not launched yet: the card stays, «قريباً», no link until the platform exists */
 $("#ig").innerHTML = IP.map(function (p, i) { var st = intlState(p[0]), soon = SOON[p[0]] === 1; return '<' + (soon ? 'div' : 'a') + ' class="ic2 cin' + (p[5] ? " home" : "") + '" style="animation-delay:' + i * 60 + 'ms' + (soon ? ';opacity:.78;cursor:default' : '') + '"' + (soon ? '' : ' href="' + p[4] + '"') + '><span style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="flag">' + FLAG[p[0]] + '</span>' + (p[6] ? '<span class="plogo2"><img src="' + p[6] + '" alt="شعار ' + p[2] + '"></span>' : '') + '</span><span class="chip chip-gold" style="align-self:flex-start">' + p[2] + '</span><h3>' + p[1] + '</h3>' + (st ? '<span class="ist ' + (st[0] ? "y" : "n") + '">' + st[1] + '</span>' : '') + '<small class="muted">⚙️ أبرز القطاعات المستهدفة:</small><div class="tags">' + p[3].map(function (t) { return '<span class="chip chip-gray">' + t + '</span>'; }).join("") + '</div><span class="go">' + (p[5] ? "أنت هنا ✓" : soon ? "قريباً" : "زيارة المنصة الرسمية ↗") + '</span></' + (soon ? 'div' : 'a') + '>'; }).join("");
 }
 drawIntl(); window.addEventListener("mig:plan", drawIntl);
