@@ -183,6 +183,13 @@ export const TEMPLATES = Object.freeze([
     about_ar: "عنوان الطلب والقطاع والمنطقة وآخر موعد بس، ورابط التسجيل بالباقة المناسبة — بيروح لإيميل الشركة الرسمي لمصنع في الدليل مش مسجّل (مرة واحدة لكل طلب، بحد يومي، ومعاه رابط إيقاف).",
     about_en: "Only the request's title, sector, region and closing date, with the registration link for the right plan — to the official company address of a directory factory that is not registered (once per request, daily cap, stop link).",
     sample_ar: "طلب جديد في مجالكم على منصة صنع في مصر: ‹title› / A new request in your field", sample_en: "طلب جديد في مجالكم على منصة صنع في مصر: ‹title› / A new request in your field" }),
+  /* inbox-auto.js (owner 2026-11-28, «Rady Plast» was never answered): the ONE automatic answer to whoever writes to the platform's mailbox
+     (Hostinger forwards a copy of info@ to inbox@reply…) — by the message's class, with the registration link, the RFQ form, the directory
+     and the sender's own profile when found; once per address per 7 days, a daily cap, behind the owner's switch inbox_auto_reply */
+  T({ key: "inbox_auto_reply", group: "requests", to: "third_party", prefixes: ["inbox-"], vars: ["subject"], name_ar: "الرد التلقائي على بريد المنصة", name_en: "Automatic answer to the platform's mailbox",
+    about_ar: "رد آلي واحد لكل مرسل كل 7 أيام على الرسايل اللي بتوصل info@: تحديث بيانات، تسجيل، طلب شراء، أو غيره — بروابط التسجيل ونموذج طلب عرض السعر ودليل المصانع وصفحة الشركة لو اتعرفت. مفيش رد على الرسايل الجماعية والآلية والمشبوهة.",
+    about_en: "One automatic answer per sender every 7 days to the messages that reach info@: a data update, registration, a purchase request or anything else — with the registration link, the RFQ form, the factory directory and the company's page when it is recognised. No answer to bulk, automatic or suspicious mail.",
+    sample_ar: "رد: ‹subject›", sample_en: "رد: ‹subject›" }),
   T({ key: "inquiry_update", group: "requests", to: "buyer", list: "updates", required: true, prefixes: ["upd-"], vars: ["subject", "ref", "what"], name_ar: "تحديثات الطلب للمشتري", name_en: "Request updates to the buyer",
     about_ar: "رد أو عرض سعر أو اعتذار أو تغيير حالة على طلب المشتري.", about_en: "A reply, quote, decline or status change on the buyer's request.",
     sample_ar: "رد جديد على طلبك ‹ref›", sample_en: "New reply: ‹ref›" }),
