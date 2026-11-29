@@ -21,7 +21,7 @@
    the owner's «registrations» switch is off (a teaser invites a registration). Without migration 0015: nothing is sent. */
 import { mail, line, str, jparse, emailKey, cairoDay, addDays, govName, isBlocked, unsubscribed, site, stripLinks, noReply, sha256, isEmail, team } from "./common.js";
 import { norm } from "./text.js";
-import { trackUrl } from "./inquiries.js";
+import { trackUrl, moreItems } from "./inquiries.js";
 import { directoryCandidates } from "./candidates.js";
 import { featureOn } from "./flags.js";
 import { storeOn, claim, settle, statusOf, sentOn, exists, officialEmail, planForMarket } from "./mail-sends.js";
@@ -37,7 +37,7 @@ const targeted = inq => inq.kind === "contact" || (/^(factory|company)$/.test(in
 const refOf = s => { const m = /#([A-Za-z0-9_.-]{1,60})$/.exec(String(s || "")); return m ? m[1] : String(s || "").replace(/^company\.html#/, "").trim(); };
 
 /* the title a non-member may see: what is asked for, without anything that would identify the buyer or the size of the deal */
-export function teaserTitle(env, inq) {
+export function teaserTitle(env, inq, en = false) {
   const p = inq.payload || {}, it = (inq.items || [])[0] || {};
   const raw = inq.kind === "contact" ? (p.product || p.title || "") : (p.product || p.title || p.material || it.name || it.product || "");
   let t = stripLinks(str(raw, 400).replace(/[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}/gi, " "), env)  // e-mail addresses, then links
@@ -49,7 +49,9 @@ export function teaserTitle(env, inq) {
     .replace(/\d[\d.,]*\s*(?:طن|اطنان|أطنان|كيلو|كجم|كيلوجرام|قطع[ةه]?|وحد[ةه]|وحدات|عبو[ةه]|كرتون[ةه]?|شيكارة|شكاير|pcs|pieces|units?|tons?|tonnes?|kgs?)(?=\s|$|[،,.])/gi, " ")
     .replace(/\s{2,}/g, " ").replace(/^[\s،,.:\-–—]+|[\s،,:\-–—]+$/g, "").trim();
   t = line(t, TEASER_LIM.title);
-  return t || line(inq.sector || p.sector || "", TEASER_LIM.title) || KIND[inq.kind === "basket" ? "basket" : inq.kind === "contact" ? "contact" : "rfq"][0];
+  // a request of several items: the first one + «و N أصناف أخرى» (owner 2026-11-29); the other names stay in the request itself
+  const more = t && inq.kind !== "contact" ? moreItems((inq.items || []).length - 1, en) : "";
+  return t ? t + more : line(inq.sector || p.sector || "", TEASER_LIM.title) || KIND[inq.kind === "basket" ? "basket" : inq.kind === "contact" ? "contact" : "rfq"][en ? 1 : 0];
 }
 export function teaserFacts(env, inq, nowMs = Date.now()) {
   const p = inq.payload || {}, mk = MARKET[inq.market] ? inq.market : "local";
@@ -59,13 +61,13 @@ export function teaserFacts(env, inq, nowMs = Date.now()) {
   const deadline = want && want[1] >= today && want[1] < close ? want[1] : close;
   const sector = line(inq.sector || p.sector || "", 80);
   const plan = planForMarket(mk);
-  return { title: teaserTitle(env, inq), sector, region: gov ? [gov + (mk === "local" ? "، مصر" : ""), govEn + (mk === "local" ? ", Egypt" : "")] : MARKET[mk], deadline, plan,
+  return { title: teaserTitle(env, inq), title_en: teaserTitle(env, inq, true), sector, region: gov ? [gov + (mk === "local" ? "، مصر" : ""), govEn + (mk === "local" ? ", Egypt" : "")] : MARKET[mk], deadline, plan,
     register_url: `${site(env)}register/#${plan}`, kind: KIND[inq.kind === "basket" ? "basket" : inq.kind === "contact" ? "contact" : "rfq"] };
 }
 export function teaserMail(env, inq, facts, { company = "" } = {}) {
   const f = facts, P = PLAN[f.plan] || PLAN.basic;
   const rows = [`• ${f.kind[0]}: ${f.title}`, f.sector ? `• القطاع: ${f.sector}` : "", `• المنطقة: ${f.region[0]}`, `• آخر موعد: ${f.deadline}`].filter(Boolean).join("\n");
-  const rowsEn = [`• ${f.kind[1]}: ${f.title}`, f.sector ? `• Sector: ${f.sector}` : "", `• Region: ${f.region[1]}`, `• Closing date: ${f.deadline}`].filter(Boolean).join("\n");
+  const rowsEn = [`• ${f.kind[1]}: ${f.title_en || f.title}`, f.sector ? `• Sector: ${f.sector}` : "", `• Region: ${f.region[1]}`, `• Closing date: ${f.deadline}`].filter(Boolean).join("\n");
   return {
     subject: `طلب جديد في مجالكم على منصة صنع في مصر: ${line(f.title, 70)} / A new request in your field`,
     ar: `السلام عليكم${company ? " " + line(company, 80) : ""}،\nوصل على منصة صنع في مصر طلب جديد في مجال شركتكم:\n\n${rows}\n\nتفاصيل الطلب كاملة وبيانات المشتري بتوصل للمصانع المسجّلة على المنصة بس. سجّلوا شركتكم من هنا (${P[0]}):\n${f.register_url}\nوبعد ما تعملوا حسابكم تقدروا تردّوا على الطلب خلال يوم عمل واحد من لوحة التحكم.`,

@@ -120,7 +120,29 @@ function cleanPayload(p) {
 }
 function cleanItems(a) {
   if (!Array.isArray(a)) return [];
-  return a.slice(0, 50).filter(x => x && typeof x === "object" && !Array.isArray(x)).map(x => { const o = {}; for (const k of Object.keys(x).slice(0, 10)) { if (!/^[A-Za-z_][\w-]{0,30}$/.test(k)) continue; const v = x[k]; if (typeof v === "string") o[k] = line(v, 200); else if (typeof v === "number") o[k] = v; } return o; });
+  return a.slice(0, 50).filter(x => x && typeof x === "object" && !Array.isArray(x)).map(x => { const o = {}; for (const k of Object.keys(x).slice(0, 10)) { if (!/^[A-Za-z_][\w-]{0,30}$/.test(k)) continue; const v = x[k]; if (typeof v === "string") o[k] = line(v, k === "specs" ? 500 : 200); else if (typeof v === "number") o[k] = v; } return o; });
+}
+/* an RFQ's line items (the contact page's table, owner 2026-11-29): {name, qty, unit, specs, delivery}; rows without a product name are
+   dropped, at most RFQ_ITEMS. Older single-product requests carry no items and keep working from payload.product / qty */
+const RFQ_ITEMS = 20;
+const rfqItems = items => items.filter(it => line(it.name || it.product, 200)).slice(0, RFQ_ITEMS);
+const DLV_EN = { "خلال أسبوع": "within a week", "خلال أسبوعين": "within two weeks", "خلال شهر": "within a month" };
+/* «و N أصناف أخرى» after the first item's name (subjects, notices, teaser titles) */
+export function moreItems(n, en = false) {
+  n = Math.max(0, Math.floor(+n || 0)); if (!n) return "";
+  if (en) return ` and ${n} more item${n === 1 ? "" : "s"}`;
+  return n === 1 ? " وصنف آخر" : n === 2 ? " وصنفين آخرين" : n <= 10 ? ` و${n} أصناف أخرى` : ` و${n} صنفاً آخر`;
+}
+/* one line per item: «1. زجاج شفاف 6 مم — الكمية / Qty: 1200 م² — المواصفات / Specs: … — التوريد / Delivery: خلال أسبوع / within a week» */
+export function itemLines(items, fix = s => String(s == null ? "" : s)) {
+  return (items || []).slice(0, 50).map((it, i) => {
+    const q = it.qty != null && it.qty !== "" ? it.qty : it.quantity, d = it.delivery ? line(fix(it.delivery), 60) : "";
+    return `${i + 1}. ${[line(fix(it.name || it.product || ""), 200),
+      q != null && q !== "" ? `الكمية / Qty: ${line(fix(q), 40)}${it.unit ? " " + line(fix(it.unit), 30) : ""}` : "",
+      it.specs ? `المواصفات / Specs: ${line(fix(it.specs), 500)}` : "",
+      d ? `التوريد / Delivery: ${d}${DLV_EN[d] ? " / " + DLV_EN[d] : ""}` : "",
+      it.maker ? "(" + line(fix(it.maker), 120) + ")" : ""].filter(Boolean).join(" — ")}`;
+  });
 }
 export const asInq = r => ({ ...r, payload: jparse(r.payload_json, {}), items: jparse(r.items_json, []) });
 export async function ev(env, inqId, type, { body = "", en = "", actor = "system", meta = {}, visible = 0 } = {}) {
@@ -144,7 +166,8 @@ function dirName(ref) {
 export const factoryName = m => line((m && m.factory_ref && dirName(m.factory_ref)) || (m && (m.company || m.name)) || "", 120) || "مصنع مسجّل";
 const isTargetRoute = r => /(^|,)target(,|$)/.test((r && r.reason) || "");
 /* what the request is about, for a factory: never another factory's name (the buyer's choice of a competitor stays private) */
-const aboutOf = (env, inq, target) => line(bt(env, inq, (target && inq.target_name) || inq.payload.product || inq.payload.title || inq.payload.material || (inq.items[0] && (inq.items[0].name || inq.items[0].product)) || inq.sector || KIND_AR[inq.kind]), 80);
+const aboutOf = (env, inq, target, en = false) => line(bt(env, inq, (target && inq.target_name) || inq.payload.product || inq.payload.title || inq.payload.material || (inq.items[0] && (inq.items[0].name || inq.items[0].product)) || inq.sector || (en ? KIND_EN : KIND_AR)[inq.kind]), 80)
+  + (target && inq.target_name ? "" : moreItems((inq.items || []).length - 1, en));
 const PAY_KEYS = [["product", "المنتج", "Product"], ["title", "العنوان", "Title"], ["material", "الخامة", "Material"], ["project", "المشروع", "Project"], ["quantity", "الكمية", "Quantity"], ["qty", "الكمية", "Quantity"], ["unit", "الوحدة", "Unit"],
   ["specs", "المواصفات", "Specs"], ["details", "التفاصيل", "Details"], ["delivery", "مكان/موعد التسليم", "Delivery"], ["city", "المدينة", "City"], ["deadline", "مطلوب قبل", "Needed by"], ["budget", "الميزانية", "Budget"]];
 /* the request as a factory may see it (no buyer contact details; links removed for anonymous buyers) */
@@ -160,11 +183,12 @@ export function factoryView(env, inq, { target = false } = {}) {
 function summaryLines(env, inq, { target = false } = {}) {
   const v = factoryView(env, inq, { target }), L = [];
   if (target && inq.target_name) L.push(`الموضوع / Subject: ${inq.target_name}`);
-  for (const [k, ar, en] of PAY_KEYS) { if (k === "qty" && v.payload.quantity) continue; if (v.payload[k]) L.push(`${ar} / ${en}: ${v.payload[k]}`); } // qty is copied into quantity
+  const listed = v.items.length ? new Set(["product", "quantity", "qty", "unit", "specs"]) : new Set(); // the items list below carries them
+  for (const [k, ar, en] of PAY_KEYS) { if (k === "qty" && v.payload.quantity) continue; if (listed.has(k)) continue; if (v.payload[k]) L.push(`${ar} / ${en}: ${v.payload[k]}`); } // qty is copied into quantity
   if (inq.sector) L.push(`القطاع / Sector: ${inq.sector}`);
   if (v.payload.governorate) L.push(`المحافظة / Governorate: ${v.payload.governorate}${v.payload.governorate_en && v.payload.governorate_en !== v.payload.governorate ? " / " + v.payload.governorate_en : ""}`);
   if (inq.market && inq.market !== "local") L.push(`السوق / Market: ${inq.market}${inq.payload.country ? " (" + line(bt(env, inq, inq.payload.country), 60) + ")" : ""}`);
-  v.items.slice(0, 30).forEach((it, i) => L.push(`${i + 1}. ${[it.name || it.product, it.qty || it.quantity ? "× " + (it.qty || it.quantity) : "", it.unit || "", it.maker ? "(" + it.maker + ")" : ""].filter(Boolean).join(" ")}`));
+  if (v.items.length) L.push(`الأصناف / Items (${v.items.length}):`, ...itemLines(v.items.slice(0, 30)));
   return L.join("\n");
 }
 const SAFETY = { ar: "تنبيه أمان: المنصة عمرها ما بتطلب منك تحويل فلوس. قبل أي تحويل اتأكد بنفسك من بيانات الحساب البنكي للمصنع من مصدر رسمي.", en: "Safety: the platform never asks you to transfer money. Before paying, confirm the factory's bank details yourself through an official source." };
@@ -223,7 +247,14 @@ async function create(req, env, ctx) {
   if (phone && !/^\+?[\d\s()-]{6,30}$/.test(phone)) return err(400, "invalid_phone", "invalid phone");
   const message = str(b.message, LIM.message + 1).replace(/\r\n/g, "\n");
   if (message.length > LIM.message) return err(413, "too_long", "message too long", { max: LIM.message });
-  const payload = cleanPayload(b.payload), items = cleanItems(b.items);
+  const payload = cleanPayload(b.payload); let items = cleanItems(b.items);
+  if (kind === "rfq" && items.length) {
+    items = rfqItems(items);
+    const a = items[0];
+    if (a && !payload.product && !payload.title) payload.product = line(a.name || a.product, 200);
+    if (a && !payload.qty && !payload.quantity && a.qty != null && a.qty !== "") payload.qty = line(`${a.qty}${a.unit ? " " + a.unit : ""}`, 80);
+    if (items.length > 1) payload.items_count = items.length; else delete payload.items_count;
+  }
   if ((kind === "rfq" || kind === "contact") && !message && !payload.product && !payload.title && !items.length) return err(400, "message_required", "message required");
   if (kind === "basket" && !items.length) return err(400, "items_required", "items required");
   if (kind === "signup") { // Premium = Egypt + the GCC states the member picks on the form (matrix gcc_pick): exactly that many, stored normalised
@@ -239,8 +270,8 @@ async function create(req, env, ctx) {
   if (await isBlocked(env, { email, ip_hash: ih })) return err(403, "blocked", "requests from this sender are blocked");
   // idempotent double submit: the SAME requester (same network or same account) + kind + target + text within 10 minutes → the same ref
   const target_type = line(b.target_type, 30).toLowerCase().replace(/[^a-z_]/g, ""), target_id = line(b.target_id, 120), target_name = line(b.target_name, 200);
-  const dup = await env.DB.prepare("SELECT ref, status, routed_count FROM inquiries WHERE email_key = ? AND kind = ? AND target_type = ? AND target_id = ? AND message = ? AND created_at > ? AND (ip_hash = ? OR (user_id != '' AND user_id = ?)) LIMIT 1")
-    .bind(key, kind, target_type, target_id, message, iso(Date.now() - 600000), ih, user ? user.id : "-").first();
+  const dup = await env.DB.prepare("SELECT ref, status, routed_count FROM inquiries WHERE email_key = ? AND kind = ? AND target_type = ? AND target_id = ? AND message = ? AND items_json = ? AND created_at > ? AND (ip_hash = ? OR (user_id != '' AND user_id = ?)) LIMIT 1")
+    .bind(key, kind, target_type, target_id, message, JSON.stringify(items), iso(Date.now() - 600000), ih, user ? user.id : "-").first();
   if (dup) return json({ ok: true, ref: dup.ref, status: dup.status, routed: dup.routed_count, duplicate: true });
   if (!internal && !(await rateOk(env, "inqip|" + ih, LIM.perIp10min, 600))) return err(429, "rate_limited", "too many requests, try again in a few minutes");
   if (!internal && !(await rateOk(env, "inqem|" + key, LIM.perEmailDay, 86400))) return err(429, "rate_limited", "daily limit reached for this email");
@@ -375,7 +406,7 @@ async function sendRoute(env, inq, r, m) {
   const emailStatus = e.sent ? "sent" : e.skipped ? "skipped" : "failed";
   await env.DB.prepare("UPDATE inquiry_routes SET status = ?, email_sent = ?, wa_sent = ?, email_status = ?, wa_status = ?, attempts = attempts + 1, error = ?, sent_at = CASE WHEN ? THEN ? ELSE sent_at END WHERE id = ?")
     .bind(ok ? "sent" : "failed", e.sent ? 1 : 0, waText ? 1 : 0, emailStatus, waStatus, ok ? "" : line(e.error || w.error || "send failed", 200), ok ? 1 : 0, t, r.id).run();
-  if (ok && !r.sent_at) await notify(env, m.id, { kind: "incoming", title: `طلب جديد واردلك: ${about}`, title_en: `New request for you: ${about}`, body: `${KIND_AR[inq.kind]} ${inq.ref}`, body_en: `${KIND_EN[inq.kind]} ${inq.ref}`, url: "dashboard.html#incoming=" + inq.ref, ref: inq.ref });
+  if (ok && !r.sent_at) await notify(env, m.id, { kind: "incoming", title: `طلب جديد واردلك: ${about}`, title_en: `New request for you: ${aboutOf(env, inq, target, true)}`, body: `${KIND_AR[inq.kind]} ${inq.ref}`, body_en: `${KIND_EN[inq.kind]} ${inq.ref}`, url: "dashboard.html#incoming=" + inq.ref, ref: inq.ref });
   return ok;
 }
 
@@ -410,11 +441,12 @@ async function sendReceipt(env, inq, res = {}) {
     en = n ? `Your request is recorded and matches ${nEn(n)}, but delivery did not complete because of a temporary sending problem; it is retried automatically within the hour. You will be told the real number once it is sent.` : "Your request is recorded; delivery to matching factories is retried automatically within the hour because of a temporary sending problem. You will be told the real number once it is sent.";
   }
   else { const e = await env.DB.prepare("SELECT body, meta_json FROM inquiry_events WHERE inquiry_id = ? AND type = 'status' ORDER BY id DESC LIMIT 1").bind(inq.id).first(); ar = e ? e.body : "طلبك اتسجّل."; en = e ? jparse(e.meta_json, {}).en || "" : "Your request is recorded."; }
+  const mine = routable(inq) ? itemLines((inq.items || []).slice(0, 30)) : []; // the buyer's own request, as sent
   const waNote = inq.consent_wa && !buyerWaOn(env) ? ["\n(تحديثات الواتساب لسه مش متاحة — كل التحديثات بتوصلك على الإيميل ده وفي صفحة التتبع.)", "\n(WhatsApp updates are not available yet — every update reaches this email and the tracking page.)"] : ["", ""];
   return mail(env, { id: "rcpt-" + inq.id, to: inq.email, lang: inq.lang,
     subject: inq.lang === "en" ? `Received: ${KIND_EN[inq.kind]} ${inq.ref}` : `تم الاستلام: ${KIND_AR[inq.kind]} ${inq.ref}`, replyTo: inq.status === "in_progress" && team(env) ? team(env) : replyTo(env, inq.ref, inq.reply_key),
-    ar: `أهلاً ${firstName(inq.name)}،\nاستلمنا ${KIND_AR[inq.kind]} رقم ${inq.ref}.\n\n${ar}${waNote[0]}\n\nتتبّع الطلب: ${track}${res.held ? "" : "\n(كل ده بيتم تلقائياً — المنصة ما فيهاش موظف بيراجع الطلبات يدوياً.)"}`,
-    en: `Hello ${firstName(inq.name)},\nWe received your ${KIND_EN[inq.kind].toLowerCase()} ${inq.ref}.\n\n${en}${waNote[1]}\n\nTrack it: ${track}${res.held ? "" : "\n(All of this is automatic — nobody reviews requests by hand.)"}`,
+    ar: `أهلاً ${firstName(inq.name)}،\nاستلمنا ${KIND_AR[inq.kind]} رقم ${inq.ref}.\n${mine.length ? "\nالأصناف المطلوبة / Requested items:\n" + mine.join("\n") + "\n" : ""}\n${ar}${waNote[0]}\n\nتتبّع الطلب: ${track}${res.held ? "" : "\n(كل ده بيتم تلقائياً — المنصة ما فيهاش موظف بيراجع الطلبات يدوياً.)"}`,
+    en: `Hello ${firstName(inq.name)},\nWe received your ${KIND_EN[inq.kind].toLowerCase()} ${inq.ref}.\n${mine.length ? "\nRequested items:\n" + mine.join("\n") + "\n" : ""}\n${en}${waNote[1]}\n\nTrack it: ${track}${res.held ? "" : "\n(All of this is automatic — nobody reviews requests by hand.)"}`,
     why: "وصلتك لأنك أرسلت طلباً على المنصة / You sent a request on the platform." });
 }
 /* every reply / quote / decline / status change → buyer email (list "updates", unsubscribable) + bell (+ WhatsApp when a
@@ -701,7 +733,7 @@ const candLine = x => `• ${x.name}${x.governorate ? " — " + x.governorate : 
 export async function teamFlow(env, inqId, { buyer = false, held = false } = {}) {
   const row = await env.DB.prepare("SELECT * FROM inquiries WHERE id = ?").bind(inqId).first();
   if (!row || !needsTeam(row)) return { skipped: true };
-  const inq = asInq(row), about = line(bt(env, inq, aboutText(inq)), 80) || KIND_AR[inq.kind], consoleUrl = site(env) + "inbox.html#" + inq.ref;
+  const inq = asInq(row), about = (line(bt(env, inq, aboutText(inq)), 80) || KIND_AR[inq.kind]) + moreItems((inq.items || []).length - 1), consoleUrl = site(env) + "inbox.html#" + inq.ref;
   let c = { candidates: [], web: {} };
   try { c = await refreshCandidates(env, inq); } catch (e) { console.error("candidates", e && e.message); }
   const admins = await adminMembers(env);
