@@ -31,11 +31,32 @@ export function aboutText(inq) {
   return line(p.product || p.title || p.material || it.name || it.product || (inq && inq.sector) || p.sector || String((inq && inq.message) || "").slice(0, 80), 100);
 }
 
-/* 1) directory candidates, best first */
+/* the maker of a product the buyer named: a directory product row «من إنتاج <company>» whose name is the request's product → that
+   company's directory row (owner 2026-11-29: a request for «Chair C.12A» must reach Woodek first) */
+let MAKERS = null, BYNAME = null;
+function makers() {
+  if (!MAKERS) {
+    MAKERS = new Map();
+    for (const p of DATA.p || []) { const m = /^من إنتاج\s+(.+)$/.exec(String((p && p[1]) || "").trim()); const k = norm(String((p && p[0]) || "")); if (m && k && !MAKERS.has(k)) MAKERS.set(k, norm(m[1])); }
+    BYNAME = new Map();
+    for (const r of rows()) { const k = norm(r.f[0] || ""); if (k && !BYNAME.has(k)) BYNAME.set(k, r); }
+  }
+  return MAKERS;
+}
+export function makerRow(inq) {
+  const p = (inq && inq.payload) || {}, items = Array.isArray(inq && inq.items) ? inq.items : [];
+  const names = [p.product, p.title, inq && inq.target_name, ...items.map(i => i && (i.name || i.product))].filter(x => typeof x === "string" && x.trim());
+  const M = makers();
+  for (const n of names) { const mk = M.get(norm(n)); if (mk && BYNAME.has(mk)) return BYNAME.get(mk); }
+  return null;
+}
+
+/* 1) directory candidates, best first (the named product's maker always first, «maker: true») */
 export function directoryCandidates(env, inq, max = MAX_DIR) {
   const p = (inq && inq.payload) || {};
   const qToks = tok(inquiryText(inq || {}), 120), sector = String((inq && inq.sector) || p.sector || ""), sToks = tok(sector);
-  if (!qToks.length && !sToks.length) return [];
+  const maker = makerRow(inq || {});
+  if (!qToks.length && !sToks.length && !maker) return [];
   const gov = norm(govName((inq && inq.governorate) || p.governorate || "").replace(/^محافظ[هة]\s*/, ""));
   const base = site(env), out = [];
   for (const r of rows()) {
@@ -45,11 +66,12 @@ export function directoryCandidates(env, inq, max = MAX_DIR) {
       if (t.length >= 4) for (const x of r.toks) if (x.length >= 4 && (x.startsWith(t) || t.startsWith(x))) { score += 1.5; break; }
     }
     if (sector && r.sector) { if (norm(sector) === r.sector) score += 12; else { const hit = sToks.filter(t => r.toks.has(t)).length; if (hit) score += 6 + 2 * hit; } }
-    if (score < 3) continue; // at least one real keyword / sector hit
+    if (r === maker) score += 100;
+    else if (score < 3) continue; // at least one real keyword / sector hit
     if (gov && r.loc.includes(gov)) score += 2;
     const f = r.f, url = (String(f[5] || "").startsWith("http") ? "" : base) + (f[5] || "");
     out.push({ name: line(f[0], 160), governorate: line(f[3], 120), sector: line(f[2], 160), source: "directory", url, profile_url: url,
-      snippet: line(f[4] || f[2] || "", 300), origin: /#x\d+$/.test(f[5] || "") ? "public_source" : "directory_listing", type: line(f[1], 40), score: Math.round(score * 10) / 10 });
+      snippet: line(f[4] || f[2] || "", 300), origin: /#x\d+$/.test(f[5] || "") ? "public_source" : "directory_listing", type: line(f[1], 40), score: Math.round(score * 10) / 10, ...(r === maker ? { maker: true } : {}) });
   }
   out.sort((a, b) => b.score - a.score || (a.origin === "public_source") - (b.origin === "public_source"));
   return out.slice(0, Math.max(0, max));
