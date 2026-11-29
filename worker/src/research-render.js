@@ -10,15 +10,15 @@
    What it never writes: a source, a site, a link out, a provenance label, the date an item was found, an outside item's own title. */
 import { cairoDay, addDays } from "./common.js";
 import { KINDS, VOICE, TITLE, TYPE_WORDS, CTA, MARKETS, fill } from "./research-kinds.js";
+import { statusOf as openStatus } from "./open.js";
 
 export const LIM = Object.freeze({ say: 220, block: 1200, ack: 350, status: 250, top: 5, blockTop: 3, line: 160 });
 const cut = (s, n) => { const a = Array.from(String(s || "")); return a.length <= n ? a.join("") : a.slice(0, n - 1).join("").replace(/\s+\S*$/, "") + "…"; };
 /* the honest four-value status of a deadline on the Cairo day of nowMs (index.js tenderStatus, web-public.js statusOf) */
 export function statusOf(deadline, nowMs = Date.now(), closed = false) {
   if (closed) return "closed";
-  const d = /^(\d{4}-\d{2}-\d{2})/.exec(String(deadline || "")); if (!d) return "unknown";
-  const today = cairoDay(nowMs);
-  return d[1] < today ? "closed" : d[1] <= addDays(today, 7) ? "closing" : "open";
+  const st = openStatus(deadline, nowMs);   // open.js: a notice that closes today is closed
+  return st === "closing_soon" ? "closing" : st;
 }
 export const isOpen = st => st === "open" || st === "closing";
 /* the ONE link predicate of every surface (§A.12.4): only platform pages that show no source and no provenance label — members' and

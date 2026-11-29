@@ -48,13 +48,13 @@ const ids = l => l.map(k => VOC.get(k).toString(36).padStart(out.fw, '0')).join(
 rows.forEach((x, i) => out.f.push([...x.r, ids(bags[i][0]) + '|' + ids(bags[i][1]), x.sub ? SUB.get(x.sub) : -1]));
 (ctx.MIGOLDP || []).forEach(p => out.p.push([c(p[0]), c(p[1]), c(p[2])]));
 // tender status = the honest 4-value rule from the deadline, as of the build day (Cairo); the Worker recomputes it per request
-// (src/index.js tenderStatus): passed → منتهية, ≤ 7 days → تنتهي قريباً, later → سارية, no deadline → غير محدد الموعد
+// (src/index.js tenderStatus, src/open.js): today or earlier → منتهية, ≤ 7 days → تنتهي قريباً, later → سارية, no deadline → غير محدد الموعد
 const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const IN7 = new Date(Date.parse(TODAY + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10);
-const tst = dl => { const d = (/^(\d{4}-\d{2}-\d{2})/.exec(c(dl)) || [])[1]; return !d ? 'غير محدد الموعد' : d < TODAY ? 'منتهية' : d <= IN7 ? 'تنتهي قريباً' : 'سارية'; };
+const tst = dl => { const d = (/^(\d{4}-\d{2}-\d{2})/.exec(c(dl)) || [])[1]; return !d ? 'غير محدد الموعد' : d <= TODAY ? 'منتهية' : d <= IN7 ? 'تنتهي قريباً' : 'سارية'; }; // closes today = closed (src/open.js)
 (ctx.MIGTEND || []).forEach(t => out.t.push([c(t[0]), c(t[1]), tst(t[9]), c(t[3]), c(t[4]), c(t[5]) || GN(t[10]), c(t[6]), c(t[9])]));
 (ctx.MIGRFQ || []).filter(q => c(q[3]) || c(q[5])).forEach(q => out.q.push([c(q[0]), c(q[1]), c(q[2]), c(q[3]).replace(/(\+?\d[\d\s-]{7,}\d)/g, '').slice(0, 200), c(q[5])]));
-(ctx.MIGOFFERS || []).forEach(o => out.o.push([c(o.product_ar), c(o.brand), c(o.store_ar), o.price_egp, o.old_price_egp, c(o.category_ar), c(o.valid_to), 'offer.html#' + o.id]));
+(ctx.MIGOFFERS || []).forEach(o => out.o.push([c(o.product_ar), c(o.brand), c(o.store_ar), o.price_egp, o.old_price_egp, c(o.category_ar), c(o.valid_to), 'offer.html#' + o.id, c(o.source_checked)])); // [8] source_checked: an offer without an end date is current 14 days after it (src/open.js offerCurrent)
 (ctx.MIGZONES || []).forEach(z => out.z.push([c(z.name_ar), c(z.name_en), z.type, GN(z.region_code), c(z.city), [].concat(z.focus_sectors_ar || []).join('، '), 'city.html#' + z.id]));
 // i = dated, verified items for follow digests / deadline reminders / Bassem's morning count (src/digest.js):
 // [kind, id, date, sector, governorate, title, site url, deadline, market, entity, source url, aliases]

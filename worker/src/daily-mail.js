@@ -37,6 +37,7 @@ import { storeOn, claim, settle, statusOf, ownerBox, planForMarket } from "./mai
 import { hasTable, dayStartIso, dayAfterIso } from "./acc-base.js";
 import { teasersCron } from "./teasers.js";
 import { ordersDayBlock } from "./orders.js";
+import { SOON_DAYS } from "./open.js";
 
 export const DM_LIM = Object.freeze({ time: "10:00", until: "21:00", ownerTime: "00:30", batch: 15, mailOpps: 15, mailNews: 8, pdfOpps: 60, pdfNews: 20, received: 20, titles: 30, outbox: 3000, csvRows: 3000 });
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -47,7 +48,8 @@ const abs = (env, u) => (/^https?:\/\//.test(String(u || "")) ? String(u) : site
 const LABEL = { tender: ["مناقصة", "Tender"], rfq: ["طلب عرض سعر", "RFQ"], award: ["ترسية", "Award"], project: ["مشروع", "Project"], procurement: ["أخبار مشتريات", "Procurement news"], news: ["خبر", "News"], event: ["معرض", "Event"], offer: ["عرض", "Offer"] };
 const kindOf = it => (it.kind === "news" && isProcurement(it) ? "procurement" : it.kind);
 const OPP = new Set(["tender", "rfq", "award", "project", "procurement"]);
-const statusAr = (d, today) => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(d || "")); if (!m) return ""; return m[1] < today ? "منتهية" : m[1] <= addDays(today, 7) ? "تنتهي قريباً" : "سارية"; };
+/* the ONE rule of open.js on the report's day: a notice that closes today is closed */
+const statusAr = (d, today) => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(d || "")); if (!m) return ""; return m[1] <= today ? "منتهية" : m[1] <= addDays(today, SOON_DAYS) ? "تنتهي قريباً" : "سارية"; };
 
 /* ---------- projects (items.json j) as dated items: first seen tracked in seen_items kind 'project' (its first sync is a baseline) ---------- */
 let PROJ = null;

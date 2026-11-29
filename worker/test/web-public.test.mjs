@@ -151,7 +151,7 @@ describe("«فرص السوق»: what is published, in the platform's words", ()
     assert.equal(deadlineOf("closing date 1448/06/15"), "", "a Hijri date is not read");
     assert.equal(deadlineOf("published 2026-10-01 — ref 2026/123"), "", "a date that is not a deadline");
     const now = Date.parse("2026-11-20T10:00:00Z");
-    assert.deepEqual(["2026-12-30", "2026-11-24", "2026-11-19", ""].map(d => statusOf(d, false, now)), ["open", "closing", "closed", "unknown"]);
+    assert.deepEqual(["2026-12-30", "2026-11-24", "2026-11-21", "2026-11-20", "2026-11-19", ""].map(d => statusOf(d, false, now)), ["open", "closing", "closing", "closed", "closed", "unknown"]);
     assert.equal(statusOf("", true, now), "closed", "«ملغاة» / cancelled");
     assert.deepEqual([...PUBLIC_TYPES], ["tender", "rfq", "buyer", "buyer_list", "project", "news"]);
   });
@@ -159,7 +159,7 @@ describe("«فرص السوق»: what is published, in the platform's words", ()
 
 describe("the auto-publish gate (owner 2026-11-28): official source, a closing date ahead, not a duplicate, no personal contact", () => {
   const row = o => ({ id: 1, status: "new", type: "tender", title: "مناقصة توريد محولات كهربائية", snippet: "آخر موعد لتقديم العطاءات " + FUT, site: "etenders.gov.eg", official: 1, aggregator: 0, first_seen: new Date().toISOString(), ...o });
-  test("a tender / RFQ: official source + a closing date that is today or later; a project: an official source", () => {
+  test("a tender / RFQ: official source + a closing date strictly after today (owner 2026-11-29: closes today = closed); a project: an official source", () => {
     assert.deepEqual(publicState(row()), { published: true, why: "" });
     assert.equal(publicState(row({ official: 0, site: "tendersinfo.com", aggregator: 1 })).why, "unofficial");
     assert.equal(publicState(row({ official: 0, site: "some-company.example" })).why, "unofficial", "a company site is no official source page");
@@ -169,7 +169,8 @@ describe("the auto-publish gate (owner 2026-11-28): official source, a closing d
     assert.equal(publicState(row({ snippet: "مناقصة عامة" })).why, "no_deadline");
     assert.equal(publicState(row({ snippet: "آخر موعد لتقديم العطاءات " + PAST })).why, "closed");
     assert.equal(publicState(row({ title: "إلغاء مناقصة توريد محولات كهربائية" })).why, "closed", "cancelled");
-    assert.equal(publicState(row({ snippet: "آخر موعد لتقديم العطاءات " + TODAY })).why, "", "the closing day itself is still ahead");
+    assert.equal(publicState(row({ snippet: "آخر موعد لتقديم العطاءات " + TODAY })).why, "closed", "a notice that closes today is closed");
+    assert.equal(publicState(row({ snippet: "آخر موعد لتقديم العطاءات " + addDays(TODAY, 1) })).why, "", "the day before its closing date it is still open");
     const later = Date.parse(addDays(TODAY, 31) + "T12:00:00Z");
     assert.equal(publicState(row(), later).why, "closed", "the same lead the day after its closing date");
     assert.equal(publicState(row({ type: "project", official: 0, site: "youm7.com", title: "مصنع جديد للمحولات في السادات", snippet: "" })).why, "unofficial");

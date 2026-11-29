@@ -637,8 +637,8 @@ Refs look like `MIG-26-7KQ4PX` (6 random characters). The buyer's receipt links 
 ## How the automatic routing works (owner decision 1)
 - **Who can receive:** only REGISTERED members on basic, premium, partner or strategic, whose plan was set by the platform
   (`verified`), not expired, with an email, and not paused (`inbox_paused`, or "incoming" unsubscribed). Unregistered
-  directory factories may receive ONLY the teaser (title + registration link) at their official company e-mail, one per request, with a
-  stop link; the full request goes only to registered members (owner decision 2026-11-28, `src/teasers.js`). The full request asks the
+  directory factories may receive ONLY the teaser (title, items with quantity and specifications, sector, region, closing date + registration link; never the buyer's identity, contacts or budget (owner decision 2026-11-29))
+  at their official company e-mail, one per request, with a stop link; the full request goes only to registered members (owner decision 2026-11-28, `src/teasers.js`). The full request asks the
   member to answer within one business day. Factory phones are never shown; buyer email/phone are never sent to
   factories — both sides write through the platform addresses.
 - **Matching** (`src/matching.js`): sector + products/keywords of the member vs. the request text, product, sector and
@@ -697,14 +697,44 @@ Owner: «الطلبات لازم تتقدم ويترد عليها … مفيش �
 - Without `0017_orders.sql` every order endpoint answers `503 orders_off`; quotes reach the buyer as before. Requests with a purchase order are not
   auto-closed after 30 days.
 
+## Owner decisions 2026-11-29 — src/open.js, src/contacts.js (tests: test/owner-decisions-2026-11-29.test.mjs, test/daily-offers.test.mjs)
+
+- **A tender / RFQ / buyer request that closes today is CLOSED** — one rule: open = a closing date strictly after today's Cairo date.
+  `src/open.js` (`isOpen`, `isClosed`, `statusOf` → open | closing_soon | closed | unknown, `daysLeft`) is the Worker's copy; every reader
+  asks it: `index.js tenderStatus` (the lookup, at request time), `janna-item.js`, `web-public.js` (found opportunities and the
+  auto-publish gate), `research-render.js`, `notify-items.js` (a local copy: that module imports nothing at module level),
+  `daily-mail.js` (the members' and the owner's reports), `matching-opps.js` (an opportunity that closes today is neither scored nor
+  listed as active), `acc-import.js`, `teasers.js` (the closing date a teaser shows), `build-index.js` (the build-day status). The
+  reminder the day before a followed tender closes says «آخر يوم النهارده، الإغلاق بكرة» (`digest.js`). The pages use the same rule
+  (`site.py` `EARLY_JS`; the generated pages' status and refresh script in `seo_build.part.py`), and the intel centre its own copy
+  (`worker-intel/src/util.js statusFor`, the daily status job and the API's ordering).
+- **No contact details in a quote** — `src/contacts.js` `contactIn(text, env)`: a phone number (Egyptian in any spelling, international,
+  a long run of digits), an e-mail address (also «[at] [dot]»), a link or bare web address (the platform's own pages allowed), a
+  social-media account (@name, or the network's name). Refused with `400 contact_in_text` and one Arabic + English text
+  (`CONTACT_ERR`): a quote's price text / minimum order / lead time / validity / notes, a reply, a decline reason
+  (`inquiries.js factoryAction`), a shipping note, the buyer's decline reason and rating comments (`orders.js`: `invalid_note`,
+  `invalid_reason`, `invalid_comment`), and the buyer's message to a factory from the relay page; a buyer's message that arrives by
+  e-mail is relayed with the contacts taken out (`scrubContacts`), a factory's reply by e-mail that holds one is not relayed
+  (`INBOUND_EMAIL`, off). Nothing is stored or sent for a refused text. The buyer's quote e-mail and tracking page (`data/orders.js`)
+  show the items, the quote and the supplier's company name (`factoryName`), never a supplier mailbox (Reply-To is the platform's reply
+  address or no-reply), plus one line: «للتعامل المباشر مع المورّدين والحصول على عروض أكتر ومتابعة المناقصات، يرجى التسجيل في المنصة» + the
+  registration page.
+- **Retail offers**: an ended offer is never offered by Janna's lookup (`index.js` section `offers`, `open.js offerCurrent`: through
+  its `valid_to`; without an end date, 14 days after `source_checked` — `data.json` `o[8]`, written by `build-index.js`), and
+  `janna-item.js` says «العرض ده انتهى» for one opened by its link. The data is kept current by the daily update
+  (`tools/daily_media/PLAYBOOK.md` «Retail offers»).
+
 ## Request teasers, the daily reports, the owner's report and the alerts to info@ — src/teasers.js, src/daily-mail.js, src/info-alerts.js, src/mail-sends.js, src/pdf-report.js (owner decisions 2026-11-28; migration 0015)
 
 - **Request teasers** (`teasers.js`, switch `request_teasers`, default ON). Every 15 minutes (platform cron, `daily-mail.js mailCron`) the
   open requests (rfq, basket, a contact on a factory's page) of the last 3 days, at least 10 minutes old, are looked at once: the
   directory profiles the matching engine lists (`candidates.js directoryCandidates`; a targeted request: only its target) that are NOT a
-  member's profile and have an OFFICIAL company address get the teaser — the title (amounts, quantities, phones, e-mails, links removed),
-  sector, region, closing date, the registration link with the plan that receives that market (`/register/#basic|premium|partner|strategic`)
-  and «you can answer within one business day after creating an account». Never the buyer, a contact, a quantity or a value. Addresses:
+  member's profile and have an OFFICIAL company address get the teaser (owner decision 2026-11-29) — the title (amounts, phones, e-mails,
+  links removed), the requested ITEMS with quantity + unit, specifications and delivery time (`teaserItems`: every item, at most 10 lines
+  then «و N أصناف أخرى»; an old single-product request: its quantity and specifications; every text scrubbed of phone numbers, e-mail
+  addresses, links, social accounts and amounts of money by `contacts.js scrubContacts`, and cut), sector, region, closing date, then the
+  line «للاطلاع على طلب عرض السعر كاملاً وإرسال عرضكم للمشتري يرجى التسجيل في المنصة» with the registration link of the plan that receives that
+  market (`/register/#basic|premium|partner|strategic`). Never the buyer's name, company, e-mail, phone, address, budget or message. Addresses:
   `directory_contacts` (0015; the team adds them: `GET|POST /api/admin/cc/outreach/contacts`, `DELETE …/:id` — permissions
   `legacy.contacts` / `directory.write`, audited) and `cc_legacy_companies` rows linked to the profile (`factory_ref`), both through
   `officialEmail()` (a role mailbox — info@, sales@, contact@ … — on the company's own domain, never free mail, never a person's name; the

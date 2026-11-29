@@ -990,24 +990,26 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
     ["MSG-RF8061", "pvt", "ميثانول صناعي – 2,000 طن", "مصنع كيماويات – روتردام", "هولندا", "الأوروبي", "البتروكيماويات", 27]
   ]; var T0_ = T.slice();
   /* only records located in one of Egypt's 27 governorates (or with no governorate code) are used from the data files */
-  function inEG(c) { return !c || !!(window.MIGREG && MIGREG.by && MIGREG.by[c]); }  function realOpps(openOnly) {
+  function inEG(c) { return !c || !!(window.MIGREG && MIGREG.by && MIGREG.by[c]); }
+  /* days to the closing date by the ONE rule of site.py EARLY_JS (Cairo date): open = more than 0 days left; closes today = closed */
+  function dleft(c) { var n = window.MIGLEFT ? MIGLEFT(c) : null; return n === null ? 0 : n; }
+  function realOpps(openOnly) {
     if (!(window.REAL && REAL.tenders && REAL.tenders.length)) return null;
-    var now = new Date(); now.setHours(0, 0, 0, 0);
     return REAL.tenders.filter(function (t) { return inEG(t.region_code); }).map(function (t, i) {
-      var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0, v = t.estimated_value_egp != null ? t.estimated_value_egp : t.estimated_value != null ? t.estimated_value : null;
+      var d = dleft(t.closing_date), v = t.estimated_value_egp != null ? t.estimated_value_egp : t.estimated_value != null ? t.estimated_value : null;
       var vs = v ? (v >= 1e9 ? (v / 1e9).toFixed(1) + " مليار" : (v / 1e6).toFixed(1) + " مليون") : "";
       var j = REAL.tenders.indexOf(t);
       return [(t.ref ? "ET" + t.ref : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar || "", t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.source_url, t.ref, t.procurement_type, t.publish_date, t.closing_date, window.MIGOID ? MIGOID(t, j) : "MD" + (j + 1)];
-    }).filter(function (o) { return !openOnly || (o[13] && o[7] >= 0); });
+    }).filter(function (o) { return !openOnly || (o[13] && o[7] > 0); });
   }
   function realIntl(openOnly) {
     if (!(window.REAL && REAL.tenders_intl && REAL.tenders_intl.length)) return null;
     var MK = { gulf: "الخليجي", africa: "الأفريقي", asia: "الآسيوي", europe: "الأوروبي" }, now = new Date(); now.setHours(0, 0, 0, 0);
     return REAL.tenders_intl.map(function (t, i) {
-      var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0;
+      var d = dleft(t.closing_date);
       var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
       return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", (t.city ? t.city + " – " : "") + t.country_ar, MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date, "IN" + (i + 1)];
-    }).filter(function (o) { return !openOnly || (o[13] && o[7] >= 0); });
+    }).filter(function (o) { return !openOnly || (o[13] && o[7] > 0); });
   }
   
   
@@ -1016,11 +1018,10 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
      also a REAL.tenders record keeps its opportunity page, the others open in the interactive tenders list (audit 2026-11-27) */
   function tendOpps() {
     if (!(window.MIGTEND && MIGTEND.length)) return null;
-    var now = new Date(); now.setHours(0, 0, 0, 0);
-    var td = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2), byT = {};
+    var byT = {};
     ((window.REAL && REAL.tenders) || []).forEach(function (t, j) { if (t && t.title_ar && !byT[t.title_ar]) byT[t.title_ar] = [t, j]; });
-    return MIGTEND.filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(String(x[9] || "")) && String(x[9]) >= td; }).map(function (x) {
-      var d = Math.round((new Date(x[9] + "T00:00:00") - now) / 864e5), rj = byT[x[3]], oid = rj && window.MIGOID ? MIGOID(rj[0], rj[1]) : "";
+    return MIGTEND.filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(String(x[9] || "")) && dleft(x[9]) > 0; }).map(function (x) { /* open only: closes today = closed */
+      var d = dleft(x[9]), rj = byT[x[3]], oid = rj && window.MIGOID ? MIGOID(rj[0], rj[1]) : "";
       return [String(x[0]), "gov", x[3], x[4] || "", x[5] || (x[10] && window.MIGREG ? MIGREG.name(x[10]) : "مصر"), "المحلي", x[6] || "", d, oid, x[9], x[0], "", "", x[9], oid, oid ? "" : "tenders/search/#" + encodeURIComponent(String(x[0]))];
     });
   }
@@ -1039,7 +1040,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   function refT(t) { var r = String(t[0] == null ? "" : t[0]).replace(/^OFF:/, ""); return r ? "رقم الفرصة: " + r : ""; }
   function closeOf(t) { var x = new Date(NOW); x.setDate(x.getDate() + t[7]); x.setHours(15, 0, 0, 0); return x; }
   function dAr(x) { return new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", { day: "numeric", month: "long" }).format(x); }
-  function chipDays(t) { var d = t[7]; return '<span class="chip ' + (d <= 3 ? "chip-red" : d <= 10 ? "chip-amber" : "chip-green") + '">' + (d === 0 ? "تغلق اليوم" : d === 1 ? "تغلق بكرة" : d === 2 ? "تغلق بعد يومين" : d <= 10 ? "تغلق بعد " + d + " أيام" : "تغلق بعد " + d + " يوم") + '</span>'; }
+  function chipDays(t) { var d = t[7]; return '<span class="chip ' + (d <= 3 ? "chip-red" : d <= 10 ? "chip-amber" : "chip-green") + '">' + (d === 1 ? "تغلق بكرة" : d === 2 ? "تغلق بعد يومين" : d <= 10 ? "تغلق بعد " + d + " أيام" : "تغلق بعد " + d + " يوم") + '</span>'; }
   function matched() { return T.filter(function (t) { return (!F.s || t[6] === F.s) && (!F.k || t[1] === F.k) && (!F.r || MIGREG.of(t[4]) === F.r); }); }
   function blipXY(t, i) { var a = (-90 + MKS.indexOf(t[5]) * 72 + 14 + ((i * 37) % 44)) * Math.PI / 180, r = 22 + Math.min(t[7], 30) / 30 * 150; return [200 + r * Math.cos(a), 200 + r * Math.sin(a)]; }
   function renderRadar() {
@@ -1074,7 +1075,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   $("#fReg").innerHTML = MIGREG.opts(""); $("#fReg").addEventListener("change", function () { F.r = this.value; renderOpp(); });
   renderOpp(); setInterval(tickCd, 1000);
   /* the counts that link to /tenders/ use its own split: local tenders open now / closing within 7 days, and the international ones apart */
-  var TLOC = T.filter(function (t) { return !t[9] && t[7] >= 0; }), TINT = T.filter(function (t) { return t[9] && t[7] >= 0; });
+  var TLOC = T.filter(function (t) { return !t[9] && t[7] > 0; }), TINT = T.filter(function (t) { return t[9] && t[7] > 0; });
   var ENT = window.MIGLANG === "en", NSOON = TLOC.filter(function (t) { return t[7] <= 7; }).length, NI = TINT.length;
   function arn(n, a1, a2, a3, a11) { var m = n % 100; return n === 1 ? a1 : n === 2 ? a2 : m >= 3 && m <= 10 ? a3 : a11; }
   $("#kClose").textContent = NSOON;
@@ -1137,7 +1138,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   }
   var MC = [["السوق المحلي", "محافظات مصر الـ27", 486, "1–3 أيام برّاً", ["مواد البناء", "الغذائية", "البلاستيك"], .58, .52], ["السوق الخليجي", "دول مجلس التعاون الخليجي الست", 312, "3–7 أيام بحراً عبر البحر الأحمر", ["الغذائية", "مواد البناء", "المنسوجات"], .74, .44], ["السوق الأفريقي", "ليبيا، السودان، كينيا، تنزانيا ودول الكوميسا…", 158, "5–20 يوماً برّاً وبحراً", ["مواد البناء", "الأدوية", "الغذائية"], .2, .78], ["السوق الآسيوي", "الهند، الصين، فيتنام…", 121, "15–25 يوماً بحراً", ["الأسمدة", "البتروكيماويات", "المنسوجات"], .93, .62], ["السوق الأوروبي", "إيطاليا، إسبانيا، ألمانيا، هولندا…", 68, "4–12 يوماً بحراً عبر المتوسط", ["المنسوجات", "الحاصلات الزراعية المصنعة", "الأسمدة"], .22, .12]];
   /* each market card shows the open published opportunities counted from T and the sectors that appear most among them */
-  MC.forEach(function (m, i) { var mk = MKS[i], l = T.filter(function (t) { return t[5] === mk && t[7] >= 0; }), c = {}; l.forEach(function (t) { if (t[6]) c[t[6]] = (c[t[6]] || 0) + 1; }); m[2] = l.length; m[3] = ""; m[4] = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 3); });
+  MC.forEach(function (m, i) { var mk = MKS[i], l = T.filter(function (t) { return t[5] === mk && t[7] > 0; }), c = {}; l.forEach(function (t) { if (t[6]) c[t[6]] = (c[t[6]] || 0) + 1; }); m[2] = l.length; m[3] = ""; m[4] = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 3); });
   var xsel = 1;
   $("#xlist").innerHTML = MC.map(function (m, i) { return '<button class="xm' + (i === xsel ? " on" : "") + '" data-i="' + i + '"><span class="ph" style="background-image:url(img/m' + i + '.jpg)"></span><span><b>' + m[0] + '</b><small>' + m[1] + '</small></span><span class="n num">' + m[2] + '<small>فرصة مفتوحة</small><small style="color:#E2BE72;margin-top:2px">التفاصيل ←</small></span></button>'; }).join("");
   function xInfo() { var m = MC[xsel]; $("#xinfo").innerHTML = '<div class="row"><b>' + m[0] + '</b><span class="chip chip-green num">' + m[2] + ' فرصة مفتوحة</span></div>' + (m[4].length ? '<div class="row"><span class="muted">أكثر القطاعات في الفرص المنشورة</span><div class="tags">' + m[4].map(function (t) { return '<span class="chip chip-gold">' + t + '</span>'; }).join("") + '</div></div>' : '<div class="row"><span class="muted">مفيش فرص مفتوحة منشورة للسوق ده دلوقتي.</span></div>') + '<a class="btn btn-sm btn-green" href="export-market.html#' + ["local", "gulf", "africa", "asia", "europe"][xsel] + '">صفحة ' + m[0] + ' ←</a>'; }
@@ -1247,7 +1248,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   }
   /* opportunities per sector: counted from the published open opportunities (T), not typed in */
   (function () { var nz = function (x) { return String(x || "").replace(/^ال/, "").replace(/[أإآ]/g, "ا"); };
-    SECS.forEach(function (s) { var k = nz(s[0].split(" ")[0]); s[1] = T.filter(function (t) { return t[7] >= 0 && (t[6] === s[0] || nz(t[6]).indexOf(k) > -1); }).length; });
+    SECS.forEach(function (s) { var k = nz(s[0].split(" ")[0]); s[1] = T.filter(function (t) { return t[7] > 0 && (t[6] === s[0] || nz(t[6]).indexOf(k) > -1); }).length; });
     SECS = SECS.filter(function (s) { return s[1] > 0; }); })();
   drawDonut();
   $("#legend").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; dsel = dsel === +b.dataset.i ? -1 : +b.dataset.i; drawDonut(); });
@@ -1421,7 +1422,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
     var fpx = FPX.map(function (p) { return '<div class="fp"><a class="im" href="' + phref(p) + '"' + (p[10] != null ? '' : ' data-openp="' + p[0] + '"') + ' aria-label="' + p[1] + '">' + (sp(p) ? spImg(p) : '<img src="img/' + p[4] + '.jpg" alt="" loading="lazy">') + '<span class="pr num">' + (p[5] == null ? "السعر عند الطلب" : p[5].toLocaleString("en-US") + ' ج.م') + '</span></a><div class="tx"><a class="n" href="' + phref(p) + '"' + (p[10] != null ? '' : ' data-openp="' + p[0] + '"') + '>' + p[1] + '</a><a class="f" href="' + fhref(p) + '">🏭 ' + p[3] + '</a></div></div>'; }).join("");
     $("#fpx").innerHTML = fpx + fpx; if (!FPX.length) { var fsec = document.querySelector(".fpx"); if (fsec) fsec.hidden = true; }
     /* retail offers from stores in Egypt's governorates only; sample deals only from sellers listed in the Egyptian factories directory */
-    var OFU = (window.MIGOFFERS || []).filter(function (o) { return !o.region_codes || !o.region_codes.length || o.region_codes.some(function (c) { return inEG(c); }); });
+    var OFU = (window.MIGOFFERS || []).filter(function (o) { return !window.MIGOFFEROK || MIGOFFEROK(o); }).filter(function (o) { return !o.region_codes || !o.region_codes.length || o.region_codes.some(function (c) { return inEG(c); }); });
     var FACN = {}; (window.MIGFAC || []).forEach(function (f) { if (inEG(f.region_code)) FACN[f.name_ar] = 1; });
     var DLU = (window.MIGDEALS || []).filter(function (d) { return FACN[d.seller]; });
     if (OFU.some(function (o) { return o.price_egp != null; })) {

@@ -16,6 +16,7 @@ it covers ONLY this daily data update, after the checks below). `deploy-site` pu
 | Exhibitions & events in Egypt | `data/real.js` → `REAL.events` | `/events/` |
 | Videos | `data/videos.js` → `MIGVIDS` (+ `img/yt/<id>.jpg`) | `/videos/` |
 | Market closes (EGX), every day | `data/real.js` → `REAL.market` (section «Market prices» below) | home ticker, `/bourse/` |
+| Retail offers (owner 2026-11-29) | `data/offers.js` → `MIGOFFERS` (section «Retail offers» below) | `/offers/` (+ `/en/offers/`), `/offers/<id>/`, `/offers/search/`, `/outlets/`, home offers, Janna search |
 
 ## The rules (owner's decisions — never break them)
 1. **Only real, verified items** (CLAUDE.md 2.6). Open every article / page yourself (curl or WebFetch) and take the date and every
@@ -44,6 +45,7 @@ it covers ONLY this daily data update, after the checks below). `deploy-site` pu
    - **projects** (up to 6): newly announced or newly awarded Egyptian projects, last 7 days, each with one news line.
    - **events** (up to 5): industrial exhibitions / conferences in Egypt whose next edition's dates are now published on the
      official site or venue calendar (EIEC, Egypt International Exhibition Center; Cairo International Convention Centre).
+   - **retail offers** (up to 20 new, and the stored offers re-read): section «Retail offers» below.
    - **videos** (up to 8): YouTube videos from official / reputable channels about Egyptian industry, last 14 days. Verify each with
      `curl -s "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json"` (must be 200).
 4. Write the verified items as JSON arrays in a NEW scratch directory (outside the repo), file names and fields exactly:
@@ -52,6 +54,7 @@ it covers ONLY this daily data update, after the checks below). `deploy-site` pu
      المحلي|صادرات|تقنية|معارض|طاقة|مشتريات|مشروعات), region_code (a governorate code of data/regions.js, e.g. CAI GIZ ALX SUZ, or "" for
      national), url, image_source_url`
    - `new-awards.json`, `new-tenders.json`, `new-tenders-intl.json`: section «Procurement» below.
+   - `new-offers.json`, `gone-offers.json`: section «Retail offers» below.
    - `new-projects.json`: `name_ar, name_en, region_code, city, city_en, sector_ar (one of MIG.SECTORS in data/projects.js), stage
      (0 التخطيط … 6, as MIG.STAGES), value_egp_million (number or null), owner_ar/en, contractor_ar/en, consultant_ar/en ("" when not
      published), start, end, update_date, update_ar, update_en, source_url`
@@ -61,12 +64,12 @@ it covers ONLY this daily data update, after the checks below). `deploy-site` pu
      صناعية|تقارير اقتصادية|مؤتمرات وفعاليات|تقنية وصناعة متقدمة|استثمار وتصدير), governorate, lang (ar|en)`
 5. `python3 -I tools/daily_media/merge.py . <scratch dir>` — it prints what it added and what it dropped (and why).
 6. Checks (CLAUDE.md 3.2 / 3.3, all must pass):
-   `for f in data/real.js data/projects.js data/videos.js data/i18n-en.js; do node --check $f; done`;
+   `for f in data/real.js data/projects.js data/videos.js data/offers.js data/i18n-en.js; do node --check $f; done`;
    `MIG_BUILD_DIR=<new empty dir>/site MIG_FPROF_MEDIA_REBUILD=0 bash deploy/deploy.sh build` prints `generator validation: 0 problem(s)`;
    `python3 deploy/stage.py stage --site <dir>/site --out <dir>/stage --seo-stats build/seo-stats.json` → `STAGE-REPORT.json` has
    0 errors. Then `git checkout seo/lastmod.json seo/company-media.json` and make sure `git status` shows only `data/` and `img/yt/`.
 7. Nothing added → stop, commit nothing. Otherwise, on `main` (fast-forward on `origin/main`): `git add data img/yt && git commit`
-   with a message like «Daily update: N news, N awards, N projects, N events, N videos, N tenders, N RFQs» (section «Procurement») and
+   with a message like «Daily update: N news, N awards, N projects, N events, N videos, N tenders, N RFQs, N offers (N expired removed)» (section «Procurement») and
    `git push origin main`. Only `data/` and
    `img/yt/` may be in that commit; anything else goes through a pull request as CLAUDE.md says.
 8. The English check, before the push: in the build of step 6 open `<dir>/site/news/index.html` and `<dir>/site/en/news/index.html`
@@ -157,6 +160,45 @@ Gulf / intl), N market closes»; the merge script prints these counts (`tenders`
 RFQs, awards, projects, news) is computed from the data at build time (the part files and the generator; `deploy/stage.py` «hand_counts» / «counts_disagree»); the build refuses a number in front of one of those
 words that is not computed (or an approved figure on the check's allow-list (`deploy/stage.py` `COUNT_ALLOW`: today only the plan limits)) and the same words with two different numbers
 on two pages.
+
+## Retail offers (every day — owner decision 2026-11-29)
+The offers section (`/offers/`, the offer pages, `/offers/search/`, `/outlets/`, the home page's offers, Janna's «offers» search)
+shows **current** retail offers of Egyptian products. `data/offers.js` (`MIGOFFERS`) is part of the daily update:
+
+1. **Read what is stored**: every offer's `id`, `store_ar`, `valid_to`, `source_url`, `source_checked`.
+2. **Sources = the retailers' own offer pages already cited in the data**, opened today: Seoudi Market (seoudisupermarket.com),
+   Spinneys Egypt (spinneys-egypt.com), Gourmet Egypt (gourmetegypt.com), Metro Market (metro-markets.com), B.TECH (btech.com),
+   Homzmart (homzmart.com), Mahgoub (mahgoub.com), In Your Shoe (inyourshoe.com), Pavo (bypavo.com), Nile Stock (nilestock.com),
+   Ariika (ariika.com), Nillens (nillens.com). Never an offers aggregator, a blog, social media or a screenshot. A new retailer is
+   added only on the owner's word (one line in `OFFER_SOURCES` of `merge.py`).
+3. **New offers** → `new-offers.json`, one object per offer, every field read on the retailer's page that day:
+   `id` (kebab-case `store-product-size`), `product_ar`, `product_en`, `brand`, `made_in_egypt` (true|false), `category_ar`,
+   `category_en`, `size_unit`, `price_egp` (the price on the page), `old_price_egp` (the crossed-out price when the page shows
+   one, else null), `store_ar` (exactly as in the data), `store_en`, `cities_ar` [], `region_codes` [] (governorate codes: CAI GIZ
+   ALX …), `branch_example`, `branch_en`, `lat`, `lon` (optional), `valid_from`, `valid_to` (YYYY-MM-DD as the leaflet says;
+   `valid_to` null only for a price that shows no end date), `source_url` (https, the retailer's page), `source_checked`
+   (today), `note`; optional English twins for the dictionary: `size_unit_en`, `note_en`, `cities_en` [].
+   **Never invent or estimate a price, a discount or a date.** The discount percentage is computed by the script from the two
+   prices (a typed `discount_pct` is refused). A product whose price or validity cannot be read on the page is left out. A new
+   offer has no picture (never take one from another site); a renewed offer keeps the picture it had.
+4. **Renewed offers**: the same product in a new leaflet keeps its `id`; send it again with the new price / dates and today's
+   `source_checked` (the script updates the row instead of adding one). **An offer without an end date** counts as current for
+   `offer_default_days` (14, `seo/config.json`) after `source_checked` — the pages' own rule; to keep it listed, read its page
+   again and send it again with today's `source_checked`.
+5. **Offers the page no longer shows** → `gone-offers.json` = `["id", …]`: removed.
+6. **Ended offers are removed by the script on every run**, with or without input files: `valid_to` before today's Cairo date,
+   or — no end date — checked more than 14 days ago. It prints each one. The pages do not wait for that: they stop listing an
+   offer the day after it ends by themselves (`site.py` `EARLY_JS` `MIGOFFEROK` on the app pages, the generated pages' own
+   `data-valid-to` refresh, Janna's search in the Worker `src/open.js` `offerCurrent`).
+7. `python3 -I tools/daily_media/merge.py . <scratch dir>` prints `offers: N in the data (…); N added, N updated, N expired removed,
+   N gone removed` and every refused offer with its reason: a source that is not one of the retailers' own pages (or another
+   retailer's), a missing field, a price that is not a positive number, an old price not above the price, a typed discount, a
+   validity that has passed or is malformed, a page not opened on the day (`source_checked`), an e-mail / phone / person in a text,
+   a duplicate (the same id not checked later, or the same product + size + store + end date).
+8. Commit `data/offers.js` (and `data/i18n-en.js`) with the rest of the daily update (`data/` only, as step 7 above says); the
+   commit message carries «N offers (N expired removed)». `data/offers.js` is in `deploy-worker`'s paths, so Janna's index is
+   rebuilt. In the build of step 6 open `<dir>/site/offers/index.html` and `<dir>/site/en/offers/index.html`: the new offers are
+   there, no ended offer is listed, and the English page shows no Arabic line.
 
 ## Market prices (every day): `REAL.market` → home ticker «أسهم الصناعة» and `/bourse/`
 Owner decision 2026-11-28: the prices on the site are REAL closes, refreshed every day; the browser never moves a price and never

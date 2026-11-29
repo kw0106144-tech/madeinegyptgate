@@ -2280,6 +2280,9 @@
      Data files a page did not load are fetched on demand with the same cache-busting token as this file.
      ==================================================================================================================== */
   var DV = (function () { var s = document.querySelector('script[src*="data/janna.js"]'), m = s && /[?&]v=([\w.-]+)/.exec(s.src); return m ? m[1] : ""; })();
+  /* an ended retail offer is never listed (owner 2026-11-29): the pages' rule (site.py EARLY_JS MIGOFFEROK) where the page has it, else
+     the offer's own end date against today's date in Cairo */
+  function offOk(x) { if (window.MIGOFFEROK) return MIGOFFEROK(x); var t; try { t = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch (e) { t = new Date(Date.now() + 72e5).toISOString().slice(0, 10); } return !!x && !(x.valid_to && String(x.valid_to) < t); }
   var DATA = {
     oldfac: function () { return window.MIGOLDFAC; }, facx: function () { return window.MIGFACX; }, oldtend: function () { return window.MIGTEND; },
     oldrfq: function () { return window.MIGRFQ; }, offers: function () { return window.MIGOFFERS; }, zones: function () { return window.MIGZONES; },
@@ -2473,7 +2476,7 @@
   function findOffer(q) {
     var qt = qtoks(q); if (!qt.length) return false;
     need(["offers"], function () {
-      var O = window.MIGOFFERS || [], nm = function (x) { return L === "en" && x.product_en ? x.product_en : x.product_ar; };
+      var O = (window.MIGOFFERS || []).filter(offOk), nm = function (x) { return L === "en" && x.product_en ? x.product_en : x.product_ar; };
       var brand = O.filter(function (x) { return x.brand && fuzzy(qt, x.brand) >= .99; });
       if (brand.length > 1) return startSearch("offers", orig(q), "");
       var res = ranked(O, qt, function (x) { return x.product_ar + " " + (x.product_en || "") + " " + (x.brand || ""); }, .74), p = pick(res);
@@ -2553,7 +2556,7 @@
       if (e === "factories") list = facAll().filter(function (f) { return inGov(f.gov, f.loc) && okT(f.txt); }), names = list.map(function (f) { return f.n; });
       else if (e === "tenders") { list = (window.MIGTEND || []).filter(function (x) { return inGov(x[10], x[5]) && okT(x[3] + " " + x[6] + " " + x[4]); }); var op = list.filter(function (x) { return x[2] === "سارية" || x[2] === "تنتهي قريباً"; }).length, nd = list.filter(function (x) { return x[2] === "غير محدد الموعد"; }).length; extra = L === "ar" ? (op ? " منهم " + money(op) + " مفتوحة دلوقتي" : " ومفيش منهم حاجة مفتوحة دلوقتي") + (nd ? "، و" + money(nd) + " بدون موعد إغلاق معلن." : ".") : (op ? " " + money(op) + " of them are open now" : " None of them is open right now") + (nd ? ", and " + money(nd) + " have no published deadline." : "."); names = list.map(function (x) { return x[3]; }); }
       else if (e === "rfqs") list = rfqShown().filter(function (x) { return inGov(x[7], x[4]) && okT(x[2] + " " + x[3] + " " + (x[9] || "")); }), names = list.map(function (x) { return x[2]; });
-      else if (e === "offers") list = (window.MIGOFFERS || []).filter(function (x) { return (!gov || (x.region_codes || []).indexOf(gov) > -1) && okT(x.product_ar + " " + (x.brand || "") + " " + (x.category_ar || "") + " " + (x.store_ar || "")); }), names = list.map(function (x) { return x.product_ar; });
+      else if (e === "offers") list = (window.MIGOFFERS || []).filter(offOk).filter(function (x) { return (!gov || (x.region_codes || []).indexOf(gov) > -1) && okT(x.product_ar + " " + (x.brand || "") + " " + (x.category_ar || "") + " " + (x.store_ar || "")); }), names = list.map(function (x) { return x.product_ar; });
       else if (e === "events") list = (((window.REAL || {}).events) || []).filter(function (x) { return inGov(x.region_code, x.venue) && okT(x.name_ar + " " + (x.sector_ar || "")); }), names = list.map(function (x) { return x.name_ar; });
       else if (e === "news") list = (((window.REAL || {}).news) || []).filter(function (x) { return x && inGov(x.region_code, "") && okT(x.title_ar + " " + (x.summary_ar || "") + " " + (x.category_ar || "")) && (!window.MIGPLAN || !MIGPLAN.newsOK || MIGPLAN.newsOK(x)); }), names = list.map(function (x) { return x.title_ar; });
       else if (e === "zones") list = (window.MIGZONES || []).filter(function (x) { return inGov(x.region_code, x.city) && okT(x.name_ar + " " + (x.city || "") + " " + (x.focus_sectors_ar || []).join(" ")); }), names = list.map(function (x) { return x.name_ar; });

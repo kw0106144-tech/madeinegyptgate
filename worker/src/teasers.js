@@ -1,10 +1,13 @@
 /* Request teasers to directory factories that are NOT members (owner decision 2026-11-28 — CLAUDE.md 2.5 as he changed it).
    When a buyer sends a request (kind rfq / basket, or a contact message to one factory's profile), the REGISTERED members that match get
    the FULL request as before (inquiries.js sendRoute). Directory factories that are not registered, and that have an OFFICIAL company
-   e-mail (mail-sends.js officialEmail: a role mailbox on the company's own domain, never a person's address), get a TEASER only:
-     the title of the request (links, e-mail addresses, phone numbers, quantities and amounts removed), its sector, its region and its
-     closing date — nothing else (no buyer, no contact, no quantity, no value) — and the registration link with the plan that receives
-     requests of that market, plus the line that they can answer within one business day once they have an account.
+   e-mail (mail-sends.js officialEmail: a role mailbox on the company's own domain, never a person's address), get a TEASER only
+   (owner decision 2026-11-29: «هو بيشوف ان في عرض سعر بالكميه والمواصفات، وللاطلاع علي طلب عرض السعر وارسال عرضه للمشتري يرجي التسجيل»):
+     the title of the request, its ITEMS with quantity + unit, specifications and delivery time (every item, at most TEASER_LIM.items
+     lines then «و N أصناف أخرى»; an old single-product request: the product, its quantity and its specifications), its sector, its
+     region and its closing date — NEVER the buyer's name, company, e-mail, phone, address, budget / price or free notes, and every text
+     is scrubbed of phone numbers, e-mail addresses, links and social accounts (contacts.js) and cut — then the line «للاطلاع على طلب عرض
+     السعر كاملاً وإرسال عرضكم للمشتري يرجى التسجيل في المنصة» with the registration link of the plan that receives requests of that market.
    Who: the request's own target when it is a directory profile (a contact on a factory's page), else the directory candidates of the
    matching engine (candidates.js directoryCandidates: sector + product words, the same as the admins' no-match list), at most
    TEASER_PER_REQUEST (5). Never a profile a member owns (members.factory_ref), never an address of a member account, never the buyer.
@@ -24,10 +27,11 @@ import { norm } from "./text.js";
 import { trackUrl, moreItems } from "./inquiries.js";
 import { directoryCandidates } from "./candidates.js";
 import { featureOn } from "./flags.js";
+import { scrubContacts } from "./contacts.js";
 import { storeOn, claim, settle, statusOf, sentOn, exists, officialEmail, planForMarket } from "./mail-sends.js";
 import { hasTable, dirRow, dirOfficial, factoryNames, fail, batch, body as ccBody, paging, all as ccAll, first as ccFirst } from "./acc-base.js";
 
-export const TEASER_LIM = Object.freeze({ perRequest: 5, dailyCap: 50, inquiriesPerTick: 3, waitMin: 10, maxAgeDays: 3, closeDays: 30, title: 90, buyerList: 5, reminderHours: 48, reminderMaxDays: 5 });
+export const TEASER_LIM = Object.freeze({ perRequest: 5, dailyCap: 50, inquiriesPerTick: 3, waitMin: 10, maxAgeDays: 3, closeDays: 30, title: 90, items: 10, itemName: 120, specs: 240, buyerList: 5, reminderHours: 48, reminderMaxDays: 5 });
 const capOf = env => Math.max(0, Math.min(1000, parseInt(env && env.TEASER_DAILY_CAP, 10) >= 0 ? parseInt(env.TEASER_DAILY_CAP, 10) : TEASER_LIM.dailyCap));
 const perReqOf = env => Math.max(1, Math.min(10, parseInt(env && env.TEASER_PER_REQUEST, 10) || TEASER_LIM.perRequest));
 const KIND = { rfq: ["طلب عرض سعر", "Request for quotation"], basket: ["طلب سلة منتجات", "Product basket request"], contact: ["رسالة من مشتري لشركتكم", "A buyer's message to your company"] };
@@ -53,25 +57,51 @@ export function teaserTitle(env, inq, en = false) {
   const more = t && inq.kind !== "contact" ? moreItems((inq.items || []).length - 1, en) : "";
   return t ? t + more : line(inq.sector || p.sector || "", TEASER_LIM.title) || KIND[inq.kind === "basket" ? "basket" : inq.kind === "contact" ? "contact" : "rfq"][en ? 1 : 0];
 }
+/* the items a non-member may see (owner 2026-11-29): each requested item with its quantity + unit, its specifications and its delivery
+   time — scrubbed of contacts (contacts.js) and of amounts of money (a budget is never shown), cut, at most TEASER_LIM.items lines then
+   «و N أصناف أخرى». An old single-product request: its quantity and specifications (the product is the title). A contact message to one
+   factory has none. Only these fields are read: never the buyer's name, company, contacts, address, budget or free notes. → lines */
+const AMOUNT = /\d[\d.,٫]*\s*(?:مليون|ألف|الف)?\s*(?:جنيه|جنية|ج\.?م|دولار|يورو|ريال|درهم|egp|usd|eur|sar|aed|\$|€)/gi;
+const DLV_EN = { "خلال أسبوع": "within a week", "خلال أسبوعين": "within two weeks", "خلال شهر": "within a month" };
+const tclean = (env, v, max) => { const t = line(scrubContacts(str(v, 2000).replace(AMOUNT, " "), env).replace(/\s{2,}/g, " "), 2000); return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t; };
+export function teaserItems(env, inq, en = false) {
+  if (inq.kind === "contact") return [];
+  const p = inq.payload || {}, Q = en ? "Quantity: " : "الكمية: ", S = en ? "Specifications: " : "المواصفات: ", D = en ? "Delivery: " : "وقت التوريد: ";
+  const qtyOf = (q, u) => (q != null && q !== "" ? tclean(env, `${q}${u ? " " + u : ""}`, 80) : "");
+  const items = (inq.items || []).filter(it => it && line(it.name || it.product, 200));
+  if (!items.length) {
+    const q = qtyOf(p.quantity != null && p.quantity !== "" ? p.quantity : p.qty, p.unit), sp = tclean(env, p.specs, TEASER_LIM.specs);
+    return [q ? "• " + Q + q : "", sp ? "• " + S + sp : ""].filter(Boolean);
+  }
+  const L = items.slice(0, TEASER_LIM.items).map((it, i) => {
+    const q = qtyOf(it.qty != null && it.qty !== "" ? it.qty : it.quantity, it.unit), sp = tclean(env, it.specs, TEASER_LIM.specs), d = tclean(env, it.delivery, 60);
+    return `${i + 1}. ${[tclean(env, it.name || it.product, TEASER_LIM.itemName), q ? Q + q : "", sp ? S + sp : "", d ? D + (en && DLV_EN[d] ? DLV_EN[d] : d) : ""].filter(Boolean).join(" — ")}`;
+  });
+  const more = items.length - L.length;
+  if (more > 0) L.push(moreItems(more, en).trim());
+  return [(en ? `Requested items (${items.length}):` : `الأصناف المطلوبة (${items.length}):`), ...L];
+}
 export function teaserFacts(env, inq, nowMs = Date.now()) {
   const p = inq.payload || {}, mk = MARKET[inq.market] ? inq.market : "local";
   const gov = govName(inq.governorate || p.governorate || ""), govEn = govName(inq.governorate || p.governorate || "", true);
   const created = Date.parse(inq.created_at) || nowMs, close = addDays(cairoDay(created), TEASER_LIM.closeDays);
   const want = /^(\d{4}-\d{2}-\d{2})/.exec(String(p.deadline || "")), today = cairoDay(nowMs);
-  const deadline = want && want[1] >= today && want[1] < close ? want[1] : close;
+  const deadline = want && want[1] > today && want[1] < close ? want[1] : close;   // a date that is today has closed (open.js)
   const sector = line(inq.sector || p.sector || "", 80);
   const plan = planForMarket(mk);
-  return { title: teaserTitle(env, inq), title_en: teaserTitle(env, inq, true), sector, region: gov ? [gov + (mk === "local" ? "، مصر" : ""), govEn + (mk === "local" ? ", Egypt" : "")] : MARKET[mk], deadline, plan,
+  return { title: teaserTitle(env, inq), title_en: teaserTitle(env, inq, true), items: teaserItems(env, inq), items_en: teaserItems(env, inq, true), sector, region: gov ? [gov + (mk === "local" ? "، مصر" : ""), govEn + (mk === "local" ? ", Egypt" : "")] : MARKET[mk], deadline, plan,
     register_url: `${site(env)}register/#${plan}`, kind: KIND[inq.kind === "basket" ? "basket" : inq.kind === "contact" ? "contact" : "rfq"] };
 }
+/* the one line after the request (the owner's words, 2026-11-29) + the registration link of the right plan */
+export const TEASER_LINE = Object.freeze({ ar: "للاطلاع على طلب عرض السعر كاملاً وإرسال عرضكم للمشتري يرجى التسجيل في المنصة", en: "To see the full request for quotation and send your quote to the buyer, please register on the platform" });
 export function teaserMail(env, inq, facts, { company = "" } = {}) {
   const f = facts, P = PLAN[f.plan] || PLAN.basic;
-  const rows = [`• ${f.kind[0]}: ${f.title}`, f.sector ? `• القطاع: ${f.sector}` : "", `• المنطقة: ${f.region[0]}`, `• آخر موعد: ${f.deadline}`].filter(Boolean).join("\n");
-  const rowsEn = [`• ${f.kind[1]}: ${f.title_en || f.title}`, f.sector ? `• Sector: ${f.sector}` : "", `• Region: ${f.region[1]}`, `• Closing date: ${f.deadline}`].filter(Boolean).join("\n");
+  const rows = [`• ${f.kind[0]}: ${f.title}`, ...(f.items || []), f.sector ? `• القطاع: ${f.sector}` : "", `• المنطقة: ${f.region[0]}`, `• آخر موعد: ${f.deadline}`].filter(Boolean).join("\n");
+  const rowsEn = [`• ${f.kind[1]}: ${f.title_en || f.title}`, ...(f.items_en || []), f.sector ? `• Sector: ${f.sector}` : "", `• Region: ${f.region[1]}`, `• Closing date: ${f.deadline}`].filter(Boolean).join("\n");
   return {
     subject: `طلب جديد في مجالكم على منصة صنع في مصر: ${line(f.title, 70)} / A new request in your field`,
-    ar: `السلام عليكم${company ? " " + line(company, 80) : ""}،\nوصل على منصة صنع في مصر طلب جديد في مجال شركتكم:\n\n${rows}\n\nتفاصيل الطلب كاملة وبيانات المشتري بتوصل للمصانع المسجّلة على المنصة بس. سجّلوا شركتكم من هنا (${P[0]}):\n${f.register_url}\nوبعد ما تعملوا حسابكم تقدروا تردّوا على الطلب خلال يوم عمل واحد من لوحة التحكم.`,
-    en: `Hello,\nA new request in your company's field arrived on Made in Egypt Gate:\n\n${rowsEn}\n\nThe full request and the buyer's details go only to the factories registered on the platform. Register your company here (${P[1]}):\n${f.register_url}\nOnce your account is created you can answer the request within one business day from your dashboard.`,
+    ar: `السلام عليكم${company ? " " + line(company, 80) : ""}،\nوصل على منصة صنع في مصر طلب جديد في مجال شركتكم:\n\n${rows}\n\n${TEASER_LINE.ar} (${P[0]}):\n${f.register_url}`,
+    en: `Hello,\nA new request in your company's field arrived on Made in Egypt Gate:\n\n${rowsEn}\n\n${TEASER_LINE.en} (${P[1]}):\n${f.register_url}`,
     why: "وصلتكم لأن شركتكم موجودة في دليل المنصة، على إيميل الشركة الرسمي المنشور / Sent because your company is listed in the platform's directory, to its published official address.",
   };
 }
@@ -181,7 +211,7 @@ export async function afterTeasers(env, inq, r, { nowMs = Date.now() } = {}) {
     const inv = r.invited.map(x => `• ${line(x.name, 120)}${x.maker ? " (صاحب المنتج المطلوب / maker of the product)" : ""} — ${x.url}`).join("\n") || "—";
     const none = r.noAddress.map(x => `• ${line(x.name, 120)}${x.maker ? " (صاحب المنتج المطلوب / maker of the product)" : ""} — ${x.url}`).join("\n") || "—";
     const res = await mail(env, { id: `team-teasers-${inq.ref}`, to: box, lang: "ar", subject: `[متابعة] ${inq.ref}: اتبعتت دعوة لـ ${r.invited.length} مصنع${done.buyer ? " + المشتري وصله المصانع المشابهة" : ""}`,
-      ar: `طلب ${inq.ref} (${teaserTitle(env, inq)})\n\nوصلتهم دعوة (عنوان الطلب + رابط التسجيل):\n${inv}\n\nمن غير إيميل نقدر نبعتله — ضيف إيميل الشركة الرسمي من «عناوين المصانع» في لوحة التحكم وهيوصله في الطلب الجاي:\n${none}\n\n${done.buyer ? "المشتري وصله إيميل بأقرب المصانع ورابط التتبع." : open ? "المشتري ماوصلوش إيميل المصانع المشابهة (مفيش مصانع قريبة أو الإيميل مقفول)." : "الطلب وصل لمصانع مسجّلة."}`,
+      ar: `طلب ${inq.ref} (${teaserTitle(env, inq)})\n\nوصلتهم دعوة (عنوان الطلب وأصنافه بالكمية والمواصفات + رابط التسجيل؛ من غير بيانات المشتري):\n${inv}\n\nمن غير إيميل نقدر نبعتله — ضيف إيميل الشركة الرسمي من «عناوين المصانع» في لوحة التحكم وهيوصله في الطلب الجاي:\n${none}\n\n${done.buyer ? "المشتري وصله إيميل بأقرب المصانع ورابط التتبع." : open ? "المشتري ماوصلوش إيميل المصانع المشابهة (مفيش مصانع قريبة أو الإيميل مقفول)." : "الطلب وصل لمصانع مسجّلة."}`,
       en: `Request ${inq.ref}: invited ${r.invited.length}, no address ${r.noAddress.length}. ${done.buyer ? "The buyer received the closest factories." : ""}` });
     await settle(env, { kind: "teaser_team", ref: inq.ref }, statusOf(res));
     done.team = !!res.sent;

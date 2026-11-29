@@ -65,10 +65,12 @@ function stc(s) { return s === "سارية" ? "ok" : s === "منتهية" ? "end
 var STEN = { "سارية": "Open", "تنتهي قريباً": "Closing soon", "منتهية": "Closed", "غير محدد الموعد": "No deadline given" };
 function stt(s) { return esc(window.MIGLANG === "en" && STEN[s] ? STEN[s] : s); }
 function ymd(t) { var d = new Date(t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-var today = ymd(Date.now());
+/* today in Cairo and «open» by the ONE rule of site.py EARLY_JS (worker/src/open.js): a tender that closes today is closed */
+var today = window.MIGTODAY ? MIGTODAY() : ymd(Date.now());
 /* a tender's status is re-computed from its deadline on every visit (the data's value is as of the day it was built): passed → «منتهية»,
-   within 7 days → «تنتهي قريباً», later → «سارية»; no deadline in the data → kept as it is («غير محدد الموعد») */
-if (KIND === "t") { var d7 = ymd(Date.now() + 7 * 864e5); D.forEach(function (x) { var d = /^\d{4}-\d{2}-\d{2}$/.test(String(x[9] || "")) ? String(x[9]) : ""; if (d) x[2] = d < today ? "منتهية" : d <= d7 ? "تنتهي قريباً" : "سارية"; }); }
+   within 7 days → «تنتهي قريباً», later → «سارية»; no deadline in the data → kept as it is («غير محدد الموعد»). «passed» = the closing
+   date is today or earlier (owner 2026-11-29: a tender that closes today is closed) */
+if (KIND === "t") { D.forEach(function (x) { var d = /^\d{4}-\d{2}-\d{2}$/.test(String(x[9] || "")) ? String(x[9]) : ""; if (d) x[2] = window.MIGTSTATUS ? MIGTSTATUS(d) : d <= today ? "منتهية" : "سارية"; }); }
 /* «بيانات غير مكتملة: …» (data/regions.js MIGINC; flags in MIGTEND[12] / MIGRFQ[11]) */
 function inc(x) { var f = window.MIGINC ? MIGINC.list(x[KIND === "t" ? 12 : 11]) : []; return f.length ? '<span class="ol-inc">⚠️ ' + esc(MIGINC.label + ": " + f.join("، ")) + "</span>" : ""; }
 /* search text: every field plus its English translation in English mode (cached per row) */

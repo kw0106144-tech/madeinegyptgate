@@ -100,7 +100,7 @@ describe("researched directory rows: their official e-mail (data/facx.js element
 });
 
 describe("request routing: members get the full request, unregistered factories a teaser only", () => {
-  test("member full + one business day; non-member teaser: title / sector / region / date + register link + stop link, nothing else", async () => {
+  test("member full + one business day; non-member teaser (owner 2026-11-29): title / quantity and specifications / sector / region / date + the registration line and link + stop link; never the buyer's identity, contacts, budget or message", async () => {
     const env = env0();
     const refs = refsFor(env); assert.ok(refs.length >= 2, "the directory has candidates for the request");
     await addMember(env, { id: "m1", email: "plant@member.test", sector: "الصناعات البلاستيكية", products: "براميل بلاستيك جراكن" });
@@ -117,11 +117,15 @@ describe("request routing: members get the full request, unregistered factories 
     assert.equal(out.sent, 1, JSON.stringify(out));
     const [t] = teasersTo("info@example-factory.com.eg");
     assert.ok(t, "teaser sent");
-    for (const bad of ["Ahmed", "Buyer Co", "buyer@buyer.test", "123 4567", "01001234567", "500", "250000", "220"]) assert.ok(!t.text.includes(bad), "teaser must not contain " + bad);
+    /* the buyer's name, company, e-mail, phone, budget (250000) and message (… 220 لتر، كلموني …) never; the quantity IS shown */
+    for (const bad of ["Ahmed", "Buyer Co", "buyer@buyer.test", "123 4567", "01001234567", "250000", "220", "كلموني"]) assert.ok(!t.text.includes(bad), "teaser must not contain " + bad);
+    assert.match(t.text, /• الكمية: 500\n/); assert.match(t.text, /• Quantity: 500\n/);
     assert.match(t.text, /براميل بلاستيك/); assert.match(t.text, /الصناعات البلاستيكية/); assert.match(t.text, /الجيزة/);
     assert.match(t.text, /آخر موعد: \d{4}-\d{2}-\d{2}/);
     assert.match(t.text, /https:\/\/madeinegyptgate\.com\/register\/#basic/);
-    assert.match(t.text, /خلال يوم عمل واحد/); assert.match(t.text, /within one business day/);
+    assert.match(t.text, /للاطلاع على طلب عرض السعر كاملاً وإرسال عرضكم للمشتري يرجى التسجيل في المنصة \(الباقة الأساسية\):\nhttps:\/\/madeinegyptgate\.com\/register\/#basic/);
+    assert.match(t.text, /To see the full request for quotation and send your quote to the buyer, please register on the platform \(the Basic plan\):\nhttps:\/\/madeinegyptgate\.com\/register\/#basic/);
+    assert.doesNotMatch(t.text, /خلال يوم عمل واحد/);
     assert.match(t.headers["List-Unsubscribe"], /api\/unsub\?.*l=teaser/);
     assert.equal(t.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
     // the member's address never gets a teaser

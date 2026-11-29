@@ -110,7 +110,7 @@ describe("RFQ line items", () => {
     assert.ok(!/الأصناف/.test(m.text));
     assert.ok(!/الأصناف المطلوبة/.test(sent.find(s => s.to === "buyer@buyer.test").text));
   });
-  test("teaser title: the first item + «و N أصناف أخرى» (English twin), nothing about quantities", () => {
+  test("teaser: the title is the first item + «و N أصناف أخرى» (English twin); the mail lists every item with its quantity and specifications (owner 2026-11-29)", () => {
     const inq = n => ({ kind: "rfq", payload: { product: "براميل بلاستيك" }, items: Array.from({ length: n }, (_, i) => ({ name: i ? "صنف " + i : "براميل بلاستيك", qty: 500 })), market: "local", created_at: new Date().toISOString() });
     assert.equal(teaserTitle({}, inq(1)), "براميل بلاستيك");
     assert.equal(teaserTitle({}, inq(2)), "براميل بلاستيك وصنف آخر");
@@ -120,7 +120,8 @@ describe("RFQ line items", () => {
     const f = teaserFacts({}, inq(4)), m = teaserMail({}, inq(4), f);
     assert.match(m.subject, /براميل بلاستيك و3 أصناف أخرى/);
     assert.match(m.text || m.en || JSON.stringify(m), /and 3 more items/);
-    assert.ok(!/500/.test(JSON.stringify(m)));
+    assert.match(m.ar, /الأصناف المطلوبة \(4\):\n1\. براميل بلاستيك — الكمية: 500\n2\. صنف 1 — الكمية: 500\n/);
+    assert.match(m.en, /Requested items \(4\):\n1\. براميل بلاستيك — Quantity: 500\n/);
   });
   test("helpers", () => {
     assert.equal(moreItems(0), ""); assert.equal(moreItems(12), " و12 صنفاً آخر"); assert.equal(moreItems(1, true), " and 1 more item");

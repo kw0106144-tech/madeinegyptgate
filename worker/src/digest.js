@@ -127,7 +127,9 @@ export async function dailyJobs(env, nowMs = Date.now()) {
       if (!inScope(m, it, iso(nowMs))) continue;
       const which = it.deadline === d1 ? "1d" : "7d", ref = `deadline:${f.kind}:${it.id}:${which}`;
       if (await env.DB.prepare("SELECT 1 AS x FROM notifications WHERE user_id = ? AND kind = 'deadline' AND ref = ?").bind(m.id, ref).first("x")) continue;
-      const ar = which === "1d" ? "بكرة آخر موعد" : "باقي 7 أيام على آخر موعد", en = which === "1d" ? "Deadline tomorrow" : "7 days to the deadline";
+      /* a tender / RFQ that closes on day D is closed ON D (owner 2026-11-29, open.js): the day before is its last open day */
+      const dated = f.kind !== "event";
+      const ar = which === "1d" ? (dated ? "آخر يوم النهارده، الإغلاق بكرة" : "بكرة آخر موعد") : "باقي 7 أيام على آخر موعد", en = which === "1d" ? (dated ? "Last open day today, it closes tomorrow" : "Deadline tomorrow") : "7 days to the deadline";
       await notify(env, m.id, { kind: "deadline", title: `${ar}: ${line(it.title, 120)}`, title_en: `${en}: ${line(it.title, 120)}`, body: it.deadline, body_en: it.deadline, url: it.url, ref });
       if (p.email_digest) await mail(env, { id: `dl-${m.id}-${it.id}-${which}`.slice(0, 120), to: m.email, list: "digest", subject: `${ar} / ${en}: ${line(it.title, 80)}`,
         ar: `${ar} (${it.deadline}) للعنصر اللي بتتابعه:\n\n${fmt(env, it)}`, en: `${en} (${it.deadline}) for an item you follow — see the link above.`, why: "تذكير لعنصر بتتابعه / Reminder for an item you follow." });

@@ -71,7 +71,7 @@ PAGES['outlets'] = ('منافذ البيع – صنع في مصر', 'market', SE
   <div class="ostore" id="ost"></div>
 </main>
 ''', r'''
-var O = window.MIGOFFERS || [], G = {};
+var O = (window.MIGOFFERS || []).filter(function (o) { return !window.MIGOFFEROK || MIGOFFEROK(o); }), G = {}; /* ended offers are not counted (site.py EARLY_JS) */
 O.forEach(function (o) { var k = o.store_ar || o.store_en; if (!G[k]) G[k] = { n: k, en: o.store_en, c: [], items: [], site: "" }; var g = G[k]; g.items.push(o); (o.cities_ar || []).forEach(function (c) { if (g.c.indexOf(c) < 0) g.c.push(c); }); if (!g.site && o.source_url) { try { g.site = new URL(o.source_url).origin; } catch (x) {} } });
 function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 /* Arabic noun after a number: 1, 2, 3–10, 11+ (English: singular / plural) */
