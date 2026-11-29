@@ -19,13 +19,15 @@
    address is skipped before it uses the cap), the block list. A request is looked at 10 minutes after it arrived (the team can block a
    spam request first) and only while it is open (not closed / blocked). Owner switch request_teasers (default ON); also nothing while
    the owner's «registrations» switch is off (a teaser invites a registration). Without migration 0015: nothing is sent. */
-import { mail, line, str, jparse, emailKey, cairoDay, addDays, govName, isBlocked, unsubscribed, site, stripLinks, noReply, sha256 } from "./common.js";
+import { mail, line, str, jparse, emailKey, cairoDay, addDays, govName, isBlocked, unsubscribed, site, stripLinks, noReply, sha256, isEmail, team } from "./common.js";
+import { norm } from "./text.js";
+import { trackUrl } from "./inquiries.js";
 import { directoryCandidates } from "./candidates.js";
 import { featureOn } from "./flags.js";
 import { storeOn, claim, settle, statusOf, sentOn, exists, officialEmail, planForMarket } from "./mail-sends.js";
 import { hasTable, dirRow, dirOfficial, factoryNames, fail, batch, body as ccBody, paging, all as ccAll, first as ccFirst } from "./acc-base.js";
 
-export const TEASER_LIM = Object.freeze({ perRequest: 5, dailyCap: 50, inquiriesPerTick: 3, waitMin: 10, maxAgeDays: 3, closeDays: 30, title: 90 });
+export const TEASER_LIM = Object.freeze({ perRequest: 5, dailyCap: 50, inquiriesPerTick: 3, waitMin: 10, maxAgeDays: 3, closeDays: 30, title: 90, buyerList: 5, reminderHours: 48, reminderMaxDays: 5 });
 const capOf = env => Math.max(0, Math.min(1000, parseInt(env && env.TEASER_DAILY_CAP, 10) >= 0 ? parseInt(env.TEASER_DAILY_CAP, 10) : TEASER_LIM.dailyCap));
 const perReqOf = env => Math.max(1, Math.min(10, parseInt(env && env.TEASER_PER_REQUEST, 10) || TEASER_LIM.perRequest));
 const KIND = { rfq: ["طلب عرض سعر", "Request for quotation"], basket: ["طلب سلة منتجات", "Product basket request"], contact: ["رسالة من مشتري لشركتكم", "A buyer's message to your company"] };
@@ -82,10 +84,21 @@ export async function officialAddresses(env, refs) {
     for (const r of await rows(`SELECT factory_ref, company, email, source_url FROM directory_contacts WHERE status = 'active' AND factory_ref IN (${ph}) ORDER BY id`, ...R)) {
       const e = officialEmail(r.email, r.source_url); if (e && !out.has(r.factory_ref)) out.set(r.factory_ref, { email: e, company: r.company });
     }
-  if (await hasTable(env, "cc_legacy_companies"))
-    for (const r of await rows(`SELECT factory_ref, company, email, web FROM cc_legacy_companies WHERE factory_ref IN (${ph}) AND email != '' ORDER BY id`, ...R)) {
-      const e = officialEmail(r.email, r.web); if (e && !out.has(r.factory_ref)) out.set(r.factory_ref, { email: e, company: r.company });
+  if (await hasTable(env, "cc_legacy_companies")) {
+    /* the old site's companies (owner 2026-11-29: «المصنع اللي متسجل»): a company that was a REGISTERED member of the old site gets the
+       teaser at the address it registered there (it gave it to this platform), even when it is not a role mailbox; a «lead» row of the
+       old system only at an official address. Linked by factory_ref, else by the exact company name of the profile (text.js norm) */
+    const legacyMail = r => officialEmail(r.email, r.web) || (/^registered$/i.test(String(r.status || "")) && isEmail(String(r.email || "").trim().toLowerCase()) ? String(r.email).trim().toLowerCase() : "");
+    for (const r of await rows(`SELECT factory_ref, company, email, web, status FROM cc_legacy_companies WHERE factory_ref IN (${ph}) AND email != '' ORDER BY id`, ...R)) {
+      const e = legacyMail(r); if (e && !out.has(r.factory_ref)) out.set(r.factory_ref, { email: e, company: r.company, via: "legacy" });
     }
+    const byKey = new Map();
+    for (const ref of R) { if (out.has(ref)) continue; const f = dirRow(ref), k = f ? norm(String(f[0] || "")) : ""; if (k && k.length >= 4 && !byKey.has(k)) byKey.set(k, ref); }
+    if (byKey.size)
+      for (const r of await rows(`SELECT company_key, company, email, web, status FROM cc_legacy_companies WHERE factory_ref = '' AND email != '' AND company_key IN (${[...byKey.keys()].map(() => "?").join(", ")}) ORDER BY id`, ...byKey.keys())) {
+        const ref = byKey.get(r.company_key), e = legacyMail(r); if (ref && e && !out.has(ref)) out.set(ref, { email: e, company: r.company, via: "legacy" });
+      }
+  }
   for (const ref of R) {                                                                    // researched rows: data/facx.js official_email (data.json oe)
     if (out.has(ref)) continue;
     const o = dirOfficial(ref); if (!o || !/^https:\/\/[^\s"<>]+$/i.test(o.source_url)) continue;   // the page that publishes it
@@ -101,22 +114,23 @@ export async function officialAddresses(env, refs) {
 /* the directory profiles a request's teaser goes to: its own target, else the matching engine's directory candidates */
 export function teaserRefs(env, inq) {
   if (targeted(inq)) return inq.target_type && /^(factory|company)$/.test(inq.target_type) && inq.target_id ? [{ ref: refOf(inq.target_id), name: line(inq.target_name, 160) }] : [];
-  return directoryCandidates(env, inq, 12).map(c => ({ ref: refOf(c.profile_url || c.url), name: c.name })).filter(x => x.ref);
+  return directoryCandidates(env, inq, 12).map(c => ({ ref: refOf(c.profile_url || c.url), name: c.name, url: c.profile_url || c.url, governorate: c.governorate, maker: !!c.maker })).filter(x => x.ref);
 }
 
 /* one request → its teasers; returns {sent, skipped, capped} */
 export async function teaseInquiry(env, inq, { nowMs = Date.now(), cap = capOf(env) } = {}) {
-  const out = { sent: 0, skipped: 0, capped: false };
+  const out = { sent: 0, skipped: 0, capped: false, invited: [], noAddress: [], refs: [] };
   const day = cairoDay(nowMs), refs = teaserRefs(env, inq);
+  out.refs = refs;
   const addr = await officialAddresses(env, refs.map(r => r.ref));
   const facts = teaserFacts(env, inq, nowMs);
   let n = 0;
   for (const r of refs) {
     if (n >= perReqOf(env)) break;
-    const a = addr.get(r.ref); if (!a) continue;
+    const a = addr.get(r.ref); if (!a) { if (out.noAddress.length < 10) out.noAddress.push(r); continue; }
     const key = emailKey(a.email);
     if (inq.email_key && key === inq.email_key) continue;                                   // never the buyer
-    if (await exists(env, "teaser", inq.ref, a.email)) { n++; continue; }                   // this request reached this address already
+    if (await exists(env, "teaser", inq.ref, a.email)) { n++; out.invited.push(r); continue; } // this request reached this address already
     if (await unsubscribed(env, a.email, "teaser") || await isBlocked(env, { email: a.email })) { out.skipped++; continue; }
     try { if (await env.DB.prepare("SELECT 1 AS x FROM mail_sends WHERE kind = 'teaser' AND email_key = ? AND day = ? AND status IN ('sent', 'claimed')").bind(key, day).first("x")) { out.skipped++; continue; } } catch (e) { /* fail soft */ }
     if (await sentOn(env, "teaser", day) >= cap) { out.capped = true; break; }
@@ -125,8 +139,114 @@ export async function teaseInquiry(env, inq, { nowMs = Date.now(), cap = capOf(e
     const m = teaserMail(env, inq, facts, { company });
     const res = await mail(env, { id: `teaser-${inq.ref}-${(await sha256(key)).slice(0, 12)}`, to: a.email, lang: "ar", list: "teaser", replyTo: noReply(env), company, ...m });
     await settle(env, { kind: "teaser", ref: inq.ref, email: a.email }, statusOf(res));
-    if (res.sent) out.sent++; else out.skipped++;
+    if (res.sent) { out.sent++; out.invited.push(r); } else out.skipped++;
     n++;
+  }
+  return out;
+}
+
+/* ---------- after the teasers (owner 2026-11-29 «ولا شافت مصانع مشابهه … ومتردش عليه»): ----------
+   · the BUYER of a request no registered member matched (status in_progress / no_match) gets ONE e-mail with the closest factories of the
+     platform's directory (public profile pages only — no contact), how many of them the platform has just invited to register and answer,
+     and that the request reaches every matching factory that registers within 30 days;
+   · the TEAM gets the list of who was invited and who has no usable address (so the team can add an official one in «عناوين المصانع»).
+   One of each per request (mail_sends kind similar_buyer / teaser_team). */
+const SIM = { ar: ["مصانع ممكن تفيدك في طلبك", "مصانع من دليل المنصة قريبة من طلبك"], en: ["Factories that may help with your request", "Factories in the platform's directory close to your request"] };
+export function buyerSimilarMail(env, inq, list, invited, track) {
+  const en = inq.lang === "en", title = teaserTitle(env, inq);
+  const rows = list.map(c => `• ${line(c.name, 120)}${c.governorate ? " — " + line(c.governorate, 60) : ""}: ${c.url}`).join("\n");
+  const inv = invited > 0;
+  return {
+    subject: en ? `${SIM.en[0]} — ${inq.ref}` : `${SIM.ar[0]} — ${inq.ref}`,
+    ar: `أهلاً ${line(inq.name, 60) || ""}،\nبخصوص طلبك ${inq.ref} (${title}): لسه مفيش مصنع مسجّل على المنصة مطابق له، فدوّرنا لك في دليل المنصة ودي أقرب المصانع لطلبك:\n\n${rows}\n\n${inv ? `بلّغنا ${invited === 1 ? "مصنع منهم" : invited + " مصانع منهم"} إن فيه طلب في مجالهم ودعيناهم يسجّلوا عشان يردّوا عليك. ` : ""}أول ما أي مصنع مطابق يسجّل على المنصة خلال 30 يوم، طلبك هيوصله كامل تلقائياً، وأي رد هيوصلك على الإيميل ده وفي صفحة التتبع:\n${track}\n\nلو حابب توسّع الطلب أو تضيف تفاصيل، رد على الإيميل ده أو كلّم جنة على الموقع.`,
+    en: `Hello ${line(inq.name, 60) || ""},\nAbout your request ${inq.ref} (${title}): no factory registered on the platform matches it yet, so we searched the platform's directory. These are the closest factories:\n\n${rows}\n\n${inv ? `We told ${invited === 1 ? "one of them" : invited + " of them"} that a request in their field is waiting and invited them to register and answer you. ` : ""}As soon as a matching factory registers within 30 days, your full request reaches it automatically; any answer comes to this e-mail and to your tracking page:\n${track}\n\nTo add details, reply to this e-mail or talk to Janna on the site.`,
+    why: "وصلتك لأنك بعت طلب على المنصة / Sent because you sent a request on the platform.",
+  };
+}
+export async function afterTeasers(env, inq, r, { nowMs = Date.now() } = {}) {
+  const done = { buyer: false, team: false };
+  const open = /^(in_progress|no_match)$/.test(String(inq.status || ""));
+  const list = (r.refs || []).filter(x => x.url).slice(0, TEASER_LIM.buyerList);
+  if (open && list.length && isEmail(String(inq.email || "")) && !(await isBlocked(env, { email: inq.email })) && await claim(env, { kind: "similar_buyer", ref: inq.ref, nowMs })) {
+    const track = await trackUrl(env, inq.ref);
+    const m = buyerSimilarMail(env, inq, list, r.invited.length, track);
+    const res = await mail(env, { id: `upd-${inq.id}-similar-${inq.ref}`, to: inq.email, lang: inq.lang === "en" ? "en" : "ar", list: "updates", replyTo: team(env) || undefined, ...m });
+    await settle(env, { kind: "similar_buyer", ref: inq.ref }, statusOf(res));
+    done.buyer = !!res.sent;
+  }
+  const box = team(env);
+  if (box && (r.invited.length || r.noAddress.length) && await claim(env, { kind: "teaser_team", ref: inq.ref, nowMs })) {
+    const inv = r.invited.map(x => `• ${line(x.name, 120)}${x.maker ? " (صاحب المنتج المطلوب / maker of the product)" : ""} — ${x.url}`).join("\n") || "—";
+    const none = r.noAddress.map(x => `• ${line(x.name, 120)}${x.maker ? " (صاحب المنتج المطلوب / maker of the product)" : ""} — ${x.url}`).join("\n") || "—";
+    const res = await mail(env, { id: `team-teasers-${inq.ref}`, to: box, lang: "ar", subject: `[متابعة] ${inq.ref}: اتبعتت دعوة لـ ${r.invited.length} مصنع${done.buyer ? " + المشتري وصله المصانع المشابهة" : ""}`,
+      ar: `طلب ${inq.ref} (${teaserTitle(env, inq)})\n\nوصلتهم دعوة (عنوان الطلب + رابط التسجيل):\n${inv}\n\nمن غير إيميل نقدر نبعتله — ضيف إيميل الشركة الرسمي من «عناوين المصانع» في لوحة التحكم وهيوصله في الطلب الجاي:\n${none}\n\n${done.buyer ? "المشتري وصله إيميل بأقرب المصانع ورابط التتبع." : open ? "المشتري ماوصلوش إيميل المصانع المشابهة (مفيش مصانع قريبة أو الإيميل مقفول)." : "الطلب وصل لمصانع مسجّلة."}`,
+      en: `Request ${inq.ref}: invited ${r.invited.length}, no address ${r.noAddress.length}. ${done.buyer ? "The buyer received the closest factories." : ""}` });
+    await settle(env, { kind: "teaser_team", ref: inq.ref }, statusOf(res));
+    done.team = !!res.sent;
+  }
+  return done;
+}
+
+/* the requests of the last 7 days that are still unanswered and already had their teaser run BEFORE this follow-up existed (owner
+   2026-11-29 «طلبيات محدش بيرد عليها»): once each (marker followup_run) — the teasers again (each address still at most once per request;
+   the old site's registered companies are new sources), then the buyer's similar factories and the team's list */
+export async function followUpCatchup(env, nowMs = Date.now(), cap = capOf(env)) {
+  const out = { requests: 0, sent: 0, buyers: 0 };
+  let rows = [];
+  try {
+    rows = (await env.DB.prepare(`SELECT i.* FROM inquiries i WHERE i.status IN ('in_progress', 'no_match') AND i.replies_count = 0 AND i.created_at > ? AND i.created_at < ?
+        AND (i.kind IN ('rfq', 'basket') OR (i.kind = 'contact' AND i.target_type IN ('factory', 'company')))
+        AND EXISTS (SELECT 1 FROM mail_sends s WHERE s.kind = 'teaser_run' AND s.ref = i.ref)
+        AND NOT EXISTS (SELECT 1 FROM mail_sends s WHERE s.kind IN ('followup_run', 'similar_buyer') AND s.ref = i.ref) ORDER BY i.created_at DESC LIMIT ?`)
+      .bind(new Date(nowMs - 7 * 86400000).toISOString(), new Date(nowMs - TEASER_LIM.waitMin * 60000).toISOString(), TEASER_LIM.inquiriesPerTick).all()).results || [];
+  } catch (e) { return out; }
+  for (const row of rows) {
+    const inq = { ...row, payload: jparse(row.payload_json, {}), items: jparse(row.items_json, []) };
+    const r = await teaseInquiry(env, inq, { nowMs, cap });
+    out.requests++; out.sent += r.sent;
+    if (r.capped) break;                                                                    // tomorrow
+    if (!(await claim(env, { kind: "followup_run", ref: inq.ref, nowMs }))) continue;
+    await settle(env, { kind: "followup_run", ref: inq.ref }, "sent");
+    const d = await afterTeasers(env, inq, r, { nowMs });
+    if (d.buyer) out.buyers++;
+  }
+  return out;
+}
+
+/* ---------- the follow-up (owner 2026-11-29 «وتابعت»): ONE reminder teaser 48 h after the first, while the request is still open with no
+   registered answer, to the same addresses (not a member by then, not stopped), inside the same daily cap ---------- */
+export async function teaserReminders(env, nowMs = Date.now(), cap = capOf(env)) {
+  const out = { requests: 0, sent: 0 };
+  const day = cairoDay(nowMs);
+  let left = cap - (await sentOn(env, "teaser", day)) - (await sentOn(env, "teaser2", day));
+  if (left <= 0) return out;
+  const from = new Date(nowMs - TEASER_LIM.reminderMaxDays * 86400000).toISOString(), to = new Date(nowMs - TEASER_LIM.reminderHours * 3600000).toISOString();
+  let reqs = [];
+  try {
+    reqs = (await env.DB.prepare(`SELECT i.* FROM inquiries i WHERE i.status IN ('in_progress', 'no_match') AND i.replies_count = 0 AND i.created_at > ?
+        AND EXISTS (SELECT 1 FROM mail_sends s WHERE s.kind = 'teaser' AND s.ref = i.ref AND s.status = 'sent' AND s.at < ?)
+        AND NOT EXISTS (SELECT 1 FROM mail_sends s WHERE s.kind = 'teaser2_run' AND s.ref = i.ref) ORDER BY i.created_at LIMIT ?`).bind(from, to, TEASER_LIM.inquiriesPerTick).all()).results || [];
+  } catch (e) { return out; }
+  for (const row of reqs) {
+    const inq = { ...row, payload: jparse(row.payload_json, {}), items: jparse(row.items_json, []) };
+    const facts = teaserFacts(env, inq, nowMs);
+    let sends = [];
+    try { sends = (await env.DB.prepare("SELECT to_addr, company, factory_ref FROM mail_sends WHERE kind = 'teaser' AND ref = ? AND status = 'sent' AND to_addr != ''").bind(inq.ref).all()).results || []; } catch (e) { sends = []; }
+    for (const s of sends) {
+      if (left <= 0) break;
+      const em = String(s.to_addr || "");
+      if (!isEmail(em) || await unsubscribed(env, em, "teaser") || await isBlocked(env, { email: em })) continue;
+      try { if (await env.DB.prepare("SELECT 1 AS x FROM members WHERE lower(email) = ? OR (factory_ref != '' AND factory_ref = ?)").bind(em.toLowerCase(), s.factory_ref || "-").first("x")) continue; } catch (e) { /* fail soft */ }
+      if (!(await claim(env, { kind: "teaser2", ref: inq.ref, email: em, company: s.company, factory_ref: s.factory_ref, nowMs }))) continue;
+      const m = teaserMail(env, inq, facts, { company: s.company });
+      const res = await mail(env, { id: `teaser-${inq.ref}-r-${(await sha256(emailKey(em))).slice(0, 12)}`, to: em, lang: "ar", list: "teaser", replyTo: noReply(env), company: s.company,
+        ...m, subject: `تذكير: الطلب لسه مفتوح — ${line(facts.title, 60)} / Reminder: the request is still open`,
+        ar: "تذكير: الطلب ده لسه مستني مصانع تردّ عليه.\n\n" + m.ar, en: "Reminder: this request is still waiting for factories to answer.\n\n" + m.en });
+      await settle(env, { kind: "teaser2", ref: inq.ref, email: em }, statusOf(res));
+      if (res.sent) { out.sent++; left--; }
+    }
+    out.requests++;
+    if (await claim(env, { kind: "teaser2_run", ref: inq.ref, nowMs })) await settle(env, { kind: "teaser2_run", ref: inq.ref }, "sent");
   }
   return out;
 }
@@ -151,7 +271,10 @@ export async function teasersCron(env, nowMs = Date.now()) {
     out.requests++; out.sent += r.sent; out.skipped += r.skipped;
     if (r.capped) { out.capped = true; break; }                                             // the rest of this request waits for tomorrow
     if (await claim(env, { kind: "teaser_run", ref: inq.ref, nowMs })) await settle(env, { kind: "teaser_run", ref: inq.ref }, "sent");
+    try { await afterTeasers(env, inq, r, { nowMs }); } catch (e) { console.error("teasers: after", e && e.message); }
   }
+  try { out.catchup = await followUpCatchup(env, nowMs, cap); } catch (e) { console.error("teasers: catch-up", e && e.message); }
+  try { out.reminders = await teaserReminders(env, nowMs, cap); } catch (e) { console.error("teasers: reminders", e && e.message); }
   return out;
 }
 
