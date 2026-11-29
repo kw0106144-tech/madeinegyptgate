@@ -4,6 +4,9 @@
    Pages does not apply _redirects / _headers to requests that run Functions, so every redirect lives here.
    Order:
      0) /api/* → next (the admin API lives in functions/api/seo/[[path]].js; other /api/* paths are Worker routes)
+     0b) the gate (functions/_lib/shield.js): secret-file probes, site copiers, scraping libraries, headless browsers, curl without
+        Accept-Language, a "Chrome" without browser headers → 403; a flood of pages from one network → 429 (search engines, AI search
+        crawlers, SEO tools, link previews, the app and this site's own checks never); the members' / team's pages → no-store + noindex
      1) legacy query URLs: /?p=N, /?page_id=N → 301 /;
         ?lang=en → ONE 301: the path is first resolved through the admin + build redirects (/factories.html → /factories/),
         then to its EN twin (/en/factories/) when the build has one, else to the AR page with the query kept (it switches
@@ -32,6 +35,8 @@ import {
   samePage, targetPath, goneResponse, isGone, robotsWithExtra, rewriteHtml, verifyMetaHtml, indexNowKeys, edgeEtag,
   etagMatches, siteOrigin, withSecurityHeaders,
 } from "./_lib/seo-edge.js";
+import { COPIER, screen, stopPage } from "./_lib/shield.js";
+export { COPIER };
 
 const EN_RX = /^\/en(\/|$)/;
 /* the English sign-in page (signin.part.py): the ?lang=en hop there keeps the rest of the query — ?next= is where the
@@ -82,8 +87,12 @@ async function builtPage(env, req, rawPath) {
   } catch (e) { return null; }
 }
 
-/* website copiers and scraping libraries (not search engines, not SEO tools, not AI crawlers the robots.txt allows) */
-const COPIER = /(HTTrack|WebCopier|SiteSucker|\bWget\b|WebZIP|Offline Explorer|Teleport ?Pro|WebReaper|BlackWidow|WebStripper|SiteSnagger|WebWhacker|Website ?Extractor|Website ?Downloader|Web ?Downloader|Website Ripper|grab-site|scrapy|python-requests|python-urllib|aiohttp|httpx|Go-http-client|libwww-perl|\bJava\/|okhttp|node-fetch|axios\/|PhantomJS|Bytespider)/i;
+/* the members' and the team's pages: never stored by a browser or a cache, never indexed (also as /en/…, bare and .html) */
+const PRIVATE = /^\/(?:en\/)?(?:admin|login|dashboard|inbox|seo-admin|seo-team|data-desk|pay|meeting|advisor|delete-account)(?:\/|\.html)?$/;
+function privatePage(res) {
+  if (!res || res.status !== 200) return res;
+  try { const out = new Response(res.body, res); out.headers.set("Cache-Control", "no-store"); out.headers.set("X-Robots-Tag", "noindex, nofollow"); return out; } catch (e) { return res; }
+}
 
 export async function onRequest(ctx) {
   const req = ctx.request, M = req.method;
@@ -92,13 +101,15 @@ export async function onRequest(ctx) {
     try { ctx.passThroughOnException(); } catch (e) { /* not available outside Pages */ }
     return ctx.next();
   }
-  // site-copying programs asking for a page → 403 (owner 2026-11-27: «قافل أي نسخ», the same gate as Made in UAE / Saudi Gate).
-  // Search engines, SEO tools, browsers and this site's own CI / smoke / Worker fetches (migate-*) are never matched; /data, /img,
-  // /assets … are not run through the Functions (_routes.json) and stay as they are.
-  if (COPIER.test(req.headers.get("User-Agent") || "")) {
-    return withSecurityHeaders(new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));
-  }
-  return withSecurityHeaders(await edge(ctx));
+  // the gate (owner 2026-11-27 «قافل أي نسخ», 2026-11-29 «وزود الحماية في كل المنصات»; functions/_lib/shield.js, as on the Gulf platforms):
+  // secret-file probes, site-copying programs, scraping libraries, headless browsers, curl without Accept-Language and a "Chrome"
+  // without browser headers → 403; more than shield LIMITS pages a minute from one network → 429 + Retry-After. Search engines, AI
+  // search crawlers, SEO tools, link previews, browsers, the app (MIGApp) and this site's own CI / smoke / Worker fetches (migate-*) are
+  // never refused; /data, /img, /assets … are not run through the Functions (_routes.json) and stay as they are.
+  const s = screen(req);
+  if (s) { const p = stopPage(s.status, s.retry); return withSecurityHeaders(new Response(M === "HEAD" ? null : p.body, { status: s.status, headers: p.headers })); }
+  const out = withSecurityHeaders(await edge(ctx));
+  return PRIVATE.test(new URL(req.url).pathname) ? privatePage(out) : out;
 }
 
 async function edge(ctx) {

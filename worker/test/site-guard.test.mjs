@@ -1,5 +1,5 @@
 // node --test for «حماية الموقع» (src/guard.js + data/guard.js's beacon): POST /api/ev/guard, the detections on /api/ev/pv and
-// /data/overlay.js, the hourly e-mail (at most one an hour, no IP), the switches site_guard / site_guard_alerts and the calls report's line.
+// /data/overlay.js, the e-mail (a 6-hour digest, within the hour only during an attack spike; no IP), the switches site_guard / site_guard_alerts and the calls report's line.
 // Everything goes through the real index.js where a route is involved. No network: Resend is mocked; any other URL fails.
 // Run: cd worker && npm test
 import { test, describe, beforeEach, afterEach } from "node:test";
@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/index.js";
 import { D1 } from "./helpers.mjs";
-import { recordGuard, guardPageView, guardCron, guardSummary, guardRange, guardDayRange, renderGuardMail, hourKey, LIM, CLIENT_TYPES, TOOL_UA, HEADLESS, ALERT_FALLBACK } from "../src/guard.js";
+import { recordGuard, guardPageView, guardCron, guardSummary, guardRange, guardDayRange, renderGuardMail, hourKey, LIM, SPIKE, blockStart, isSpike, CLIENT_TYPES, TOOL_UA, HEADLESS, ALERT_FALLBACK } from "../src/guard.js";
 import { storeJson, forgetFeatures, FEATURE_KEYS, featureDef, publicFeatures, featuresView } from "../src/flags.js";
 import { TEMPLATES, templateKeyOf } from "../src/email-center.js";
 import { renderReport } from "../src/calls-render.js";
@@ -136,45 +136,63 @@ describe("server detections", () => {
   });
 });
 
-describe("the hourly e-mail (guardCron)", () => {
-  test("the hour that ended → ONE e-mail to the report's recipients with counts, types, pages and visitors — no IP; again in that hour → nothing", async () => {
-    const env = env0(), t = Date.UTC(2026, 10, 21, 10, 20), later = Date.UTC(2026, 10, 21, 11, 5);
+describe("the e-mail (guardCron): a 6-hour digest, within the hour only during an attack spike", () => {
+  test("the 6-hour block that ended → ONE digest to the report's recipients with counts, types, pages and visitors — no IP; again → nothing", async () => {
+    const env = env0(), t = Date.UTC(2026, 10, 21, 10, 20), later = Date.UTC(2026, 10, 21, 16, 5);
     await recordGuard(fakeReq(), env, { type: "save", path: "/factories/", ua: CHROME, nowMs: t });
     await recordGuard(fakeReq(CHROME, "10.2.2.2"), env, { type: "source", path: "/tenders/", ua: CHROME, nowMs: t });
     await recordGuard(fakeReq(CHROME, "10.2.2.3"), env, { type: "scraper_ua", path: "/data/overlay.js", ua: "Wget/1.21", nowMs: t });
     assert.deepEqual(await guardCron(env, t + 60000), { skipped: "nothing", hour: "2026-11-21T09" }, "the current hour is not summarised before it ends");
+    assert.deepEqual(await guardCron(env, Date.UTC(2026, 10, 21, 11, 5)), { skipped: "digest_later", hour: "2026-11-21T10", n: 3 }, "no spike: no hourly e-mail");
+    assert.equal(sent.length, 0);
     const r = await guardCron(env, later);
-    assert.equal(r.sent, true); assert.equal(r.n, 3); assert.equal(r.visitors, 3); assert.equal(r.hour, "2026-11-21T10");
+    assert.equal(r.sent, true); assert.equal(r.kind, "digest"); assert.equal(r.spike, false); assert.equal(r.n, 3); assert.equal(r.visitors, 3);
+    assert.equal(r.hour, "2026-11-21T15"); assert.equal(r.from, "2026-11-21T10");
     assert.equal(sent.length, 1);
     const m = sent[0];
     assert.deepEqual([...m.to].sort(), ["owner@mig.test", "team@madeinegyptgate.com"]);
     assert.match(m.subject, /تنبيه حماية الموقع: ٣ محاولة نسخ/);
-    assert.match(m.text, /من ١٢:٠٠ لـ ١٣:٠٠ بتوقيت القاهرة/);
+    assert.match(m.text, /من ١٢:٠٠ لـ ١٨:٠٠ بتوقيت القاهرة/); assert.match(m.text, /ملخص كل 6 ساعات بالكتير/); assert.match(m.text, /at most every 6 hours/);
     assert.match(m.text, /حفظ الصفحة \(Ctrl\+S\): ١/); assert.match(m.text, /أداة نسخ مواقع/); assert.match(m.text, /\/tenders\//);
     assert.match(m.text, /3 attempts to copy the site or its code, from 3 different visitors/);
     for (const leak of [IP, "10.2.2.2", "Wget/1.21", "Windows NT"]) { assert.ok(!m.text.includes(leak), leak); assert.ok(!m.html.includes(leak), leak); }
     const log = await env.DB.prepare("SELECT template, status, msg_id FROM cc_mail_log").all();
     assert.deepEqual(log.results.map(x => [x.template, x.status, x.msg_id]), [["team_site_guard", "sent", "guard-2026-11-21T10"]]);
-    assert.deepEqual(await guardCron(env, later + 15 * 60000), { skipped: "done", hour: "2026-11-21T10" });
-    assert.equal(sent.length, 1, "at most one e-mail an hour");
+    assert.deepEqual(await guardCron(env, later + 15 * 60000), { skipped: "done", hour: "2026-11-21T15" });
+    assert.equal(sent.length, 1, "one digest a block");
+  });
+  test("an attack spike (≥ SPIKE.programs attempts by tools in one hour) → an alert within the hour, then the block's digest as usual", async () => {
+    const env = env0(), t = Date.UTC(2026, 10, 21, 10, 20);
+    for (let i = 0; i < SPIKE.programs; i++) await recordGuard(fakeReq("Wget/1.21", "10.9." + Math.floor(i / 20) + "." + (i % 20)), env, { type: "scraper_ua", path: "/data/overlay.js", ua: "Wget/1.21", nowMs: t });
+    const a = await guardCron(env, Date.UTC(2026, 10, 21, 11, 5));
+    assert.equal(a.sent, true); assert.equal(a.kind, "spike"); assert.equal(a.n, SPIKE.programs);
+    assert.match(sent[0].subject, /^⚠️ هجمة على الموقع: .* \/ Attack spike: /);
+    assert.equal((await guardCron(env, Date.UTC(2026, 10, 21, 11, 20))).skipped, "done", "one alert for that hour");
+    assert.equal((await guardCron(env, Date.UTC(2026, 10, 21, 12, 5))).skipped, "nothing", "the next hour is quiet");
+    const d = await guardCron(env, Date.UTC(2026, 10, 21, 16, 5));
+    assert.equal(d.kind, "digest"); assert.equal(d.sent, true); assert.equal(sent.length, 2);
+    const log = await env.DB.prepare("SELECT msg_id FROM cc_mail_log ORDER BY msg_id").all();
+    assert.deepEqual(log.results.map(x => x.msg_id), ["guard-2026-11-21T10", "guard-S2026-11-21T10"]);
+    assert.ok(isSpike({ n: SPIKE.all, types: [["save", SPIKE.all]] }) && !isSpike({ n: 99, types: [["scraper_ua", 99]] }));
+    assert.deepEqual([22, 3, 4, 9, 10, 15, 16, 21].map(x => blockStart(Date.UTC(2026, 10, 21, x) / 3600000) % 24), [22, 22, 4, 4, 10, 10, 16, 16], "blocks start at Cairo 00/06/12/18 (winter)");
   });
   test("the owner's report recipients are used; without any recipient → info@madeinegyptgate.com; no e-mail route → nothing sent", async () => {
-    const env = env0(), t = Date.UTC(2026, 10, 21, 14, 2);
+    const env = env0(), t = Date.UTC(2026, 10, 21, 14, 2), end = Date.UTC(2026, 10, 21, 16, 2);   // the 10–16 UTC block ends at 16:00
     await env.DB.prepare("INSERT INTO cc_settings (k, scope, v, updated_at) VALUES (?, 'system', ?, ?)").bind(CALLS_REPORT_KEY, JSON.stringify({ to: ["boss@example.com"] }), new Date().toISOString()).run();
     await recordGuard(fakeReq(), env, { type: "save", path: "/", ua: CHROME, nowMs: t });
-    await guardCron(env, t + 3600000);
+    await guardCron(env, end);
     assert.deepEqual(sent.pop().to, ["boss@example.com"]);
     const env2 = env0({ TEAM_EMAIL: "", ADMIN_EMAILS: "" });
     await recordGuard(fakeReq(), env2, { type: "save", path: "/", ua: CHROME, nowMs: t });
-    await guardCron(env2, t + 3600000);
+    await guardCron(env2, end);
     assert.deepEqual(sent.pop().to, [ALERT_FALLBACK]);
     const env3 = env0({ RESEND_API_KEY: "" });
     await recordGuard(fakeReq(), env3, { type: "save", path: "/", ua: CHROME, nowMs: t });
-    assert.equal((await guardCron(env3, t + 3600000)).skipped, "no_route");
+    assert.equal((await guardCron(env3, end)).skipped, "no_route");
     assert.equal(sent.length, 0);
   });
   test("a failed send is tried again by a later tick (≤ LIM.tries), never twice once it went out", async () => {
-    const env = env0(), t = Date.UTC(2026, 10, 21, 16, 30);
+    const env = env0(), t = Date.UTC(2026, 10, 21, 15, 30);   // the last hour of the 10–16 UTC block
     await recordGuard(fakeReq(), env, { type: "devtools_open", path: "/", ua: CHROME, nowMs: t });
     resendStatus = 500;
     const a = await guardCron(env, t + 3600000);

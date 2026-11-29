@@ -12,6 +12,38 @@ bad actors automatically and keep the protection current.
   `site-guard.test.mjs`. Honest limit: a copier that pretends to be a browser still gets the page — what a browser shows it has
   downloaded; `data/guard.js` makes copying from a browser harder and reports the attempts.
 
+## More protection, the same on all six platforms (2026-11-29, owner: «وزود الحماية في كل المنصات»)
+- Edge (`functions/_lib/shield.js` via `functions/_middleware.js`, the same gate as the five Gulf platforms; read-only, no KV / D1):
+  - 403 for secret-file and exploit probes (`.env`, `.git`, `wp-config`, `phpmyadmin`, `.aws`, `server-status`, backups `*.sql|bak|tar|…`);
+    the WordPress leftovers keep the build's 410 (`gone_rx`), the old system's `.php` addresses are not touched;
+  - 403 for site copiers / scraping libraries (list above + Wget2, Cyotek WebCopy, Offline Downloader, wpull, PycURL, colly,
+    Apache-HttpClient, GuzzleHttp, undici) and headless / automated browsers (HeadlessChrome, Puppeteer, Playwright, Selenium, Cypress,
+    PhantomJS); for `curl` without `Accept-Language` on a page (this site's CI and smoke test use their own `migate-*` user agents);
+    for a "Chrome" that sends neither `Accept-Language` nor `Sec-Fetch-Mode` (every real Chrome sends both on a page);
+  - 429 + `Retry-After` past 90 pages a minute / 400 in ten minutes from one network (IPv4 address or IPv6 /64), counted in the isolate's
+    memory only (a soft limit; no IP is stored). A crawler that only names itself gets 600 a minute; Googlebot, Bingbot, Applebot and
+    YandexBot from their companies' own networks (`request.cf.asn`) are never limited. Never refused: the search engines and AI search
+    crawlers robots.txt names (Googlebot, Bingbot, Applebot, DuckDuckBot, YandexBot, GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot,
+    Perplexity-User, ClaudeBot, Claude-SearchBot, Claude-User, CCBot, Google-Extended), the SEO tools, link previews (WhatsApp, Facebook,
+    X, LinkedIn, Telegram …), the app (MIGApp) and the platform's own `migate-*` / `MIG-*` checks; `/api/*` (Worker routes) is untouched;
+  - the members' and team's pages (`/admin/`, `/login/`, `/dashboard/`, `/inbox/`, `/seo-admin/`, `/seo-team/`, `/data-desk/`, `/pay/`,
+    `/meeting/`, `/advisor/`, `/delete-account/`, + `/en/`) get `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow`;
+  - every HTML answer also gets `Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(),
+    browsing-topics=()` (the microphone of the live calls stays allowed), `Cross-Origin-Opener-Policy: same-origin-allow-popups` and
+    `X-Permitted-Cross-Domain-Policies: none` (`functions/_lib/seo-edge.js` SECURITY_HEADERS).
+  Tests: `functions/_tests/shield.test.mjs`, `middleware.test.mjs`, `site-guard.test.mjs`.
+- The owner's «تنبيه حماية الموقع» (`worker/src/guard.js` guardCron): a digest of each 6-hour block (Cairo 00/06/12/18 in winter) at
+  most, and within the hour only during an attack spike: ≥ 300 recorded attempts in one hour, or ≥ 100 by tools (copying tools,
+  headless browsers, mass views). Tests: `worker/test/site-guard.test.mjs`.
+- `migate-shield`: one more public feed, the SANS ISC DShield top 20 attacking /24 networks (`feeds.dshield.org/block.txt`). The list
+  is shared with the five Gulf zones (their `deploy/firewall.py` rule 1). Reaches Cloudflare only when the owner deploys the Worker
+  (`cd worker-shield && npx wrangler deploy`; not by CI).
+- Zone rules of this zone (owner / developer with the dashboard; not in this repository): the Gulf repositories' `deploy/firewall.py`
+  now merge more conditions into the Free plan's 5 custom rules — copiers / headless on pages and `/data/*` (not `/api/`, not
+  `cf.client.bot`), `/data/*` hot-linking from other sites, a managed challenge for hosting networks (AWS, Azure, GCP, Hetzner, OVH …)
+  asking for pages or data files without `Accept-Language`, and `*.php` / `*.asp` probes. The same expressions can be pasted into
+  MIG-2…MIG-5 here (keep `/api/index.php*` and the six paths of `deploy/legacy-live.txt` out of any new block).
+
 ## Cloudflare zone (394786ba84adf85eca52354fa2ffd7da)
 - **TLS / HTTPS**
   - Always Use HTTPS = on; minimum TLS = 1.2; TLS 1.3 = on.

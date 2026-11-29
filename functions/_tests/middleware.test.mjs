@@ -383,7 +383,8 @@ test("site-copying programs get 403 on pages; browsers, search engines, SEO tool
       "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "Claude-SearchBot/1.0", "Claude-User/1.0",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)", "DuckDuckBot/1.1; (+http://duckduckgo.com/duckduckbot.html)",
       "migate-ci/1.0 (deploy check)", "migate-smoke/2.0 (deploy check)", "migate-intel-shell/1.0 (+https://madeinegyptgate.com/intel/)", "MIGApp/1.0 (android)", ""]) {
-    const r = await get("/", { headers: { "User-Agent": ua } });
+    // a browser sends Accept-Language (a "Chrome" without it and without Sec-Fetch-Mode is refused: functions/_lib/shield.js)
+    const r = await get("/", { headers: { "User-Agent": ua, ...(/Chrome\//.test(ua) && !/bot/i.test(ua) ? { "Accept-Language": "ar,en;q=0.8" } : {}) } });
     assert.equal(r.status, 200, ua || "(no User-Agent)");
   }
   const api = await get("/api/janna/health", { headers: { "User-Agent": "python-requests/2.31.0" } }).catch(() => null);

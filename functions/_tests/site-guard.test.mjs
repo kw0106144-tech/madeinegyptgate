@@ -114,7 +114,7 @@ test("developer tools opened (approximate): a docked panel without a zoom change
   assert.deepEqual(phone.beacons, [], "phones: never (the keyboard resizes the page)");
 });
 
-test("functions/_middleware.js stays read-only: a copying tool gets 403, a browser or curl the page, nothing is written to KV", async () => {
+test("functions/_middleware.js stays read-only: a copying tool gets 403, a browser or curl (with Accept-Language) the page, nothing is written to KV", async () => {
   resetEdgeMemos();
   const page = '<!doctype html><html lang="ar"><head><title>دليل المصانع</title><script src="/data/guard.js?v=1" defer></script></head><body><h1>دليل المصانع</h1></body></html>';
   const kv = new KV({}), env = { SEO_KV: kv, ASSETS: assets({ "/factories/index.html": page, "/data/guard.js": "1", "/_seo/redirects.json": { exact: {}, prefix: [], gone_rx: [], gone_prefix_on_404: [] }, "/_seo/en-paths.json": {} }) };
@@ -122,8 +122,9 @@ test("functions/_middleware.js stays read-only: a copying tool gets 403, a brows
     const res = await onRequest(pctx(new Request("https://madeinegyptgate.com/factories/", { headers: { "User-Agent": ua } }), env));
     assert.equal(res.status, 403, ua);
   }
+  assert.equal((await onRequest(pctx(new Request("https://madeinegyptgate.com/factories/", { headers: { "User-Agent": "curl/8.5.0" } }), env))).status, 403, "curl without Accept-Language");
   for (const ua of ["curl/8.5.0", CHROME]) {
-    const res = await onRequest(pctx(new Request("https://madeinegyptgate.com/factories/", { headers: { "User-Agent": ua } }), env));
+    const res = await onRequest(pctx(new Request("https://madeinegyptgate.com/factories/", { headers: { "User-Agent": ua, "Accept-Language": "ar,en;q=0.8" } }), env));
     assert.equal(res.status, 200, ua);
     assert.match(await res.text(), /data\/guard\.js/, ua);
   }

@@ -21,3 +21,12 @@ test("run refuses to wipe the list when feeds fail", async () => {
   const env = { CF_LISTS_TOKEN: "x", ACCOUNT_ID: "a", LIST_ID: "l", FEEDS: JSON.stringify([{ id: "a", url: "a", format: "lines" }]) };
   const r = await run(env, async () => { throw new Error("down"); }); assert.equal(r.reason, "feeds_broken");
 });
+
+test("the DShield feed (top 20 attacking networks): start + prefix length → a CIDR; the header and comments are skipped", async () => {
+  const { parseFeed, normCidr, DEFAULT_FEEDS } = await import("../src/index.js");
+  const txt = "#\n# DShield.org Recommended Block List\n#\nStart\tEnd\tNetblock\tAttacks\tName\tCountry\temail\n45.148.10.0\t45.148.10.255\t24\t12345\tNet\tNL\tabuse@example.net\n10.0.0.0\t10.0.0.255\t24\t1\tx\tx\tx\n";
+  const out = parseFeed(txt, "dshield");
+  assert.deepEqual(out, ["45.148.10.0/24", "10.0.0.0/24"]);
+  assert.deepEqual(out.map(normCidr), ["45.148.10.0/24", null], "a private network is never listed");
+  assert.ok(DEFAULT_FEEDS.some(f => f.id === "dshield-top20" && f.format === "dshield"));
+});
