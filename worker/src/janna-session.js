@@ -97,6 +97,15 @@ export const APP_NO_PRICES = Object.freeze({
   janna: "قاعدة تطبيق الموبايل: الزائر بيكلمك من تطبيق المنصة على الموبايل. ماتذكريش أي أسعار أو مبالغ أو باقات مدفوعة أو طريقة دفع أو روابط دفع، وماتطلبيش منه يدفع أو يشترك. لو سأل عن الأسعار أو الاشتراك أو الدفع، قوليله بلطف إن التفاصيل دي مش متاحة جوه التطبيق، وكمّلي معاه في أي حاجة تانية.",
   bassem: "قاعدة تطبيق الموبايل: العضو بيكلمك من تطبيق المنصة على الموبايل. ماتذكرش أي أسعار أو مبالغ أو باقات مدفوعة أو تجديد أو ترقية أو طريقة دفع أو روابط دفع، وماتطلبش منه يدفع أو يجدّد. لو سأل عن الأسعار أو التجديد أو الدفع، قوله بلطف إن التفاصيل دي مش متاحة جوه التطبيق، وكمّل معاه في شغله.",
 });
+/* Janna's two call rules from the daily calls report (2026-11-28): every answer ends with ONE step a tool can do (R19 no_next_step in three
+   calls in a row), and a cue tag is never the first thing after a tool nor glued to a word or a full stop («… كوماكس.[supportive] يا
+   فندم»: Anam did not read it as a cue, so the tag stayed in the words). They go in front of the context block of an enriched Janna call
+   (visitor memory, «بنك المعلومات», the app rule) AS THEY ARE, like APP_NO_PRICES; a plain call keeps the saved persona exactly — its own
+   prompt gets the same lines through the prepared Anam change (anam/rounds/2026-11-29-next-step/). Rules of the platform, never page text. */
+export const JANNA_CALL_RULES = Object.freeze({
+  ar: "قواعد المنصة للمكالمة دي: (١) كل رد فيه نتيجة أو إجابة بيخلص بخطوة واحدة واضحة تقدري تعمليها بأداة: طلب عرض سعر مجاني من نموذج المنصة للمشتري (janna_fill_rfq)، أو التسجيل للمصنع أو المورّد (janna_fill_registration)، أو اجتماع تعريفي قصير (janna_schedule_meeting)، أو نتابعله الموضوع (janna_follow)؛ عمرك ما تقولي مفيش وتسكتي. (٢) بعد الأداة ابدئي الرد من غير تاج (ده بدل قاعدة إن أول جملة بعد الأداة ليها تاج)، والتاج اللي بعد كده قبله مسافة وبعده مسافة، عمره ما يلزق في كلمة ولا في نقطة.",
+  en: "Platform rules for this call: (1) every reply that gives a result or an answer ends with ONE clear step a tool can do: a free request through the platform's RFQ form for a buyer (janna_fill_rfq), registration for a factory or supplier (janna_fill_registration), the short intro meeting (janna_schedule_meeting) or a follow (janna_follow); never a bare \"nothing\". (2) After a tool, start the reply with no cue tag (this replaces the rule that the first sentence after a tool gets its own tag); any later tag has a space before and after it, never glued to a word or a full stop.",
+});
 export const CONSENT_MSG = "وافق على رسالة المكالمة مع الذكاء الاصطناعي الأول / please agree to the AI-call notice first";
 export const MAX_SESSION_SEC = 7200, TOKEN_TTL_SEC = 600, ANAM_TIMEOUT_MS = 10000;   /* owner 2026-11-18: Anam Growth plan has no session cap — 2 h per call, the page continues past it */
 /* member context — the page gives up on the whole request after 15 s (data/janna-live.js sessToken), so ANAM_BUDGET_MS counts from the
@@ -335,6 +344,7 @@ export async function handleJannaSession(req, env, execCtx, opt) {
        memory lines and its closing marker (review F7); the persona's prompt has room for the rule's ~300 characters */
     const noPrices = !!app && !(await featureOn(env, "app_buy_" + app));
     if (noPrices) ctx = { ...(ctx || {}), block: APP_NO_PRICES[agent] + (ctx && ctx.block ? "\n" + ctx.block : ""), app_rules: true, ...(ctx ? {} : { app_only: true }) };
+    if (agent === "janna" && ctx && ctx.block) ctx = { ...ctx, block: JANNA_CALL_RULES[lang === "en" ? "en" : "ar"] + "\n" + ctx.block, call_rules: true };
     if (!ctx) personaP = null; else if (!personaP) personaP = readPersona(); // read while the day is counted
     if ((await countDay(env, nowMs, 1)) > dailyCap(env)) { await countDay(env, nowMs, -1); return fail(429, "daily_cap", cors); } // refused ones are not counted
     const base = "madeinegyptgate-" + agent + "-" + lang, tag = tagsOff() ? "" : callTag();
