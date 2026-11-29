@@ -65,8 +65,10 @@ export const isRobot = a => { const s = String(a || "").toLowerCase(), i = s.las
 const hAll = (headers, k) => (Array.isArray(headers) ? headers : []).filter(h => h && h.key === k).map(h => String(h.value || ""));
 const hGet = (headers, k) => hAll(headers, k)[0] || "";
 /* → "" when the message may be answered, else the reason */
-export function bulkReason(headers, subject) {
-  for (const k of ["list-unsubscribe", "list-id", "list-post", "list-help", "feedback-id"]) if (hGet(headers, k)) return "bulk";
+export function bulkReason(headers, subject, { relayed = false } = {}) {
+  /* a copy relayed by Janna's mailbox is sent through our own e-mail provider, which stamps its Feedback-ID on every message it sends:
+     on a relayed copy that header says nothing about the customer's message (owner 2026-11-29) */
+  for (const k of ["list-unsubscribe", "list-id", "list-post", "list-help", "feedback-id"]) if (!(relayed && k === "feedback-id") && hGet(headers, k)) return "bulk";
   if (/\b(bulk|list|junk)\b/i.test(hGet(headers, "precedence"))) return "bulk";
   const as = hGet(headers, "auto-submitted").trim().toLowerCase(); if (as && as !== "no") return "auto_submitted";
   if (/\b(all|oof|autoreply)\b/i.test(hGet(headers, "x-auto-response-suppress"))) return "auto_submitted";
@@ -345,7 +347,7 @@ export async function handleInboxEmail(message, env, ctx, { nowMs = Date.now() }
     if (isOwnAddress(env, sender) || isOwnAddress(env, to)) return no("own_address");          // loops: our own mail, info@ itself
     if (isRobot(sender) || isRobot(to)) return no("robot_sender");
     const subject = line(parsed.subject || "", LIM.subject);
-    const b0 = bulkReason(H, subject); if (b0) return no(b0);
+    const b0 = bulkReason(H, subject, { relayed }); if (b0) return no(b0);
     const auth = relayed ? { ok: true } : inboxAuth(H, sender, env); if (!auth.ok) return no(auth.why);
     let member = null;
     try { member = await env.DB.prepare("SELECT id, company, plan, factory_ref FROM members WHERE email != '' AND lower(email) IN (?, ?) ORDER BY created_at LIMIT 1").bind(sender, to).first(); } catch (e) { member = null; }

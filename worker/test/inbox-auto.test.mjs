@@ -212,6 +212,13 @@ describe("a message relayed by Janna's mailbox: the customer is read from Reply-
     assert.equal(sent.length, 1); assert.equal(sent[0].to, "buyer@customer-co.example");
     assert.ok(sent[0].text.includes("https://madeinegyptgate.com/register/"));
   });
+  test("the relay's own provider header (Feedback-ID, stamped by Resend / SES on every message) does not stop the answer; on a direct message it still does", async () => {
+    const env = env0();
+    const r = await handleInboxEmail(msg({ from: "Janna <janna@madeinegyptgate.com>", replyTo: "second@customer-two.example", subject: "تحديث بيانات", body: "نرجو تحديث عنوان شركتنا.", headers: [DKIM, "Feedback-ID: 1.eu-west-1.abc:AmazonSES"] }), env, {});
+    assert.equal(r.replied, true, JSON.stringify(r)); assert.equal(sent.at(-1).to, "second@customer-two.example");
+    const d = await handleInboxEmail(msg({ from: "Shop Team <team@shop.example>", subject: "Offer", body: "hello", headers: ["Feedback-ID: 1.eu-west-1.abc:AmazonSES"] }), env, {});
+    assert.equal(d.reason, "bulk");
+  });
   test("no Reply-To, an own-domain Reply-To, or an unauthenticated «janna@» From → no answer", async () => {
     const env = env0();
     assert.equal((await handleInboxEmail(msg({ from: "janna@madeinegyptgate.com", subject: "x", body: "hello", headers: [DKIM] }), env, {})).reason, "relay_no_reply_to");
