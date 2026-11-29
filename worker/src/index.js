@@ -38,6 +38,7 @@ import { handleAuth } from "./auth.js";             // /api/auth/*        one em
 import { handleMe } from "./me.js";                 // /api/me*           account, follows, notifications, prefs, stats, incoming
 import { handleMeDeleteRequest, handleVisitorEraseRequest } from "./delete-requests.js"; // 0010: «طلب حذف الحساب» (requests only; owner switches)
 import { handleInquiries, handleInquiryEmail, isInquiryAddress, inquiriesCron } from "./inquiries.js"; // /api/inquiries* + automatic routing
+import { handleBuyerOrders, isBuyerOrdersPath, handleMeOrders, isMeOrdersPath, ordersCron } from "./orders.js"; // 0017 «الطلبيات»: accept a quote → purchase order → delivery → receipt + ratings
 import { handleAdmin } from "./admin.js";           // /api/admin/*       monitoring console (no human step in any flow)
 import { handleEv, handleUnsub } from "./ev.js";    // /api/ev, /api/unsub
 import { handleGuardEv, guardTool, guardCron } from "./guard.js"; // «حماية الموقع»: /api/ev/guard, copying tools on /data/overlay.js, the hourly alert
@@ -862,7 +863,8 @@ const WORKER = {
     if (/^\/api\/admin\/cc(\/|$)/.test(url.pathname)) return CC.acc.handleCC(req, env, ctx, CC);
     if (/^\/api\/me\/(account|products|company|media|invoices|recognize|gcc)(\/|$)/.test(url.pathname)) return CC.acc.handleMeCC(req, env, ctx, CC);
     if (/^\/api\/me\/delete-request\/?$/.test(url.pathname)) return handleMeDeleteRequest(req, env, ctx); // before /api/me (handleMe would 404 it)
-    if (/^\/api\/me\/opportunities\/?$/.test(url.pathname)) return handleMeOpps(req, env, ctx); // «فرص مناسبة لمصنعك» (matching-opps.js) — before /api/me
+    if (/^\/api\/me\/opportunities\/?$/.test(url.pathname)) return handleMeOpps(req, env, ctx);
+    if (isMeOrdersPath(url.pathname)) return handleMeOrders(req, env, ctx); // «أوامر الشراء» of the supplier / the buyer (orders.js) — before /api/me // «فرص مناسبة لمصنعك» (matching-opps.js) — before /api/me
     if (/^\/api\/auth\/legacy(\/|$)/.test(url.pathname)) return CC.acc.handleLegacyAuth(req, env, ctx, CC);
     if (/^\/api\/auth\/portal\/?$/.test(url.pathname)) return handlePortalSso(req, env); // team portal one-click sign-in (portal-sso.js)
     if (/^\/api\/team(\/|$)/.test(url.pathname)) return CC.acc.handleTeam(req, env, ctx, CC); // §12 team dashboards (front desk)
@@ -881,6 +883,7 @@ const WORKER = {
     if (/^\/api\/auth(\/|$)/.test(url.pathname)) return handleAuth(req, env, ctx);
     if (/^\/api\/me\/opps\/?$/.test(url.pathname)) return handleOpps(req, env); // members-only opportunities: the locked fields of the plan (opp-lock.js) — before /api/me
     if (/^\/api\/me(\/|$)/.test(url.pathname)) return handleMe(req, env, ctx);
+    if (isBuyerOrdersPath(url.pathname)) return handleBuyerOrders(req, env, ctx); // the buyer's quotes / purchase order / receipt / ratings (orders.js)
     if (/^\/api\/inquiries(\/|$)/.test(url.pathname)) { const res = await handleInquiries(req, env, ctx); if (req.method === "POST" && res.status === 201) { try { const j = await res.clone().json(); if (j && j.ref) ctx.waitUntil(CC.payments.onInquiryCreated(env, j.ref, CC)); } catch (e) { /* ignore */ } } return res; }
     if (/^\/api\/admin(\/|$)/.test(url.pathname)) return handleAdmin(req, env, ctx);
     if (/^\/api\/ev\/guard\/?$/.test(url.pathname)) return handleGuardEv(req, env, ctx); // «حماية الموقع» (data/guard.js beacon)
@@ -960,7 +963,7 @@ export async function platformCron(env, nowMs = Date.now()) {
      the next tick when the consolidation did work in this one */
   const menv = budgetEnv(env, TICK.budget), busy = () => !!(out.daily && out.daily.ran); // the 07:00 digests tick (its item sync is ~800 statements) runs no memory job
   let oppEnv = null; const oenv = () => oppEnv || (oppEnv = budgetEnv(env, OPP_LIM.budget));
-  for (const [k, fn] of [["inquiries", () => inquiriesCron(env, nowMs)], ["daily", () => dailyJobs(env, nowMs)], ["bassem", () => bassemCron(env, nowMs, m => newCountFor(env, m, nowMs))], ["cc", () => CC.acc.ccCron(env, nowMs, CC)],
+  for (const [k, fn] of [["inquiries", () => inquiriesCron(env, nowMs)], ["orders", () => ordersCron(env, nowMs)], ["daily", () => dailyJobs(env, nowMs)], ["bassem", () => bassemCron(env, nowMs, m => newCountFor(env, m, nowMs))], ["cc", () => CC.acc.ccCron(env, nowMs, CC)],
     ["memory", () => (busy() ? { skipped: "daily digests ran in this tick" } : memoryCron(menv, nowMs))],
     ["memory_day", () => (busy() ? { skipped: "daily digests ran in this tick" } : out.memory && out.memory.rebuilt ? { skipped: "consolidation ran in this tick" } : dailyMemory(menv, nowMs))],
     ["calls_report", () => (busy() ? { skipped: "daily digests ran in this tick" } : callsReportCron(env, nowMs, CC))], // its own budgetEnv(env, 80) inside

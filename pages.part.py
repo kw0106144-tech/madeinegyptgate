@@ -684,6 +684,7 @@ PAGES['track'] = ('تتبع حالة الطلب – صنع في مصر', 'rfq', 
   <div id="tr" aria-live="polite"></div>
 </main>
 <script src="data/mig-api.js"></script>
+<script src="data/orders.js"></script>
 ''', '''
 (function () {
   var EN = window.MIGLANG === "en", T = function (a, e) { return EN ? e : a; }, A = window.MIGAPI, U = A && A.ui, esc = U ? U.esc : function (x) { return String(x || ""); };
@@ -698,7 +699,7 @@ PAGES['track'] = ('تتبع حالة الطلب – صنع في مصر', 'rfq', 
   function chip(s, lbl) { s = String(s || "").toLowerCase(); if (s === "in_progress") return '<span class="mig-st s-w">' + esc(IP) + "</span>"; var h = U.statusChip(s); return lbl && /حالة أخرى|Other status/.test(h) ? '<span class="mig-st">' + esc(lbl) + "</span>" : h; }
   /* the request number the Worker issues: MIG-<yy>-<6 letters/digits> (typed with spaces, without dashes or in lower case is fine) */
   function refOf(s) { var m = /^MIG-?(\\d{2})-?([A-Z0-9]{6})$/.exec(norm(s).toUpperCase().replace(/[\\s\\u200f\\u200e]+/g, "")); return m ? "MIG-" + m[1] + "-" + m[2] : ""; }
-  var LAST = { ref: "", l4: "" };
+  var LAST = { ref: "", l4: "", t: "" };
   function li(ic, cls, title, e) { return '<li class="' + cls + '"><span class="d" aria-hidden="true">' + ic + "</span><div><b>" + esc(title) + "</b><small>" + esc(U.date(e.created_at, true)) + "</small>" + (e.body ? '<p dir="auto">' + esc(e.body) + "</p>" : "") + "</div></li>"; }
   function tl(events) {
     events = (events || []).slice().sort(function (a, b) { return String(a.created_at || "").localeCompare(String(b.created_at || "")); });
@@ -720,15 +721,21 @@ PAGES['track'] = ('تتبع حالة الطلب – صنع في مصر', 'rfq', 
     out.innerHTML = '<div class="card2 cin"><div class="trkh"><h2>' + T("الطلب ", "Request ") + '<span dir="ltr" class="num">' + esc(j.ref) + "</span></h2>" + chip(j.status, j.status_label) + '</div><p class="muted">' + esc(U.kindLabel(j.kind)) + (j.target_name && !red ? " · " + esc(j.target_name) : "") + (j.created_at ? " · " + esc(U.date(j.created_at, true)) : "") + "</p>"
       + (red ? '<div class="note2" role="status" id="trRed">🔒 ' + T("علشان تشوف عروض الأسعار والردود افتح لينك المتابعة اللي وصلك على الإيميل أو ادخل بحسابك.", "To see the quotes and replies, open the tracking link you received by e-mail or sign in.") + (A && A.login && !A.token() ? ' <button type="button" class="btn btn-line btn-sm" id="trIn">' + T("ادخل بحسابك", "Sign in") + "</button>" : "") + "</div>" : "")
       + (team && !red ? '<p class="note2" role="status">💬 ' + T("فريق المنصة رد على طلبك — الرد في الخط الزمني تحت.", "The platform team replied to your request — the reply is in the timeline below.") + "</p>" : "")
-      + tl(j.events || []) + '<p class="note2">' + note + "</p></div>";
+      + '<div id="tro" hidden></div>' + tl(j.events || []) + '<p class="note2">' + note + "</p></div>";
     var bi = $("#trIn"); if (bi) bi.addEventListener("click", function () { try { A.login(); } catch (x) {} });
+    /* «الطلبيات» (data/orders.js): the quotes with «موافقة» / «رفض», the purchase order, «تم الاستلام» and the ratings — only with the
+       signed link of the e-mails or the buyer's own sign-in (never with the last 4 digits) */
+    var tro = $("#tro");
+    if (tro && !red && window.MIGORDERS && (j.proof === "link" || j.proof === "owner")) MIGORDERS.mount(tro, { ref: j.ref, t: j.proof === "link" ? LAST.t : "", changed: again });
   }
+  /* after an order step: the timeline again (same proof as the first look) */
+  function again() { if (!LAST.ref) return; A.track(LAST.ref, LAST.t ? "" : LAST.l4, LAST.t || "").then(function (j) { if (j && j.ref) show(j); }, function () {}); }
   function go(ref, l4, quiet) {
     if (!A) { out.innerHTML = '<div class="mig-off">' + T("الخدمة دي هتشتغل أول ما المنصة تتربط بالسيرفر.", "This service will work as soon as the platform is connected to its server.") + "</div>"; return; }
     var typed = norm(ref).trim(); ref = refOf(typed); l4 = norm(l4).replace(/\\D/g, "");
     if (!typed) { if (!quiet) { out.innerHTML = '<p class="ferr" role="alert">' + T("اكتب رقم الطلب.", "Enter the request number.") + "</p>"; $("#tn").focus(); } return; }
     if (!ref) { if (!quiet) { out.innerHTML = '<p class="ferr" role="alert">' + T("رقم الطلب بيبدأ بـ MIG- وبعده رقمين و6 حروف أو أرقام، زي MIG-26-7KQ2MX. هتلاقيه في إيميل الاستلام.", "The request number starts with MIG- followed by 2 digits and 6 letters or digits, e.g. MIG-26-7KQ2MX. It is in your receipt e-mail.") + "</p>"; $("#tn").focus(); } return; }
-    $("#tn").value = ref; LAST = { ref: ref, l4: l4 };
+    $("#tn").value = ref; LAST = { ref: ref, l4: l4, t: "" };
     if (!A.token() && l4.length !== 4) { if (!quiet) { out.innerHTML = '<p class="ferr" role="alert">' + T("اكتب آخر 4 أرقام من الموبايل اللي سجّلته في الطلب.", "Enter the last 4 digits of the mobile number you gave in the request.") + "</p>"; $("#tp").focus(); } return; }
     out.innerHTML = '<div class="card2"><p class="muted">⏳ ' + T("جارٍ البحث…", "Searching…") + "</p></div>";
     try { history.replaceState(null, "", "#" + encodeURIComponent(ref)); } catch (e) {}
@@ -746,7 +753,7 @@ PAGES['track'] = ('تتبع حالة الطلب – صنع في مصر', 'rfq', 
   var h = decodeURIComponent((location.hash || "").slice(1));
   /* the receipt e-mail links to track.html#<ref>~<signed token> (GET /api/inquiries/:ref?t=…): opens without the last 4 digits */
   var ht = /^([A-Za-z0-9-]{4,40})~([A-Za-z0-9_-]{8,80})$/.exec(h);
-  if (ht && A) { $("#tn").value = ht[1].toUpperCase(); out.innerHTML = '<div class="card2"><p class="muted">⏳ ' + T("جارٍ البحث…", "Searching…") + "</p></div>"; A.track(ht[1].toUpperCase(), "", ht[2]).then(function (j) { if (!j || !j.ref) throw { code: "not_found", status: 404 }; show(j); }, function (e) { out.innerHTML = e && e.code === "offline" ? '<div class="mig-off" role="status">' + esc(U.offline()) + "</div>" : '<div class="card2"><p class="ferr" role="alert">' + esc(U.errText(e)) + "</p></div>"; }); }
+  if (ht && A) { $("#tn").value = ht[1].toUpperCase(); LAST = { ref: ht[1].toUpperCase(), l4: "", t: ht[2] }; out.innerHTML = '<div class="card2"><p class="muted">⏳ ' + T("جارٍ البحث…", "Searching…") + "</p></div>"; A.track(ht[1].toUpperCase(), "", ht[2]).then(function (j) { if (!j || !j.ref) throw { code: "not_found", status: 404 }; show(j); }, function (e) { out.innerHTML = e && e.code === "offline" ? '<div class="mig-off" role="status">' + esc(U.offline()) + "</div>" : '<div class="card2"><p class="ferr" role="alert">' + esc(U.errText(e)) + "</p></div>"; }); }
   else if (h && refOf(h)) { $("#tn").value = refOf(h); if (A && A.token()) go(h, "", true); }
 })();
 ''')

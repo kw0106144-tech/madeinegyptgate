@@ -174,7 +174,7 @@ export const TEMPLATES = Object.freeze([
     about_ar: "بيوصل للمشتري بعد ما يبعت طلب: رقم الطلب، وصل لكام مصنع، ورابط التتبع.", about_en: "Sent to the buyer after a request: the reference, how many factories it reached and the tracking link.",
     sample_ar: "تم الاستلام: ‹kind› ‹ref›", sample_en: "Received: ‹kind› ‹ref›" }),
   T({ key: "inquiry_to_factory", group: "requests", to: "member", list: "incoming", required: true, prefixes: ["route-"], vars: ["subject", "ref", "about"], name_ar: "طلب جديد للمصنع", name_en: "New request to a factory",
-    about_ar: "الطلب اللي بيتبعت تلقائياً للمصنع المسجّل المطابق، ومعاه رابط الرد ولوحة التحكم.", about_en: "The request routed automatically to a matching registered factory, with the answer link and the dashboard link.",
+    about_ar: "الطلب اللي بيتبعت تلقائياً للمصنع المسجّل المطابق، ومعاه رابط لوحة التحكم بس: الرد وعرض السعر بيتبعتوا من لوحة التحكم (مش بالإيميل).", about_en: "The request routed automatically to a matching registered factory, with the dashboard link only: answers and quotes are sent from the dashboard (not by e-mail).",
     sample_ar: "طلب جديد من منصة صنع في مصر: ‹about› (‹ref›)", sample_en: "طلب جديد من منصة صنع في مصر: ‹about› (‹ref›)" }),
   /* teasers.js (owner 2026-11-28): a directory factory that is NOT a member, at its OFFICIAL company address only — the title, sector,
      region and closing date of the request + the registration link; never the buyer, a contact, a quantity or a value. One per request
@@ -202,6 +202,23 @@ export const TEMPLATES = Object.freeze([
   T({ key: "team_reply", group: "requests", to: "buyer", required: true, prefixes: ["teamreply-"], vars: ["subject", "ref"], name_ar: "رد فريق المنصة على المشتري", name_en: "Team answer to the buyer",
     about_ar: "رد الإدارة على المشتري من زرار «إحنا اللي هنرد».", about_en: "The team's answer to the buyer from the «we will answer» button.",
     sample_ar: "رد على طلبك ‹ref› — منصة صنع في مصر", sample_en: "Answer on your request ‹ref› — Made in Egypt Gate" }),
+  /* orders.js (owner 2026-11-29, migration 0017): after the buyer accepts a quote sent from a member's dashboard — the purchase order to both
+     parties (printable page + PDF), the delivery updates, the buyer's receipt and rating, one reminder */
+  T({ key: "po_to_buyer", group: "requests", to: "buyer", required: true, prefixes: ["pob-"], vars: ["subject", "po_no", "ref"], name_ar: "أمر الشراء للمشتري", name_en: "Purchase order to the buyer",
+    about_ar: "لما المشتري يوافق على عرض سعر: أمر الشراء (رقمه، العرض، المورّد) ورابط صفحته للطباعة ونسخة PDF ورابط التتبع.", about_en: "When the buyer accepts a quote: the purchase order (number, terms, supplier), its printable page, a PDF and the tracking link.",
+    sample_ar: "أمر الشراء ‹po_no› — منصة صنع في مصر", sample_en: "Purchase order ‹po_no› — Made in Egypt Gate" }),
+  T({ key: "po_to_supplier", group: "requests", to: "member", required: true, prefixes: ["pos-"], vars: ["subject", "po_no", "ref"], name_ar: "أمر الشراء للمورّد", name_en: "Purchase order to the supplier",
+    about_ar: "للعضو اللي المشتري وافق على عرضه: أمر الشراء ورابط لوحة التحكم («أوامر الشراء») لتحديث الشحن والتسليم.", about_en: "To the member whose quote was accepted: the purchase order and the dashboard link («Purchase orders») to update shipping and delivery.",
+    sample_ar: "أمر شراء جديد ‹po_no› — المشتري وافق على عرضك / New purchase order", sample_en: "أمر شراء جديد ‹po_no› — المشتري وافق على عرضك / New purchase order" }),
+  T({ key: "order_update_buyer", group: "requests", to: "buyer", list: "updates", required: true, prefixes: ["ordb-"], vars: ["subject", "po_no"], name_ar: "تحديث الطلبية للمشتري", name_en: "Order update to the buyer",
+    about_ar: "المورّد سجّل «تم الشحن / جاري التسليم» أو «تم التسليم» — ومعاه رابط تأكيد الاستلام والتقييم.", about_en: "The supplier marked the order shipped or delivered — with the link to confirm receipt and rate.",
+    sample_ar: "الطلبية ‹po_no› اتشحنت", sample_en: "Order ‹po_no› shipped" }),
+  T({ key: "order_update_supplier", group: "requests", to: "member", required: true, prefixes: ["ords-"], vars: ["subject", "po_no"], name_ar: "تحديث الطلبية للمورّد", name_en: "Order update to the supplier",
+    about_ar: "المشتري رفض عرض سعر، أو أكّد استلام الطلبية، أو قيّمها (تقييم المورّد بس — تقييم المنصة للإدارة).", about_en: "The buyer declined a quote, confirmed receipt of the order or rated it (the supplier's rating only — the platform's rating goes to the team).",
+    sample_ar: "المشتري أكّد استلام الطلبية ‹po_no› / Receipt confirmed", sample_en: "المشتري أكّد استلام الطلبية ‹po_no› / Receipt confirmed" }),
+  T({ key: "order_reminder", group: "requests", to: "buyer", list: "updates", prefixes: ["ordrem-"], vars: ["subject", "po_no"], name_ar: "تذكير المشتري بالاستلام والتقييم", name_en: "Buyer reminder: receipt and rating",
+    about_ar: "تذكير واحد بس بعد 3 أيام من «تم التسليم» (أو من الاستلام من غير تقييم): أكّد الاستلام وقيّم المورّد والمنصة.", about_en: "One single reminder 3 days after «delivered» (or after a receipt without a rating): confirm receipt and rate the supplier and the platform.",
+    sample_ar: "الطلبية ‹po_no› وصلتك؟", sample_en: "Did order ‹po_no› reach you?" }),
   // ---- team notices ----
   T({ key: "team_inquiry_notice", group: "team", to: "team", prefixes: ["team-"], vars: ["subject", "ref", "kind", "status"], name_ar: "نسخة متابعة للفريق", name_en: "Monitoring copy to the team",
     about_ar: "نسخة للمتابعة بس لكل طلب جديد — مفيش إجراء مطلوب (TEAM_EMAIL).", about_en: "A monitoring copy of every new request — no action needed (TEAM_EMAIL).",

@@ -674,6 +674,29 @@ Refs look like `MIG-26-7KQ4PX` (6 random characters). The buyer's receipt links 
 - **Cron (every 15 min):** one reminder to a factory that has not answered after 48 h; auto-close after 30 days with a
   final email; once a day after 07:00 Cairo: follow digests and 7-day / 1-day deadline reminders; Bassem's WhatsApp.
 
+## «الطلبيات» — quote → purchase order → delivery → receipt + ratings — src/orders.js (owner decision 2026-11-29; migration 0017)
+
+Owner: «الطلبات لازم تتقدم ويترد عليها … مفيش عميل او مصنع خارجي يبعت كوتيشن … لازم يسجل ويدخل عن طريق الداش بورد … ولو المشتري وافق يتبعت امر شراء
+وبعدها التسليم والتسلّم … واحنا كادارة يجيلنا ايه الطلبيات اللي تمت وحالتها ومدي رضاء المشتري».
+
+- **Quotes only from the dashboard.** A registered member answers and quotes from «طلبات واردة لي» (`POST /api/me/incoming/:ref/quote`), signed in
+  (the e-mailed one-time login link counts). Factory e-mails (route, 48 h reminder, buyer message) carry the dashboard link only; the old
+  no-sign-in page `GET /api/inquiries/respond?t=r.…` (links already sent) shows the request read-only and sends nothing. E-mail replies stay off
+  (`INBOUND_REPLY_ENABLED="0"`). The buyer's page `respond?t=b.…` (a message to one factory, relayed) is unchanged.
+- **Buyer** (signed tracking link `t`, or signed in with the same confirmed mailbox — never the last 4 digits): `GET /api/inquiries/:ref/orders`,
+  `POST …/quotes/:id/accept` (one per request → `PO-<ref>-1`, request status `ordered`), `POST …/quotes/:id/decline {reason}`, `POST …/received`
+  (status `completed`), `POST …/rate {supplier_stars, platform_stars, supplier_comment, platform_comment}` (once, after receipt). The tracking page
+  draws it with `data/orders.js`.
+- **Purchase order**: both parties get it by e-mail (templates `po_to_buyer` / `po_to_supplier`) with the printable page
+  `GET /api/inquiries/po?t=<id>.<sig>` and a PDF (attached where Resend / Brevo carry attachments; `&format=pdf`). The buyer's e-mail / phone never
+  appear on it. **Supplier**: `GET /api/me/orders`, `POST /api/me/orders/:po_no/shipped|delivered {note}` — dashboard tab «📦 أوامر الشراء»
+  (`data/dash-orders.js`). One reminder to the buyer 3 days after «تم التسليم» (`order_reminder`, cron).
+- **Admin**: `GET /api/admin/cc/purchase-orders` (stage of each supply request: request → quotes → accepted → shipped → delivered → received →
+  rated; counts, average ratings of the platform and per supplier, completed orders), `….csv` (admin) — Control Center «📦 الطلبيات وأوامر الشراء»
+  (`data/acc-po.js`). The owner's daily report has a «الطلبيات وأوامر الشراء» block.
+- Without `0017_orders.sql` every order endpoint answers `503 orders_off`; quotes reach the buyer as before. Requests with a purchase order are not
+  auto-closed after 30 days.
+
 ## Request teasers, the daily reports, the owner's report and the alerts to info@ — src/teasers.js, src/daily-mail.js, src/info-alerts.js, src/mail-sends.js, src/pdf-report.js (owner decisions 2026-11-28; migration 0015)
 
 - **Request teasers** (`teasers.js`, switch `request_teasers`, default ON). Every 15 minutes (platform cron, `daily-mail.js mailCron`) the

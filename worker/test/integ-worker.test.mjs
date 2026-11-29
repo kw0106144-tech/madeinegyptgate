@@ -77,7 +77,7 @@ beforeEach(() => { realFetch = globalThis.fetch; mockFetch(); });
 afterEach(() => { globalThis.fetch = realFetch; });
 
 describe("sender: Resend from MAIL_FROM, sensible Reply-To", () => {
-  test("every platform email is from «منصة صنع في مصر <noreply@madeinegyptgate.com>»; route mails Reply-To no-reply with «رد من هنا»", async () => {
+  test("every platform email is from «منصة صنع في مصر <noreply@madeinegyptgate.com>»; route mails Reply-To no-reply, answers / quotes from the dashboard only (owner 2026-11-29)", async () => {
     const env = env0();
     await member(env, "plast@f.test", "basic", PLAST);
     const r = await api(env, "POST", "/api/inquiries", { body: RFQ });
@@ -86,9 +86,10 @@ describe("sender: Resend from MAIL_FROM, sensible Reply-To", () => {
     for (const s of sent) assert.equal(s.from, FROM, s.subject);
     const f = sent.find(s => s.to === "plast@f.test" && s.subject.includes(r.data.ref));
     assert.equal(f.reply_to, "noreply@madeinegyptgate.com");
-    assert.match(f.text, /رد من هنا/);
+    assert.match(f.text, /الرد وعرض السعر بيتبعتوا من لوحة التحكم/);
     assert.ok(loginLink(f.text)[1], "signed one-time login link");
-    assert.match(f.text, /Answer here/);
+    assert.match(f.text, /Answers and quotes are sent from your dashboard/);
+    assert.ok(!/api\/inquiries\/respond\?t=r\./.test(f.text), "no answer page without sign-in in a factory e-mail");
   });
   test("INBOUND_REPLY_ENABLED=1 → keyed reply address (the old reply-by-email loop keeps working)", async () => {
     const env = env0({ INBOUND_REPLY_ENABLED: "1" });
@@ -306,7 +307,7 @@ describe("signed one-time login links (POST /api/auth/link)", () => {
     assert.equal(res.status, 200);
     const m = sent.find(s => s.to === "plast@f.test");
     assert.equal(loginLink(m.text)[2], r.data.ref);
-    assert.match(m.text, /رد من هنا/);
+    assert.match(m.text, /الرد من لوحة التحكم/);
   });
 });
 
