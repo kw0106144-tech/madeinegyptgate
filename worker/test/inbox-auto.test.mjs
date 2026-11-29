@@ -153,7 +153,8 @@ describe("inbox@ automatic answer", () => {
     assert.match(s.subject, /^رد: RFQ: plastic drums$/);
     assert.ok(s.text.includes("https://madeinegyptgate.com/contact/#rfq-form") && /جنة/.test(s.text) && /Janna/.test(s.text));
     assert.match(s.text, /بيتبعت تلقائياً للمصانع المسجّلة/);
-    assert.ok(!/صفحة شركتكم/.test(s.text), "a buyer is not given a factory's page");
+    assert.ok(!/صفحة شركتكم الحالية/.test(s.text), "a buyer is not given a factory's page");
+    assert.ok(/لازم تسجّلوا/.test(s.text) && s.text.includes("https://madeinegyptgate.com/register/") && s.text.includes("https://madeinegyptgate.com/?live=1"), "register + Janna for every sender");
     const j = inboxReply(env, { cls: "join", subject: "x", autoroute: true, dailyReport: false });
     assert.ok(j.ar.includes("register/") && j.en.includes("register/") && !/تقرير يومي/.test(j.ar) && !/جنيه|EGP|\d{3,}/.test(j.ar + j.en), "no price, no number");
     const o = inboxReply(env, { cls: "other", subject: "" });
