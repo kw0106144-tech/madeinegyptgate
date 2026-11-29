@@ -5,7 +5,7 @@
    instructions on Anam, member data). data/guard.js makes copying harder (Ctrl/Cmd+S, Ctrl+U, F12 / Ctrl+Shift+I|J|C, right-click and
    drag on pictures and videos, no selection on Janna's / Bassem's figures) and REPORTS the attempts here; this module also finds what a
    browser does not report (many pages from one network in minutes, a headless browser, a site-copying tool) and e-mails the owner a
-   summary — at most one e-mail an hour.
+   summary — a digest at most every 6 hours, within the hour only during an attack spike (owner 2026-11-29).
 
    POST /api/ev/guard {t, p} → 204 (sendBeacon; data/guard.js): t = one of CLIENT_TYPES, p = the page's path. Counted only from the
         platform's own pages (Origin, else Referer), never from bots, never from the staff pages, ≤ LIM.perNet a network an hour.
@@ -13,8 +13,11 @@
         and "mass_views" (past LIM.massAfter pages of a network in a day, LIM.massAt pages within 10 minutes — or the day's 300th).
    guardTool (index.js, GET /data/overlay.js, which every page of the site loads): "scraper_ua" — wget, curl, HTTrack, python-requests,
         Scrapy … (a site copier follows the page's scripts; the platform's own build and CI use their own user agents).
-   guardCron (index.js platformCron, every 15 minutes): the hour that just ended → ONE e-mail «team_site_guard» (email-center.js) to the
-        calls report's recipients (flags.js callsReportTo: the owner's list, else TEAM_EMAIL + ADMIN_EMAILS), else info@madeinegyptgate.com.
+   guardCron (index.js platformCron, every 15 minutes): ONE digest «team_site_guard» (email-center.js) of each 6-hour block (Cairo 00/06/
+        12/18 in winter, 01/07/13/19 in summer: DIGEST_H UTC hours from 22:00) once it ended, and between digests an alert of the hour that
+        just ended only when it was an attack spike (SPIKE: ≥ SPIKE.all attempts in that hour, or ≥ SPIKE.programs by tools — scraper_ua,
+        headless, mass_views; owner 2026-11-29 «يكون ملخص كل 6 ساعات بالكتير إلا لو في هجمة»), to the calls report's recipients
+        (flags.js callsReportTo: the owner's list, else TEAM_EMAIL + ADMIN_EMAILS), else info@madeinegyptgate.com.
    guardRange / guardSummary: the daily calls report's line (calls-report.js).
 
    Storage — counters in the existing rl table only (no new table, no migration); exp = the end of the hour + 3 days (digest.js purges rl):
@@ -24,7 +27,8 @@
      grdh|<H>|v|<vis>|<family>    one row per visitor: vis = 12 hex characters of sha256(secret|grd|<Cairo day>|<network hash>|<family>)
                                   (daily, not reversible), family = browser/os/device (common.js uaFamily) — never the user agent
      grdm|<net>|<win>             the pages of one network in 10 minutes, only once it passed LIM.massAfter pages that day
-     grdsent|<H> · grdtry|<H>     the e-mail of hour H: sent once · tries
+     grdsent|<H> · grdtry|<H>     the e-mail of a 6-hour block (H = its first hour) or of a spike hour (H = that hour; key "grdsent|S<H>"):
+                                  sent once · tries
    No raw IP, no user agent, no member id, no visitor id of Janna (mig-vid) is ever stored.
    Switches (flags.js «🛠️ المطوّر» → «المزايا»): site_guard (the site: data/guard.js) and site_guard_alerts (here: OFF → nothing stored,
    no e-mail). Every write costs at most 4 D1 statements, a normal visit none. */
@@ -47,6 +51,12 @@ export const TYPE_NAMES = Object.freeze({
 });
 export const LIM = Object.freeze({ body: 512, perNet: 30, perType: 200, massAfter: 60, massWinS: 600, massAt: 100, dayCap: 300, keepS: 3 * 86400, tries: 3, pages: 10, browsers: 6 });
 export const ALERT_FALLBACK = "info@madeinegyptgate.com";
+/* the digest: one e-mail per DIGEST_H hours at most; an attack spike (one hour) is told at once */
+export const DIGEST_H = 6;
+export const SPIKE = Object.freeze({ all: 300, programs: 100 });
+export const PROGRAM_TYPES = Object.freeze(["scraper_ua", "headless", "mass_views"]);
+/* the 6-hour block of a UTC hour index (Math.floor(ms / 3600000)): blocks start at 22:00 UTC (Cairo midnight in winter) */
+export const blockStart = h => h - (((h + 2) % DIGEST_H) + DIGEST_H) % DIGEST_H;
 const BOT = /bot|crawl|spider|slurp|headless|preview|lighthouse|curl|wget|python|httpclient|axios|node-fetch|go-http|java\/|facebookexternalhit|whatsapp\//i; // = ev.js BOT
 export const HEADLESS = /HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|SlimerJS/i;
 export const TOOL_UA = /\b(?:wget2?|curl|httrack|winhttrack|python-requests|python-urllib|python-httpx|aiohttp|scrapy|go-http-client|libwww-perl|lwp-trivial|guzzlehttp|okhttp|apache-httpclient|node-fetch|axios|undici|httpie|webcopier|webzip|teleport ?pro|offline ?explorer|sitesucker|webreaper|colly|heritrix|wpull|cyotek|surfoffline)\b/i;
@@ -162,19 +172,22 @@ const BR = { chrome: "كروم", edge: "إيدج", firefox: "فايرفوكس", 
 const OS = { windows: "ويندوز", mac: "ماك", linux: "لينكس", android: "أندرويد", ios: "آيفون/آيباد", other: "تاني" };
 const famAr = f => { const [b, o, d] = String(f || "").split("/"); return (BR[b] || BR.other) + " · " + (OS[o] || OS.other) + " · " + (d === "m" ? "موبايل" : "كمبيوتر"); };
 const famEn = f => { const [b, o, d] = String(f || "").split("/"); return (b || "other") + " · " + (o || "other") + " · " + (d === "m" ? "mobile" : "desktop"); };
-export function renderGuardMail(sum, { fromMs, toMs, env } = {}) {
+export function renderGuardMail(sum, { fromMs, toMs, env, spike = false } = {}) {
   const day = cairoDay(fromMs), from = cairoHM(fromMs), to = cairoHM(toMs), admin = site(env) + "admin/";
-  const subject = "تنبيه حماية الموقع: " + ar(sum.n) + " محاولة نسخ — " + ar(day) + " " + ar(from) + " / Site guard: " + sum.n + " copy attempts";
+  const subject = (spike ? "⚠️ هجمة على الموقع: " : "تنبيه حماية الموقع: ") + ar(sum.n) + " محاولة نسخ — " + ar(day) + " " + ar(from)
+    + (spike ? " / Attack spike: " : " / Site guard: ") + sum.n + " copy attempts";
   const head = "من " + ar(from) + " لـ " + ar(to) + " بتوقيت القاهرة (" + ar(day) + ") اتسجّل " + ar(sum.n) + " محاولة لنسخ الموقع أو كوده من " + ar(sum.visitors) + " زائر مختلف.";
   const types = sum.types.map(([k, n]) => TYPE_NAMES[k][0] + ": " + ar(n));
   const pages = (sum.pages || []).map(([p, n]) => p + " — " + ar(n));
   const browsers = (sum.browsers || []).map(([b, n]) => famAr(b) + ": " + ar(n));
   const note = ["الموقع بيمنع الاختصارات دي والكليك اليمين على الصور، بس أي حاجة بتشتغل في متصفح الزائر ممكن تتنزل بطرق تانية — اللي سري (كود السيرفر، المفاتيح، تعليمات جنة وباسم، بيانات الأعضاء) مش بيوصل للمتصفح أصلاً.",
     "مفيش IP ولا أي بيانات شخصية: «زائر» هنا بصمة يومية مش بترجع لشخص.",
+    "التنبيه ده ملخص كل 6 ساعات بالكتير، وبيوصل خلال ساعة بس لو في هجمة: " + ar(SPIKE.all) + " محاولة أو أكتر في ساعة، أو " + ar(SPIKE.programs) + " من أدوات النسخ والمتصفحات الآلية.",
     "تقفل التنبيه أو الحماية من «🛠️ المطوّر» ← «المزايا»: " + admin];
   const en = ["From " + from + " to " + to + " Cairo time (" + day + "): " + sum.n + " attempts to copy the site or its code, from " + sum.visitors + " different visitors.",
     "By type: " + sum.types.map(([k, n]) => TYPE_NAMES[k][1] + " " + n).join(" · "),
     ...(sum.browsers && sum.browsers.length ? ["Browsers: " + sum.browsers.map(([b, n]) => famEn(b) + " " + n).join(" · ")] : []),
+    "A digest at most every 6 hours; within the hour only during an attack (" + SPIKE.all + " attempts or more in an hour, or " + SPIKE.programs + " by copying tools and headless browsers).",
     "No IP address and no personal data are stored. Switch the alert or the guard off in «🛠️ Developer» → «Features»."];
   const text = [head, "", "حسب النوع:", ...types.map(x => "- " + x), ...(pages.length ? ["", "الصفحات:", ...pages.map(x => "- " + x)] : []),
     ...(browsers.length ? ["", "المتصفحات (عدد الزوار):", ...browsers.map(x => "- " + x)] : []), "", ...note, "", "— English —", ...en].join("\n");
@@ -184,30 +197,47 @@ export function renderGuardMail(sum, { fromMs, toMs, env } = {}) {
     + `<p style="margin:0 0 8px"><b>${esc(head)}</b></p>` + h3("حسب النوع") + ul(types.map(esc))
     + (pages.length ? h3("الصفحات") + ul((sum.pages || []).map(([p, n]) => `<bdi dir="ltr">${esc(p)}</bdi> — ${esc(ar(n))}`)) : "")
     + (browsers.length ? h3("المتصفحات (عدد الزوار)") + ul(browsers.map(esc)) : "")
-    + `<div style="background:#f6f4ee;border-radius:8px;padding:8px 12px;margin:14px 0;color:#444">${note.slice(0, 2).map(x => `<p style="margin:4px 0">${esc(x)}</p>`).join("")}`
+    + `<div style="background:#f6f4ee;border-radius:8px;padding:8px 12px;margin:14px 0;color:#444">${note.slice(0, 3).map(x => `<p style="margin:4px 0">${esc(x)}</p>`).join("")}`
     + `<p style="margin:4px 0">تقفل التنبيه أو الحماية من <a href="${esc(admin)}">«🛠️ المطوّر» ← «المزايا»</a>.</p></div>`
     + `<div dir="ltr" lang="en" style="color:#555;border-top:1px solid #ddd;padding-top:8px">${en.map(x => `<p style="margin:4px 0">${esc(x)}</p>`).join("")}</div></div>`;
   return { subject, text, html };
 }
 
-/* ---------- the cron: the hour that just ended → at most ONE e-mail ---------- */
+/* ---------- the cron: the 6-hour digest, or the spike hour that just ended → at most ONE e-mail each ---------- */
 export async function guardCron(env, nowMs = Date.now()) {
   if (!env || !env.DB) return { skipped: "no store" };
   if (!(await featureOn(env, "site_guard_alerts"))) return { skipped: "feature_off" };
-  const fromMs = (Math.floor(nowMs / 3600000) - 1) * 3600000, toMs = fromMs + 3600000, H = hourKey(fromMs), [lo, hi] = guardRange(fromMs, toMs);
-  const sum = await guardSummary(env, lo, hi);
-  if (!sum.n) return { skipped: "nothing", hour: H };
+  const h = Math.floor(nowMs / 3600000) - 1, H = hourKey(h * 3600000), b0 = blockStart(h), blockEnd = h === b0 + DIGEST_H - 1;
+  let fromMs = h * 3600000, toMs = fromMs + 3600000, key = "grdsent|S" + H, spike = false, sum;
+  if (blockEnd) {
+    fromMs = b0 * 3600000; key = "grdsent|" + hourKey(fromMs);
+    sum = await guardSummary(env, ...guardRange(fromMs, toMs));
+    if (!sum.n) return { skipped: "nothing", hour: H };
+    const last = await guardSummary(env, ...guardRange(h * 3600000, toMs));
+    spike = isSpike(last);
+  } else {
+    const last = await guardSummary(env, ...guardRange(fromMs, toMs));
+    if (!last.n) return { skipped: "nothing", hour: H };
+    if (!isSpike(last)) return { skipped: "digest_later", hour: H, n: last.n };
+    sum = last; spike = true;
+  }
   try { await loadMailConfig(env); } catch (e) { /* the defaults */ }
   if (!mailReady(env)) return { skipped: "no_route", hour: H, n: sum.n };
-  const mark = await env.DB.prepare("INSERT INTO rl (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO NOTHING").bind("grdsent|" + H, keepIso(toMs)).run();
+  const mark = await env.DB.prepare("INSERT INTO rl (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO NOTHING").bind(key, keepIso(toMs)).run();
   if (!mark.meta || !mark.meta.changes) return { skipped: "done", hour: H };
   let to = []; try { to = await callsReportTo(env); } catch (e) { to = []; }
   if (!to.length) to = [ALERT_FALLBACK];
-  const R = renderGuardMail(sum, { fromMs, toMs, env });
-  const r = await deliver(env, { id: "guard-" + H, tpl: "team_site_guard", from: { email: fromAddr(env), name: "منصة صنع في مصر" }, to, subject: R.subject, text: R.text, html: R.html });
-  if ((r && r.sent && (r.id || r.dedup)) || (r && r.skipped === "template_off")) return { sent: !(r && r.skipped), skipped: (r && r.skipped) || undefined, hour: H, n: sum.n, visitors: sum.visitors };
+  const R = renderGuardMail(sum, { fromMs, toMs, env, spike }), id = "guard-" + (blockEnd ? hourKey(fromMs) : "S" + H);
+  const r = await deliver(env, { id, tpl: "team_site_guard", from: { email: fromAddr(env), name: "منصة صنع في مصر" }, to, subject: R.subject, text: R.text, html: R.html });
+  const kind = blockEnd ? "digest" : "spike";
+  if ((r && r.sent && (r.id || r.dedup)) || (r && r.skipped === "template_off")) return { sent: !(r && r.skipped), skipped: (r && r.skipped) || undefined, kind, spike, hour: H, from: hourKey(fromMs), n: sum.n, visitors: sum.visitors };
   // not sent: the marker goes so a later tick of the next hour tries again (deliver dedupes by id), ≤ LIM.tries times
-  const tries = (await env.DB.prepare(UPSERT).bind("grdtry|" + H, keepIso(toMs)).first("n")) || 0;
-  if (tries < LIM.tries) await env.DB.prepare("DELETE FROM rl WHERE k = ?").bind("grdsent|" + H).run();
-  return { sent: false, hour: H, tries, error: line(String((r && (r.error || r.skipped)) || "not sent"), 120) };
+  const tk = key.replace("grdsent|", "grdtry|"), tries = (await env.DB.prepare(UPSERT).bind(tk, keepIso(toMs)).first("n")) || 0;
+  if (tries < LIM.tries) await env.DB.prepare("DELETE FROM rl WHERE k = ?").bind(key).run();
+  return { sent: false, kind, hour: H, tries, error: line(String((r && (r.error || r.skipped)) || "not sent"), 120) };
+}
+/* an attack spike in one hour's summary */
+export function isSpike(sum) {
+  const prog = (sum.types || []).filter(([k]) => PROGRAM_TYPES.includes(k)).reduce((a, x) => a + x[1], 0);
+  return (sum.n || 0) >= SPIKE.all || prog >= SPIKE.programs;
 }

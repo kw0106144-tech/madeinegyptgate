@@ -218,8 +218,14 @@ export const SECURITY_HEADERS = Object.freeze({
   "X-Frame-Options": "SAMEORIGIN",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
+  /* owner 2026-11-29 «وزود الحماية في كل المنصات», the same values as the Gulf platforms: no camera, location, payment request, USB,
+     serial, HID, MIDI or Topics API for any page or frame (the live calls need only the microphone, which stays allowed); the page's
+     window is not shared with pages of other sites it did not open itself; no Flash / PDF cross-domain policy files */
+  "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), browsing-topics=()",
+  "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+  "X-Permitted-Cross-Domain-Policies": "none",
 });
-const HTML_ONLY = new Set(["Content-Security-Policy", "X-Frame-Options"]);
+const HTML_ONLY = new Set(["Content-Security-Policy", "X-Frame-Options", "Permissions-Policy", "Cross-Origin-Opener-Policy"]);
 /* → the response with the security headers (HTML: all four; anything else: nosniff + Referrer-Policy). Redirects are
    returned as they are (no body to frame or sniff). Never throws: on any problem the response is returned unchanged. */
 export function withSecurityHeaders(res) {

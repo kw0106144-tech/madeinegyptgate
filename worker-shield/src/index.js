@@ -1,5 +1,5 @@
 /* migate-shield — keeps the Cloudflare IP list "migate_blocklist" (used by the WAF custom rule MIG-1 on
-   madeinegyptgate.com) up to date from public threat-intelligence feeds, every 15 minutes, plus temporary
+   madeinegyptgate.com and by rule 1 of the five Gulf zones: their deploy/firewall.py uses this account list) up to date from public threat-intelligence feeds, every 15 minutes, plus temporary
    auto-bans written by the platform Worker to KV (keys "ban:<ip>", value = reason, expirationTtl = ban length).
    No routes: it only runs on its cron. Secret: CF_LISTS_TOKEN (Cloudflare API token, permission
    "Account Filter Lists: Edit" on this account). Until that secret exists it does nothing and says so. */
@@ -10,6 +10,9 @@ export const DEFAULT_FEEDS = [
   { id: "spamhaus-drop", url: "https://www.spamhaus.org/drop/drop_v4.json", format: "ndjson-cidr" },
   { id: "abusech-feodo", url: "https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.txt", format: "lines" },
   { id: "et-compromised", url: "https://rules.emergingthreats.net/blockrules/compromised-ips.txt", format: "lines" },
+  // owner 2026-11-29 «وزود الحماية في كل المنصات»: the SANS Internet Storm Center's top 20 attacking /24 networks of the last 3 days
+  // (one list for all six platforms: the Gulf zones' firewall rules use this account list too)
+  { id: "dshield-top20", url: "https://feeds.dshield.org/block.txt", format: "dshield" },
 ];
 
 /* ---- IPv4 helpers (public unicast only) ---- */
@@ -45,6 +48,8 @@ export function parseFeed(text, format) {
     const line = raw.trim();
     if (!line || line[0] === "#" || line[0] === ";") continue;
     if (format === "ndjson-cidr") { try { const o = JSON.parse(line); if (o && o.cidr) out.push(o.cidr); } catch (e) {} continue; }
+    // DShield block.txt: "start<TAB>end<TAB>prefix length<TAB>attacks …" (the header line "Start End Netblock …" is not an address)
+    if (format === "dshield") { const c = line.split(/\s+/); if (/^\d{1,3}(\.\d{1,3}){3}$/.test(c[0]) && /^\d{1,2}$/.test(c[2] || "")) out.push(c[0] + "/" + c[2]); continue; }
     out.push(line);
   }
   return out;
