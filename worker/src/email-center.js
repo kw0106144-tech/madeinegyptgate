@@ -1,5 +1,5 @@
 /* E-mail center — Control Center «البريد» (docs/janna/ACC-CONTRACT.md §3.4, §6). The ONE delivery path of every e-mail the Worker sends.
-   - Provider order (deliver): (a) Control Center config — mail.enabled = "1" + a key (the encrypted D1 slot mail.<provider>.api_key, which
+   - Provider order (deliver): (0) the platform's mail server relay when the Worker secret MAIL_RELAY_TOKEN is set (viaRelay); (a) Control Center config — mail.enabled = "1" + a key (the encrypted D1 slot mail.<provider>.api_key, which
      takes precedence, else the Worker secret RESEND_API_KEY / BREVO_API_KEY) → Resend or Brevo API; (b) env.RESEND_API_KEY → Resend;
      (c) the SEND_EMAIL binding (Cloudflare Email Service, last fallback); (d) nothing → {sent:false, provider:"", error:"email not configured"}.
      mail.enabled = "0" (the seed) means "Control Center settings off": the Worker sends exactly as before the e-mail center (b → c → d).
@@ -440,14 +440,23 @@ export async function loadMailConfig(env, { fresh = false } = {}) {
   return resolve(env, base);
 }
 const cfgNow = env => { const db = dbOf(env), hit = db && CFG.get(db); return hit ? resolve(env, hit.base) : null; }; // sync: the last loaded config
+/* The platform's own mail server (owner 2026-12-03, Resend suspended): the Worker POSTs each message to the HTTPS relay on the mail VPS,
+   whose Postfix sends @madeinegyptgate.com through the SMTP relay service. On when the Worker secret MAIL_RELAY_TOKEN is set (the owner
+   sets it in Cloudflare and the same value on the server); it then comes FIRST, before the Control Center key and RESEND_API_KEY. Deleting
+   the secret goes back to the order below. MAIL_RELAY_URL (var) overrides the default address. One recipient per call, HTML only, no
+   attachments (text ones are inlined like the binding path; requireAttachments fails with attachments_unsupported). */
+export const RELAY_URL_DEFAULT = "https://srv2142320.hstgr.cloud/mrelay-d4afaa45f366.php";
+const relayOn = env => !!(env && typeof env.MAIL_RELAY_TOKEN === "string" && env.MAIL_RELAY_TOKEN.trim());
+const relayUrl = env => { const u = env && typeof env.MAIL_RELAY_URL === "string" ? env.MAIL_RELAY_URL.trim() : ""; return /^https:\/\/[^\s]+$/.test(u) ? u : RELAY_URL_DEFAULT; };
 function route(env, cfg) {
+  if (relayOn(env)) return { provider: "relay", key: env.MAIL_RELAY_TOKEN.trim(), source: "worker_secret" };
   if (cfg && cfg.ready) return { provider: cfg.provider, key: cfg.key, source: cfg.source };
   if (env && env.RESEND_API_KEY) return { provider: "resend", key: env.RESEND_API_KEY, source: "worker_secret" };
   if (env && env.SEND_EMAIL && typeof env.SEND_EMAIL.send === "function") return { provider: "cloudflare", key: "", source: "binding" };
   return { provider: "", key: "", source: "none" };
 }
 /* sync — common.js emailOn / advisor.js emailConfigured after the hooks: some way to send exists */
-export const mailReady = env => !!(env && ((cfgNow(env) || {}).ready || env.RESEND_API_KEY || (env.SEND_EMAIL && typeof env.SEND_EMAIL.send === "function")));
+export const mailReady = env => !!(env && (relayOn(env) || (cfgNow(env) || {}).ready || env.RESEND_API_KEY || (env.SEND_EMAIL && typeof env.SEND_EMAIL.send === "function")));
 /* sync — the provider deliver() would use supports real attachments (Resend, Brevo); the binding path inlines them (meetings.js) */
 export const attachOk = env => { const p = route(env, cfgNow(env)).provider; return p === "resend" || p === "brevo"; };
 /* sync — which of the two would carry them ("resend" | "brevo" | ""): the «ابعتلي» e-mail sizes its official files by it (notify-items.js) */
@@ -614,6 +623,24 @@ async function viaBinding(env, msg) { // exactly the existing advisor.js SEND_EM
     return { sent: true, provider: "cloudflare", id: astr(res && res.messageId, 200) };
   } catch (e) { return { sent: false, provider: "cloudflare", error: "cloudflare: " + astr(((e && e.code) ? e.code + " " : "") + (e && e.message), 200) }; }
 }
+const escHtml = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function viaRelay(env, key, msg) {
+  const rcpt = [].concat(msg.to || [], msg.cc || []).filter(x => typeof x === "string" && x);
+  const html = msg.html || (msg.text ? `<div dir="auto" style="white-space:pre-wrap;font-family:Arial,sans-serif">${escHtml(msg.text)}</div>` : "");
+  const f = msg.from || {}, sig = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(15000) } : {};
+  if (!rcpt.length) return { sent: false, provider: "relay", error: "relay: no recipient" };
+  const ids = [];
+  for (const to of rcpt) {
+    try {
+      const r = await fetch(relayUrl(env), { method: "POST", headers: { "Content-Type": "application/json" }, ...sig,
+        body: JSON.stringify({ token: key, from: f.email, from_name: f.name ? line(f.name, 120) : "", to, reply_to: msg.replyTo || "", subject: msg.subject, html }) });
+      let j = {}; try { j = (await r.json()) || {}; } catch (e) { /* not JSON */ }
+      if (!r.ok || !j.ok || !j.id) return { sent: false, provider: "relay", ...(ids.length ? { id: ids[0] } : {}), error: `relay ${r.status}: ${astr(j.error || r.statusText, 200)}${ids.length ? ` (after ${ids.length} sent)` : ""}` };
+      ids.push(astr(j.id, 40));
+    } catch (e) { return { sent: false, provider: "relay", error: "relay: " + astr(e && e.message, 200) }; }
+  }
+  return { sent: true, provider: "relay", id: ids.join(",").slice(0, 200) };
+}
 const genericNames = env => new Set([BRAND_NAME, parseFrom(env && env.MAIL_FROM).name, ...(env && env.NOTIFY_FROM ? [parseFrom(env.NOTIFY_FROM).name] : [])]);
 function applySender(env, m, cfg) {
   const f = m.from && typeof m.from === "object" ? m.from : {}, n = scalar(f.name).trim();
@@ -659,7 +686,7 @@ export async function deliver(env, msg) {
     m = { ...m, text, html: scalar(m.html) + (extra ? `<div dir="auto" style="font-family:Arial,Tahoma,sans-serif;font-size:14px;color:#222">${linkify(extra, env)}</div>` : ""), attachments: undefined };
   }
   let res;
-  try { res = r.provider === "resend" ? await viaResend(r.key, m) : r.provider === "brevo" ? await viaBrevo(r.key, m) : r.provider === "cloudflare" ? await viaBinding(env, m) : { sent: false, provider: "", error: "email not configured" }; }
+  try { res = r.provider === "resend" ? await viaResend(r.key, m) : r.provider === "brevo" ? await viaBrevo(r.key, m) : r.provider === "cloudflare" ? await viaBinding(env, m) : r.provider === "relay" ? await viaRelay(env, r.key, m) : { sent: false, provider: "", error: "email not configured" }; }
   catch (e) { res = { sent: false, provider: r.provider, error: (r.provider || "email") + ": " + astr(e && e.message, 200) }; }
   await logRow(env, { msg_id: msg.id, template: key, list: listOf(msg), to: tos[0], more, subject: m.subject, provider: res.provider || "", provider_id: res.id || "", status: res.sent ? "sent" : "failed", error: res.sent ? "" : res.error, ms: Date.now() - t0, company: msg.company });
   return res;
@@ -747,6 +774,7 @@ const EFFECT = {
   "resend|worker_secret": ["الإرسال شغال عن طريق Resend بالمفتاح المحفوظ في إعدادات السيرفر (Worker secret).", "Sending through Resend with the key stored as a Worker secret."],
   "brevo|control_center": ["الإرسال شغال عن طريق Brevo API بالمفتاح المحفوظ في لوحة التحكم (مشفّر).", "Sending through the Brevo API with the key saved in the Control Center (encrypted)."],
   "brevo|worker_secret": ["الإرسال شغال عن طريق Brevo API بالمفتاح المحفوظ في إعدادات السيرفر (Worker secret).", "Sending through the Brevo API with the key stored as a Worker secret."],
+  "relay|worker_secret": ["الإرسال شغال عن طريق سيرفر الإيميلات بتاع المنصة (MAIL_RELAY_TOKEN في إعدادات السيرفر) — ومفاتيح Resend/Brevo مش مستخدمة وهو شغال.", "Sending through the platform's own mail server (MAIL_RELAY_TOKEN Worker secret); Resend/Brevo keys are not used while it is set."],
   "cloudflare|binding": ["الإرسال شغال عن طريق Cloudflare Email Service (الطريقة الاحتياطية).", "Sending through the Cloudflare Email Service binding (fallback)."],
   "|none": ["مفيش طريقة إرسال متظبطة — مفيش أي إيميل بيخرج (ولا أكواد الدخول).", "No sending method is configured — no e-mail goes out (not even sign-in codes)."],
 };
@@ -951,8 +979,8 @@ async function statusOut(env) {
     send_email_binding: c.send_email_binding, effective: c.effective, key: c.key, last_24h: day };
 }
 async function checkProvider(env, cfg) { // read-only provider calls; never a POST
-  const want = cfg && PROV[cfg.provider] && cfg.key ? { provider: cfg.provider, key: cfg.key } : (r => (r.provider === "resend" || r.provider === "brevo" ? { provider: r.provider, key: r.key } : null))(route(env, cfg));
-  if (!want) { const r = route(env, cfg); return r.provider === "cloudflare" ? { ok: true, provider: "cloudflare", detail: "SEND_EMAIL binding present (it cannot be checked from here)" } : { ok: false, provider: "", detail: "no key configured" }; }
+  const want = relayOn(env) ? null : cfg && PROV[cfg.provider] && cfg.key ? { provider: cfg.provider, key: cfg.key } : (r => (r.provider === "resend" || r.provider === "brevo" ? { provider: r.provider, key: r.key } : null))(route(env, cfg));
+  if (!want) { const r = route(env, cfg); if (r.provider === "relay") return { ok: true, provider: "relay", detail: "the platform's mail server (MAIL_RELAY_TOKEN set; it cannot be checked without sending)" }; return r.provider === "cloudflare" ? { ok: true, provider: "cloudflare", detail: "SEND_EMAIL binding present (it cannot be checked from here)" } : { ok: false, provider: "", detail: "no key configured" }; }
   const sig = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(10000) } : {};
   try {
     if (want.provider === "resend") {

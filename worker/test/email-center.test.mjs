@@ -691,3 +691,34 @@ describe("the code's real e-mails (real flows, mocked Resend): every id maps to 
     assert.equal(got.team_reply, N);
   });
 });
+
+describe("the platform's mail server relay (MAIL_RELAY_TOKEN, owner 2026-12-03)", () => {
+  const relayOk = u => (u === EC.RELAY_URL_DEFAULT ? new Response(JSON.stringify({ ok: true, id: "Q" + calls.length }), { status: 200 }) : null);
+  test("with the secret it comes first (before a Control Center key and RESEND_API_KEY): one POST per recipient, the token in the body", async () => {
+    const env = mkEnv({ MAIL_RELAY_TOKEN: " tok-123 ", RESEND_API_KEY: "re_dead" });
+    setMail(env, { "mail.enabled": "1", "mail.provider": "resend" });
+    handler = relayOk;
+    const r = await EC.deliver(env, { ...MSG, cc: ["team@example.com"] });
+    assert.deepEqual(r, { sent: true, provider: "relay", id: "Q1,Q2" });
+    assert.equal(calls.length, 2);
+    const b = JSON.parse(calls[0].init.body);
+    assert.deepEqual(b, { token: "tok-123", from: "noreply@madeinegyptgate.com", from_name: "منصة صنع في مصر", to: "ahmed@example.com", reply_to: "noreply@madeinegyptgate.com", subject: MSG.subject, html: MSG.html });
+    assert.equal(JSON.parse(calls[1].init.body).to, "team@example.com");
+    assert.equal(EC.mailReady(env), true);
+    assert.equal(rows(env, "SELECT provider, status FROM cc_mail_log")[0].provider, "relay");
+  });
+  test("a text-only message becomes escaped HTML; MAIL_RELAY_URL overrides the address; a refusal is a failure with the relay's error", async () => {
+    const env = mkEnv({ MAIL_RELAY_TOKEN: "t", MAIL_RELAY_URL: "https://relay.example.com/x.php" });
+    handler = u => (u === "https://relay.example.com/x.php" ? new Response(JSON.stringify({ ok: false, error: "forbidden" }), { status: 403 }) : null);
+    const r = await EC.deliver(env, { ...MSG, id: "t2", html: undefined, text: "a <b> & c" });
+    assert.equal(r.sent, false); assert.equal(r.provider, "relay"); assert.match(r.error, /relay 403: forbidden/);
+    assert.match(JSON.parse(calls[0].init.body).html, /a &lt;b&gt; &amp; c/);
+  });
+  test("attachments that must go are refused on this route; without the secret nothing changes", async () => {
+    const env = mkEnv({ MAIL_RELAY_TOKEN: "t" });
+    const r = await EC.deliver(env, { ...MSG, id: "t3", requireAttachments: true, attachments: [{ filename: "a.pdf", type: "application/pdf", b64: "AAAA" }] });
+    assert.deepEqual(r, { sent: false, provider: "relay", error: "attachments_unsupported" });
+    assert.equal(calls.length, 0);
+    assert.deepEqual(await EC.deliver({ MAIL_RELAY_TOKEN: "  " }, MSG), { sent: false, provider: "", error: "email not configured" });
+  });
+});

@@ -158,6 +158,9 @@ AI_DAY_NEURONS = "600000"                      # the Worker's text-model ceiling
 DEV_PANEL = "1"                                # MARKER, keep it: a version WITH this var has the developer panel «🛠️ المطوّر» and honours its
                                                # feature switches. src/cf-api.js reads it from each version's bindings: a rollback to a
                                                # version WITHOUT it (older than the panel) needs the owner's extra, server-checked confirmation
+# E-mail through the platform's own mail server (owner 2026-12-03, Resend suspended): set the Worker SECRET MAIL_RELAY_TOKEN (the owner
+#   sets it in Cloudflare; the same value goes on the mail server in /etc/mailrelay-worker.token). While it is set it comes FIRST
+#   (email-center.js viaRelay). Optional var MAIL_RELAY_URL (default https://srv2142320.hstgr.cloud/mrelay-d4afaa45f366.php).
 # Optional (defaults in code): NOREPLY_EMAIL (default = MAIL_FROM's address) · DIGEST_TIME "07:00" · TEAM_NOTICES "0" ·
 #   MAX_ROUTES_PER_MEMBER_DAY "30" · EV_ORIGINS · WA_TPL_BUYER_UPDATE (approved buyer template) · INBOUND_AUTHSERV_ID.
 # NEVER set ADVISOR_OPEN_MODE in production (local testing only).
