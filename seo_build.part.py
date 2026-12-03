@@ -871,7 +871,7 @@ def _seo_build_module(HOST):
             dl = pdate(t['deadline'])
             if not dl:
                 t['status'] = 'undated'
-            elif dl >= today:
+            elif dl > today:          # the ONE rule of «open» (owner 2026-11-29, worker/src/open.js): closes today = closed
                 t['status'] = 'soon' if (dl - today).days <= 7 else 'open'
             else:
                 t['status'] = 'closed'
@@ -1131,13 +1131,13 @@ addEventListener("resize",function(){if(n.classList.contains("open")){h.classLis
 d.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[data-lang]"):null;if(a)try{localStorage.setItem("mig-lang",a.getAttribute("data-lang"));}catch(x){}
 var r=e.target.closest?e.target.closest("a[data-rfq]"):null;if(r)try{sessionStorage.setItem("mig-rfq-to",r.getAttribute("data-rfq"));}catch(x){}});
 try{var alt=d.querySelector('link[rel="alternate"][hreflang="en"]');if(h.lang==="ar"&&alt&&localStorage.getItem("mig-lang")==="en"){var bn=d.createElement("a");bn.href=alt.getAttribute("href");bn.className="lang-banner";bn.setAttribute("data-lang","en");bn.setAttribute("lang","en");bn.textContent="English version of this page →";d.body.insertBefore(bn,d.body.firstChild);}}catch(e){}
-/* statuses computed at build time are re-checked against today's date in Cairo (the site is rebuilt daily, not every minute) */
+/* statuses computed at build time are re-checked against today's date in Cairo (the site is rebuilt daily, not every minute); a tender that closes today is closed */
 try{var td;try{td=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}catch(x){}
 if(!/^\d{4}-\d{2}-\d{2}$/.test(td||"")){var nw=new Date();td=nw.getFullYear()+"-"+("0"+(nw.getMonth()+1)).slice(-2)+"-"+("0"+nw.getDate()).slice(-2);}
 var EN=h.lang==="en",each=function(s,f){[].forEach.call(d.querySelectorAll(s),f);};
 each("[data-deadline]",function(el){var dl=el.getAttribute("data-deadline"),k=Math.round((Date.parse(dl)-Date.parse(td))/864e5);if(isNaN(k))return;
-if(k<0){el.className="sx-st sx-st-closed";el.textContent=EN?"Closed":"منتهية";}else if(k<=7&&/sx-st-open/.test(el.className)){el.className="sx-st sx-st-soon";el.textContent=EN?"Closing soon":"تنتهي قريباً";}});
-each("[data-show-after]",function(el){if(td>el.getAttribute("data-show-after"))el.hidden=false;});
+if(k<=0){el.className="sx-st sx-st-closed";el.textContent=EN?"Closed":"منتهية";}else if(k<=7&&/sx-st-open/.test(el.className)){el.className="sx-st sx-st-soon";el.textContent=EN?"Closing soon":"تنتهي قريباً";}});
+each("[data-show-after]",function(el){if(td>=el.getAttribute("data-show-after"))el.hidden=false;});
 each("[data-from]",function(el){if(td>=el.getAttribute("data-from"))el.textContent=el.getAttribute("data-from-text")||el.textContent;});
 each("[data-after]",function(el){if(td>el.getAttribute("data-after"))el.textContent=el.getAttribute("data-after-text")||el.textContent;});
 each("[data-valid-to]",function(el){if(td>el.getAttribute("data-valid-to")){el.classList.add("sx-expired");var v=el.querySelector(".sx-vt");if(v)v.textContent=EN?" · ended":" · انتهى العرض";}});}catch(e){}
@@ -1331,7 +1331,7 @@ try{var td;try{td=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:
 if(!/^\d{4}-\d{2}-\d{2}$/.test(td||"")){var nw=new Date();td=nw.getFullYear()+"-"+("0"+(nw.getMonth()+1)).slice(-2)+"-"+("0"+nw.getDate()).slice(-2);}
 var AR=function(n){var m=n%100;return n===1?"يوم واحد":n===2?"يومان":(m>=3&&m<=10?n+" أيام":n.toLocaleString("en-US")+" يوماً");};
 [].forEach.call(d.querySelectorAll("[data-dl]"),function(el){var k=Math.round((Date.parse(el.getAttribute("data-dl"))-Date.parse(td))/864e5);if(isNaN(k))return;
-if(k<0){el.textContent="";el.hidden=true;}else if(k===0)el.textContent=EN?"Last day":"آخر يوم للتقديم";else el.textContent=EN?k+(k===1?" day left":" days left"):"باقي "+AR(k);});}catch(e){}
+if(k<=0){el.textContent="";el.hidden=true;}else el.textContent=EN?k+(k===1?" day left":" days left"):"باقي "+AR(k);});}catch(e){}
 })();
 '''
 
@@ -2063,10 +2063,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     def days_left_txt(n, L):
         if n is None:
             return ''
-        if n < 0:
+        if n <= 0:                     # closes today = closed: no «days left»
             return ''
-        if n == 0:
-            return X(L, 'آخر يوم للتقديم', 'Last day')
         return X(L, 'باقي %s' % ar_count(n, 'يوم واحد', 'يومان', 'أيام', 'يوماً'), '%d day%s left' % (n, '' if n == 1 else 's'))
 
     def ent_html(ent, L, sep=' · '):
@@ -4351,10 +4349,10 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         facts_html = '<dl class="sx-facts">%s</dl>' % ''.join('<dt>%s</dt><dd>%s</dd>' % (k, v) for k, v in facts)
         banner = ''
         if t['status'] == 'closed':
-            banner = '<p class="banner-end">%s</p>' % X(L, 'انتهى موعد التقديم في %s.', 'The closing date passed on %s.') % fmt_date(t['deadline'], L)
+            banner = '<p class="banner-end">%s</p>' % X(L, 'هذه المناقصة مغلقة: موعد الإغلاق %s.', 'This tender is closed: closing date %s.') % fmt_date(t['deadline'], L)
         elif t['status'] in ('open', 'soon') and full_date(t.get('deadline')):
-            # shown by the browser once the deadline has passed after this build (pages are rebuilt, but not every minute)
-            banner = '<p class="banner-end" data-show-after="%s" hidden>%s</p>' % (full_date(t['deadline']), X(L, 'انتهى موعد التقديم في %s.', 'The closing date passed on %s.') % fmt_date(t['deadline'], L))
+            # shown by the browser from the closing day itself (closes today = closed, owner 2026-11-29), when that day comes after this build
+            banner = '<p class="banner-end" data-show-after="%s" hidden>%s</p>' % (full_date(t['deadline']), X(L, 'هذه المناقصة مغلقة: موعد الإغلاق %s.', 'This tender is closed: closing date %s.') % fmt_date(t['deadline'], L))
         elif t['status'] == 'undated':
             banner = '<p class="banner-info">%s</p>' % (X(L, 'موعد الإغلاق غير معلن في البيانات المتاحة. تحقق من الإعلان الرسمي قبل التقديم.',
                                                           'No closing date in the available data. Check the official notice before bidding.') if t.get('locked') else

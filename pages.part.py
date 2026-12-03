@@ -89,11 +89,12 @@ var OPPS = [
  ["MSG-RF8320","pvt","أنابيب ري HDPE 63 مم","مزارع – الخرطوم","السودان","الأفريقي","البلاستيك والمطاط",13,"4.1 مليون"],
  ["MSG-RF8333","pvt","زجاج شفاف 6 مم – حاويتان","مستورد – مومباي","الهند","الآسيوي","الزجاج",15,"5.2 مليون"]
 ];
+/* days to the closing date by the ONE rule of site.py EARLY_JS (Cairo date): open = more than 0 days left; closes today = closed */
+function dleft(c) { var n = window.MIGLEFT ? MIGLEFT(c) : null; return n === null ? 0 : n; }
 function realOpps(openOnly) {
   if (!(window.REAL && REAL.tenders && REAL.tenders.length)) return null;
-  var now = new Date(); now.setHours(0, 0, 0, 0);
   return REAL.tenders.map(function (t, i) {
-    var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0, v = t.estimated_value_egp || t.estimated_value;
+    var d = dleft(t.closing_date), v = t.estimated_value_egp || t.estimated_value;
     var vs = v ? (v >= 1e9 ? (v / 1e9).toFixed(1) + " مليار" : (v / 1e6).toFixed(1) + " مليون") : "";
     return [(window.MIGOID ? MIGOID(t, i) : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar || "", t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.source_url, t.ref, t.procurement_type, t.publish_date, t.closing_date, String(t.id || t.ref || "")];
   }).filter(function (o) { return !openOnly || o[7] > 0; });
@@ -102,7 +103,7 @@ function realIntl(openOnly) {
   if (!(window.REAL && REAL.tenders_intl && REAL.tenders_intl.length)) return null;
   var MK = { gulf: "الخليجي", africa: "الأفريقي", asia: "الآسيوي", europe: "الأوروبي" }, now = new Date(); now.setHours(0, 0, 0, 0);
   return REAL.tenders_intl.map(function (t, i) {
-    var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0;
+    var d = dleft(t.closing_date);
     var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
     return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", (t.city ? t.city + " – " : "") + t.country_ar, MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date, String(t.ref || "")];
   }).filter(function (o) { return !openOnly || o[7] > 0; });
@@ -150,7 +151,7 @@ var cdT;
 /* kind label: government tender / public-sector company tender / request for quotation */
 function KT(o) { return o[1] === "gov" || o[1] === "public-company"; }
 function KL(o) { return o[1] === "gov" ? "مناقصة حكومية" : o[1] === "public-company" ? (window.MIGLANG === "en" ? "Public-sector company tender" : "مناقصة شركة عامة") : "طلب عرض سعر"; }
-function DL(n) { var m = n % 100; return n < 0 ? "مغلقة" : n === 0 ? "يُغلق اليوم" : n === 1 ? "يُغلق بكرة" : n === 2 ? "يُغلق بعد يومين" : "يُغلق بعد " + n + (m >= 3 && m <= 10 ? " أيام" : " يوماً"); }
+function DL(n) { var m = n % 100; return n <= 0 ? "مغلقة" : n === 1 ? "يُغلق بكرة" : n === 2 ? "يُغلق بعد يومين" : "يُغلق بعد " + n + (m >= 3 && m <= 10 ? " أيام" : " يوماً"); }
 /* in-page links to the offer form (CTAs and document links) scroll to it and leave the hash (the opportunity id) alone */
 document.addEventListener("click", function (e) {
   var a = e.target.closest('a[href="#offer"]'); if (!a) return; e.preventDefault();
@@ -162,7 +163,7 @@ function show() {
   if (id === "OFFER" && $("#offer")) return;
   if (!t) {
     $("#ohero").innerHTML = HERO("m3.jpg", '<a href="tenders.html">الفرص</a>', "كل الفرص المفتوحة", "اختر فرصة لعرض تفاصيلها والتقديم عليها.");
-    $("#odet").innerHTML = '<div class="card2" style="grid-column:1/-1">' + OPPS.filter(function (o) { return o[7] >= 0; }).map(function (o) { return '<a class="sim" href="#' + o[0].toLowerCase() + '" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--fg)"><span><b>' + o[2] + '</b><br><small class="muted">' + o[3] + ' · ' + o[5] + '</small></span><span class="chip ' + (KT(o) ? "chip-green" : "chip-gold") + '">' + KL(o) + '</span></div></a>'; }).join("") + '</div>';
+    $("#odet").innerHTML = '<div class="card2" style="grid-column:1/-1">' + OPPS.filter(function (o) { return o[7] > 0; }).map(function (o) { return '<a class="sim" href="#' + o[0].toLowerCase() + '" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--fg)"><span><b>' + o[2] + '</b><br><small class="muted">' + o[3] + ' · ' + o[5] + '</small></span><span class="chip ' + (KT(o) ? "chip-green" : "chip-gold") + '">' + KL(o) + '</span></div></a>'; }).join("") + '</div>';
     return;
   }
   var mk = { "المحلي": "local", "الخليجي": "gulf", "الأفريقي": "africa", "الآسيوي": "asia", "الأوروبي": "europe" }[t[5]] || "local";
@@ -172,7 +173,7 @@ function show() {
   /* the plan's markets, and for a Gulf item the GCC state (Premium = the 3 states the member chose; t[4] = «(city – )country») */
   var cc = mk === "gulf" && window.MIGPLAN && MIGPLAN.gccCode ? MIGPLAN.gccCode(t[4]) : "";
   if (window.MIGPLAN && !(MIGPLAN.inScope ? MIGPLAN.inScope(mk, cc) : MIGPLAN.market(mk))) { $("#ohero").innerHTML = HERO(KT(t) ? "m1.jpg" : "m3.jpg", '<a href="tenders.html">الفرص</a>', t[2], t[3] + " · " + t[4]); $("#odet").innerHTML = '<div style="grid-column:1/-1">' + MIGPLAN.scopeLockHTML(mk, null, cc) + "</div>"; window.scrollTo(0, 0); return; }
-  var EN = window.MIGLANG === "en", gov = KT(t), loc = t[5] === "المحلي", shut = t[7] < 0, end = t[13] ? new Date(t[13] + "T15:00:00") : null;
+  var EN = window.MIGLANG === "en", gov = KT(t), loc = t[5] === "المحلي", shut = t[7] <= 0, end = t[13] ? new Date(t[13] + "T15:00:00") : null;
   var stage = t[7] <= 0 ? 2 : 1;
   var SHUT = '<span class="chip chip-red" style="align-self:flex-start">' + (EN ? "Submission closed on the deadline" : "انتهى موعد التقديم") + '</span>';
   $("#ohero").innerHTML = HERO(gov ? "m1.jpg" : "m3.jpg", '<a href="' + (gov ? "tenders.html" : "rfqs.html") + '">' + (gov ? "المناقصات الحكومية" : "طلبات عروض الأسعار") + '</a> › ' + t[0], t[2], t[3] + ' · ' + t[4] + ' · السوق ' + t[5], (shut ? SHUT : '<a class="btn btn-gold" href="#offer">قدّم عرضك الآن</a>') + '<button class="mig-fbtn" type="button" id="saveO" data-follow-kind="tender" data-follow-id="' + String(WID).replace(/[&<>"]/g, "") + '" data-follow-label="' + String(t[2]).replace(/"/g, "&quot;") + '" data-follow-url="opportunity.html#' + t[0].toLowerCase() + '" data-follow-text="' + (window.MIGLANG === "en" ? "Follow this opportunity" : "تابع الفرصة") + '">☆ تابع الفرصة</button><button class="btn" style="background:rgba(255,255,255,.14);color:#fff" type="button" id="shareO">🔗 مشاركة</button>');

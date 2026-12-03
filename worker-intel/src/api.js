@@ -44,7 +44,7 @@ export function buildFeedQuery(p = {}, nowMs = Date.now(), o = {}) {
   const days = Math.min(Math.max(parseInt(p.days, 10) || 30, 1), 365);
   /* the window is about publication; a tender / RFQ that is still open stays findable whatever its publication date */
   if (o.strictWindow) { where.push("COALESCE(published_at, first_seen_at) >= ?"); args.push(new Date(nowMs - days * 864e5).toISOString()); }
-  else { where.push(`(COALESCE(published_at, first_seen_at) >= ? OR (kind IN (${TENDER_KINDS}) AND status IN ('open','closing_soon') AND (deadline IS NULL OR substr(deadline, 1, 10) >= ?)))`); args.push(new Date(nowMs - days * 864e5).toISOString(), cairoDay(nowMs)); }
+  else { where.push(`(COALESCE(published_at, first_seen_at) >= ? OR (kind IN (${TENDER_KINDS}) AND status IN ('open','closing_soon') AND (deadline IS NULL OR substr(deadline, 1, 10) > ?)))`); args.push(new Date(nowMs - days * 864e5).toISOString(), cairoDay(nowMs)); }
   /* the matching engine's cursor (janna-lookup src/matching-opps.js, through the INTEL binding): only the rows first seen after
      (since, since_id), oldest first with sort=seen — a page never skips a row whose first_seen_at equals the cursor's */
   const since = String(p.since || "");
@@ -75,8 +75,8 @@ export function buildFeedQuery(p = {}, nowMs = Date.now(), o = {}) {
 const TIER = { tender_gov: 0, tender_semi: 0, tender_private: 0, rfq: 0, project: 0, project_news: 1, news: 2 };
 export const tierOf = r => (r.tag === "tender_news" ? Math.min(TIER[r.kind] ?? 2, 1) : TIER[r.kind] ?? 2);
 export const isPureNews = r => r.kind === "news" && r.tag !== "tender_news";
-function openOf(r, today) { const d = dayOf(r.deadline); return r.status === "closed" || (d && d < today) ? 2 : d ? 0 : 1; }
-const RANK_SQL = today => `CASE WHEN kind IN ('tender_gov','tender_semi','tender_private','rfq','project') THEN 0 WHEN kind = 'project_news' OR tag = 'tender_news' THEN 1 ELSE 2 END, CASE WHEN status = 'closed' OR (deadline IS NOT NULL AND substr(deadline, 1, 10) < ${sqlLit(today)}) THEN 2 WHEN deadline IS NOT NULL THEN 0 ELSE 1 END, COALESCE(published_at, first_seen_at) DESC`;
+function openOf(r, today) { const d = dayOf(r.deadline); return r.status === "closed" || (d && d <= today) ? 2 : d ? 0 : 1; } // closes today = closed (util.js statusFor)
+const RANK_SQL = today => `CASE WHEN kind IN ('tender_gov','tender_semi','tender_private','rfq','project') THEN 0 WHEN kind = 'project_news' OR tag = 'tender_news' THEN 1 ELSE 2 END, CASE WHEN status = 'closed' OR (deadline IS NOT NULL AND substr(deadline, 1, 10) <= ${sqlLit(today)}) THEN 2 WHEN deadline IS NOT NULL THEN 0 ELSE 1 END, COALESCE(published_at, first_seen_at) DESC`;
 const when = r => r.published_at || r.first_seen_at || "";
 export function rankRows(rows, search, o = {}) {
   const today = cairoDay(o.nowMs || Date.now()), concepts = search ? search.concepts : [], n = concepts.length;

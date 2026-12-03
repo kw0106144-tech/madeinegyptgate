@@ -46,6 +46,7 @@ import { bareHost, onHost, portalOf, PORTALS, AGGREGATORS, NEWS, DIRECTORIES, MA
 import { featureOn, loadFeatures, valueOf, leadsStoreOn } from "./flags.js";
 import { cairoDay, addDays, GOV_CODES } from "./common.js";
 import { viewerOf, lockWeb } from "./opp-lock.js"; // members-only opportunities (owner 2026-11-28): a tender's / RFQ's / project's owner and official mark for members
+import { statusOf as openStatus } from "./open.js";
 
 export const PUBLIC_TYPES = Object.freeze(["tender", "rfq", "buyer", "buyer_list", "project", "news"]);
 export const WL = Object.freeze({ ttl: 10 * 60 * 1000, page_ttl: 2 * 60 * 1000, rows: 300, title: 110, entity: 80, product: 60, per_page: 20, max_page: 50, q: 80 });
@@ -313,12 +314,13 @@ export function deadlineOf(text) {
   }
   return best;
 }
-/* open | closing (≤ 7 days) | closed | unknown — the platform's honest tender rule (index.js tenderStatus): never open without a deadline */
+/* open | closing (≤ 7 days) | closed | unknown — the platform's honest tender rule (index.js tenderStatus) by the ONE rule of open.js:
+   never open without a deadline, and a notice that closes today is closed */
 export function statusOf(deadline, cancelled, nowMs = Date.now()) {
   if (cancelled) return "closed";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(deadline || ""))) return "unknown";
-  const today = cairoDay(nowMs);
-  return deadline < today ? "closed" : deadline <= addDays(today, 7) ? "closing" : "open";
+  const st = openStatus(deadline, nowMs);
+  return st === "closing_soon" ? "closing" : st;
 }
 const GOV_EN = new Map(Object.values(GOV_CODES).map(([ar, en]) => [norm(ar), en]));
 
@@ -341,7 +343,7 @@ function judge(r, nowMs = Date.now()) {
   const deadline = dated ? deadlineOf(text) : "", cancelled = dated && CANCELLED.test(norm(text) + " " + text);
   /* the auto-publish gate (header): official source, a closing date ahead, not one the platform has */
   if (OFFICIAL_TYPES.has(type) && !officialSource(r)) return { why: "unofficial", x: null };
-  if (dated && (cancelled || (deadline && deadline < cairoDay(nowMs)))) return { why: "closed", x: null };
+  if (dated && (cancelled || (deadline && deadline <= cairoDay(nowMs)))) return { why: "closed", x: null }; // closes today = closed (open.js)
   if (dated && !deadline) return { why: "no_deadline", x: null };
   if (OFFICIAL_TYPES.has(type) && knownTo(type, title || t0)) return { why: "duplicate", x: null };
   /* buyers and buyer lists: the company's or the body's own official page, never a person, never a company the directory has */

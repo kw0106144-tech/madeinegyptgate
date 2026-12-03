@@ -19,6 +19,7 @@ import ITEMS from "./items.json";
 import { norm, forLLM, instructionLike } from "./text.js";
 import { cairoDay, addDays, toolSoftError, toolBody } from "./common.js";
 import { viewerOf, lockItem } from "./opp-lock.js"; // members-only opportunities (owner 2026-11-28): a caller who may not see a tender / RFQ / award / project gets its teaser
+import { statusOf as openStatus } from "./open.js";
 
 export const SITE = "https://madeinegyptgate.com/";
 /* stored paths: "/tender-item/eg-tnd-003/" (decoded UTF-8) or a site hash link "tenders/search/#OFF%3A1" (already encoded) */
@@ -28,9 +29,8 @@ export function absUrl(p) {
   return p.charAt(0) === "/" ? SITE + encodeURI(p.slice(1)) : SITE + p;
 }
 /* the honest 4-value tender status, at request time (same rule as src/index.js tenderStatus) */
-export function statusOf(deadline, nowMs = Date.now()) {
-  const d = /^(\d{4}-\d{2}-\d{2})/.exec(String(deadline || "")); if (!d) return "غير محدد الموعد";
-  const today = cairoDay(nowMs); return d[1] < today ? "منتهية" : d[1] <= addDays(today, 7) ? "تنتهي قريباً" : "سارية";
+export function statusOf(deadline, nowMs = Date.now()) {   // open.js: a tender that closes today is closed
+  return { closed: "منتهية", closing_soon: "تنتهي قريباً", open: "سارية", unknown: "غير محدد الموعد" }[openStatus(deadline, nowMs)];
 }
 const T = ITEMS.t || [], Q = ITEMS.q || [], F = ITEMS.f || {}, P = ITEMS.p || [], O = ITEMS.o || [], Z = ITEMS.z || [], A = ITEMS.a || [], J = ITEMS.j || [];
 const T_KEY = new Map(T.map(t => [t.key, t])), T_ID = new Map(T.map(t => [t.id, t])), P_KEY = new Map(P.map(p => [p.key, p]));
@@ -167,7 +167,7 @@ function offerRecord(o, nowMs) {
     valid_from: o.valid_from || undefined, valid_to: o.valid_to || undefined, documents_url: o.docs || undefined, open_url: absUrl(o.path), contact: CONTACT.offers };
   rec.text = join([
     "عرض " + o.product + (o.store ? " في " + o.store : "") + (o.price_egp != null ? ": بـ" + sayMoney(o.price_egp) : "") + (o.old_price_egp != null ? " بدل " + sayMoney(o.old_price_egp) : "") + (o.discount_pct != null ? " (خصم " + Math.round(o.discount_pct) + "٪)" : "") + ".",
-    o.valid_to ? "ساري لحد " + sayDate(o.valid_to, nowMs) + "." : "", o.cities ? "في " + o.cities + "." : "",
+    o.valid_to ? (String(o.valid_to) < cairoDay(nowMs) ? "العرض ده انتهى يوم " + sayDate(o.valid_to, nowMs) + "." : "ساري لحد " + sayDate(o.valid_to, nowMs) + ".") : "", o.cities ? "في " + o.cities + "." : "",
   ]);
   return rec;
 }

@@ -41,7 +41,7 @@ function engineKeep(id, recs) {
   const src = SRC(id), mp = src.mapping, today = cairoDay(NOW);
   const maxAge = (mp.max_age_days || (src.kind === "news" || src.kind === "project_news" ? 21 : 120)) * 864e5;
   return recs.map(r => normalise(r, src, NOW)).filter(Boolean)
-    .filter(it => (it.deadline && it.deadline >= today) || !it.published_at || NOW - Date.parse(it.published_at) <= maxAge)
+    .filter(it => (it.deadline && it.deadline > today) || !it.published_at || NOW - Date.parse(it.published_at) <= maxAge)
     .filter(it => !(it.status === "closed" && mp.skip_closed !== false)).slice(0, LIMITS.maxItemsPerSource);
 }
 const KEYS = ["ext_id", "title", "url", "published", "deadline", "entity", "country", "summary", "value", "currency", "notice_type", "proc_group", "proc_method", "kind_hint"].sort();

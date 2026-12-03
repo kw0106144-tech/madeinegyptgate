@@ -87,6 +87,8 @@
       h += latest.map(function (q) { return quoteCard(q); }).join("");
       if (older.length) h += "<details><summary>" + T("نسخ أقدم من العروض (المورّد بعت بعدها عرض معدّل)", "Older versions (the supplier later sent a revised quote)") + " (" + older.length + ")</summary>" + older.map(function (q) { return quoteCard(q); }).join("") + "</details>";
     } else if (!j.order) h += '<p class="note2" style="margin:0">💰 ' + T("لسه مفيش عروض أسعار على طلبك. أول ما مصنع مسجّل يبعت عرض من لوحة التحكم بتاعته هيظهر هنا وهيوصلك على الإيميل، وتقدر توافق عليه من هنا.", "No quotes on your request yet. As soon as a registered factory sends one from its dashboard it appears here and reaches you by e-mail, and you can accept it here.") + "</p>";
+    /* owner 2026-11-29: the buyer sees the quote and the product only (no supplier contact before a purchase order); his next step is the registration */
+    if (qs.length) h += '<p class="note2" style="margin:0">' + esc(T("للتعامل المباشر مع المورّدين والحصول على عروض أكتر ومتابعة المناقصات، يرجى التسجيل في المنصة.", "For direct dealing with suppliers, more quotes and following tenders, please register on the platform.")) + ' <a href="register.html"><b>' + esc(T("صفحة التسجيل ←", "The registration page →")) + "</b></a></p>";
     return h + "</div>";
   }
   function mount(el, o) {

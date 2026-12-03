@@ -137,7 +137,7 @@ async function impContent(env, I, raw, ent) {
     const deadline = day10(row.deadline), gov = /^[A-Z]{3}$/.test(S(row.gov)) ? S(row.gov) : "";
     spec = { coll: "rfq", idPrefix: true, fields: { title, details: txt(row.details, 2000), qty: [txt1(row.qty, 30), txt1(row.unit, 20)].filter(Boolean).join(" "), delivery: txt1(row.city, 120), deadline, gov, sector: txt1(row.sector, 120), date: day10(row.created_at) || cairoDay() } };
     priv = { client: line(row.client, 160), phone: line(row.phone, 40), email: line(row.email, 254), channel: line(row.channel, 60), legacy_id: lid };
-    publishable = publishable && (!deadline || deadline >= cairoDay());
+    publishable = publishable && (!deadline || deadline > cairoDay()); // an RFQ that closes today is closed (open.js)
   } else {
     spec = itemFields(ent.slice(6), row); if (!spec) return { action: "error", code: "invalid_entity", key };
     if (spec.coll === "video" && !spec.id) return { action: "error", code: "invalid_youtube_url", key };

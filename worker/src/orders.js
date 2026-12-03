@@ -20,12 +20,14 @@
    Admin (acc.js): GET /api/admin/cc/purchase-orders (pipeline, counts per stage, average ratings, completed orders), …/purchase-orders.csv.
    Cron (platformCron): ONE reminder to the buyer 3 days after «تم التسليم» (confirm receipt and rate) or after a receipt without a rating.
    Privacy: the buyer's e-mail / phone never appear on a purchase order or reach the supplier (contact goes on through the platform, as
-   before); comments with a phone number or an e-mail address are refused. Prices come only from the member's quote.
+   before); a quote, a note, a reason or a comment with a phone number, an e-mail address, a link or a social-media account is refused
+   (contacts.js, owner 2026-11-29: the buyer sees the quote and the product only). Prices come only from the member's quote.
    Without the 0017 tables every endpoint answers 503 orders_off and nothing changes for quotes. */
 import { json, err, preflight, readJson, bodyErr, line, str, now, iso, hex, hmac, safeEq, jparse, ipHash, rateOk, rateCount, mail, site, notify, secretOf, esc, cairoDay, isBlocked, membersByMailbox, emailKey, isGmail } from "./common.js";
 import { authUser, signLoginLink } from "./auth.js";
 import { getInq, asInq, ev, trackUrl, trackProof, factoryName, factoryView, REF_RX } from "./inquiries.js";
-import { hasTable, hasContact, csvText, dateOk, dayStartIso, dayAfterIso } from "./acc-base.js";
+import { hasTable, csvText, dateOk, dayStartIso, dayAfterIso } from "./acc-base.js";
+import { contactIn, CONTACT_ERR } from "./contacts.js"; // owner 2026-11-29: phone numbers, e-mail addresses, links and social accounts
 import { attachOk } from "./email-center.js";
 import { reportPdf, toBase64 } from "./pdf-report.js";
 
@@ -177,7 +179,7 @@ export async function declineQuote(env, inq, qid, b) {
   const d = await env.DB.prepare("SELECT decision FROM quote_decisions WHERE quote_id = ?").bind(q.id).first("decision");
   if (d === "declined") return { ok: true, body: { ok: true, already: true } };
   const reason = line(b.reason, ORD_LIM.reason);
-  if (reason && hasContact(reason, env)) return no(400, "invalid_reason", "ماتكتبش أرقام تليفونات أو إيميلات — التواصل بيكمل عن طريق المنصة / no phone numbers or e-mail addresses: contact goes on through the platform");
+  if (reason && contactIn(reason, env)) return no(400, "invalid_reason", CONTACT_ERR);
   const t = now();
   await env.DB.prepare("INSERT INTO quote_decisions (quote_id, inquiry_id, route_id, decision, reason, created_at) VALUES (?, ?, ?, 'declined', ?, ?) ON CONFLICT(quote_id) DO NOTHING").bind(q.id, inq.id, q.route_id, reason, t).run();
   const sup = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(q.member_id).first(), from = factoryName(sup);
@@ -233,7 +235,7 @@ export async function rateOrder(env, inq, b) {
   const ss = starOf(b.supplier_stars), ps = starOf(b.platform_stars);
   if (!ss || !ps) return no(400, "stars_required", "اختار تقييم من 1 لـ 5 للمورّد وللمنصة / choose 1 to 5 stars for the supplier and for the platform");
   const sc = str(b.supplier_comment, ORD_LIM.comment).replace(/\r\n/g, "\n"), pc = str(b.platform_comment, ORD_LIM.comment).replace(/\r\n/g, "\n");
-  if (hasContact(sc, env) || hasContact(pc, env)) return no(400, "invalid_comment", "ماتكتبش أرقام تليفونات أو إيميلات في التعليق / no phone numbers or e-mail addresses in a comment");
+  if (contactIn(sc, env) || contactIn(pc, env)) return no(400, "invalid_comment", "ماتكتبش أرقام تليفونات أو إيميلات أو روابط أو حسابات سوشيال ميديا في التعليق / no phone numbers, e-mail addresses, links or social media accounts in a comment");
   if (/https?:\/\/|www\./i.test(sc + " " + pc)) return no(400, "invalid_comment", "ماتحطش لينكات في التعليق / no links in a comment");
   const t = now();
   const ins = await env.DB.prepare("INSERT INTO order_ratings (po_id, inquiry_id, supplier_id, supplier_stars, supplier_comment, platform_stars, platform_comment, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(po_id) DO NOTHING")
@@ -363,7 +365,7 @@ export async function myOrders(env, me) {
 }
 export async function supplierStep(env, po, me, step, b) {
   const note = line(b && b.note, ORD_LIM.note);
-  if (note && hasContact(note, env)) return no(400, "invalid_note", "ماتكتبش أرقام تليفونات أو إيميلات — التواصل بيكمل عن طريق المنصة / no phone numbers or e-mail addresses: contact goes on through the platform");
+  if (note && contactIn(note, env)) return no(400, "invalid_note", CONTACT_ERR);
   const rank = { issued: 0, shipped: 1, delivered: 2, received: 3 }, want = step === "shipped" ? 1 : 2;
   if (rank[po.status] >= want) return { ok: true, body: { ok: true, already: true, order: poOut(po, { side: "supplier" }) } };
   const t = now();

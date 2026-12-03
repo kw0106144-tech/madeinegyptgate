@@ -497,7 +497,8 @@ describe("cleaned directory index (worker/src/data.json)", () => {
     const now = cairoToUtc("2026-11-18", "12:00");
     assert.equal(tenderStatus("", now), "غير محدد الموعد");
     assert.equal(tenderStatus("2026-11-17", now), "منتهية");
-    assert.equal(tenderStatus("2026-11-18", now), "تنتهي قريباً");
+    assert.equal(tenderStatus("2026-11-18", now), "منتهية", "a tender that closes today is closed (owner 2026-11-29)");
+    assert.equal(tenderStatus("2026-11-19", now), "تنتهي قريباً");
     assert.equal(tenderStatus("2026-11-25", now), "تنتهي قريباً");
     assert.equal(tenderStatus("2026-11-26", now), "سارية");
     const res = search("tenders", "مناقصة", "", 10);

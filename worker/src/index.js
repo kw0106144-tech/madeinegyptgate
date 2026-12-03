@@ -74,16 +74,14 @@ import { isInboxAddress, handleInboxEmail } from "./inbox-auto.js"; // inbox@REP
 // Admin Control Center (docs/janna/ACC-CONTRACT.md §0.2): one CC object handed to every new handler (no cross-area imports)
 import * as ACC from "./acc.js"; import * as CONTENT from "./content.js"; import * as PAY from "./payments.js"; import * as MAILC from "./email-center.js";
 import { handlePortalSso } from "./portal-sso.js"; // team portal (panel.gcctendersgate.org) sign-in: POST /api/auth/portal
+import { statusOf as openStatus, offerCurrent } from "./open.js"; // the ONE rule of «open»: a notice that closes today is closed
 export const CC = { acc: ACC, content: CONTENT, payments: PAY, email: MAILC, chatMedia: CHATMEDIA };   // Control Center (ACC-CONTRACT §0.2)
 
-/* tender status from the deadline at request time — the honest 4-value rule (data/oldtend.js §2): deadline passed → منتهية,
-   within 7 days → تنتهي قريباً, later → سارية, no deadline in the data → غير محدد الموعد (never «سارية» by default) */
-export function tenderStatus(deadline, nowMs = Date.now()) {
-  const d = /^(\d{4}-\d{2}-\d{2})/.exec(String(deadline || ""));
-  if (!d) return "غير محدد الموعد";
-  const today = cairoDay(nowMs);
-  return d[1] < today ? "منتهية" : d[1] <= addDays(today, 7) ? "تنتهي قريباً" : "سارية";
-}
+/* tender status from the deadline at request time — the honest 4-value rule (data/oldtend.js §2) by the ONE rule of «open» (open.js,
+   owner 2026-11-29): the closing date is TODAY or earlier → منتهية (a tender that closes today is closed), within 7 days → تنتهي
+   قريباً, later → سارية, no deadline in the data → غير محدد الموعد (never «سارية» by default) */
+const STATUS_AR = { closed: "منتهية", closing_soon: "تنتهي قريباً", open: "سارية", unknown: "غير محدد الموعد" };
+export function tenderStatus(deadline, nowMs = Date.now()) { return STATUS_AR[openStatus(deadline, nowMs)]; }
 
 const SITE = "https://madeinegyptgate.com/";
 const GOV = { القاهرة: "القاهرة", الجيزة: "الجيزة", الإسكندرية: "الإسكندرية", القليوبية: "القليوبية", الشرقية: "الشرقية", الدقهلية: "الدقهلية", الغربية: "الغربية", المنوفية: "المنوفية", البحيرة: "البحيرة", "كفر الشيخ": "كفر الشيخ", دمياط: "دمياط", بورسعيد: "بورسعيد", الإسماعيلية: "الإسماعيلية", السويس: "السويس", "شمال سيناء": "شمال سيناء", "جنوب سيناء": "جنوب سيناء", الفيوم: "الفيوم", "بني سويف": "بني سويف", المنيا: "المنيا", أسيوط: "أسيوط", سوهاج: "سوهاج", قنا: "قنا", الأقصر: "الأقصر", أسوان: "أسوان", "البحر الأحمر": "البحر الأحمر", "الوادي الجديد": "الوادي الجديد", مطروح: "مطروح" };
@@ -514,7 +512,10 @@ function search0(section, query, governorate, limit, page, market, { members = n
   } else if (section === "rfqs") {
     for (const r of ranked(rfqIx(), () => true)) { const q = DATA.q[r.i]; res.push([r, tag(P, C, r, { ref: q[0], date: q[1], title: q[2], details: q[3], quantity: q[4], url: SITE + "rfq/search/#" + encodeURIComponent(q[0]) })]); }
   } else if (section === "offers") {
-    for (const r of ranked(offerIx(), () => true)) { const o = DATA.o[r.i]; res.push([r, tag(P, C, r, { product: o[0], brand: o[1], store: o[2], price_egp: o[3], old_price_egp: o[4], valid_to: o[6], url: SITE + o[7] })]); }
+    /* an ended offer is never offered (owner 2026-11-29): valid_to before today's Cairo date; an offer without an end date while it is
+       at most OFFER_DAYS old (data.json o[8] = source_checked, when the index carries it) — the pages' rule (site.py EARLY_JS) */
+    const today = cairoDay(nowMs);
+    for (const r of ranked(offerIx(), i => offerCurrent(DATA.o[i][6], DATA.o[i][8], today))) { const o = DATA.o[r.i]; res.push([r, tag(P, C, r, { product: o[0], brand: o[1], store: o[2], price_egp: o[3], old_price_egp: o[4], valid_to: o[6], url: SITE + o[7] })]); }
   } else if (section === "cities") {
     const G = norm(gov);
     for (const r of ranked(cityIx(), i => !gov || norm(DATA.z[i][3]).includes(G))) { const z = DATA.z[r.i]; res.push([r, tag(P, C, r, { name: z[0], name_en: z[1], type: z[2], governorate: z[3], city: z[4], sectors: z[5], url: SITE + z[6] })]); }

@@ -176,12 +176,13 @@ export const TEMPLATES = Object.freeze([
   T({ key: "inquiry_to_factory", group: "requests", to: "member", list: "incoming", required: true, prefixes: ["route-"], vars: ["subject", "ref", "about"], name_ar: "طلب جديد للمصنع", name_en: "New request to a factory",
     about_ar: "الطلب اللي بيتبعت تلقائياً للمصنع المسجّل المطابق، ومعاه رابط لوحة التحكم بس: الرد وعرض السعر بيتبعتوا من لوحة التحكم (مش بالإيميل).", about_en: "The request routed automatically to a matching registered factory, with the dashboard link only: answers and quotes are sent from the dashboard (not by e-mail).",
     sample_ar: "طلب جديد من منصة صنع في مصر: ‹about› (‹ref›)", sample_en: "طلب جديد من منصة صنع في مصر: ‹about› (‹ref›)" }),
-  /* teasers.js (owner 2026-11-28): a directory factory that is NOT a member, at its OFFICIAL company address only — the title, sector,
-     region and closing date of the request + the registration link; never the buyer, a contact, a quantity or a value. One per request
+  /* teasers.js (owner 2026-11-28, items added 2026-11-29): a directory factory that is NOT a member, at its OFFICIAL company address only —
+     the title, the items with quantity and specifications, the sector, region and closing date of the request + the registration link;
+     never the buyer's identity, contacts or budget. One per request
      per address, a daily cap, a stop link (list «teaser»), behind the owner's switch request_teasers */
   T({ key: "request_teaser", group: "requests", to: "third_party", list: "teaser", prefixes: ["teaser-"], vars: ["subject", "ref"], name_ar: "دعوة مصنع غير مسجّل لطلب جديد", name_en: "New-request invitation to an unregistered factory",
-    about_ar: "عنوان الطلب والقطاع والمنطقة وآخر موعد بس، ورابط التسجيل بالباقة المناسبة — بيروح لإيميل الشركة الرسمي لمصنع في الدليل مش مسجّل (مرة واحدة لكل طلب، بحد يومي، ومعاه رابط إيقاف).",
-    about_en: "Only the request's title, sector, region and closing date, with the registration link for the right plan — to the official company address of a directory factory that is not registered (once per request, daily cap, stop link).",
+    about_ar: "عنوان الطلب وأصنافه بالكمية والمواصفات والقطاع والمنطقة وآخر موعد، ورابط التسجيل بالباقة المناسبة؛ من غير اسم المشتري أو بياناته أو ميزانيته — بيروح لإيميل الشركة الرسمي لمصنع في الدليل مش مسجّل (مرة واحدة لكل طلب، بحد يومي، ومعاه رابط إيقاف).",
+    about_en: "The request's title, its items with quantity and specifications, its sector, region and closing date, with the registration link for the right plan; never the buyer's identity, contacts or budget — to the official company address of a directory factory that is not registered (once per request, daily cap, stop link).",
     sample_ar: "طلب جديد في مجالكم على منصة صنع في مصر: ‹title› / A new request in your field", sample_en: "طلب جديد في مجالكم على منصة صنع في مصر: ‹title› / A new request in your field" }),
   /* inbox-auto.js (owner 2026-11-28, «Rady Plast» was never answered): the ONE automatic answer to whoever writes to the platform's mailbox
      (Hostinger forwards a copy of info@ to inbox@reply…) — by the message's class, with the registration link, the RFQ form, the directory

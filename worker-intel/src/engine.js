@@ -441,7 +441,7 @@ export async function runCycle(env, opts = {}) {
         let items = res.items.map(r => normalise(r, s2, now)).filter(Boolean);
         const maxAge = (mp.max_age_days || (src.kind === "news" || src.kind === "project_news" ? 21 : 120)) * 864e5;
         const today = cairoDay(now);
-        items = items.filter(it => (it.deadline && it.deadline >= today) || !it.published_at || now - Date.parse(it.published_at) <= maxAge).filter(it => !(it.status === "closed" && mp.skip_closed !== false));
+        items = items.filter(it => (it.deadline && String(it.deadline).slice(0, 10) > today) || !it.published_at || now - Date.parse(it.published_at) <= maxAge).filter(it => !(it.status === "closed" && mp.skip_closed !== false));
         items = items.slice(0, LIMITS.maxItemsPerSource);
         const w = await storeItems(env, src, items, dedupe, nowIso);
         if (res.status === "ok") { try { const h = await storeDocHints(env, src, res.items, items); if (h) entry.hints = h; } catch (e) { /* hints never fail a run */ } }
@@ -516,8 +516,8 @@ export async function dailyJobs(env, nowMs = Date.now()) {
   const db = env.DB, today = cairoDay(nowMs), soon = addDays(today, 7), nowIso = new Date(nowMs).toISOString();
   const out = {};
   const r1 = await db.batch([
-    db.prepare("UPDATE intel_items SET status='closed', updated_at=? WHERE deadline IS NOT NULL AND deadline < ? AND status!='closed'").bind(nowIso, today),
-    db.prepare("UPDATE intel_items SET status='closing_soon', updated_at=? WHERE deadline IS NOT NULL AND deadline >= ? AND deadline <= ? AND status='open'").bind(nowIso, today, soon),
+    db.prepare("UPDATE intel_items SET status='closed', updated_at=? WHERE deadline IS NOT NULL AND substr(deadline, 1, 10) <= ? AND status!='closed'").bind(nowIso, today),   // closes today = closed (util.js statusFor)
+    db.prepare("UPDATE intel_items SET status='closing_soon', updated_at=? WHERE deadline IS NOT NULL AND substr(deadline, 1, 10) > ? AND substr(deadline, 1, 10) <= ? AND status='open'").bind(nowIso, today, soon),
   ]);
   out.closed = r1[0].meta && r1[0].meta.changes; out.closing_soon = r1[1].meta && r1[1].meta.changes;
   const cutoff = new Date(nowMs - LIMITS.retentionDays * 864e5).toISOString();

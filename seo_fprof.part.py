@@ -604,7 +604,13 @@ fit();W.addEventListener("resize",function(){hdr();fit();last=-1;spy();clr();});
         out, seen_p, seen_n = [], set(), set()
         pbp = prod_by_path()
         own_crops = not md['indexed']
+        # a retail offer the index lists but data/offers.js no longer has (the daily update removes ended offers, owner 2026-11-29; the
+        # committed index is rebuilt less often): not shown, so no profile links a page that is gone
+        if 'fp_offer_paths' not in S:
+            S['fp_offer_paths'] = set(o['path'] for o in S.get('offers') or [])
         for x in md['products']:
+            if x['from'] == 'offer' and x['href'] and nfc(unquote(x['href'])) not in S['fp_offer_paths']:
+                continue
             rec = pbp.get(nfc(unquote(x['href']))) if x['href'] else None
             if rec:
                 name = T(L, rec['name'], rec['name_en'])

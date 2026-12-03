@@ -48,6 +48,7 @@ import { findCandidates, aboutText } from "./candidates.js";
 import { senderAuth } from "./advisor.js";
 import { featureOn, offMessage } from "./flags.js"; // «🛠️ المطوّر»: rfq_autoroute (no automatic routing → the team) · registrations (signup)
 import { regTrouble, registerAlert } from "./info-alerts.js"; // a message that says «I wanted to register but couldn't» → an alert to info@ (owner 2026-11-28)
+import { contactIn, priceContact, scrubContacts, CONTACT_ERR, REGISTER_LINE } from "./contacts.js"; // owner 2026-11-29: no contact details in a quote / reply / relayed message
 
 export const KINDS = ["contact", "rfq", "basket", "opp_offer", "lead_interest", "project_interest", "entity_contact", "signup", "profile_fix"];
 const SOURCES = ["form", "janna", "bassem", "basket"];
@@ -456,7 +457,7 @@ export async function buyerUpdate(env, inq, what, x = {}) {
   const from = x.from || "مصنع مسجّل", fromEn = x.from || "a registered factory";
   const M = {
     reply: [`وصلك رد جديد على طلبك ${inq.ref} من ${from}:\n\n${x.body || ""}`, `New reply on your request ${inq.ref} from ${fromEn}:\n\n${x.body || ""}`, `رد جديد على طلبك ${inq.ref}`, `New reply: ${inq.ref}`],
-    quote: [`وصلك ${x.revised ? "عرض سعر معدّل" : "عرض سعر"} على طلبك ${inq.ref} من ${from} (عضو مسجّل على المنصة، من لوحة التحكم بتاعته):\n\n${x.body || ""}\n\nلو العرض مناسب: افتح صفحة تتبّع الطلب (الرابط تحت) واضغط «✅ موافقة على العرض» — المنصة بتبعت أمر شراء للمورّد ولك على الإيميل. وتقدر كمان ترفضه من نفس الصفحة.`, `${x.revised ? "Revised quote" : "New quote"} on your request ${inq.ref} from ${fromEn} (a registered member, from their dashboard):\n\n${x.body || ""}\n\nIf it suits you: open the tracking page (link below) and press "✅ Accept this quote" — the platform sends a purchase order to the supplier and to you by e-mail. You can also decline it on the same page.`, `${x.revised ? "عرض سعر معدّل" : "عرض سعر جديد"} على ${inq.ref}`, `${x.revised ? "Revised quote" : "New quote"}: ${inq.ref}`],
+    quote: [`وصلك ${x.revised ? "عرض سعر معدّل" : "عرض سعر"} على طلبك ${inq.ref} من ${from} (عضو مسجّل على المنصة، من لوحة التحكم بتاعته):\n\n${x.body || ""}\n\nلو العرض مناسب: افتح صفحة تتبّع الطلب (الرابط تحت) واضغط «✅ موافقة على العرض» — المنصة بتبعت أمر شراء للمورّد ولك على الإيميل. وتقدر كمان ترفضه من نفس الصفحة.\n\n${REGISTER_LINE.ar}: ${site(env)}register/`, `${x.revised ? "Revised quote" : "New quote"} on your request ${inq.ref} from ${fromEn} (a registered member, from their dashboard):\n\n${x.body || ""}\n\nIf it suits you: open the tracking page (link below) and press "✅ Accept this quote" — the platform sends a purchase order to the supplier and to you by e-mail. You can also decline it on the same page.\n\n${REGISTER_LINE.en}: ${site(env)}register/`, `${x.revised ? "عرض سعر معدّل" : "عرض سعر جديد"} على ${inq.ref}`, `${x.revised ? "Revised quote" : "New quote"}: ${inq.ref}`],
     declined: [`${from} اعتذر عن طلبك ${inq.ref}.${x.body ? "\nالسبب: " + x.body : ""}\nباقي المصانع اللي وصلها الطلب لسه ممكن ترد.`, `${fromEn} declined your request ${inq.ref}.${x.body ? "\nReason: " + x.body : ""}\nThe other factories that received it can still answer.`, `مصنع اعتذر عن ${inq.ref}`, `A factory declined ${inq.ref}`],
     rematched: [`طلبك ${inq.ref} اتبعت تلقائياً لمصنع جديد انضم للمنصة ويطابقه. الإجمالي دلوقتي: ${x.count}.`, `Your request ${inq.ref} was sent automatically to a newly registered matching factory. Total now: ${x.count}.`, `طلبك ${inq.ref} وصل لمصنع جديد`, `${inq.ref} reached a new factory`],
     closed: [`طلبك ${inq.ref} اتقفل تلقائياً بعد 30 يوم. اتبعت إلى ${n2(inq.routed_count || 0)}، ووصلك ${inq.replies_count || 0} رد/عرض. لو لسه محتاج، ابعت طلب جديد في أي وقت.`, `Your request ${inq.ref} was closed automatically after 30 days. It was sent to ${inq.routed_count || 0} factories and received ${inq.replies_count || 0} replies/quotes. Send a new request any time.`, `تم إغلاق الطلب ${inq.ref}`, `Request ${inq.ref} closed`],
@@ -489,6 +490,9 @@ export async function recordFactoryResponse(env, inq, route, member, { type, bod
   return buyerUpdate(env, fresh, type, { from, body, route_id: route.id, revised });
 }
 
+/* owner 2026-11-29 (contacts.js): a quote, a reply, a decline reason and a relayed message carry no phone number, e-mail address,
+   link or social-media account — the request is refused with this bilingual error and nothing is stored or sent */
+const NO_CONTACT = Object.freeze({ ok: false, status: 400, code: "contact_in_text", error: CONTACT_ERR });
 /* the actions a factory can take on a request routed to it — one implementation for the dashboard API and the signed page.
    → {ok:true, buyer_notified} or {ok:false, status, code, error} */
 export async function factoryAction(env, inq, route, member, action, b) {
@@ -498,6 +502,7 @@ export async function factoryAction(env, inq, route, member, action, b) {
     if (route.status === "quoted" || route.status === "replied") return { ok: false, status: 409, code: "already_answered", error: "already answered" };
     if (route.status === "declined") return { ok: true, already: true };
     const reason = line(b.reason, 300), from = factoryName(member);
+    if (reason && contactIn(reason, env)) return NO_CONTACT;     // the reason reaches the buyer: no contact details (owner 2026-11-29)
     await env.DB.prepare("UPDATE inquiry_routes SET status = 'declined', replied_at = ? WHERE id = ?").bind(now(), route.id).run();
     // the reason reaches the buyer (timeline, bell, email) — the factory is told so where it types it
     await ev(env, inq.id, "declined", { visible: 1, actor: from, body: `${from} اعتذر عن الطلب.${reason ? "\nالسبب: " + reason : ""}`, en: `${from} declined the request.${reason ? "\nReason: " + reason : ""}`, meta: { route_id: route.id, member_id: member.id } });
@@ -514,6 +519,8 @@ export async function factoryAction(env, inq, route, member, action, b) {
     const q = { price: line(b.price, 60), currency: (line(b.currency, 3) || "EGP").toUpperCase(), moq: line(b.moq, 60), lead_time: line(b.lead_time, 60), validity: line(b.validity, 60), note: str(b.note, 2000) };
     if (!q.price && !q.note) return { ok: false, status: 400, code: "price_required", error: "price or note required" };
     if (!/^[A-Z]{3}$/.test(q.currency)) return { ok: false, status: 400, code: "invalid_currency", error: "currency must be a 3-letter code" };
+    /* owner 2026-11-29: NO contact details in ANY free text of a quote (the buyer sees the quote and the product only) — nothing is stored or sent */
+    if (priceContact(q.price, env) || contactIn([q.moq, q.lead_time, q.validity, q.note], env)) return NO_CONTACT;
     const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM quotes WHERE route_id = ?").bind(route.id).first("n")) || 0;
     if (n >= LIM.quotesPerRoute) return { ok: false, status: 429, code: "quote_limit", error: `at most ${LIM.quotesPerRoute} quotes (the first + ${LIM.quotesPerRoute - 1} revisions) per request`, max: LIM.quotesPerRoute };
     await env.DB.prepare("INSERT INTO quotes (inquiry_id, route_id, member_id, price, currency, moq, lead_time, validity, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(inq.id, route.id, member.id, q.price, q.currency, q.moq, q.lead_time, q.validity, q.note, now()).run();
@@ -524,6 +531,7 @@ export async function factoryAction(env, inq, route, member, action, b) {
   if (action === "reply") {
     const body = str(b.message || b.body, 4000).trim();
     if (!body) return { ok: false, status: 400, code: "message_required", error: "message required" };
+    if (contactIn(body, env)) return NO_CONTACT;                  // a supplier's reply reaches the buyer: no contact details (owner 2026-11-29)
     if (!(await rateOk(env, "inqpage|" + route.id, LIM.pageRepliesPerRouteDay, 86400))) return { ok: false, status: 429, code: "rate_limited", error: "too many messages today" };
     const r = await recordFactoryResponse(env, inq, route, member, { type: "reply", body, meta: { via: "page" } });
     return { ok: true, buyer_notified: !!(r && r.sent) };
@@ -572,6 +580,7 @@ async function respondPage(req, env, url) {
       const body = str(b.message, 4000).trim();
       if (closed) notice = `<div class="er">الطلب ده اتقفل. / This request is closed.</div>`;
       else if (!body) notice = `<div class="er">اكتب رسالتك. / Write your message.</div>`;
+      else if (contactIn(body, env)) notice = `<div class="er">${esc(CONTACT_ERR)}</div>`;   // owner 2026-11-29: no contact details in a relayed message
       else if (!(await rateOk(env, "inqbpage|" + route.id, LIM.pageRepliesPerRouteDay, 86400))) notice = `<div class="er">رسايل كتير النهارده، جرّب بكرة. / Too many messages today.</div>`;
       else {
         await ev(env, inq.id, "buyer_message", { visible: 1, actor: "buyer", body: `رسالتك للمصنع:\n${body}`, en: `Your message to the factory:\n${body}`, meta: { to_route: route.id, via: "page" } });
@@ -693,10 +702,13 @@ export async function handleInquiryEmail(message, env) {
   if (route) {
     const member = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(route.member_id).first();
     if (!member) { message.setReject("Unknown recipient"); return { stored: false, reason: "member removed" }; }
+    /* owner 2026-11-29: a supplier's reply never carries contact details (an e-mail's signature does): answers go from the dashboard */
+    if (contactIn(body, env)) { message.setReject("Replies with phone numbers, e-mail addresses or links are not relayed: answer from your dashboard on the platform"); return { stored: false, reason: "contact in reply" }; }
     const r = await recordFactoryResponse(env, inq, route, member, { type: "reply", body, meta: { from, envelope_from: envelope, sender_verified: auth.verified, sender_auth: auth.summary, via: "email" } });
     return { stored: true, kind: "factory_reply", route_id: route.id, buyer_notified: !!(r && r.sent) };
   }
-  // buyer → factory/factories (relayed by the platform; addresses stay private)
+  // buyer → factory/factories (relayed by the platform; addresses stay private: contact details in the text are taken out — owner 2026-11-29)
+  body = scrubContacts(body, env) || "(بدون نص / no text)";
   await ev(env, inq.id, "buyer_message", { visible: 1, actor: "buyer", body: `رسالتك للمصنع:\n${body}`, en: `Your message to the factory:\n${body}`, meta: { to_route: toRoute ? toRoute.id : "", via: "email" } });
   let targets = toRoute ? [toRoute] : (routes || []).filter(r => r.status === "replied" || r.status === "quoted");
   if (!toRoute && !targets.length) targets = (routes || []).filter(r => r.status === "sent");
