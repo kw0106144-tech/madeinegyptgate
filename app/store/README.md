@@ -21,7 +21,7 @@ Default language: Arabic (Play: `ar`; App Store: Arabic, with English (U.S.) add
 
 - The opening paragraph of the descriptions: the owner's approved identity sentence, word for word (Arabic 2026-11-27, English
   2026-11-28: `seo.part.py` `IDENTITY_AR` / `IDENTITY_EN`, `docs/IDENTITY-APPROVED.md`), as on the about page and in every page's footer.
-- Marketplace, wholesale, request a quote, five export markets: `seo.part.py` (`home`, `market`).
+- Marketplace, wholesale, request a quote, six export markets: `seo.part.py` (`home`, `market`).
 - Factory directory by sector / governorate / product with a profile and a quote request: `seo.part.py` (`factories`, `factory`).
 - Tenders and RFQs with the issuing body, governorate, sector, dates and the official announcement link: `seo.part.py` (`opportunity`).
 - Projects with stage, value, the parties and materials, with the source link: `seo.part.py` (`projects`).
@@ -31,7 +31,7 @@ Default language: Arabic (Play: `ar`; App Store: Arabic, with English (U.S.) add
 - Owner / operator lines: word for word as approved by the owner (CLAUDE.md 2.7), in the footer's order.
 - "a directory, an e-marketplace and an information intermediary": `legal.part.py`.
 - No counts that change (members, companies, tenders): the listing would go stale; the only numbers are the 27 governorates and the
-  five export markets, as the site states them.
+  six export markets, as the site states them.
 
 ## Graphics
 
