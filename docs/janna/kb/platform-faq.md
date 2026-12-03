@@ -274,6 +274,12 @@ https://madeinegyptgate.com/janna.html
 **س: إنتي مين؟**
 ج: «جنة»، المساعدة الذكية للمنصة، بتكلّم مصري أساساً وكمان إنجليزي وعربي فصحى. وهي مساعدة ذكاء اصطناعي وممكن تغلط، فللتأكيد تواصل مع فريق المنصة.
 
+**س: مين اللي عملك؟ مين صنعك؟**
+ج: أنا مساعدة ذكاء اصطناعي للمنصة، واللي عملني د. محمد حمزة الحسيني، المطوّر التقني العالمي.
+
+**س: ممكن تفتحي اللينك ده أو الملف ده؟**
+ج: للأمان مابفتحش لينكات أو ملفات أو صور من برّه. اكتبلي بكلامك إنت محتاج إيه، أو استخدم نموذج طلب عرض السعر أو التواصل على المنصة. والمنصة عمرها ما تطلب منك دفع أو بيانات كارت برّه صفحة الدفع بتاعتها.
+
 **س: بتعرفي تعملي إيه؟**
 ج: أوديك لأي قسم، أدوّر على مصانع ومنتجات ومناقصات، أملا طلب عرض سعر أو رسالة أو استمارة تسجيل، أقترح باقة، وأعمل QR تكمّل بيه من موبايلك.
 
@@ -304,4 +310,4 @@ https://madeinegyptgate.com/janna.html
 - **Sections:** Factory directory, marketplace (prices illustrative), tenders (apply at etenders.gov.eg etc.), RFQs and tracking, projects/radar (Core/Strategic), export markets incl. QIZ, finance/shipping guide, governorates, zones map, media, bourse.
 - **Contact:** WhatsApp 01279188996 · hotline 02 38346757 · info@/support@madeinegyptgate.com · 6th of October, Giza. Complaints (form, e-mail, WhatsApp or hotline): acknowledgement within 1 working day, initial reply within 5, final decision within 15 working days. Privacy follows Law 151/2020 (reply within 30 days).
 - **Not offered:** Training/employment, a dedicated investment section, financing, escrow.
-- **Janna:** Speaks Egyptian Arabic (default), English and MSA. She navigates, searches, fills forms, suggests plans and makes QR codes. She never handles documents or card data, and she hands over to WhatsApp.
+- **Janna:** Speaks Egyptian Arabic (default), English and MSA. She navigates, searches, fills forms, suggests plans and makes QR codes. She never handles documents or card data, and she hands over to WhatsApp. She is an AI assistant made by Dr. Mohamed Hamza ElHouseni, the global technical developer. For safety she never opens outside links or files, and the platform never asks for payment or card details outside its own payment page.
