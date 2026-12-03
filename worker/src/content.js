@@ -17,6 +17,7 @@
    Static imports (contract §0.2): ./common.js, ./auth.js, ./data.json only. Cross-area calls go through the CC object (payments'
    payReady, the e-mail center's renderTemplate) and are optional: without them this module still works with honest defaults.
    Every module-level cache is keyed by env.DB (WeakMap): the test suite creates many environments in one process. */
+import { sniff as guardSniff, isDanger, hiddenCode, nameProblem, guardMessage, logRefusal, IMAGES } from "./file-guard.js";
 import { splitRec } from "./opp-fields.js"; // members-only opportunities (owner 2026-11-28): the locked fields never reach the public overlay
 import { readJson, line, now, iso, hmac, safeEq, jparse, secretOf, cairoDay, site, rateOk, GOV_CODES, isEmail, emailKey, mail, notify, effPlan, PLAN_LV } from "./common.js";
 import * as COMMON from "./common.js"; // planCan / planLimit arrive with integration patch P-W2 — used when present (runtime check)
@@ -1095,8 +1096,12 @@ export async function uploadMedia(env, { owner_type, owner_id, purpose, body: ra
   if (!u8.length) fail(422, "invalid_image", WHY_AR.empty + " / empty file", { why: "empty" });
   const decl = String(type || "").split(";")[0].trim().toLowerCase();
   if (!MIMES[decl]) fail(415, "unsupported_type", "الصور المسموحة: JPEG أو PNG أو WebP / only JPEG, PNG or WebP", { why: "type" });
+  if (nameProblem(name)) { logRefusal("media", { code: "bad_name" }); fail(422, "bad_name", guardMessage("bad_name"), { why: "bad_name" }); }
   const sniff = sniffImage(u8);
-  if (sniff !== decl) fail(415, "unsupported_type", "محتوى الملف مش مطابق لنوعه — ارفع صورة JPEG أو PNG أو WebP حقيقية / the file content is not the declared image type", { why: sniff ? "type_mismatch" : "not_an_image" });
+  if (sniff !== decl) { const k = guardSniff(u8); if (isDanger(k)) logRefusal("media", { code: "dangerous_type", why: k }); fail(415, "unsupported_type", isDanger(k) ? guardMessage("dangerous_type", IMAGES) : "محتوى الملف مش مطابق لنوعه — ارفع صورة JPEG أو PNG أو WebP حقيقية / the file content is not the declared image type", { why: isDanger(k) ? "dangerous" : sniff ? "type_mismatch" : "not_an_image" }); }
+  /* owner 2026-12-03: a picture that also carries a script, a program or an archive (a polyglot) is refused, not cleaned (src/file-guard.js) */
+  const hid = hiddenCode(u8, decl);
+  if (hid) { logRefusal("media", { code: "unsafe_file", why: hid }); fail(422, "unsafe_file", guardMessage(hid), { why: hid }); }
   let img; try { img = inspectImage(decl, u8); } catch (e) { const why = (e && e.why) || "corrupt"; fail(422, "invalid_image", (WHY_AR[why] || WHY_AR.corrupt) + " / invalid image", { why }); }
   const why = dimsProblem(img.w, img.h, pp);
   if (why) fail(422, "invalid_image", (WHY_AR[why] || why) + ` (${img.w}×${img.h})`, { why, width: img.w, height: img.h });

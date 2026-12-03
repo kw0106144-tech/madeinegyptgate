@@ -26,6 +26,8 @@
 
    Storage = D1 (binding DB, schema.sql). Secrets: ADVISOR_SECRET (token HMAC), PLATFORM_KEY (only the platform backend may
    open sessions), RESEND_API_KEY (or the SEND_EMAIL Cloudflare Email Service binding). No keys live in this file. */
+import { mailRisk, suspiciousAlert, ownDomains } from "./mail-guard.js";
+import { neutralizeLinks } from "./link-guard.js";
 import PostalMime from "postal-mime";
 import { authUser, isV2, isLinkSession } from "./auth.js"; // one platform login (email code) also opens the advisor for partner / strategic
 import { sendToMember, waOn } from "./whatsapp.js";
@@ -817,6 +819,7 @@ export function senderAuth(headers, fromAddr, env) {
   out.summary = `dmarc=${out.dmarc} spf=${out.spf} dkim=${out.dkim} (${by})`;
   return out;
 }
+const SUSPICIOUS = { ar: "⚠️ رسالة مشبوهة: فيها مرفق خطر أو علامات احتيال. المرفقات مش بتتبعت، والروابط اتعطّلت. متدفعش ولا تغيّر بيانات بنكية ولا تفتح أي رابط قبل ما تتأكد من الجهة بنفسك.", en: "⚠️ Suspicious message: it carries a dangerous attachment or the signs of phishing. Attachments are never passed on and the links were disabled. Do not pay, change bank details or open any link before you confirm with the sender yourself." };
 const UNVERIFIED = { ar: "تنبيه: المرسل غير موثّق — اسم وعنوان «من» ممكن يكونوا مزيفين. اتأكد من الجهة بنفسك قبل أي تحويل فلوس أو تغيير بيانات بنكية.", en: "Warning: unverified sender — the From name and address may be forged. Confirm with the buyer yourself before any payment or bank-detail change." };
 
 /* ---------- inbound email: deal-<id>@<REPLY_DOMAIN> (Cloudflare Email Routing → this Worker) ---------- */
@@ -850,7 +853,12 @@ export async function handleEmail(message, env, ctx) {
   const fromName = line(parsed.from && parsed.from.name, 120).replace(/[<>]/g, "");
   const auth = senderAuth(parsed.headers, fromAddr, env);
   const subject = line(parsed.subject || hdr("subject"), LIM.subject) || "(no subject)";
-  const body = str(parsed.text || htmlToText(parsed.html), LIM.inboundBody);
+  /* owner 2026-12-03: a dangerous attachment or the signs of phishing (src/mail-guard.js) → the stored text keeps no clickable link, the
+     member's copy says so, nothing is forwarded raw, and the team gets «⚠️ رسالة مشبوهة» (the reason only) */
+  const raw = str(parsed.text || htmlToText(parsed.html), LIM.inboundBody);
+  const risk = mailRisk(parsed, { from: fromAddr, fromName, text: raw, archives: true, own: ownDomains(env) });
+  const body = risk.suspicious ? neutralizeLinks(raw, { mode: "defang" }) : raw;
+  if (risk.suspicious) await suspiciousAlert(env, { where: "deal", reasons: risk.reasons, from: fromAddr });
   const t = now(), id = hex(12);
   await env.DB.prepare("INSERT INTO messages (id, deal_id, member_id, direction, status, from_addr, to_addr, cc, subject, body, provider, provider_id, error, at, envelope_from, sender_verified, sender_auth) VALUES (?, ?, ?, 'in', 'received', ?, ?, '', ?, ?, 'email-routing', ?, '', ?, ?, ?, ?)")
     .bind(id, deal.id, deal.member_id, fromName ? `${fromName} <${fromAddr}>` : fromAddr, rcpt, subject, body, line(parsed.messageId || hdr("message-id"), 300), t, envelope, auth.verified ? 1 : 0, auth.summary).run();
@@ -882,11 +890,12 @@ export async function handleEmail(message, env, ctx) {
     else if (emailConfigured(env) && (member.verified || env.ALLOW_UNVERIFIED_SEND === "1")) {
       const link = site(env) + "advisor.html#deal=" + deal.id;
       const who = `${fromName ? fromName + " <" + fromAddr + ">" : fromAddr}${envelope && envelope !== fromAddr ? `\nEnvelope sender / المرسل الفعلي: ${envelope}` : ""}`;
-      const warn = auth.verified ? "" : `${UNVERIFIED.ar}\n${UNVERIFIED.en}\n\n`;
+      const warn = (risk.suspicious ? `${SUSPICIOUS.ar}\n${SUSPICIOUS.en}\n\n` : "") + (auth.verified ? "" : `${UNVERIFIED.ar}\n${UNVERIFIED.en}\n\n`);
       const text = `${warn}وصلك رد جديد على صفقة: ${deal.title || deal.ref}\nNew reply on your deal: ${deal.title || deal.ref}\n\nFrom: ${who}\nSender check / التحقق: ${auth.verified ? "verified (DMARC pass) / موثّق" : "unverified / غير موثّق"}\nSubject: ${subject}\n\n${body.slice(0, 8000)}\n\n—\nتابِع الصفقة ورُد من المنصة / Follow up and reply from the platform:\n${link}`;
-      const r = await sendEmail(env, { id: "n-" + id, from: { email: mailFrom(env), name: sender(env).name }, to: [member.email], subject: line(`${auth.verified ? "" : "[غير موثّق / Unverified] "}رد جديد / New reply: ${subject}`, LIM.subject), text, html: toHtml(text) });
+      const r = await sendEmail(env, { id: "n-" + id, from: { email: mailFrom(env), name: sender(env).name }, to: [member.email], subject: line(`${risk.suspicious ? "⚠️ [مشبوهة / Suspicious] " : ""}${auth.verified ? "" : "[غير موثّق / Unverified] "}رد جديد / New reply: ${subject}`, LIM.subject), text, html: toHtml(text) });
       copied = r.sent ? "notified" : "failed";
-    } else if (message.canBeForwarded !== false && typeof message.forward === "function") {
+    } else if (risk.suspicious || (Array.isArray(parsed.attachments) && parsed.attachments.length)) copied = "held"; // never forwarded raw: an attachment never travels (owner 2026-12-03)
+    else if (message.canBeForwarded !== false && typeof message.forward === "function") {
       try { const h = new Headers(); h.set("X-MIG-Deal", deal.id); h.set("X-MIG-Sender-Verified", auth.verified ? "yes" : "no"); await message.forward(member.email, h); copied = "forwarded"; } catch (e) { copied = "failed"; console.error("forward", e && e.message); }
     }
   }

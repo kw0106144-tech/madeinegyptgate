@@ -1,6 +1,7 @@
 /* Arabic/English text normalisation shared by the Janna lookup (index.js) and the automatic matching engine (matching.js).
    norm(): lower case, no diacritics/tatweel, alef variants → ا, ة → ه, ى → ي, punctuation → space.
    stem(): drops a leading «ال» and common plural/nisba suffixes so «البلاستيكية» ≈ «بلاستيك» (rules: see STEM_* below). */
+import { neutralizeLinks } from "./link-guard.js";
 export const EN = { cairo: "القاهرة", giza: "الجيزة", alexandria: "الإسكندرية", qalyubia: "القليوبية", sharqia: "الشرقية", sharkia: "الشرقية", dakahlia: "الدقهلية", gharbia: "الغربية", menoufia: "المنوفية", monufia: "المنوفية", beheira: "البحيرة", damietta: "دمياط", "port said": "بورسعيد", ismailia: "الإسماعيلية", suez: "السويس", fayoum: "الفيوم", "beni suef": "بني سويف", minya: "المنيا", assiut: "أسيوط", sohag: "سوهاج", qena: "قنا", luxor: "الأقصر", aswan: "أسوان", "10th of ramadan": "العاشر من رمضان", "tenth of ramadan": "العاشر من رمضان", "6th of october": "السادس من أكتوبر", sadat: "السادات", obour: "العبور", sokhna: "العين السخنة",
   plastic: "بلاستيك", plastics: "بلاستيك", steel: "حديد", iron: "حديد", food: "غذائية", foods: "غذائية", textile: "نسيج", textiles: "نسيج", garments: "ملابس", chemicals: "كيماويات", chemical: "كيماويات", paper: "ورق", packaging: "تغليف", furniture: "أثاث", glass: "زجاج", cables: "كابلات", cable: "كابلات", electrical: "كهرباء", pharmaceutical: "أدوية", medicine: "أدوية", ceramics: "سيراميك", marble: "رخام", aluminum: "ألومنيوم", aluminium: "ألومنيوم", copper: "نحاس", dairy: "ألبان", cement: "أسمنت", paint: "دهانات", paints: "دهانات", leather: "جلود", wood: "أخشاب", machinery: "معدات", factory: "", factories: "", manufacturers: "", company: "", companies: "", in: "", the: "", of: "", and: "" };
 export const STOP = new Set(["مصنع", "مصانع", "شركه", "شركات", "شركة", "في", "فى", "من", "على", "علي", "عن", "اللي", "انا", "عايز", "عاوز", "محتاج", "محتاجين", "دور", "دوري", "دوريلي", "ابحث", "ابحثي", "منتجات", "منتج", "و", "ال", "مدينه", "مدينة", "محافظه", "محافظة", "المسجله", "المسجلة",
@@ -136,6 +137,10 @@ export function forLLM(v, max = 400) {
   const cp = Array.from(s);
   return cp.length > max ? cp.slice(0, Math.max(1, max - 1)).join("").trim() + "…" : s;
 }
+/* owner 2026-12-03 («ممكن حد يبعتلهم لينك … فيه فيروس او هاك»): what a VISITOR or a MEMBER wrote (memory, visitor notes, the knowledge
+   bank's questions, tasks, the turns of a continued call) reaches the model with every link made harmless first — «(رابط / link: host)»,
+   a risky one only «(رابط مشبوه حُذف)» (src/link-guard.js); links to the six platforms stay. The assistants never open a link someone sent. */
+export const forLLMText = (v, max = 400) => forLLM(typeof v === "string" ? neutralizeLinks(v, { mode: "llm" }) : v, max);
 /* the PERSONA's words without the cue tags the avatar engine did not take (2026-11-20). Anam removes the cue tags it knows ([happy],
    [warm] …) from what it sends; any other cue-like token the LLM writes stays in the text (seen live: «[صاف] معاك حق يا فندم…» at the
    start of a Janna reply) and, from a stored call, would come back into the next call's prompt and teach the model the wrong tag.

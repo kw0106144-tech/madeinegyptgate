@@ -24,7 +24,7 @@
    10 most asked entries of «بنك المعلومات» (knowledge.js) inside KNOWLEDGE_BLOCK — the same safety caps as Bassem's block (BLOCK_MAX). */
 import { iso, readJson, rateOk, ipHash, isBlocked, hmac, secretOf, emailKey, isEmail, jparse, cairoDay } from "./common.js";
 import { authUser, bearer, isV2, isLinkSession } from "./auth.js";
-import { norm, forLLM, instructionLike, asciiDigits } from "./text.js";
+import { norm, forLLM, forLLMText, instructionLike, asciiDigits } from "./text.js";
 import { hasTable } from "./acc-base.js";
 import { originOf, originOk } from "./janna-session.js";
 import { writeMemory, dayRel, dayAr, MARKET_AR, isItemTool, callIdOk } from "./memory.js";
@@ -49,7 +49,7 @@ const STAGE_AR = { new: "", browsing: "اتفرّج على المنصة", intere
 const STAGE_EN = { new: "", browsing: "looked around the platform", interested: "asked about the plans and registration", lead: "left a request, contact details or booked a meeting", registering: "started the registration form and has not finished", member: "registered as a member" };
 const PLAN_AR = { profile: "بيانات الشركة", basic: "الأساسية", premium: "المميزة", partner: "الشريك الأساسي", strategic: "الشريك الاستراتيجي" };
 const off = v => /^(0|off|false|no)$/i.test(String(v == null ? "" : v).trim());
-const llm = (s, n) => { const v = forLLM(s, n); return v && !instructionLike(s, { money: false }) && !instructionLike(v, { money: false }) ? v : ""; };
+const llm = (s, n) => { const v = forLLMText(s, n); return v && !instructionLike(s, { money: false }) && !instructionLike(v, { money: false }) ? v : ""; };
 const pushU = (list, v, max) => { const k = norm(v); if (v && k && !list.some(x => norm(x) === k)) list.unshift(v); while (list.length > max) list.pop(); };
 
 /* ---------- the keyed hashes of a visitor's contact (never the value) ---------- */

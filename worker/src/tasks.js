@@ -19,12 +19,12 @@
    deals, follow tasks of follows that are gone, past meetings, and Janna's registration task once the visitor is a member.
    OPEN TASKS + DUE DATES GO FIRST into the next call's context (tasksContext → memory.js memoryContext / visitor.js visitorContext). */
 import { iso, cairoDay, cairoHM, addDays, sha256, jparse } from "./common.js";
-import { norm, tokens, clean, forLLM, instructionLike, asciiDigits, MASK_EMAIL, MASK_PHONE, stem } from "./text.js";
+import { norm, tokens, clean, forLLM, forLLMText, instructionLike, asciiDigits, MASK_EMAIL, MASK_PHONE, stem } from "./text.js";
 import { hasTable } from "./acc-base.js";
 
 export const TASK_LIM = Object.freeze({ title: 160, open: 200, context: 8, list: 20, perCall: 24 });
 export const STATUSES = Object.freeze(["open", "done", "cancelled"]);
-const llm = (s, n) => { const v = forLLM(s, n); return v && !instructionLike(s, { money: false }) && !instructionLike(v, { money: false }) ? v : ""; };
+const llm = (s, n) => { const v = forLLMText(s, n); return v && !instructionLike(s, { money: false }) && !instructionLike(v, { money: false }) ? v : ""; };
 const unmask = s => String(s || "").split(MASK_EMAIL).join(" ").split(MASK_PHONE).join(" ").replace(/\s+/g, " ").trim();
 const short = (s, n) => { const c = Array.from(String(s || "").trim()); return c.length > n ? c.slice(0, n - 1).join("").trim() + "…" : c.join(""); };
 const hash = async s => (await sha256(String(s))).slice(0, 24);

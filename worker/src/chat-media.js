@@ -25,6 +25,7 @@ import { sniffImage, inspectImage, dimsProblem, WHY_AR, findContacts, planCanX, 
 import { originOf, originOk, bassemCaller } from "./janna-session.js";
 import { mediaTicket, ticketOk } from "./chat-ticket.js";
 import { featureOn, offMessage } from "./flags.js";
+import { sniff as guardSniff, isDanger, hiddenCode, guardMessage, logRefusal } from "./file-guard.js";
 
 export const VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 /* the owner's model test («🛠️ المطوّر» → «🔎 تجربة قراءة صورة», src/acc-dev.js) may try these two (design: compare, then set CHAT_VISION_MODEL) */
@@ -169,6 +170,8 @@ const ERR = {
   not_found: "مش موجود / not found", server: "حصلت مشكلة — جرّب تاني / server error — please try again",
 };
 const errMsg = (code, extra) => {
+  if (code === "unsafe_file") return guardMessage((extra && extra.why) || "hidden_script");
+  if (code === "unsupported_type" && extra && extra.why === "dangerous") return guardMessage("dangerous_type", ["image/jpeg", "image/png", "image/webp"]);
   if (code === "invalid_image" && extra && extra.why) return (WHY_AR2[extra.why] || WHY_AR2.corrupt) + " / invalid image: " + (WHY_EN[extra.why] || WHY_EN.corrupt) + (extra.width ? ` (${extra.width}×${extra.height})` : "");
   return ERR[code] || code;
 };
@@ -186,7 +189,10 @@ export async function readImage(req, { max = LIM.bytes } = {}) {
   if (body.bad) return bad(422, "invalid_image", { why: "corrupt" });
   if (!body.bytes.length) return bad(422, "invalid_image", { why: "empty" });
   const sniff = sniffImage(body.bytes);
-  if (sniff !== decl) return bad(415, "unsupported_type", { why: sniff ? "type_mismatch" : "not_an_image" });
+  if (sniff !== decl) { const k = guardSniff(body.bytes); if (isDanger(k)) logRefusal("chat-media", { code: "dangerous_type", why: k }); return bad(415, "unsupported_type", { why: isDanger(k) ? "dangerous" : sniff ? "type_mismatch" : "not_an_image" }); }
+  /* owner 2026-12-03: a photo that also carries a script, a program or an archive (a polyglot) is refused before anything reads it */
+  const hid = hiddenCode(body.bytes, decl);
+  if (hid) { logRefusal("chat-media", { code: "unsafe_file", why: hid }); return bad(422, "unsafe_file", { why: hid }); }
   let img; try { img = inspectImage(decl, body.bytes); } catch (e) { return bad(422, "invalid_image", { why: (e && e.why) || "corrupt" }); }
   const dp = dimsProblem(img.w, img.h, "other");
   if (dp) return bad(422, "invalid_image", { why: dp, width: img.w, height: img.h });
