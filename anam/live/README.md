@@ -87,6 +87,20 @@ snapshots of 2026-11-18 and would compete with the live `janna_lookup` data. Rol
 two knowledge tools) in Anam Lab; the prompts are unchanged. After a change to a `platform-*.md` file, delete its document in the folder
 and upload the new one.
 
+**Knowledge re-upload (owner's «ارفع», 2026-12-03).** `platform-faq.md` changed in PR #56 (`f238c01`: «مين اللي عملك؟», the safety
+Q&A on links and files, and the English summary line). It was uploaded as text into the folder `b8113c0c-bc86-4c14-bb09-9980216b7394`
+(shared by both Janna personas, so done once).
+
+| Document | Old (deleted about 14:58 UTC) | New (READY) |
+|---|---|---|
+| `platform-faq.md.txt` | `d26e7ac2-2fe1-4b15-bbab-b05d46c44737`, 24,713 bytes, sha256 `e8beab9f9a2d799eb235e50844119db8552f42d9f1c19dadd0a4b6e570965df0`, archived in `anam/live/archive/2026-12-03-platform-faq-d26e7ac2.md` | `5d10a7dc-80df-496e-80c3-f09611fd9959`, uploaded 2026-12-03T14:56:26Z, 25,596 bytes, sha256 `cf6fa16add376cd98c67d6eb4d809d116737db63894ea12b85b806222f769693` (= the file at `f238c01`, checked by download) |
+
+Anam appended «.md» to the title; the document was renamed back to `platform-faq.md.txt`. The other five documents were not touched (their
+files did not change in #56): about `4c46ea39…`, services `38bbe1d7…`, tenders-trade-export `393b7517…`,
+registration-plans-payment `ffba5e61…`, legal-privacy `3f553316…`. Bassem has no knowledge folder (only the `knowledge_lookup` webhook).
+Rollback: upload the archived file as text into the folder with the name `platform-faq.md.txt` (rename it back if Anam appends «.md»), wait
+for READY, then delete `5d10a7dc…`. Not changed: prompts, voices, avatars, LLMs, tools.
+
 ## Round 4 — the assistants round (identity, titles for visitors, always search outside, auto-publish, registration help), applied on 2026-11-28
 
 The owner decided it on 2026-11-28 and approved the Anam changes of the task in advance (brief «the six assistants»). Backups of what was live
