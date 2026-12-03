@@ -79,6 +79,14 @@ Round 4), `systemPrompt` only, with the `updatedAt` in the table above.
 Knowledge: the Janna folder «Made in Egypt Gate — Janna knowledge» (`b8113c0c…`) still holds 0 documents, so no uploaded document had the
 phrase. The repository's sources for it (`docs/janna/kb/`, `docs/janna/kb-upload/`) were cleaned in the same PR.
 
+**Knowledge applied (owner's «اه», 2026-12-03).** The six `docs/janna/kb-upload/platform-*.md` files (about, FAQ, services, tenders-trade-export,
+registration-plans-payment, legal-privacy; «ستة أسواق», PR #51) were uploaded from GitHub at commit `d4213ec` into the folder `b8113c0c…`
+(all READY, paragraph chunks 400/40), and the folder was attached to both Janna personas (AR `5f06d835…`: knowledge tool `950ad71d…`;
+EN `e5101653…`: knowledge tool `325357e9…`). The `directory-*.md` and `industrial-cities-zones.md` files were NOT uploaded: they are
+snapshots of 2026-11-18 and would compete with the live `janna_lookup` data. Rollback: detach the tool from the persona (or delete the
+two knowledge tools) in Anam Lab; the prompts are unchanged. After a change to a `platform-*.md` file, delete its document in the folder
+and upload the new one.
+
 ## Round 4 — the assistants round (identity, titles for visitors, always search outside, auto-publish, registration help), applied on 2026-11-28
 
 The owner decided it on 2026-11-28 and approved the Anam changes of the task in advance (brief «the six assistants»). Backups of what was live

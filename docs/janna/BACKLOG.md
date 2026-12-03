@@ -90,7 +90,7 @@
 - Explicit ban on invented emotion tags ([smile]). Bassem's greeting is limited to «أهلاً / أهلاً بيك / نوّرت».
 - New client tools: janna_track (a5eaf125) and janna_follow (3f43d0f1), handled in data/janna-live.js. Janna AR/EN have both; Bassem has janna_follow.
 - AFTER the Worker is deployed: attach the existing SERVER_WEBHOOK tool janna_lookup (29fd5087, https://madeinegyptgate.com/api/janna/lookup) to Janna AR/EN, so she can read real directory results aloud. Its section enum is masked in the tool listing, so check it against worker/src/lookup before attaching.
-- KB files regenerated from the cleaned data (docs/janna/kb, kb-upload). The Anam knowledge folder b8113c0c is still EMPTY and not attached; uploading needs the owner's OK (upload allowance), and the prompts plus janna_lookup make it optional.
+- KB files regenerated from the cleaned data (docs/janna/kb, kb-upload). The Anam knowledge folder b8113c0c now holds the six platform-*.md files and is attached to both Janna personas (2026-12-03, anam/live/README.md); before that it was EMPTY and not attached; uploading needs the owner's OK (upload allowance), and the prompts plus janna_lookup make it optional.
 
 ## 30. Cloudflare token lost access to the madeinegyptgate.com zone (checked 02:40 UTC)
 - The token (proxy secret "Cloudflare deploy token") verifies as active and still has the account-level resources of 88c77c2b (D1, Pages, subscriptions).
