@@ -253,6 +253,12 @@ export const TEMPLATES = Object.freeze([
     about_ar: "فوراً لما عضو يدوس رابط الإيقاف (التقرير اليومي أو أي نوع تاني): الشركة والإيميل والنوع والوقت. الإيقاف بيوقف الإيميلات بس — مفيش حذف حساب ولا بيانات.",
     about_en: "At once when a member uses a stop link (the daily report or another kind): company, address, kind and time. Stopping only stops the e-mails — no account or data is deleted.",
     sample_ar: "[تنبيه] ‹company› وقّف ‹list›", sample_en: "[تنبيه] ‹company› وقّف ‹list› / stopped e-mails" }),
+  /* owner 2026-12-03 («فحص لل spam او ال hack»): a message to the platform's mailbox, a deal address or a request thread carried a
+     dangerous attachment or the signs of phishing — the team learns the REASON only (never the attachment, never the links) */
+  T({ key: "team_suspicious_mail", group: "team", to: "team", required: true, prefixes: ["susp-"], name_ar: "تنبيه: رسالة مشبوهة", name_en: "Alert: suspicious message",
+    about_ar: "فوراً لما توصل رسالة فيها مرفق خطر (برنامج أو سكربت أو صفحة ويب أو ملف بماكرو أو أرشيف مشفّر) أو علامات احتيال: السبب والمكان والوقت بس — من غير المرفق ومن غير الروابط، ومن غير رد آلي ولا نقل.",
+    about_en: "At once when a message arrives with a dangerous attachment (a program, script, web page, macro file or encrypted archive) or the signs of phishing: the reason, the place and the time only — never the attachment or its links, no automatic answer and no relay.",
+    sample_ar: "⚠️ رسالة مشبوهة — ‹why›", sample_en: "⚠️ رسالة مشبوهة — ‹why› / Suspicious message" }),
   T({ key: "team_register_help", group: "team", to: "team", required: true, prefixes: ["reghelp-"], name_ar: "تنبيه: حد عايز يسجّل ومعرفش", name_en: "Alert: someone could not register",
     about_ar: "فوراً لما حد يقول لجنة أو باسم إنه كان عايز يسجّل ومقدرش: قال إيه، بيانات التواصل اللي ادّاها، والوقت.",
     about_en: "At once when someone tells Janna or Bassem they wanted to register but could not: what they said, the contact they gave, and the time.",

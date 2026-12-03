@@ -58,7 +58,7 @@
 import { line, now, iso, readJson, rateOk, isBlocked, effPlan, cairoDay, addDays, sha256, jparse, secretOf, ipHash } from "./common.js";
 import { authUser, bearer, isV2, isLinkSession } from "./auth.js";
 import { verifyToken, ELIGIBLE } from "./advisor.js";
-import { tokens, norm, stem, clean, maskPII, forLLM, asciiDigits, instructionLike, stripCues, MASK_EMAIL, MASK_PHONE } from "./text.js";
+import { tokens, norm, stem, clean, maskPII, forLLM, forLLMText, asciiDigits, instructionLike, stripCues, MASK_EMAIL, MASK_PHONE } from "./text.js";
 export { clean, maskPII, forLLM, MASK_EMAIL, MASK_PHONE } from "./text.js"; // moved to text.js (websearch.js uses them too)
 import { roleOf, sessionVia, ROLE_PERMS, auditStmt, hasTable, rid } from "./acc-base.js";
 import { originOf, originOk } from "./janna-session.js";
@@ -101,7 +101,7 @@ const urlOk = u => { if (typeof u !== "string" || u.length > LIM.url) return "";
 /* ---------- text: what may reach the LLM (memoryContext, GET text) ---------- */
 /* forLLM() (text.js: markers, brackets, «» out) + nothing that reads like an instruction to the model or the member — for EVERY stored
    text, platform titles too (blocker F); "" = leave the field / line out */
-const llm = (s, n) => { const v = forLLM(s, n); return v && !instructionLike(s, { money: false }) && !instructionLike(v, { money: false }) ? v : ""; };
+const llm = (s, n) => { const v = forLLMText(s, n); return v && !instructionLike(s, { money: false }) && !instructionLike(v, { money: false }) ? v : ""; };
 const isWeb = t => /web/.test(String(t || ""));
 /* item tools: what they "search" is an opened item's title — never a topic / product / search of the call (blocker E) */
 export const isItemTool = t => /(^|_)(open|item|navigate|screen|show|guide)(_|$)/.test(String(t || ""));

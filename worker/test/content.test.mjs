@@ -98,7 +98,7 @@ function png(w, h, { text = false, trailer = "" } = {}) {
 function jpeg(w, h, { exif = true, trailer = "" } = {}) {
   const seg = (m, data) => { const b = Buffer.alloc(4); b[0] = 0xff; b[1] = m; b.writeUInt16BE(data.length + 2, 2); return Buffer.concat([b, data]); };
   const parts = [Buffer.from([0xff, 0xd8]), seg(0xe0, Buffer.from("JFIF\0\x01\x01\0\0\x01\0\x01\0\0", "latin1"))];
-  if (exif) parts.push(seg(0xe1, Buffer.from("Exif\0\0MM\0*GPSLatitude=30.0444;Owner=Ahmed", "latin1")), seg(0xed, Buffer.from("Photoshop 3.0\0IPTC", "latin1")), seg(0xfe, Buffer.from("<script>alert(1)</script>", "latin1")));
+  if (exif) parts.push(seg(0xe1, Buffer.from("Exif\0\0MM\0*GPSLatitude=30.0444;Owner=Ahmed", "latin1")), seg(0xed, Buffer.from("Photoshop 3.0\0IPTC", "latin1")), seg(0xfe, Buffer.from("Comment: Ahmed 01001234567", "latin1")));
   parts.push(seg(0xdb, Buffer.concat([Buffer.from([0]), Buffer.alloc(64, 1)])));
   parts.push(seg(0xc0, Buffer.from([8, h >> 8, h & 255, w >> 8, w & 255, 1, 1, 0x11, 0])));
   parts.push(seg(0xc4, Buffer.concat([Buffer.from([0x00, 1]), Buffer.alloc(15), Buffer.from([0])])));
@@ -612,7 +612,7 @@ describe("media uploads + serving", () => {
     const env = mkEnv(), adm = mkAdm(), enc = s => new TextEncoder().encode(s);
     const svg = enc('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script></svg>');
     const gif = enc("GIF89a\x01\0\x01\0<script>alert(1)</script>");
-    for (const [b, t, why] of [[svg, "image/svg+xml", "type"], [svg, "image/png", "not_an_image"], [enc("<!doctype html><script>alert(1)</script>"), "image/jpeg", "not_an_image"], [gif, "image/gif", "type"], [gif, "image/png", "not_an_image"], [png(100, 100), "image/jpeg", "type_mismatch"], [jpeg(100, 100), "image/webp", "type_mismatch"], [png(100, 100), "", "type"]]) {
+    for (const [b, t, why] of [[svg, "image/svg+xml", "type"], [svg, "image/png", "dangerous"], [enc("<!doctype html><script>alert(1)</script>"), "image/jpeg", "dangerous"], [gif, "image/gif", "type"], [gif, "image/png", "not_an_image"], [png(100, 100), "image/jpeg", "type_mismatch"], [jpeg(100, 100), "image/webp", "type_mismatch"], [png(100, 100), "", "type"]]) {
       const r = await upload(env, adm, b, t);
       assert.equal(r.status, 415, t + " " + JSON.stringify(r.data)); assert.equal(r.data.code, "unsupported_type"); assert.equal(r.data.why, why, t);
     }
@@ -632,15 +632,21 @@ describe("media uploads + serving", () => {
     assert.equal((await upload(env, adm, png(64, 64), "image/png", "other")).status, 201);
     const corrupt = png(100, 100).slice(0, 40); assert.equal((await upload(env, adm, corrupt, "image/png")).data.why, "corrupt");
   });
-  test("privacy: JPEG APP1 / APP13 / COM, PNG tEXt / iTXt / eXIf and WebP EXIF / XMP are stripped; trailing polyglot bytes are dropped", async () => {
+  test("privacy: JPEG APP1 / APP13 / COM, PNG tEXt / iTXt / eXIf and WebP EXIF / XMP are stripped; trailing bytes are dropped; a polyglot is refused (owner 2026-12-03)", async () => {
     const env = mkEnv(), adm = mkAdm();
-    const j = jpeg(400, 300, { trailer: "<html><script>alert(1)</script></html>" }), rj = await upload(env, adm, j, "image/jpeg");
+    for (const [b, t] of [[jpeg(400, 300, { trailer: "<html><script>alert(1)</script></html>" }), "image/jpeg"], [png(300, 300, { text: true, trailer: "<script>alert(1)</script>" }), "image/png"], [png(300, 300, { trailer: "<?php system($_GET[1]); ?>" }), "image/png"]]) {
+      const r = await upload(env, adm, b, t);
+      assert.equal(r.status, 422, JSON.stringify(r.data)); assert.equal(r.data.code, "unsafe_file"); assert.equal(r.data.why, "hidden_script"); assert.match(r.data.error, /شيفرة مخفية.* \/ The file contains hidden code/);
+    }
+    const bad = await api(env, adm, "POST", "/media?purpose=other&name=" + encodeURIComponent("photo.jpg.exe"), png(300, 300), { "Content-Type": "image/png" });
+    assert.deepEqual([bad.status, bad.data.code], [422, "bad_name"]);
+    const j = jpeg(400, 300, { trailer: "\x00\x01 trailing bytes" }), rj = await upload(env, adm, j, "image/jpeg");
     const sj = env.MEDIA.m.get((await mediaRow(env, rj.data.media.id)).r2_key).u8;
-    assert.ok(has(j, "GPSLatitude") && !has(sj, "GPSLatitude") && !has(sj, "Photoshop") && !has(sj, "<script>") && !has(sj, "<html>"));
+    assert.ok(has(j, "GPSLatitude") && !has(sj, "GPSLatitude") && !has(sj, "Photoshop") && !has(sj, "Ahmed") && !has(sj, "trailing bytes"));
     assert.deepEqual(Buffer.from(sj), Buffer.from(jpeg(400, 300, { exif: false })), "exactly the image without the metadata segments");
-    const p = png(300, 300, { text: true, trailer: "<script>alert(1)</script>" }), rp = await upload(env, adm, p, "image/png");
+    const p = png(300, 300, { text: true, trailer: "trailing" }), rp = await upload(env, adm, p, "image/png");
     const sp = env.MEDIA.m.get((await mediaRow(env, rp.data.media.id)).r2_key).u8;
-    assert.ok(has(p, "tEXt") && !has(sp, "tEXt") && !has(sp, "eXIf") && !has(sp, "iTXt") && !has(sp, "01001234567") && !has(sp, "<script>"));
+    assert.ok(has(p, "tEXt") && !has(sp, "tEXt") && !has(sp, "eXIf") && !has(sp, "iTXt") && !has(sp, "01001234567") && !has(sp, "trailing"));
     assert.deepEqual(Buffer.from(sp), Buffer.from(png(300, 300)));
     const w = webp(640, 480), rw = await upload(env, adm, w, "image/webp");
     const sw = env.MEDIA.m.get((await mediaRow(env, rw.data.media.id)).r2_key).u8;

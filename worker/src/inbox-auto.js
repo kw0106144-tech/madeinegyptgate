@@ -37,6 +37,9 @@ import { hasTable, dirRow, dirOfficial, bestDirMatch } from "./acc-base.js";
 import { featureOn } from "./flags.js";
 import { storeOn, claim, settle, statusOf, sentOn } from "./mail-sends.js";
 import { absUrl } from "./janna-item.js";
+import { attachmentRisk } from "./file-guard.js";
+import { emailRisk } from "./link-guard.js";
+import { suspiciousAlert, ownDomains } from "./mail-guard.js";
 
 export const KIND = "inbox_reply";
 export const LIM = Object.freeze({ raw: 10 * 1024 * 1024, body: 20000, scan: 6000, subject: 200, perSenderDays: 7, dailyCap: 100 });
@@ -145,6 +148,10 @@ export function attachmentReason(atts, { member = false } = {}) {
     if (name && ARCHIVE.test(name) && !member) return "suspicious_attachment";
     if (a.disposition === "attachment" && BAD_MIME.test(String(a.mimeType || ""))) return "suspicious_attachment";
   }
+  /* owner 2026-12-03: the same rules on the BYTES (src/file-guard.js): a program behind a «.pdf», an encrypted archive, an Office file with
+     macros, a PDF with a script, a picture with hidden code; an archive by its content too (still let through for a registered member) */
+  const r = attachmentRisk(atts);
+  if (r && (r !== "archive" || !member)) return "suspicious_attachment";
   return "";
 }
 /* obvious phishing (matched on text.js norm() of the subject + the body: lower case, ة → ه, أ → ا, punctuation → space) */
@@ -351,9 +358,13 @@ export async function handleInboxEmail(message, env, ctx, { nowMs = Date.now() }
     const auth = relayed ? { ok: true } : inboxAuth(H, sender, env); if (!auth.ok) return no(auth.why);
     let member = null;
     try { member = await env.DB.prepare("SELECT id, company, plan, factory_ref FROM members WHERE email != '' AND lower(email) IN (?, ?) ORDER BY created_at LIMIT 1").bind(sender, to).first(); } catch (e) { member = null; }
-    const att = attachmentReason(parsed.attachments, { member: !!member }); if (att) return no(att);
+    /* owner 2026-12-03: a dangerous attachment or the signs of phishing → no answer, and the team gets «⚠️ رسالة مشبوهة» (the reason only) */
+    const att = attachmentReason(parsed.attachments, { member: !!member });
+    if (att) { const fine = attachmentRisk(parsed.attachments); await suspiciousAlert(env, { where: "inbox", reasons: [fine && fine !== "archive" ? fine : att], from: sender, nowMs }); return no(att); }
     const body = stripQuoted(str(parsed.text || htmlToText(parsed.html), LIM.body));
-    if (phishingHit(subject + "\n" + body)) return no("phishing");
+    if (phishingHit(subject + "\n" + body)) { await suspiciousAlert(env, { where: "inbox", reasons: ["phishing"], from: sender, nowMs }); return no("phishing"); }
+    const risk = emailRisk({ from: sender, fromName: displayName, subject, text: body, html: parsed.html || "" }, { own: ownDomains(env) });
+    if (risk.suspicious) { await suspiciousAlert(env, { where: "inbox", reasons: risk.reasons, from: sender, nowMs }); return no("phishing_signs", { signs: risk.reasons }); }
     if (await isBlocked(env, { email: to }) || await isBlocked(env, { email: sender }) || await unsubscribed(env, to, "all")) return no("blocked");
     // one automatic answer per address per 7 days, a platform cap per Cairo day
     const since = new Date(nowMs - LIM.perSenderDays * 86400000).toISOString(), keys = [...new Set([emailKey(to), emailKey(sender)])];

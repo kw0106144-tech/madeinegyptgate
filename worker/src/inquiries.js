@@ -37,6 +37,8 @@
    teamReply() («إحنا اللي هنرد»: POST /api/admin/inquiries/:id/reply) → buyer-visible event with actor "team" + email (and
    WhatsApp when an approved buyer template exists; otherwise e-mail). The request still goes automatically to any matching
    member who joins within 30 days. */
+import { mailRisk, suspiciousAlert, ownDomains } from "./mail-guard.js";
+import { spamCheck, SPAM_MSG } from "./link-guard.js";
 import PostalMime from "postal-mime";
 import DATA from "./data.json";
 import { json, err, preflight, readJson, bodyErr, line, str, now, iso, hex, hmac, safeEq, jparse, isEmail, emailKey, ipHash, rateOk, isBlocked, human, mail, emailOn, team, site, notify, replyDomain, secretOf, effPlan, PLAN_LV, PLAN_NAME, fromAddr, prefsOf, unsubscribed, cairoDay, esc, hasLink, hasEmailAddr, stripLinks, govName, sameMailbox, membersByMailbox, impersonates,
@@ -248,6 +250,9 @@ async function create(req, env, ctx) {
   if (phone && !/^\+?[\d\s()-]{6,30}$/.test(phone)) return err(400, "invalid_phone", "invalid phone");
   const message = str(b.message, LIM.message + 1).replace(/\r\n/g, "\n");
   if (message.length > LIM.message) return err(413, "too_long", "message too long", { max: LIM.message });
+  /* owner 2026-12-03: several links with spam / phishing wording, risky links (shorteners, IP hosts, lookalikes of the platform,
+     downloads) or a flood of links → refused (src/link-guard.js); a staff entry is never refused */
+  if (!internal && message) { const sp = spamCheck(message); if (sp.spam) { console.warn("link-guard", "inquiry", sp.reasons.join(",")); return err(400, "spam_suspected", SPAM_MSG, { reasons: sp.reasons }); } }
   const payload = cleanPayload(b.payload); let items = cleanItems(b.items);
   if (kind === "rfq" && items.length) {
     items = rfqItems(items);
@@ -699,6 +704,15 @@ export async function handleInquiryEmail(message, env) {
   let body = stripQuoted(str(parsed.text || String(parsed.html || "").replace(/<[^>]+>/g, " "), 50000)).slice(0, LIM.inboundBody);
   if (!body) body = "(بدون نص / no text)";
   if (auto) { await ev(env, inq.id, "auto_reply", { meta: { from } }); return { stored: true, auto: true }; } // out-of-office: kept internal only
+  /* owner 2026-12-03: only TEXT is ever relayed; a message with a dangerous attachment or the signs of phishing is not relayed at all
+     (src/mail-guard.js) and the team gets «⚠️ رسالة مشبوهة» with the reason only */
+  const risk = mailRisk(parsed, { from, text: body, archives: true, own: ownDomains(env) });
+  if (risk.suspicious) {
+    await suspiciousAlert(env, { where: "inquiry", reasons: risk.reasons, from });
+    await ev(env, inq.id, "suspicious_mail", { meta: { reasons: risk.reasons, via: "email" } });
+    message.setReject("This message was not relayed: it carries a dangerous attachment or suspicious links. Write your message on the platform instead / الرسالة لم تُنقل لأنها تحتوي على مرفق خطر أو روابط مشبوهة. اكتب رسالتك على المنصة");
+    return { stored: false, reason: "suspicious", signs: risk.reasons };
+  }
   if (route) {
     const member = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(route.member_id).first();
     if (!member) { message.setReject("Unknown recipient"); return { stored: false, reason: "member removed" }; }

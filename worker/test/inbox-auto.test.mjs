@@ -95,7 +95,9 @@ describe("inbox@ automatic answer", () => {
     assert.equal(attachmentReason([{ filename: "catalog 2026.pdf" }, { filename: "photo.jpg" }]), "");
     assert.equal(phishingHit("عايزين نحدث عنوان الشركة"), false);
     assert.equal(phishingHit("برجاء تأكيد حسابك وكلمة المرور"), true);
-    assert.equal(sent.length, 0);
+    /* owner 2026-12-03: no answer to the sender — only «⚠️ رسالة مشبوهة» to the team (the reason only), once per domain, place and reason */
+    assert.equal(sent.length, 3);
+    for (const s of sent) { assert.equal(s.to, "info@madeinegyptgate.com"); assert.match(s.subject, /^⚠️ رسالة مشبوهة/); assert.ok(!/receipt|clicking/i.test(s.text)); }
   });
 
   test("list / bulk / automatic mail and bounces → no answer", async () => {
