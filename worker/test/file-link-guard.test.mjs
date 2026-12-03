@@ -136,5 +136,7 @@ describe("link-guard", () => {
     assert.equal(hrefMismatch('<a href="https://www.madeinegyptgate.com/x">www.madeinegyptgate.com</a>'), false);
     assert.deepEqual(emailRisk({ from: "ali@factory.example", fromName: "Ali", subject: "Quotation request", text: "We need 200 wooden pallets, 120×100 cm." }), { suspicious: false, reasons: [] });
     assert.deepEqual(emailRisk({ from: "info@madeinuaegate.ae", fromName: "Made in UAE Gate", subject: "x", text: "y" }, { own: ["madeinuaegate.ae"] }).reasons, []);
+    const sig = "Best regards\nAli\nhttps://factory.example https://facebook.com/factory https://instagram.com/factory https://linkedin.com/company/factory https://x.com/factory https://youtube.com/@factory";
+    assert.deepEqual(emailRisk({ from: "ali@factory.example", fromName: "Ali", subject: "Quotation request", text: "We need 200 pallets.\n" + sig }).reasons, [], "a signature's many links alone are not spam");
   });
 });
