@@ -542,6 +542,9 @@ pages = {}
 # home
 css, body, js = split_part(B + 'home2.part.html')
 en_add([('أعضاء المنصة', 'Platform members')])
+# the export map heading (home2.part.html %%XM_AR%%: the export markets of exportmarket.part.py, owner 2026-12-03)
+en_add([('من مصنعك إلى ' + XM_AR + ' أسواق', 'From your factory to ' + XM_EN + ' markets'),
+        ('مسارات التصدير من جمهورية مصر العربية إلى الأسواق ال' + XM_AR, 'Export routes from the Arab Republic of Egypt to the ' + XM_EN + ' markets')])
 # members-only opportunities (owner 2026-11-28): the teasers' lock lines on the app pages (home strips, lists — data/opp-full.js)
 en_add([('🔒 التفاصيل للأعضاء', '🔒 Details for members'), ('🔒 خبر المشروع للأعضاء — سجّل الآن', '🔒 The project news is for members — register now')])   # the home page's member-logo strip (the partners follow in the footer strip)
 body = body.replace('<div class="scroll-prog" id="sprog"></div><button class="totop" id="totop" aria-label="العودة للأعلى">↑</button>', '')
@@ -708,6 +711,11 @@ def _login_href(p):
     if re.match(r'^/(?:en/?)?(?:index\.html|home\.html)?$', p or '/'):
         return '/login/'
     return '/login/?next=' + _quote_url(p, safe='')
+# the number and the names of the export markets (%%XM_…%%, pages.part.py xm_fill: from exportmarket.part.py, never typed)
+for _k in list(pages):
+    pages[_k] = tuple(xm_fill(_x) if isinstance(_x, str) else _x for _x in pages[_k])
+    if any(isinstance(_x, str) and '%%XM_' in _x for _x in pages[_k]):
+        raise RuntimeError('site.py: an unknown %%XM_…%% placeholder is left in page ' + _k)
 for key, (title, active, css, body, js) in pages.items():
     if key == 'factory' or (key in _SC['shim_keys'] and key not in _SC['app_paths']):
         continue                               # retired demo profile / hash templates → shims written by build_static_seo

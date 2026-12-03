@@ -22,10 +22,10 @@
 ج: منصة صنع في مصر هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة الجمعية المصرية للتنمية الصناعية، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع المصرية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات المصرية إلى حصة سوقية متطورة. فيها دليل المصانع، والسوق الإلكتروني، والمناقصات، وطلبات عروض الأسعار، والمشاريع، ورادار الفرص، وصفحة لكل محافظة من محافظات مصر الـ27.
 
 ### ما الذي تقدمه المنصة لكل مصنع (نطاق الخدمات – Scope of Services)
-ملف تعريفي رقمي للمنشأة · دليل المصانع والموردين · قاعدة بيانات المنتجات الصناعية · نظام طلبات عروض الأسعار (RFQ) · متابعة المناقصات والمشاريع حسب المحافظة والقطاع · إدارة الكتالوجات والشهادات · دليل المقاولين والاستشاريين · دليل جهات التمويل والشحن والتأمين (للتعريف فقط) · مسارات تصدير لخمسة أسواق (المحلي، الخليجي، الأفريقي، الآسيوي، الأوروبي) · الفعاليات والمعارض وشهادات الشراكة حسب الباقة.
+ملف تعريفي رقمي للمنشأة · دليل المصانع والموردين · قاعدة بيانات المنتجات الصناعية · نظام طلبات عروض الأسعار (RFQ) · متابعة المناقصات والمشاريع حسب المحافظة والقطاع · إدارة الكتالوجات والشهادات · دليل المقاولين والاستشاريين · دليل جهات التمويل والشحن والتأمين (للتعريف فقط) · مسارات تصدير لستة أسواق (المحلي، الخليجي، الأفريقي، الآسيوي، الأوروبي، الأمريكي) · الفعاليات والمعارض وشهادات الشراكة حسب الباقة.
 
 ### أرقام تعرضها صفحة «عن المنصة»
-دليل المنصة يضم 2,926 منشأة عضو (1,380 مصنعاً و1,546 شركة ومورداً، بعد دمج الإدراجات المكررة) و94 مصنعاً وشركة من مصادر عامة غير مسجّلة — أي أكثر من 3,000 منشأة فريدة — في 27 محافظة، مع 5 أسواق مستهدفة و5 باقات اشتراك سنوية، و64 منطقة صناعية واستثمارية وحرة (منها 13 منطقة حرة). لا يوجد عضو «معتمد/موثّق» حتى الآن.
+دليل المنصة يضم 2,926 منشأة عضو (1,380 مصنعاً و1,546 شركة ومورداً، بعد دمج الإدراجات المكررة) و94 مصنعاً وشركة من مصادر عامة غير مسجّلة — أي أكثر من 3,000 منشأة فريدة — في 27 محافظة، مع 6 أسواق مستهدفة و5 باقات اشتراك سنوية، و64 منطقة صناعية واستثمارية وحرة (منها 13 منطقة حرة). لا يوجد عضو «معتمد/موثّق» حتى الآن.
 
 > ملاحظة لجنة: لما تذكري الأرقام قولي «حسب ما تعرضه صفحة عن المنصة». للتفاصيل المحدّثة وجّهي الزائر لدليل المصانع: https://madeinegyptgate.com/factories.html
 
@@ -138,7 +138,7 @@
 **س: هل المنصات دي جزء من منصة صنع في مصر؟**
 ج: الصفحة بتعرضها كمنصات صناعية شقيقة ودليل للزيارة، وكل واحدة ليها موقعها الرسمي المستقل. لتفاصيل أي شراكة مع المنصة تواصل مع خدمة العملاء.
 
-للتصدير وأسواقه الخمسة: https://madeinegyptgate.com/export-market.html#gulf
+للتصدير وأسواقه الستة: https://madeinegyptgate.com/export-market.html#gulf
 
 ---
 
@@ -187,7 +187,7 @@
 
 ## English Summary
 
-**Who we are** (https://madeinegyptgate.com/about.html#who): Made in Egypt Gate (madeinegyptgate.com): Made in Egypt Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Egypt Industrial Development Association. Launched in 2020, it is the first platform that helps Egyptian factories expand locally, across the Gulf and worldwide, and helps Egyptian products reach a growing, more advanced market share. It is the digital reference connecting Egyptian factories and suppliers in all 27 governorates with local and international buyers, distributors, contractors, consultants, government entities and the private sector, supporting the industrial sector's digital transformation and the "Made in Egypt" brand, aligned with Egypt Vision 2030 and the National Industry Strategy. Services: factory profile, directories, products database, RFQs, tenders & projects, catalogues, finance/shipping directory (info only), export routes to five markets (local, Gulf, African, Asian, European). Directory figures (computed from the platform's data): 2,926 member companies (1,380 factories and 1,546 companies & suppliers, after merging duplicate listings) plus 94 public-source factories that are not registered, so more than 3,000 unique companies across 27 governorates; 5 target markets, 5 annual plans; 64 industrial, investment and free zones (13 of them free zones). No member is verified yet.
+**Who we are** (https://madeinegyptgate.com/about.html#who): Made in Egypt Gate (madeinegyptgate.com): Made in Egypt Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Egypt Industrial Development Association. Launched in 2020, it is the first platform that helps Egyptian factories expand locally, across the Gulf and worldwide, and helps Egyptian products reach a growing, more advanced market share. It is the digital reference connecting Egyptian factories and suppliers in all 27 governorates with local and international buyers, distributors, contractors, consultants, government entities and the private sector, supporting the industrial sector's digital transformation and the "Made in Egypt" brand, aligned with Egypt Vision 2030 and the National Industry Strategy. Services: factory profile, directories, products database, RFQs, tenders & projects, catalogues, finance/shipping directory (info only), export routes to six markets (local, Gulf, African, Asian, European, American). Directory figures (computed from the platform's data): 2,926 member companies (1,380 factories and 1,546 companies & suppliers, after merging duplicate listings) plus 94 public-source factories that are not registered, so more than 3,000 unique companies across 27 governorates; 6 target markets, 5 annual plans; 64 industrial, investment and free zones (13 of them free zones). No member is verified yet.
 
 **Owner and operator** (https://madeinegyptgate.com/legal.html#status): Owner: Egypt Industrial Development Association (الجمعية المصرية للتنمية الصناعية) — A non-profit association registered under No. 6189 of 2017 (Ministry of Social Solidarity), website eafid.org. Operator: ElHouseni Group & Partners — receiving requests, partner registration, customer service and development. Office: Building 56 (third floor), Culture and Science Area, 11th District, 6th of October City, Giza; phone 02 38346757; Sunday to Thursday, 8 am to 4 pm. It runs operations, member contracts, tax invoices, electronic-only payments and customer service. The platform does not award tenders or guarantee awards, and does not provide or broker financing. It is not affiliated with the Ministry of Industry, IDA, IMC, the Federation of Egyptian Industries (اتحاد الصناعات المصرية), GAFI or SCZone (referenced for information only).
 
@@ -206,6 +206,6 @@
 2. **أيقونات السوشيال في الفوتر** (إكس، إنستغرام، لينكدإن، يوتيوب، فيسبوك) تشير كلها إلى www.madeinegyptgate.com وليست حسابات حقيقية.
 3. **تعليق قديم في site.py** فوق STRAT/PARTNER يقول إن القوائم فارغة، بينما البانرات موجودة.
 4. باقة الشريك الاستراتيجي تَعِد بـ«بانر في كل صفحات المنصة»، لكن STRAT/PARTNER مُضمّنة في الصفحة الرئيسية فقط.
-5. about.html تذكر خمسة أسواق، بينما export-market.html (مفتاح us) وbot.js (الأهداف والتصدير) يضيفان سوقاً سادساً: السوق الأمريكي عبر QIZ.
+5. عدد الأسواق: ستة في كل صفحات الموقع، منها السوق الأمريكي عبر QIZ (قرار المالك 2026-12-03).
 6. **عدد المناطق الصناعية والحرة** في about.html: افتراضي 46 في الكود، والفعلي من data/zones.js (64 حالياً).
 7. لم تُرصد بقايا سعودية/إماراتية في about/contact/intl (المنصات الخليجية في intl.html مقصودة كدليل للمنصات الشقيقة). مواعيد العمل غير منشورة في أي صفحة.
