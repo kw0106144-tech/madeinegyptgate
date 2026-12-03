@@ -97,7 +97,7 @@ var SEC = [
  ["glass", "الزجاج", ["الزجاج", "زجاج"]],
  ["furn", "الأثاث والتجهيزات", ["الأثاث", "أثاث", "تجهيزات"]]
 ];
-var MKN = ["المحلي", "الخليجي", "الأفريقي", "الآسيوي", "الأوروبي"];
+var MKN = %%XM_LABELS%%;   /* the export markets of exportmarket.part.py (pages.part.py XM_LABELS) */
 var R = MIGREG, cur = "metal", mk = -1, tab = "opps";
 function SK(k) { for (var i = 0; i < SEC.length; i++) if (SEC[i][0] === k) return SEC[i]; return SEC[0]; }
 function hit(txt, s) { txt = String(txt || ""); return s[2].some(function (w) { return txt.indexOf(w) > -1; }); }
@@ -112,7 +112,7 @@ var PRJ = (window.MIG && MIG.PROJECTS) ? MIG.PROJECTS : [], LDS = (window.MIG &&
 var AWD = (window.REG && REG.awards) ? REG.awards : [];
 /* geographic scope of the plan (basic = Egypt · premium + the 3 GCC states the member chose · partner + all GCC + Africa · strategic = all);
    a Gulf item is checked against the member's GCC states (x[4] = «(city – )country»); the server decides actions */
-var MKK = { "المحلي": "local", "الخليجي": "gulf", "الأفريقي": "africa", "الآسيوي": "asia", "الأوروبي": "europe" };
+var MKK = {}, XMK = %%XM_KEYS%%; MKN.forEach(function (m, i) { MKK[m] = XMK[i]; });
 function inSc(x) { var m = MKK[x[5]] || "local", P = window.MIGPLAN; return !P || P.plan.lv < 1 ? true : P.inScope ? P.inScope(m, m === "gulf" && P.gccCode ? P.gccCode(x[4]) : "") : P.market(m); }
 function data() {
   var s = SK(cur);
@@ -131,7 +131,7 @@ function render() {
   $$("#secs2 button").forEach(function (b) { b.classList.toggle("on", b.dataset.k === cur); });
   var gov = o.filter(function (x) { return x[1] === "gov"; }).length, tv = o.reduce(function (a, x) { return a + val(x[8]); }, 0) + D.p.reduce(function (a, x) { return a + (x[6] || 0) * 1e6; }, 0);
   var mks = MKN.filter(function (m, i) { return o.some(function (x) { return mkIdx(x) === i; }); }).length;
-  $("#rk").innerHTML = [[o.length + D.p.length + D.l.length, "فرصة ومشروع وطلب"], [gov, "مناقصة حكومية"], [o.length - gov, "طلب عرض سعر"], [D.p.length, "مشروع مرتبط بقطاعك"], [fmt(tv), "جنيه قيمة تقديرية"], [mks + " / 5", "أسواق نشطة"]].map(function (k) { return '<div><b class="num">' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join("");
+  $("#rk").innerHTML = [[o.length + D.p.length + D.l.length, "فرصة ومشروع وطلب"], [gov, "مناقصة حكومية"], [o.length - gov, "طلب عرض سعر"], [D.p.length, "مشروع مرتبط بقطاعك"], [fmt(tv), "جنيه قيمة تقديرية"], [mks + " / " + MKN.length, "أسواق نشطة"]].map(function (k) { return '<div><b class="num">' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join("");
   var maxM = 1, M = MKN.map(function (m, i) { var l = o.filter(function (x) { return mkIdx(x) === i; }); if (i === 0) l = l.concat(D.p.map(function (p) { return [p[0], "prj", p[1], p[7], p[3], "المحلي", "", 0, p[6] + " مليون"]; })); if (l.length > maxM) maxM = l.length; var w = {}; l.forEach(function (x) { var k = i === 0 ? (R.name(R.of(x[4]) || R.of(x[3]))) : x[4]; if (k && k !== "خارج مصر" && k !== "خارج الدولة" && k !== "غير محددة") w[k] = (w[k] || 0) + 1; }); return [m, l, Object.keys(w).sort(function (a, b) { return w[b] - w[a]; }).slice(0, 4).map(function (k) { return "<bdi>" + k + "</bdi> (" + w[k] + ")"; })]; });
   $("#mkts").innerHTML = M.map(function (m, i) { return '<button type="button" class="mk' + (mk === i ? " on" : "") + '" data-m="' + i + '"><h3>السوق ' + m[0] + '<b class="num">' + m[1].length + '</b></h3><span class="bar"><i style="width:' + (m[1].length / maxM * 100) + '%"></i></span>' + mval(m[1]) + '<span class="where">' + (m[2].length ? m[2].map(function (w) { return "<span>" + w + "</span>"; }).join("") : '<span>لا فرص منشورة حالياً</span>') + '</span></button>'; }).join("");
   var byR = R.list.map(function (r) { var n = o.filter(function (x) { return mkIdx(x) === 0 && (R.of(x[4]) || R.of(x[3])) === r[0]; }).length + D.p.filter(function (p) { return R.of(p[2]) === r[0]; }).length; return [r, n]; }).sort(function (a, b) { return b[1] - a[1]; }), mx = Math.max(1, byR[0][1]);
@@ -142,7 +142,7 @@ function render() {
   $("#wk").innerHTML = W.map(function (n, i) { return '<div><b class="num">' + n + '</b><i style="height:' + Math.max(4, n / wm * 80) + 'px"></i><span>' + (i < 4 ? "أسبوع " + (i + 1) : "لاحقاً") + '</span></div>'; }).join("");
   var E = {}; o.forEach(function (x) { E[x[3]] = (E[x[3]] || 0) + 1; }); D.p.forEach(function (p) { E[p[7]] = (E[p[7]] || 0) + 1; }); D.l.forEach(function (l) { E[l[2]] = (E[l[2]] || 0) + 1; });
   $("#ent").innerHTML = Object.keys(E).sort(function (a, b) { return E[b] - E[a]; }).slice(0, 7).map(function (k) { return '<div><span>' + k + '</span><b class="num">' + E[k] + '</b></div>'; }).join("") || '<span class="muted">لا توجد جهات بعد.</span>';
-  $("#mrDots").innerHTML = o.slice(0, 18).map(function (x, i) { var a = (mkIdx(x) * 72 + (i * 23) % 60 - 30) * Math.PI / 180, r = 22 + Math.min(70, (x[7] || 1) * 3); return '<circle cx="' + (100 + Math.sin(a) * r) + '" cy="' + (100 - Math.cos(a) * r) + '" r="3.5" fill="' + (x[1] === "gov" ? "#3DDC84" : "#E2BE72") + '"/>'; }).join("");
+  $("#mrDots").innerHTML = o.slice(0, 18).map(function (x, i) { var a = (mkIdx(x) * 360 / MKN.length + (i * 23) % 60 - 30) * Math.PI / 180, r = 22 + Math.min(70, (x[7] || 1) * 3); return '<circle cx="' + (100 + Math.sin(a) * r) + '" cy="' + (100 - Math.cos(a) * r) + '" r="3.5" fill="' + (x[1] === "gov" ? "#3DDC84" : "#E2BE72") + '"/>'; }).join("");
   $("#mkF").textContent = mk < 0 ? "كل الأسواق" : "السوق " + MKN[mk];
   var fb = $("#secFol"); if (fb) { fb.setAttribute("data-follow-id", cur); fb.setAttribute("data-follow-label", s[1]); /* the sector's own name: the daily digest matches new items by sector */ fb.setAttribute("data-follow-url", "radar.html#" + cur); }
   if (window.MIGINQ) MIGINQ.ctx({ type: "sector", id: cur, title: s[1], url: "radar.html#" + cur });

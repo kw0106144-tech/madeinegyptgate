@@ -96,7 +96,7 @@ https://madeinegyptgate.com/deal.html#shipping
 ## 6) أسواق التصدير (Export Markets)
 https://madeinegyptgate.com/export-market.html
 
-المنصة بتتكلم عن «خمسة أسواق»: المحلي، والخليجي والعربي، والأفريقي، والآسيوي، والأوروبي. وصفحة الأسواق فيها كمان تبويب للسوق الأمريكي. كل سوق فيه: الدول والمدن المستهدفة، القطاعات الأكثر طلباً، الفرص المفتوحة، متطلبات الدخول، والشحن والتأمين والتمويل. (أعداد الطلبات ومدد الشحن والقطاعات المعروضة توضيحية حسب الصفحة.)
+المنصة بتتكلم عن «ستة أسواق»: المحلي، والخليجي والعربي، والأفريقي، والآسيوي، والأوروبي، والأمريكي (عبر المناطق الصناعية المؤهلة QIZ). كل سوق فيه: الدول والمدن المستهدفة، القطاعات الأكثر طلباً، الفرص المفتوحة، متطلبات الدخول، والشحن والتأمين والتمويل. (أعداد الطلبات ومدد الشحن والقطاعات المعروضة توضيحية حسب الصفحة.)
 
 **السوق المحلي (Local)** — #local
 السوق الأول للمنتج المصري في 27 محافظة، يدعمه تفضيل المنتج المصري (القانون 5 لسنة 2015). المتطلبات: سجل تجاري وبطاقة ضريبية، سجل صناعي أو رخصة تشغيل (القانون 15 لسنة 2017)، الفاتورة الإلكترونية، مطابقة المواصفات المصرية (EOS) لما تكون إلزامية، وللتعاقدات الحكومية التسجيل على etenders.gov.eg.
@@ -175,7 +175,7 @@ https://madeinegyptgate.com/intl.html
 - **RFQs** (rfqs.html): real purchase requests. Buyers submit via contact.html#rfq-form; requests go to matching factories; offers arrive in the account and via WhatsApp; track at track.html. Subscribed factories reply from the factory dashboard ("requests received") with unit price, lead time, validity and documents. Rules: genuine requests, binding offers during validity, no collusion (Competition Law 3/2005), parties contract and pay directly.
 - **Deal journey** (deal.html): RFQ → offer → agreement (PO, Incoterms 2020) → finance → shipping & insurance → delivery & rating.
 - **Finance guide** (deal.html#finance, guidance only): MSMEDA, EBank, EGE, Afreximbank, NBE, Banque Misr, CIB, Banque du Caire, Faisal Islamic Bank. **Shipping/insurance:** Alexandria & Damietta ports, SCZone, Egyptian National Railways, EgyptAir Cargo, Aramex, DHL; EGE, Misr Insurance, Allianz Egypt, AXA Egypt.
-- **Export markets** (export-market.html): "five markets" — Local, Gulf & Arab (GAFTA, Agadir), Africa (COMESA, AfCFTA), Asia (FTA with Turkey), Europe (EU Association Agreement since 2004, EFTA, UK) — plus a USA tab (QIZ protocol, Dec 2004). Each shows target cities, sectors, open opportunities, entry requirements and shipping routes (counts/durations/sectors are illustrative). Market access by plan: Basic = Egypt; Premium = + Gulf; Partner = + Africa (+ exporters directory); Strategic = all markets.
+- **Export markets** (export-market.html): "six markets" — Local, Gulf & Arab (GAFTA, Agadir), Africa (COMESA, AfCFTA), Asia (FTA with Turkey), Europe (EU Association Agreement since 2004, EFTA, UK) and the USA (QIZ protocol, Dec 2004). Each shows target cities, sectors, open opportunities, entry requirements and shipping routes (counts/durations/sectors are illustrative). Market access by plan: Basic = Egypt; Premium = + Gulf; Partner = + Africa (+ exporters directory); Strategic = all markets.
 - **Sector radar** (radar.html): sector demand by governorate/market; full report Partner & Strategic only.
 - **Projects & leads** (projects.html, contractor-leads.html, consultant-leads.html): Partner & Strategic only; project data is currently sample data, and leads are expected supply items derived from announced projects, not official requests.
 - **Matchmaking:** via directory, RFQs, marketplace, contact form (investors, supply partnerships) and member events (Partner & Strategic). No B2B-meetings programme or investment-deal listings.
@@ -186,7 +186,7 @@ https://madeinegyptgate.com/intl.html
 
 ## ملاحظات للمراجعة (Review Notes)
 
-1. **عدد الأسواق:** وصف SEO وصفحتا contact وintl ولوحة المصنع: «الأسواق الخمسة»؛ البوت (EXPORT) وexport-market.html: 6 (منها الأمريكي)؛ plan.js: 5 للاستراتيجي من غير الأمريكي.
+1. **عدد الأسواق:** ستة (منها الأمريكي) في كل صفحات الموقع وصفحة /export/ (قرار المالك 2026-12-03)؛ plan.js: 5 للاستراتيجي من غير الأمريكي.
 2. CTA صفحة الأسواق بيروح لـ register.html#pro و#all، ودول مش مفاتيح باقات.
 3. رابط home.html#radar في bot.js ملوش anchor في site/home.html.
 4. نماذج توضيحية: opportunity.html («بيانات مثال»، و«مدة التنفيذ» افتراضية 6 أشهر أو 30–60 يوماً)، track.html («حالة توضيحية»، «7 مصانع»)، نموذج RFQ في contact.html («مثال»). ونموذج عرض على مناقصة حكومية مش متسق مع إن التقديم عند الجهة.

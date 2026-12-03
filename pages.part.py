@@ -28,6 +28,33 @@ def en_add(pairs):
 def EN_JS():
     return '(function(){var D=window.I18N_EN;if(!D)return;var A=' + _json_en.dumps(EN_NEW, ensure_ascii=False) + ';for(var k in A)if(!(k in D))D[k]=A[k];})();\n'
 
+# ---- the export markets (owner 2026-12-03: six, the same list the /export/ hub counts): read from exportmarket.part.py, as
+# tools/dump-data.mjs does for the generator: `var KEYS = [...]` and each market's label, the last field of its row in `var M`.
+# Pages never type the count: they write %%XM_N%% (6), %%XM_AR%% (ستة), %%XM_LIST%% (المحلي والخليجي … والأمريكي) or
+# %%XM_LABELS%% / %%XM_KEYS%% (JS arrays), and site.py fills them in every page (xm_fill); the en_add pairs use XM_EN / XM_LIST_EN.
+def _xm_read():
+    _s = open(B + 'exportmarket.part.py', encoding='utf-8').read()
+    _k = _json_en.loads(_re_en.search(r'var KEYS = (\[[^\]]*\]);', _s).group(1))
+    _l = dict(_re_en.findall(r'^ (\w+): \[\d+, .*"([^"]+)"\],?\s*$', _s, _re_en.M))
+    return _k, [_l[k] for k in _k]
+XM_KEYS, XM_LABELS = _xm_read()
+XM_N = len(XM_KEYS)
+_XM_WORDS = {3: ('ثلاثة', 'three'), 4: ('أربعة', 'four'), 5: ('خمسة', 'five'), 6: ('ستة', 'six'), 7: ('سبعة', 'seven'), 8: ('ثمانية', 'eight'),
+             9: ('تسعة', 'nine'), 10: ('عشرة', 'ten')}
+_XM_EN = {'المحلي': 'local', 'الخليجي': 'Gulf', 'الأفريقي': 'African', 'الآسيوي': 'Asian', 'الأوروبي': 'European', 'الأمريكي': 'American'}
+if XM_N not in _XM_WORDS or any(l not in _XM_EN for l in XM_LABELS):
+    raise RuntimeError('export markets (exportmarket.part.py): %d markets %r: add the count to _XM_WORDS and each label to _XM_EN in pages.part.py' % (XM_N, XM_LABELS))
+XM_AR, XM_EN = _XM_WORDS[XM_N]
+XM_LIST = XM_LABELS[0] + ''.join(' و' + l for l in XM_LABELS[1:])
+XM_LIST_EN = ', '.join(_XM_EN[l] for l in XM_LABELS[:-1]) + ' and ' + _XM_EN[XM_LABELS[-1]]
+def xm_fill(s):
+    return (s.replace('%%XM_N%%', str(XM_N)).replace('%%XM_AR%%', XM_AR).replace('%%XM_LIST%%', XM_LIST)
+             .replace('%%XM_LABELS%%', _json_en.dumps(XM_LABELS, ensure_ascii=False)).replace('%%XM_KEYS%%', _json_en.dumps(XM_KEYS)))
+# English of the pages.part.py texts that name the count (the intl page's button, the contact page's «ماذا نقدم؟»)
+en_add([('الأسواق ال' + XM_AR, 'The ' + XM_EN.capitalize() + ' Markets'),
+        ('ملف رقمي متكامل لكل مصنع، وسوق إلكتروني للمنتجات الوطنية، ومناقصات وطلبات عروض أسعار من ' + XM_AR + ' أسواق، ودليل للمقاولين والاستشاريين وشركات الشحن والتأمين.',
+         'A complete digital profile for every factory, an online marketplace for national products, tenders and RFQs from ' + XM_EN + ' markets, and a directory of contractors, consultants, shipping and insurance companies.')])
+
 COMMON_CSS = '''
 .faq .fgo { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 10px; padding: 7px 14px; border-radius: 10px; background: var(--green); color: #fff; font-weight: 800; font-size: .85rem; } .faq .fgo:hover { background: var(--green-deep); }
 .phero { position: relative; overflow: hidden; background: var(--green-deep); color: #fff; }
@@ -950,7 +977,7 @@ PAGES['intl'] = ('المنصات الدولية – صنع في مصر', 'intl',
 <main class="wrap pbody2" id="top">
   <div class="igrid" id="ig"></div>
   <p class="note2" id="igNote">🌍 أسواق باقتك هي اللي بتحدد مصنعك بيظهر على أنهي منصة من منصات «صنع في». كل منصة ليها حسابها ودخولها.</p>
-  <div class="card2"><h2>🤝 التكامل الصناعي والتصدير البيني</h2><p>تهدف منصة «صنع في مصر» إلى الربط والتكامل المباشر مع المنصات الصناعية العربية والأفريقية والدولية لدعم نفاذ المنتجات المصرية إلى الأسواق الخارجية، وتعزيز الشراكات بين المصانع والموردين، وتكامل سلاسل التوريد.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-green" href="export-market.html#gulf">الأسواق الخمسة</a><a class="btn btn-gold" href="register.html#plans">سجّل مصنعك</a><a class="btn btn-line" href="contact.html">شراكة مع المنصة</a></div></div>
+  <div class="card2"><h2>🤝 التكامل الصناعي والتصدير البيني</h2><p>تهدف منصة «صنع في مصر» إلى الربط والتكامل المباشر مع المنصات الصناعية العربية والأفريقية والدولية لدعم نفاذ المنتجات المصرية إلى الأسواق الخارجية، وتعزيز الشراكات بين المصانع والموردين، وتكامل سلاسل التوريد.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-green" href="export-market.html#gulf">الأسواق ال%%XM_AR%%</a><a class="btn btn-gold" href="register.html#plans">سجّل مصنعك</a><a class="btn btn-line" href="contact.html">شراكة مع المنصة</a></div></div>
 </main>
 ''', '''
 
@@ -1008,7 +1035,7 @@ PAGES['about'] = ('عن المنصة – صنع في مصر', 'home', COMMON_CSS
 <main class="wrap pbody2" id="top">
   <div class="agrid">
     <section class="ab cin" id="vision-mission"><span class="ic">👁️</span><h2>الرؤية والرسالة</h2><p>أن تكون المنصة المرجع الرقمي الأول لربط المصانع والموردين بالمشترين المحليين والدوليين، ودعم التحول الرقمي للقطاع الصناعي في بيئة موثوقة وشفافة، تماشياً مع «رؤية مصر 2030» والاستراتيجية الوطنية للصناعة وتعميق التصنيع المحلي.</p></section>
-    <section class="ab cin" id="what-we-offer" style="animation-delay:.08s"><span class="ic">🛠️</span><h2>ماذا نقدم؟</h2><p>ملف رقمي متكامل لكل مصنع، وسوق إلكتروني للمنتجات الوطنية، ومناقصات وطلبات عروض أسعار من خمسة أسواق، ودليل للمقاولين والاستشاريين وشركات الشحن والتأمين.</p></section>
+    <section class="ab cin" id="what-we-offer" style="animation-delay:.08s"><span class="ic">🛠️</span><h2>ماذا نقدم؟</h2><p>ملف رقمي متكامل لكل مصنع، وسوق إلكتروني للمنتجات الوطنية، ومناقصات وطلبات عروض أسعار من %%XM_AR%% أسواق، ودليل للمقاولين والاستشاريين وشركات الشحن والتأمين.</p></section>
     <section class="ab cin" id="why-us" style="animation-delay:.16s"><span class="ic">⭐</span><h2>القيمة المضافة</h2><p>تُشغّل المنصة وتديرها الجمعية المصرية للتنمية الصناعية، وتربط المصانع والموردين بالمشترين في محافظات مصر الـ27 والأسواق الخارجية، فلا يحتاج المصنع إلى بناء سوقه بنفسه.</p></section>
   </div>
   <section class="ab cin" id="future-vision"><span class="ic">🌐</span><h2>الرؤية المستقبلية</h2><p>التوسع إلى الأسواق الأفريقية والآسيوية والأوروبية عبر شراكات مع المنصات الدولية، وربط كامل لسلسلة الصفقة: من طلب السعر إلى الشحن والتأمين والتسليم.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-green" href="intl.html">المنصات الدولية</a><a class="btn btn-line" href="useful-links.html">مواقع تهمك</a></div></section>
