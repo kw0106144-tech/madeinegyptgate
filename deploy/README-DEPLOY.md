@@ -533,7 +533,7 @@ deploy/deploy.sh smoke https://madeinegyptgate.com
 ### 11.3 بوابة الدفع (Paymob / N-Genius / PayTabs / تحويل بنكي وInstaPay)
 - المفاتيح بتتحط **في اللوحة بس** («بوابة الدفع»، المالك فقط) ومتشفّرة بـ `CONFIG_SECRET` — مش متغيرات بيئة. جرّب «🧪 فاتورة تجريبية» في وضع Sandbox الأول، وبعدها حوّل لـ Live.
 - عناوين للبوابات: Paymob بيبعت روابطه مع كل عملية (`https://madeinegyptgate.com/api/pay/webhook/paymob` و`…/api/pay/return/paymob`)؛ N-Genius: Webhook في البورتال `https://madeinegyptgate.com/api/pay/webhook/ngenius` مع هيدر `X-MIG-Webhook: <القيمة من اللوحة>`؛ PayTabs: `…/api/pay/webhook/paytabs` و`…/api/pay/return/paytabs` بيتبعتوا مع كل طلب.
-- قاعدة WAF ‏MIG-4 بتمنع `/api/*` من غير User-Agent: لو بوابة بعتت webhook من غير UA، ضيف استثناء للمسار `/api/pay/webhook/*` بس.
+- قاعدة WAF ‏MIG-4 (`deploy/firewall.py`، من 2026-12-04) بتمنع `/api/*` من غير User-Agent، ما عدا `/api/pay/webhook/*` (webhooks البوابات)، وحد الطلبات MIG-RL مش بيعدّها.
 - لسه مش متأكد منه قبل مفاتيح حقيقية (ACC-CONTRACT §5.5): ترتيب حقول HMAC في Paymob، عنوان N-Genius في مصر، توقيع صفحة الرجوع في PayTabs. أول دفعة Sandbox بتأكدهم.
 
 ### 11.4 الواتساب: من «مفاتيح الخدمات» (المالك فقط)
