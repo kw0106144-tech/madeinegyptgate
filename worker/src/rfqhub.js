@@ -4,6 +4,7 @@
 // on the Desk's server, never in this repository). Nothing is written: routing, quotes, orders and reminders of inquiries.js are untouched.
 // It rides the existing /api/inquiries* route (worker/wrangler.toml), so no new route.
 import { safeEq } from "./common.js";
+import { tenderAction } from "./tenderdesk.js";
 
 export const HUB_KEY_SHA256 = "0dd4e3f0a556428af6dc1a2045e3f32fe1d2726cea4f3daf494497b7adc2e71c";
 export const isHubPath = p => /^\/api\/inquiries\/hub\/?$/.test(p);
@@ -20,6 +21,18 @@ export async function handleRfqHub(req, env, keySha = HUB_KEY_SHA256) {
   if (!key || !safeEq(await sha256(key), keySha)) return out(403, { ok: false, error: "key" });
   const action = new URL(req.url).searchParams.get("action") || "";
   if (action === "health") return out(200, { ok: true });
+  /* the Tender Desk (worker/src/tenderdesk.js): the platform's tenders and the «طلب مناقصة محددة» requests */
+  if (/^t(meta|list|get|save|hide|reqs)$/.test(action)) {
+    if (!env.DB) return out(503, { ok: false, error: "db_off" });
+    let b = {}; try { b = await req.json(); } catch (e) { b = {}; }
+    try { return out(200, await tenderAction(action, b && typeof b === "object" ? b : {}, env, req.headers.get("X-Hub-User") || "desk")); }
+    catch (e) {
+      if (e && e.status && e.code) return out(200, { ok: false, error: e.code, field: (e.errors && e.errors[0] && e.errors[0].field) || (e.extra && e.extra.field) || "", msg: String(e.message || "").slice(0, 200) });
+      if (/no such table/i.test(String(e && e.message))) return out(503, { ok: false, error: "db_off" });
+      console.error("tenderdesk", action, e && e.message);
+      return out(500, { ok: false, error: "error" });
+    }
+  }
   if (action !== "list") return out(200, { ok: false, error: "not_supported" });
   if (!env.DB) return out(503, { ok: false, error: "db_off" });
   try {

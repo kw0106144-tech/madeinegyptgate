@@ -37,6 +37,7 @@ pass  # Egypt: no umbrella affiliation (no FGCI logo); logo-site.png is the Made
 # key → fn(OUT, path): a page registered in PAGES that writes its own standalone files instead of page() (signin.part.py: /login/ + /en/login/)
 PAGE_WRITERS = {}
 exec(open(B + 'pages.part.py', encoding='utf-8').read())
+exec(open(B + 'treq.part.py', encoding='utf-8').read())  # /tender-request/: «طلب مناقصة محددة» (the operator's Tender Desk)
 exec(open(B + 'projects.part.py', encoding='utf-8').read())
 exec(open(B + 'leads2.part.py', encoding='utf-8').read())
 exec(open(B + 'register.part.py', encoding='utf-8').read())
@@ -327,7 +328,7 @@ def header(active):
             items += ('<div class="dd"><a href="%s"%s>%s</a><div class="menu' + (' wide' if len(sub) > 9 else '') + '">%s</div></div>') % (href, cls, name, ''.join('<a href="%s">%s</a>' % (h, n) for n, h in sub))
         else:
             items += '<a href="%s"%s>%s</a>' % (href, cls, name)
-    util = ('<div class="util"><div class="wrap"><div class="g"><a href="mailto:info@madeinegyptgate.com" data-mig-setting="contact_email">✉ info@madeinegyptgate.com</a><a href="https://wa.me/201279188996" target="_blank" rel="noopener" dir="ltr" data-mig-setting="whatsapp_number" data-mig-setting-text="whatsapp_display">01279188996</a><a href="suppliers.html">🏭 الموردون</a><a href="outlets.html">🏬 منافذ البيع</a><a href="contact.html#rfq-form">📝 إرسال طلب عرض</a></div>'
+    util = ('<div class="util"><div class="wrap"><div class="g"><a href="mailto:info@madeinegyptgate.com" data-mig-setting="contact_email">✉ info@madeinegyptgate.com</a><a href="https://wa.me/201279188996" target="_blank" rel="noopener" dir="ltr" data-mig-setting="whatsapp_number" data-mig-setting-text="whatsapp_display">01279188996</a><a href="suppliers.html">🏭 الموردون</a><a href="outlets.html">🏬 منافذ البيع</a><a href="contact.html#rfq-form">📝 إرسال طلب عرض</a><a href="tender-request.html">📌 طلب مناقصة محددة</a></div>'
             '<div class="g"><span id="hijri"></span><span id="greg" class="num"></span><span id="clk" class="num"></span><button type="button" id="fsUp" dir="ltr" aria-label="تكبير الخط">A+</button><button type="button" id="fsDn" dir="ltr" aria-label="تصغير الخط">A−</button><button type="button" id="thm" aria-label="الوضع الليلي">◐</button><button type="button" id="lng" class="lng"><span class="l-en" lang="en" dir="ltr">' + FLAG_US + 'English</span><span class="l-ar" hidden translate="no">' + FLAG_EG + 'العربية</span></button></div></div></div>')
     return (util + '<header class="site-hdr"><div class="wrap"><a class="brand" href="home.html" aria-label="منصة صنع في مصر"><img src="img/logo-site.png" alt="منصة صنع في مصر"></a>'
             '<button class="menu-btn2" id="menuBtn2" type="button" aria-label="القائمة" aria-expanded="false">☰</button>'
