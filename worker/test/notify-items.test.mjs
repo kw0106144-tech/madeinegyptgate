@@ -90,7 +90,7 @@ describe("the e-mail", () => {
       "المصدر الرسمي: جنوب أفريقيا — بوابة المناقصات الحكومية", "صفحتها على المنصة: https://madeinegyptgate.com/intel/rfq/rw0000000a1/", "الرابط الرسمي: " + DOC_URL,
       "📎 الملف الرسمي مرفق في الإيميل ده: RW 01234 RFQ advert.pdf (0.5 ميجا)", "2) تصنيع وتوريد وتركيب منشآت معدنية لصوامع قمح", "رقم المناقصة: 6/2026/2027", "المكان: الأقصر (طيبة الجديدة)",
       "التأمين الابتدائي: 1,000,000 جنيه · ثمن الكراسة: 7,000 جنيه", "صفحتها على المنصة: https://madeinegyptgate.com/tender-item/eg-tnd-003/", "رابط الإعلان الرسمي (meobserver.news): https://meobserver.news/tenders/2026/11/16/tender-no-2147/",
-      "الملف الرسمي مش مرفق: ده إعلان من بيانات المنصة نفسها، والمنصة لسه مابتنزّلش ملفات الإعلانات دي. تقدر تفتحه من الرابط الرسمي.", "التقديم بيكون عند الجهة المعلنة بشروطها؛ المنصة مش بتطرح ولا بترسي المناقصات.",
+      "الملف الرسمي مش مرفق: ده إعلان من بيانات المنصة نفسها، والمنصة لسه مابتنزّلش ملفات الإعلانات دي. تقدر تفتحه من الرابط الرسمي.", "التقديم بيكون عند الجهة المعلنة بشروطها.",
       "كمّل مع باسم: https://madeinegyptgate.com/advisor/", "بياناتك محمية وفق قانون حماية البيانات الشخصية المصري 151/2020.", "\n\n— English —\n\nBassem's note:\n", "Opportunity details from the platform's data (not Bassem's words):",
       "Type: Request for quotation", "Deadline: 24 Nov 2026 (closing soon)", "Estimated value: 1,250,000 ZAR", "What is requested: From the source text: Ref RW 01234 RFQ", "Its page on the platform: https://madeinegyptgate.com/intel/en/rfq/rw0000000a1/",
       "📎 The official file is attached to this e-mail: RW 01234 RFQ advert.pdf (0.5 MB)", "Buyer: Upper Egypt Flour Mills", "Location: Luxor", "Its page on the platform: https://madeinegyptgate.com/tender-item/eg-tnd-003/?lang=en",

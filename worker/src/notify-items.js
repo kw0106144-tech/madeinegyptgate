@@ -558,8 +558,8 @@ function textCard(it, n, L, env, now) {
 }
 /* review R7: Bassem also sends notes on his own (an end-of-call summary) — the footer never says the member asked for this one */
 const FOOT = {
-  ar: (env) => ["التقديم بيكون عند الجهة المعلنة بشروطها؛ المنصة مش بتطرح ولا بترسي المناقصات.", "وصلك الإيميل ده من باسم خلال مكالمتكم على منصة صنع في مصر.", "كمّل مع باسم: " + site(env) + "advisor/", "بياناتك محمية وفق قانون حماية البيانات الشخصية المصري 151/2020."],
-  en: (env) => ["Bids go to the announcing buyer on its own terms; the platform does not issue or award tenders.", "Bassem sent you this e-mail during your call on Made in Egypt Gate.", "Continue with Bassem: " + site(env) + "advisor/?lang=en", "Your data is handled under Egypt's PDPL (Law 151/2020)."],
+  ar: (env) => ["التقديم بيكون عند الجهة المعلنة بشروطها.", "وصلك الإيميل ده من باسم خلال مكالمتكم على منصة صنع في مصر.", "كمّل مع باسم: " + site(env) + "advisor/", "بياناتك محمية وفق قانون حماية البيانات الشخصية المصري 151/2020."],
+  en: (env) => ["Bids go to the announcing buyer on its own terms.", "Bassem sent you this e-mail during your call on Made in Egypt Gate.", "Continue with Bassem: " + site(env) + "advisor/?lang=en", "Your data is handled under Egypt's PDPL (Law 151/2020)."],
 };
 const RULE = "————————";
 /* review R11: the heading counts the entries listed (a ref without a card is one of them too) */

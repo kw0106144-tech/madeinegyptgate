@@ -4592,8 +4592,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
                            (str(len(lst)), X(L, ar_noun(len(lst), 'طلب منشور', 'طلبان منشوران', 'طلبات منشورة', 'طلباً منشوراً'), 'published requests'), ''),
                            (X(L, 'مجاناً', 'Free'), X(L, 'للمشتري دائماً', 'for buyers, always'), '')]) + main
         faq = [(X(L, 'هل طلب عرض السعر مجاني؟', 'Is the request free?'), X(L, 'نعم، إرسال الطلب مجاني للمشتري.', 'Yes, sending a request is free for buyers.')),
-               (X(L, 'لمن يصل طلبي؟', 'Who receives my request?'), X(L, 'يصل طلبك تلقائياً للمصانع المسجّلة المناسبة، ولو مفيش مصنع مسجّل مناسب، فريق المنصة يتابع طلبك بنفسه. لا نَعِد بعدد معيّن من العروض.',
-                                                                         'It reaches the matching registered factories automatically; if none matches, the platform team follows it up personally. We do not promise a number of offers.')),
+               (X(L, 'لمن يصل طلبي؟', 'Who receives my request?'), X(L, 'يصل طلبك تلقائياً للمصانع المسجّلة المناسبة، ولو مفيش مصنع مسجّل مناسب، فريق المنصة يتابع طلبك بنفسه.',
+                                                                         'It reaches the matching registered factories automatically; if none matches, the platform team follows it up personally.')),
                (X(L, 'هل تُنشر بياناتي؟', 'Are my details published?'), X(L, 'لا تُنشر بيانات التواصل الخاصة بالمشتري في صفحات الطلبات.', "The buyer's contact details are never published on request pages."))]
         hp = VIS_HUB_IMG['rfq']
         body = hero(L, ch, h1, intro, img=hp, alt=photo_alt(hp, L), acts=hero_acts(L, [(X(L, '📝 أرسل طلب عرض سعر الآن', '📝 Send a request now'), rfq_link(None, L), 'gold'),
