@@ -301,7 +301,7 @@ test("/en/<page>/ without an EN twin: ONE 301 that keeps English — lang=en on 
 });
 
 test("SEC M5: security headers on every page the Functions serve; assets get nosniff; redirects and /api/* untouched", async () => {
-  const CSP = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'";
+  const CSP = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
   const sec = h => [h.get("Content-Security-Policy"), h.get("X-Frame-Options"), h.get("X-Content-Type-Options"), h.get("Referrer-Policy")];
   const FULL = [CSP, "SAMEORIGIN", "nosniff", "strict-origin-when-cross-origin"];
   const { get } = setup();
