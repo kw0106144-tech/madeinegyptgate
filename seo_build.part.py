@@ -5900,7 +5900,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         # emit_routes); pages that run through the Functions get the same values from functions/_lib/seo-edge.js
         # SECURITY_HEADERS. frame-ancestors 'self': Janna's live screen frames the site itself. No script-src (inline scripts,
         # the Anam widget from unpkg / jsdelivr). X-Frame-Options SAMEORIGIN = the zone's managed transform value.
-        sec = ("/*\n  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'\n  X-Frame-Options: SAMEORIGIN\n"
+        # form-action 'self' + upgrade-insecure-requests: the same CSP as the middleware (forms post only to the site itself).
+        sec = ("/*\n  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests\n  X-Frame-Options: SAMEORIGIN\n"
                "  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
         txt = sec + ('/data/*\n  Cache-Control: %s\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n'
                '/img/*\n  Cache-Control: public, max-age=2592000\n/_seo/*\n  X-Robots-Tag: noindex\n  Cache-Control: public, max-age=300\n/downloads/*\n  X-Robots-Tag: noindex\n'

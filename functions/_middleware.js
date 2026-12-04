@@ -25,7 +25,8 @@
      7) HTML 200 → HTMLRewriter with the page override (+ verification metas on "/"), X-SEO-Edge: <bundle v>,
         X-Robots-Tag when the override sets robots, ETag that changes with every bundle version
      8) every answer that is not a redirect gets the security headers (SEC M5; Pages does not apply _headers to Function
-        responses): HTML → CSP frame-ancestors 'self' + object-src 'none' + base-uri 'self', X-Frame-Options SAMEORIGIN,
+        responses): HTML → CSP frame-ancestors 'self' + object-src 'none' + base-uri 'self' + form-action 'self' +
+        upgrade-insecure-requests, X-Frame-Options SAMEORIGIN,
         nosniff, Referrer-Policy strict-origin-when-cross-origin; other files → nosniff + Referrer-Policy.
         /api/* and non-GET requests are never touched (Worker routes, the /api/seo Function).
    Every redirect is flattened to ONE hop, never loops and never leaves this site (Location is always on the request

@@ -212,9 +212,13 @@ export function redirect(reqUrl, to, code = 301, keepQuery = false, hosts) {
    the middleware (static files outside the Functions get the same values from the build's _headers).
    frame-ancestors 'self' (not 'none'): the site frames itself — Janna's / Bassem's live "screen" is a same-origin iframe.
    No script-src on purpose: the pages need inline scripts and the Anam widget (unpkg / jsdelivr). X-Frame-Options
-   SAMEORIGIN for old browsers — the same value the zone's managed transform adds, so the two never conflict. */
+   SAMEORIGIN for old browsers — the same value the zone's managed transform adds, so the two never conflict.
+   form-action 'self' (owner 2026-12-04 «تحديث وتأكيد جدار الحماية»): every form of the site is handled by its own script or is a GET
+   search to one of its own lists; the payment gateways (N-Genius, Paymob, PayTabs) are reached by navigation (data/pay.js
+   location.assign / the app's in-app browser), never by a form post, and the old system's pages (deploy/legacy-live.txt) are not
+   served by this middleware. upgrade-insecure-requests: any leftover http:// sub-resource is fetched over https. */
 export const SECURITY_HEADERS = Object.freeze({
-  "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+  "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
   "X-Frame-Options": "SAMEORIGIN",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
