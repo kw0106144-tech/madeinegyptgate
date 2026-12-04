@@ -12,9 +12,8 @@
 
 **طبيعة الدور:**
 - المنصة **دليل وسوق إلكتروني ووسيط معلوماتي**: تعرض المصانع ومنتجاتها، وتنشر طلبات الأسعار والفرص والمناقصات من مصادرها.
-- لا تطرح مناقصات باسمها، ولا تقيّم العطاءات، ولا تختار الفائزين، ولا تُرسي عقوداً، وليست بديلاً عن بوابة التعاقدات العامة المصرية.
 - **لا تقدّم تمويلاً ولا تتوسط فيه**؛ بتحيل فقط للجهات الرسمية المختصة.
-- رسوم العضوية مقابل خدمات رقمية ومعلوماتية وظهور ودعم أعمال، **وليست** رسوم مناقصة أو ترسية أو ترخيص حكومي، **ولا تضمن أي نتيجة تجارية**.
+- رسوم العضوية مقابل خدمات رقمية ومعلوماتية وظهور ودعم أعمال.
 - الدفع **إلكتروني فقط** عبر بوابة الدفع (بطاقات بنكية ومحافظ إلكترونية)؛ لا كاش ولا تحويل بنكي.
 - العقد في أي صفقة بين المشتري والمورّد مباشرة.
 
@@ -28,7 +27,7 @@
 - **الحسابات:** العضو مسؤول عن سرية بيانات الدخول وكل ما يتم من حسابه، ويبلّغ فوراً عند الاشتباه بأي استخدام غير مصرح به.
 - **المصادر الرسمية:** المستخدم مسؤول يراجع متطلبات ومواعيد أي مناقصة أو فرصة من مصدرها الرسمي، ومستندات الجهة المتعاقدة هي المرجع.
 - **التعديل والإيقاف:** للمنصة تعديل الخدمات أو الشروط، وإيقاف الحساب المخالف بعد الإشعار، مع حق العضو في الاعتراض عبر الشكاوى.
-- **حدود المسؤولية:** عناية معقولة في التحقق من المنشآت، لكن **لا ضمان** لجودة المنتجات أو تنفيذ الصفقات أو ترسية المناقصات، ولا مسؤولية عن الأضرار غير المباشرة بين الأطراف، في حدود القانون المصري.
+- **حدود المسؤولية:** عناية معقولة في التحقق من المنشآت، لكن **لا ضمان** لجودة المنتجات أو تنفيذ الصفقات، ولا مسؤولية عن الأضرار غير المباشرة بين الأطراف، في حدود القانون المصري.
 
 ## 3. اتفاقية العضوية والباقات (Membership and Packages Agreement)
 الرابط: https://madeinegyptgate.com/legal.html#membership — الباقات والتسجيل: https://madeinegyptgate.com/register.html#plans
@@ -50,7 +49,6 @@
 - **عدم التجديد:** يتوقف ظهور الملف وتلقي الطلبات، **والبيانات تفضل محفوظة 90 يوماً**.
 - **الترقية:** لباقة أعلى في أي وقت، والفرق يُحسب نسبياً للمدة المتبقية.
 - **التزامات العضو:** تحديث المنتجات والأسعار والطاقة الإنتاجية · الرد الجاد على طلبات الأسعار في المدد المحددة · الالتزام بالمواصفات القياسية المصرية (الهيئة المصرية العامة للمواصفات والجودة) واشتراطات الترخيص (هيئة التنمية الصناعية) وقواعد الهيئة العامة للرقابة على الصادرات والواردات.
-- **لا ضمان:** التسجيل لا يضمن التأهل لمناقصة أو قائمة مختصرة أو أمر شراء أو عقد، ولا حد أدنى لعدد الفرص أو قيمتها.
 
 س: فيه تسجيل مجاني؟
 ج: لا، أقل باقة «تسجيل بيانات فقط» بـ 4,000 جنيه سنوياً + ضريبة القيمة المضافة 14%.
@@ -93,12 +91,9 @@
 
 - **المصادر:** مصادر رسمية مفتوحة (بوابة التعاقدات العامة المصرية etenders.gov.eg، هيئة الشراء الموحد، مواقع الجهات الحكومية والهيئات الاقتصادية وشركات قطاع الأعمال العام وشركات البترول والكهرباء)، أو المشترين وشركاء الأعمال والأعضاء. النشر **للإعلام والتنبيه فقط** مع ذكر المصدر.
 - **المرجعية:** المرجع الوحيد للشروط والمواعيد وكراسة الشروط هو **الجهة المالكة للمنافسة** ومنصتها، وفق قانون التعاقدات التي تبرمها الجهات العامة 182 لسنة 2018 (بالنسبة للجهات الخاضعة له). المصنع يتحقق من المصدر قبل التقديم.
-- **حدود المسؤولية:** المنصة لا علاقة لها بالتأهيل أو التقييم أو الترسية، ولا تتحمل أي تعديل أو إلغاء من الجهة المالكة.
-- **لا ضمان للترسية** أو أمر شراء أو عقد. والإشارة لأفضلية المنتج المصري (القانون 5 لسنة 2015) للإعلام فقط، وتطبيقها من اختصاص الجهة المتعاقدة.
+- **حدود المسؤولية:** المنصة لا تتحمل أي تعديل أو إلغاء من الجهة المالكة.
+- **أفضلية المنتج المصري:** الإشارة لها (القانون 5 لسنة 2015) للإعلام فقط، وتطبيقها من اختصاص الجهة المتعاقدة.
 - **الشركات الفائزة:** النتائج تُعرض كما أعلنتها الجهات رسمياً، ولأي منشأة طلب تصحيح بياناتها عبر الشكاوى.
-
-س: الاشتراك يضمن إني أكسب مناقصات؟
-ج: لا. القرار للجهة المتعاقدة، والتقديم بيكون عندها مباشرة.
 
 ## 7. قواعد طلبات الأسعار والصفقات (RFQ and Deal Rules)
 الرابط: https://madeinegyptgate.com/legal.html#rfq
@@ -158,12 +153,12 @@
 
 Source: https://madeinegyptgate.com/legal.html (updated 16 Nov 2026, v2.0); each section at legal.html#<id>.
 
-- **Legal Status (#status):** Made in Egypt Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Egypt Industrial Development Association. Launched in 2020, it is the first platform that helps Egyptian factories expand locally, across the Gulf and worldwide, and helps Egyptian products reach a growing, more advanced market share. Owner: Egypt Industrial Development Association, non-profit No. 6189/2017, supervised by the Ministry of Social Solidarity (eafid.org). Operator: ElHouseni Group & Partners — receiving requests, partner registration, customer service and development. Address: Building 56 (third floor), Culture and Science Area, 11th District, 6th of October City, Giza, Egypt. Hotline 02 38346757, mobile/WhatsApp 01279188996, info@ / support@madeinegyptgate.com. A directory, e-marketplace and information intermediary; no financing. Fees buy digital services and guarantee no outcome. Electronic payment only (cards, e-wallets); no cash or bank transfer. Deals are directly between buyer and supplier.
-- **Terms (#terms):** Use = acceptance. Users: legal establishments (valid CR and tax card) or authorized reps. No misleading data, scraping/spam, impersonation or hacking (Law 175/2018). Members guard their credentials. Verify tenders at the source. Platform may amend terms and suspend violators after notice (appeal via complaints). No guarantee of quality, deal execution or awards; no indirect-damage liability.
-- **Membership (#membership):** No free registration. Annual, excl. 14% VAT: Company Listing Only 4,000 EGP; Basic 10,000; Premium 25,000; Core Partner 50,000; Strategic Partner 100,000. Documents: CR, tax card, industrial license/factory registry (if any), VAT certificate, logo, stamped form. Review in 3 working days. "Verified" = documents complete, not a product guarantee. Online or in-person at HQ, same benefits. 12-month term; 30-day renewal notice; lapsed profiles hidden, data kept 90 days. Pro-rated upgrades anytime. No guarantee of tenders/contracts.
+- **Legal Status (#status):** Made in Egypt Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Egypt Industrial Development Association. Launched in 2020, it is the first platform that helps Egyptian factories expand locally, across the Gulf and worldwide, and helps Egyptian products reach a growing, more advanced market share. Owner: Egypt Industrial Development Association, non-profit No. 6189/2017, supervised by the Ministry of Social Solidarity (eafid.org). Operator: ElHouseni Group & Partners — receiving requests, partner registration, customer service and development. Address: Building 56 (third floor), Culture and Science Area, 11th District, 6th of October City, Giza, Egypt. Hotline 02 38346757, mobile/WhatsApp 01279188996, info@ / support@madeinegyptgate.com. A directory, e-marketplace and information intermediary; no financing. Fees buy digital services. Electronic payment only (cards, e-wallets); no cash or bank transfer. Deals are directly between buyer and supplier.
+- **Terms (#terms):** Use = acceptance. Users: legal establishments (valid CR and tax card) or authorized reps. No misleading data, scraping/spam, impersonation or hacking (Law 175/2018). Members guard their credentials. Verify tenders at the source. Platform may amend terms and suspend violators after notice (appeal via complaints). No guarantee of quality or deal execution; no indirect-damage liability.
+- **Membership (#membership):** No free registration. Annual, excl. 14% VAT: Company Listing Only 4,000 EGP; Basic 10,000; Premium 25,000; Core Partner 50,000; Strategic Partner 100,000. Documents: CR, tax card, industrial license/factory registry (if any), VAT certificate, logo, stamped form. Review in 3 working days. "Verified" = documents complete, not a product guarantee. Online or in-person at HQ, same benefits. 12-month term; 30-day renewal notice; lapsed profiles hidden, data kept 90 days. Pro-rated upgrades anytime.
 - **Privacy (#privacy):** Law 151/2020. Collects company, representative and aggregated usage data; card/wallet data stays with the payment gateway. Data never sold; shared only as needed with relevant parties, contracted providers or authorities. Rights: access, withdraw consent, correct/erase, restrict/object, breach notice, complaint to the Personal Data Protection Center. Requests: info@madeinegyptgate.com, reply within 30 days.
 - **Refunds (#refund):** Full refund if rejected after payment, or cancelled within 2 working days before core services activate. After activation generally none (statutory rights preserved, Law 181/2018). Ads/banners: no refund once publishing starts; a campaign can be postponed 48 hours before its start. Request via dashboard or email; refunded to original e-payment method within 14 working days; e-credit note issued via ETA e-invoicing.
-- **Tenders (#tenders):** Info from official open sources or members, for information only; owning entity and its official platform are the sole reference (Law 182/2018, for entities subject to it). No award guarantee; Law 5/2015 preference mention is informational.
+- **Tenders (#tenders):** Info from official open sources or members, for information only; owning entity and its official platform are the sole reference (Law 182/2018, for entities subject to it). Law 5/2015 preference mention is informational.
 - **RFQ (#rfq):** Genuine, specific requests; offers binding while valid; collusion banned (Law 3/2005); platform holds no deal funds; ratings moderated.
 - **IP (#ip):** Platform assets protected (Law 82/2002); members own their content and grant a non-exclusive display license; infringements (reported by email with proof) removed within 5 working days of being proven.
 - **Cookies (#cookies):** Essential, analytics (aggregated), marketing (consent only); browser-controllable.

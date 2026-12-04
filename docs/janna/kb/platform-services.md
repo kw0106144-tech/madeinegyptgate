@@ -2,7 +2,7 @@
 
 > مرجع «جنة» لأقسام المنصة: كل قسم فيه إيه، والزائر يعمل إيه، ومين يستفيد. الروابط على https://madeinegyptgate.com/
 
-**تعريف سريع:** منصة صنع في مصر هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة الجمعية المصرية للتنمية الصناعية، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع المصرية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات المصرية إلى حصة سوقية متطورة. المنصة دليل وسوق إلكتروني ووسيط معلوماتي؛ **مابترسّيش عقود ولا بتضمن الترسية، ولا بتقدّم تمويل ولا بتتوسط فيه**، والتعاقد والدفع بين المشتري والمورد مباشرة.
+**تعريف سريع:** منصة صنع في مصر هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة الجمعية المصرية للتنمية الصناعية، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع المصرية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات المصرية إلى حصة سوقية متطورة. المنصة دليل وسوق إلكتروني ووسيط معلوماتي؛ **مابتقدّمش تمويل ولا بتتوسط فيه**، والتعاقد والدفع بين المشتري والمورد مباشرة.
 
 في كل الصفحات: زرار English، تكبير/تصغير الخط (A+ / A−)، الوضع الليلي، وزرار واتساب.
 
@@ -48,14 +48,14 @@ https://madeinegyptgate.com/suppliers.html
 https://madeinegyptgate.com/tenders.html
 - مناقصات وممارسات من المصادر الرسمية المفتوحة: بوابة التعاقدات العامة المصرية (etenders.gov.eg)، هيئة الشراء الموحد، الشركات العامة وشركات البترول والكهرباء؛ مقسّمة على المحافظات الـ27 برابط الإعلان الرسمي.
 - فلتر بالحالة والنشاط، و«فعّل تنبيهات المناقصات». المناقصات للباقات المدفوعة، والمتابعة والتنبيهات للمشتركين.
-- **التقديم مباشرة عند الجهة المعلِنة** (قانون 182 لسنة 2018، وتفضيل المنتج المصري بالقانون 5 لسنة 2015). مفيش ضمان للترسية (legal.html#tenders).
+- **التقديم مباشرة عند الجهة المعلِنة** (قانون 182 لسنة 2018، وتفضيل المنتج المصري بالقانون 5 لسنة 2015).
 
 ## 8) كل الفرص المفتوحة (Open Opportunities)
 https://madeinegyptgate.com/opportunity.html
 تفاصيل كل فرصة: الجهة، القيمة التقديرية، المواعيد، مكان التسليم، المتطلبات، والمستندات (للمصانع المسجّلة)، مع «حفظ الفرصة» و«قدّم عرضك» لطلبات المنصة.
 
 ## 9) الشركات الفائزة والجهات الحكومية (Contract Awards & Government Entities)
-- **الشركات الفائزة** (https://madeinegyptgate.com/winners.html): مين فاز وبكام ولدى أي جهة، برابط المصدر. «اقرأ السوق قبل تسعير عرضك القادم». ولكل شركة فائزة ملف (winner.html) بترسياتها والجهات المتعاملة معاها. المنصة جهة إعلامية ولا تُرسي العقود.
+- **الشركات الفائزة** (https://madeinegyptgate.com/winners.html): مين فاز وبكام ولدى أي جهة، برابط المصدر. «اقرأ السوق قبل تسعير عرضك القادم». ولكل شركة فائزة ملف (winner.html) بترسياتها والجهات المتعاملة معاها.
 - **الجهات الحكومية** (https://madeinegyptgate.com/agencies.html): الجهات الطارحة للمنافسات وترسياتها وأكبر الفائزين لديها، وملف لكل جهة (entity.html).
 - الترسيات كما أعلنتها الجهات، وتصحيح البيانات من قسم الشكاوى. القسم لباقتي الشريك الأساسي والاستراتيجي.
 
@@ -128,13 +128,13 @@ https://madeinegyptgate.com/legal.html
 ---
 
 ## English Summary
-Made in Egypt Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Egypt Industrial Development Association. Launched in 2020, it is the first platform that helps Egyptian factories expand locally, across the Gulf and worldwide, and helps Egyptian products reach a growing, more advanced market share. It is a directory, e-marketplace and information intermediary; it does not award or guarantee contracts and does not provide or broker financing.
+Made in Egypt Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Egypt Industrial Development Association. Launched in 2020, it is the first platform that helps Egyptian factories expand locally, across the Gulf and worldwide, and helps Egyptian products reach a growing, more advanced market share. It is a directory, e-marketplace and information intermediary; it does not provide or broker financing.
 - **All pages**: English toggle, font size A+/A−, night mode, WhatsApp button. **Home** (home.html): unified search, governorates strip, opportunity radar (illustrative), featured products, latest offers, awards log, projects, media.
 - **Factory Directory** (factories.html; profiles company.html / factory.html): filter by governorate, sector, type, verified; profile shows "registered member" or "not registered yet"; direct RFQ from a profile.
 - **Marketplace** (market.html): products, price or "on request", MOQ, wholesale; cart → purchase request or RFQ. **Suppliers** (suppliers.html), **Outlets** (outlets.html), **Offers** (offers.html) from official store flyers.
 - **RFQs** (rfqs.html): contacts and quoting for members only. Buyers post a free RFQ (contact.html#rfq-form) and track it (track.html).
 - **Tenders** (tenders.html): from official open sources, by governorate, paid plans; bids go directly to the issuing entity. **Opportunities** (opportunity.html).
-- **Awards & entities** (winners.html, winner.html, agencies.html, entity.html) and **Projects** (projects.html, material leads leads.html, contractor/consultant leads, contractors, project news): Core and Strategic Partner plans. Awards shown as announced officially; the platform does not award contracts. Material leads are expected supply items, not official requests; contact details are not public.
+- **Awards & entities** (winners.html, winner.html, agencies.html, entity.html) and **Projects** (projects.html, material leads leads.html, contractor/consultant leads, contractors, project news): Core and Strategic Partner plans. Awards shown as announced officially. Material leads are expected supply items, not official requests; contact details are not public.
 - **Deal guide** (deal.html): Incoterms, finance directory, shipping and insurance (guidance only).
 - **Governorates** (region.html), **Industrial zones** (cities.html, city.html), **Map** (map.html), **Export markets** (export-market.html: local, gulf, africa, asia, europe, us), **International platforms** (intl.html).
 - **Sector radar** (radar.html; full report for Core/Strategic Partners), **Industrial bourse** (bourse.html; EGX30/EGX70, information only, no investment advice), **Media center** (media-center.html: news, videos, events calendar with "add to calendar"; verify dates with the organizer), **Factory dashboard** (dashboard.html; login with the username/password emailed after registration), **Useful links** (useful-links.html; listing does not imply partnership), **Legal center** (legal.html).

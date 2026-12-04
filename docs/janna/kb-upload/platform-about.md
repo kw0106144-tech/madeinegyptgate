@@ -44,21 +44,21 @@
 **س: المنصة تابعة لمين؟**
 ج: «المالك: الجمعية المصرية للتنمية الصناعية»، «جمعية غير هادفة للربح مشهرة برقم 6189 لسنة 2017 (وزارة التضامن الاجتماعي)»، و«المشغّل: الحسيني جروب وشركاءه، استقبال الطلبات وتسجيل الشركاء وخدمة العملاء والتطوير».
 
-المنصة منصة معلومات وأعمال، ومابتطرحش مناقصات باسمها، ولا بتقيّم العطاءات، ولا بترسّي عقود ولا بتضمن الترسية. التقديم على المناقصات الحكومية بيكون من بواباتها الرسمية زي بوابة التعاقدات العامة المصرية (etenders.gov.eg) وهيئة الشراء الموحد وبوابات الموردين في الشركات العامة وقطاعي البترول والكهرباء.
+المنصة منصة معلومات وأعمال. التقديم على المناقصات الحكومية بيكون من بواباتها الرسمية زي بوابة التعاقدات العامة المصرية (etenders.gov.eg) وهيئة الشراء الموحد وبوابات الموردين في الشركات العامة وقطاعي البترول والكهرباء.
 
 **س: هل المنصة بتقدّم تمويل؟**
 ج: لا. المنصة لا تقدم التمويل ولا تتوسط فيه. دليل التمويل والشحن والتأمين للتعريف بالجهات وبيانات التواصل معها فقط، والتقديم بيكون مباشرة مع الجهة.
 
 **س: رسوم الاشتراك مقابل إيه؟**
-ج: مقابل خدمات المنصة الرقمية والمعلوماتية وخدمات الظهور ودعم الأعمال. مش رسوم مناقصة ولا ترسية ولا ترخيص ولا تسجيل حكومي، ومش بتضمن أي نتيجة تجارية. والدفع إلكتروني فقط؛ مفيش دفع نقدي ولا تحويل بنكي.
+ج: مقابل خدمات المنصة الرقمية والمعلوماتية وخدمات الظهور ودعم الأعمال. والدفع إلكتروني فقط؛ مفيش دفع نقدي ولا تحويل بنكي.
 
 ### الإطار والتشغيل: أربعة مستويات (Structure)
-1. **الإطار الوطني:** «رؤية مصر 2030» والاستراتيجية الوطنية للصناعة — توجّه تسترشد به المنصة دون أن تكون جهة حكومية (تعميق التصنيع المحلي، تفضيل المنتج المصري بالقانون رقم 5 لسنة 2015، نمو الصادرات، التحول الرقمي).
+1. **الإطار الوطني:** «رؤية مصر 2030» والاستراتيجية الوطنية للصناعة — توجّه تسترشد به المنصة (تعميق التصنيع المحلي، تفضيل المنتج المصري بالقانون رقم 5 لسنة 2015، نمو الصادرات، التحول الرقمي).
 2. **المشغّل الرسمي:** الجمعية المصرية للتنمية الصناعية.
 3. **المنصة:** منصة صنع في مصر · Made in Egypt Gate.
 4. **المستفيدون:** المصانع والموردون والمشترون والمقاولون والاستشاريون والجهات الحكومية والقطاع الخاص والمستثمرون والمصدّرون.
 
-**الجهات الرسمية التي تعرّف بها المنصة (للتعريف فقط، والمنصة لا تتبعها):** وزارة الصناعة، هيئة التنمية الصناعية (IDA)، مركز تحديث الصناعة (IMC)، اتحاد الصناعات المصرية، الهيئة العامة للاستثمار والمناطق الحرة (GAFI)، الهيئة الاقتصادية لقناة السويس (SCZone). صفحة المراجع: https://madeinegyptgate.com/useful-links.html
+**الجهات الرسمية التي تعرّف بها المنصة (للتعريف فقط):** وزارة الصناعة، هيئة التنمية الصناعية (IDA)، مركز تحديث الصناعة (IMC)، اتحاد الصناعات المصرية، الهيئة العامة للاستثمار والمناطق الحرة (GAFI)، الهيئة الاقتصادية لقناة السويس (SCZone). صفحة المراجع: https://madeinegyptgate.com/useful-links.html
 
 **حماية البيانات:** تُعالَج بيانات المنشآت والمستخدمين وفق قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020، ولا تُعرض بيانات التواصل التفصيلية إلا للمشتركين وفق باقاتهم. (https://madeinegyptgate.com/legal.html#privacy)
 
@@ -189,7 +189,7 @@
 
 **Who we are** (https://madeinegyptgate.com/about.html#who): Made in Egypt Gate (madeinegyptgate.com): Made in Egypt Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Egypt Industrial Development Association. Launched in 2020, it is the first platform that helps Egyptian factories expand locally, across the Gulf and worldwide, and helps Egyptian products reach a growing, more advanced market share. It is the digital reference connecting Egyptian factories and suppliers in all 27 governorates with local and international buyers, distributors, contractors, consultants, government entities and the private sector, supporting the industrial sector's digital transformation and the "Made in Egypt" brand, aligned with Egypt Vision 2030 and the National Industry Strategy. Services: factory profile, directories, products database, RFQs, tenders & projects, catalogues, finance/shipping directory (info only), export routes to six markets (local, Gulf, African, Asian, European, American). Directory figures (computed from the platform's data): 2,926 member companies (1,380 factories and 1,546 companies & suppliers, after merging duplicate listings) plus 94 public-source factories that are not registered, so more than 3,000 unique companies across 27 governorates; 6 target markets, 5 annual plans; 64 industrial, investment and free zones (13 of them free zones). No member is verified yet.
 
-**Owner and operator** (https://madeinegyptgate.com/legal.html#status): Owner: Egypt Industrial Development Association (الجمعية المصرية للتنمية الصناعية) — A non-profit association registered under No. 6189 of 2017 (Ministry of Social Solidarity), website eafid.org. Operator: ElHouseni Group & Partners — receiving requests, partner registration, customer service and development. Office: Building 56 (third floor), Culture and Science Area, 11th District, 6th of October City, Giza; phone 02 38346757; Sunday to Thursday, 8 am to 4 pm. It runs operations, member contracts, tax invoices, electronic-only payments and customer service. The platform does not award tenders or guarantee awards, and does not provide or broker financing. It is not affiliated with the Ministry of Industry, IDA, IMC, the Federation of Egyptian Industries (اتحاد الصناعات المصرية), GAFI or SCZone (referenced for information only).
+**Owner and operator** (https://madeinegyptgate.com/legal.html#status): Owner: Egypt Industrial Development Association (الجمعية المصرية للتنمية الصناعية) — A non-profit association registered under No. 6189 of 2017 (Ministry of Social Solidarity), website eafid.org. Operator: ElHouseni Group & Partners — receiving requests, partner registration, customer service and development. Office: Building 56 (third floor), Culture and Science Area, 11th District, 6th of October City, Giza; phone 02 38346757; Sunday to Thursday, 8 am to 4 pm. It runs operations, member contracts, tax invoices, electronic-only payments and customer service. The platform does not provide or broker financing.
 
 **Vision:** the first digital reference connecting Egyptian factories with buyers, contributing to Egypt Vision 2030. **Mission:** a smart industrial platform uniting factories, products, suppliers and customers in one system. **Values:** reliability, transparency, partnership, factory first, sustainability, innovation. **Goals (6):** stronger Egyptian-product presence; export support; opportunities closer to factories (Law No. 5 of 2015); linking investors and factories; digital transformation; data for decisions.
 
