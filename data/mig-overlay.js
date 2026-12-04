@@ -227,7 +227,7 @@
     } else if (c === "news") {
       if (has("image")) r.image_url = "";
     } else if (c === "opp") {
-      if (r.closing_date && r.closing_date <= td) r.status = "closed"; /* closes today = closed (owner 2026-11-29) */
+      if (r.closing_date && r.closing_date < td) r.status = "closed"; /* open through its closing day (owner 2026-12-04) */
       else if (r.status !== "closed") r.status = "open";
     } else if (c === "video" && isAdd) {
       var u = "https://www.youtube.com/watch?v=" + r.id;

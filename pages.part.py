@@ -116,15 +116,16 @@ var OPPS = [
  ["MSG-RF8320","pvt","أنابيب ري HDPE 63 مم","مزارع – الخرطوم","السودان","الأفريقي","البلاستيك والمطاط",13,"4.1 مليون"],
  ["MSG-RF8333","pvt","زجاج شفاف 6 مم – حاويتان","مستورد – مومباي","الهند","الآسيوي","الزجاج",15,"5.2 مليون"]
 ];
-/* days to the closing date by the ONE rule of site.py EARLY_JS (Cairo date): open = more than 0 days left; closes today = closed */
-function dleft(c) { var n = window.MIGLEFT ? MIGLEFT(c) : null; return n === null ? 0 : n; }
+/* days to the closing date by the ONE rule of site.py EARLY_JS (Cairo date): open = 0 days left or more (open through its last day,
+   owner 2026-12-04); no date = -1, never counted as open */
+function dleft(c) { var n = window.MIGLEFT ? MIGLEFT(c) : null; return n === null ? -1 : n; }
 function realOpps(openOnly) {
   if (!(window.REAL && REAL.tenders && REAL.tenders.length)) return null;
   return REAL.tenders.map(function (t, i) {
     var d = dleft(t.closing_date), v = t.estimated_value_egp || t.estimated_value;
     var vs = v ? (v >= 1e9 ? (v / 1e9).toFixed(1) + " مليار" : (v / 1e6).toFixed(1) + " مليون") : "";
     return [(window.MIGOID ? MIGOID(t, i) : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar || "", t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.source_url, t.ref, t.procurement_type, t.publish_date, t.closing_date, String(t.id || t.ref || "")];
-  }).filter(function (o) { return !openOnly || o[7] > 0; });
+  }).filter(function (o) { return !openOnly || o[7] >= 0; });
 }
 function realIntl(openOnly) {
   if (!(window.REAL && REAL.tenders_intl && REAL.tenders_intl.length)) return null;
@@ -133,7 +134,7 @@ function realIntl(openOnly) {
     var d = dleft(t.closing_date);
     var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
     return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", (t.city ? t.city + " – " : "") + t.country_ar, MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date, String(t.ref || "")];
-  }).filter(function (o) { return !openOnly || o[7] > 0; });
+  }).filter(function (o) { return !openOnly || o[7] >= 0; });
 }
 /* only published opportunities with a source are shown; the illustrative MSG-* list above is never used (owner decision: remove anything unverified) */
 var RO_ = realOpps(false), RI_ = realIntl(false); OPPS = (RO_ || []).concat(RI_ || []); window.MIG_REAL_OPPS = true;
@@ -175,10 +176,14 @@ var DESC = { "مواد البناء": ["شهادة مطابقة للمواصفا
 function closeOf(t) { var x = new Date(); x.setDate(x.getDate() + t[7]); x.setHours(15, 0, 0, 0); return x; }
 function dAr(x) { return new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(x); }
 var cdT;
+/* milliseconds until the END of a closing day (YYYY-MM-DD) in Cairo: a tender is open through its last day (owner 2026-12-04) */
+function toEnd(d) { var n = window.MIGLEFT ? MIGLEFT(d) : null, p, x; if (n === null || n < 0) return 0;
+  try { p = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date()).split(":"); } catch (e) { x = new Date(Date.now() + 72e5); p = [x.getUTCHours(), x.getUTCMinutes(), x.getUTCSeconds()]; }
+  return (n + 1) * 864e5 - ((+p[0] % 24) * 3600 + (+p[1]) * 60 + (+p[2])) * 1e3; }
 /* kind label: government tender / public-sector company tender / request for quotation */
 function KT(o) { return o[1] === "gov" || o[1] === "public-company"; }
 function KL(o) { return o[1] === "gov" ? "مناقصة حكومية" : o[1] === "public-company" ? (window.MIGLANG === "en" ? "Public-sector company tender" : "مناقصة شركة عامة") : "طلب عرض سعر"; }
-function DL(n) { var m = n % 100; return n <= 0 ? "مغلقة" : n === 1 ? "يُغلق بكرة" : n === 2 ? "يُغلق بعد يومين" : "يُغلق بعد " + n + (m >= 3 && m <= 10 ? " أيام" : " يوماً"); }
+function DL(n) { var m = n % 100; return n < 0 ? "مغلقة" : n === 0 ? "يُغلق اليوم" : n === 1 ? "يُغلق بكرة" : n === 2 ? "يُغلق بعد يومين" : "يُغلق بعد " + n + (m >= 3 && m <= 10 ? " أيام" : " يوماً"); }
 /* in-page links to the offer form (CTAs and document links) scroll to it and leave the hash (the opportunity id) alone */
 document.addEventListener("click", function (e) {
   var a = e.target.closest('a[href="#offer"]'); if (!a) return; e.preventDefault();
@@ -190,7 +195,7 @@ function show() {
   if (id === "OFFER" && $("#offer")) return;
   if (!t) {
     $("#ohero").innerHTML = HERO("m3.jpg", '<a href="tenders.html">الفرص</a>', "كل الفرص المفتوحة", "اختر فرصة لعرض تفاصيلها والتقديم عليها.");
-    $("#odet").innerHTML = '<div class="card2" style="grid-column:1/-1">' + OPPS.filter(function (o) { return o[7] > 0; }).map(function (o) { return '<a class="sim" href="#' + o[0].toLowerCase() + '" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--fg)"><span><b>' + o[2] + '</b><br><small class="muted">' + o[3] + ' · ' + o[5] + '</small></span><span class="chip ' + (KT(o) ? "chip-green" : "chip-gold") + '">' + KL(o) + '</span></div></a>'; }).join("") + '</div>';
+    $("#odet").innerHTML = '<div class="card2" style="grid-column:1/-1">' + OPPS.filter(function (o) { return o[7] >= 0; }).map(function (o) { return '<a class="sim" href="#' + o[0].toLowerCase() + '" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--fg)"><span><b>' + o[2] + '</b><br><small class="muted">' + o[3] + ' · ' + o[5] + '</small></span><span class="chip ' + (KT(o) ? "chip-green" : "chip-gold") + '">' + KL(o) + '</span></div></a>'; }).join("") + '</div>';
     return;
   }
   var mk = { "المحلي": "local", "الخليجي": "gulf", "الأفريقي": "africa", "الآسيوي": "asia", "الأوروبي": "europe" }[t[5]] || "local";
@@ -200,13 +205,13 @@ function show() {
   /* the plan's markets, and for a Gulf item the GCC state (Premium = the 3 states the member chose; t[4] = «(city – )country») */
   var cc = mk === "gulf" && window.MIGPLAN && MIGPLAN.gccCode ? MIGPLAN.gccCode(t[4]) : "";
   if (window.MIGPLAN && !(MIGPLAN.inScope ? MIGPLAN.inScope(mk, cc) : MIGPLAN.market(mk))) { $("#ohero").innerHTML = HERO(KT(t) ? "m1.jpg" : "m3.jpg", '<a href="tenders.html">الفرص</a>', t[2], t[3] + " · " + t[4]); $("#odet").innerHTML = '<div style="grid-column:1/-1">' + MIGPLAN.scopeLockHTML(mk, null, cc) + "</div>"; window.scrollTo(0, 0); return; }
-  var EN = window.MIGLANG === "en", gov = KT(t), loc = t[5] === "المحلي", shut = t[7] <= 0, end = t[13] ? new Date(t[13] + "T15:00:00") : null;
-  var stage = t[7] <= 0 ? 2 : 1;
+  var EN = window.MIGLANG === "en", gov = KT(t), loc = t[5] === "المحلي", shut = t[7] < 0, end = t[13] ? String(t[13]) : null; /* open until the end of its closing day in Cairo (owner 2026-12-04) */
+  var stage = t[7] < 0 ? 2 : 1;
   var SHUT = '<span class="chip chip-red" style="align-self:flex-start">' + (EN ? "Submission closed on the deadline" : "انتهى موعد التقديم") + '</span>';
   $("#ohero").innerHTML = HERO(gov ? "m1.jpg" : "m3.jpg", '<a href="' + (gov ? "tenders.html" : "rfqs.html") + '">' + (gov ? "المناقصات الحكومية" : "طلبات عروض الأسعار") + '</a> › ' + t[0], t[2], t[3] + ' · ' + t[4] + ' · السوق ' + t[5], (shut ? SHUT : '<a class="btn btn-gold" href="#offer">قدّم عرضك الآن</a>') + '<button class="mig-fbtn" type="button" id="saveO" data-follow-kind="tender" data-follow-id="' + String(WID).replace(/[&<>"]/g, "") + '" data-follow-label="' + String(t[2]).replace(/"/g, "&quot;") + '" data-follow-url="opportunity.html#' + t[0].toLowerCase() + '" data-follow-text="' + (window.MIGLANG === "en" ? "Follow this opportunity" : "تابع الفرصة") + '">☆ تابع الفرصة</button><button class="btn" style="background:rgba(255,255,255,.14);color:#fff" type="button" id="shareO">🔗 مشاركة</button>');
   var reqs = DESC[t[6]] || ["مطابقة المواصفات المطلوبة", "شهادة المنشأ"];
   if (!loc) reqs = reqs.filter(function (r) { return !/المكون المحلي|المصرية|سلامة الغذاء|EGAC/.test(r); }).concat(["الالتزام بشروط التسجيل والمواصفات المعتمدة في بلد الجهة الطارحة"]);
-  var sim = OPPS.filter(function (o) { return o[6] === t[6] && o[0] !== t[0] && o[7] > 0; }).slice(0, 4);
+  var sim = OPPS.filter(function (o) { return o[6] === t[6] && o[0] !== t[0] && o[7] >= 0; }).slice(0, 4);
   var val = t[8] ? (/[A-Z]{3}$/.test(t[8]) ? t[8] : t[8] + ' جنيه') : 'غير معلنة';
   var DSC = EN ? '<span>' + MIGTR(t[3]) + '</span>' + (gov ? " invites bids for: " : " requests quotations for: ") + '<span>' + MIGTR(t[2]) + '</span>' + ", in line with the terms and specifications in the tender documents" + (loc ? ", taking into account the preference for Egyptian products and the local-content ratio under Law No. 5 of 2015 where applicable" : "") + ". The platform shows the opportunity for information only; it does not issue or award tenders."
     : (gov ? "تطرح " + t[3] + " مناقصة عامة لـ" : "تطلب " + t[3] + " عروض أسعار لـ") + t[2] + '، وفق الشروط والمواصفات الواردة في كراسة الطلب' + (loc ? '، مع مراعاة تفضيل المنتج المصري ونسبة المكون المحلي وفق القانون رقم 5 لسنة 2015 حيث ينطبق' : '') + '. المنصة تعرض الفرصة للمعلومات ولا تطرح المناقصات ولا ترسيها.';
@@ -224,7 +229,7 @@ function show() {
     '<aside class="side2"><div class="card2"><h2>الوقت المتبقي</h2>' + (end ? '<div class="cdown" id="cd"><div><b>0</b><span>يوم</span></div><div><b>0</b><span>ساعة</span></div><div><b>0</b><span>دقيقة</span></div><div><b>0</b><span>ثانية</span></div></div>' : '<p class="muted">موعد الإغلاق غير معلن؛ راجع الإعلان الرسمي.</p>') + (shut ? SHUT : '<a class="btn btn-gold" href="#offer">قدّم عرضك</a>') + '</div>' +
     '<div class="card2"><h2>الجهة الطارحة</h2><b>' + t[3] + '</b><span class="muted">📍 ' + t[4] + ' · السوق ' + t[5] + '</span><span class="muted">' + (t[9] ? "التفاصيل الملزمة في الإعلان الرسمي لدى الجهة" : gov ? "جهة حكومية" : "مشترٍ على المنصة") + '</span><a class="btn btn-line btn-sm" href="' + (gov ? "tenders.html" : "rfqs.html") + '">كل طلبات الجهة</a></div>' +
     '<div class="card2"><h2>فرص مشابهة</h2><div class="sim" style="display:flex;flex-direction:column;align-items:stretch;gap:8px">' + (sim.length ? sim.map(function (o) { return '<a href="#' + o[0].toLowerCase() + '"><b>' + o[2] + '</b><br><small class="muted">' + o[5] + ' · ' + DL(o[7]) + '</small></a>'; }).join("") : '<span class="muted">لا توجد فرص مشابهة حالياً.</span>') + '</div></div></aside>';
-  function tick() { if (!end) return; var ms = Math.max(0, end - Date.now()), b = $$("#cd b"); if (b.length < 4) { clearInterval(cdT); return; } b[0].textContent = Math.floor(ms / 864e5); b[1].textContent = Math.floor(ms % 864e5 / 36e5); b[2].textContent = Math.floor(ms % 36e5 / 6e4); b[3].textContent = Math.floor(ms % 6e4 / 1e3); }
+  function tick() { if (!end) return; var ms = Math.max(0, toEnd(end)), b = $$("#cd b"); if (b.length < 4) { clearInterval(cdT); return; } b[0].textContent = Math.floor(ms / 864e5); b[1].textContent = Math.floor(ms % 864e5 / 36e5); b[2].textContent = Math.floor(ms % 36e5 / 6e4); b[3].textContent = Math.floor(ms % 6e4 / 1e3); }
   tick(); if (!shut && end) cdT = setInterval(tick, 1000);
   var OF = $("#offer"); if (!shut && OF && OF.tagName === "FORM") {
     if (window.MIGINQ) { $("#o-cons").innerHTML = MIGINQ.consentHTML("o", "opp_offer"); MIGINQ.prefill({ name: "#o-c", email: "#o-e", phone: "#o-ph", company: "#o-n" }); }

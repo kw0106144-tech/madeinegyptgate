@@ -1,6 +1,7 @@
 // The owner's decisions of 2026-11-29 (the same on every platform):
-//   1. a tender / RFQ / buyer request that closes TODAY is CLOSED — one rule everywhere (src/open.js; the pages' EARLY_JS in site.py; the
-//      generated pages' status and refresh script in seo_build.part.py; the intel centre's worker-intel/src/util.js);
+//   1. (replaced by the owner's decision of 2026-12-04 «مفتوحة لاخر يومها») a tender / RFQ / buyer request is OPEN THROUGH its closing day
+//      and closed from the next day — one rule everywhere (src/open.js; the pages' EARLY_JS in site.py; the generated pages' status and
+//      refresh script in seo_build.part.py; the intel centre's worker-intel/src/util.js);
 //   2. a supplier's quote / reply / reason / note carries NO phone number, e-mail address, link or social-media account, and the buyer sees
 //      the quote and the product only, with one line that invites him to register (src/contacts.js, inquiries.js, orders.js, data/orders.js);
 //   4. the teaser to an unregistered factory shows the items with their quantity and specifications, scrubbed of contacts, never the
@@ -29,14 +30,15 @@ const root = f => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
 const NOON = Date.parse("2026-11-29T10:00:00Z");      // 12:00 in Cairo
 const LATE = Date.parse("2026-11-29T22:30:00Z");      // 00:30 on the 30th in Cairo: the Cairo day has changed, UTC's has not
 
-describe("1. closes today = closed: one rule everywhere", () => {
-  test("the rule (src/open.js): Cairo day; open only strictly after today", () => {
+describe("1. open through its closing day (owner 2026-12-04 «مفتوحة لاخر يومها»): one rule everywhere", () => {
+  test("the rule (src/open.js): Cairo day; open through the closing day, closed from the next day", () => {
     assert.equal(localDay(NOON), "2026-11-29"); assert.equal(localDay(LATE), "2026-11-30");
-    assert.deepEqual(["2026-11-30", "2026-11-29", "2026-11-28", ""].map(d => isOpen(d, NOON)), [true, false, false, false]);
-    assert.deepEqual(["2026-11-30", "2026-11-29", ""].map(d => isClosed(d, NOON)), [false, true, false]);
-    assert.equal(isOpen("2026-11-30", LATE), false, "after midnight in Cairo the notice of the 30th is closed");
-    assert.deepEqual(["2026-11-29", "2026-11-30", "2026-12-06", "2026-12-07", "", "قريباً"].map(d => statusOf(d, NOON)), ["closed", "closing_soon", "closing_soon", "open", "unknown", "unknown"]);
-    assert.equal(daysLeft("2026-11-29", NOON), 0); assert.equal(daysLeft("2026-12-01", NOON), 2); assert.equal(openOrUndated("", NOON), true); assert.equal(lastOpenDay("2026-12-01"), "2026-11-30");
+    assert.deepEqual(["2026-11-30", "2026-11-29", "2026-11-28", ""].map(d => isOpen(d, NOON)), [true, true, false, false]);
+    assert.deepEqual(["2026-11-30", "2026-11-29", "2026-11-28", ""].map(d => isClosed(d, NOON)), [false, false, true, false]);
+    assert.equal(isOpen("2026-11-29", LATE), false, "after midnight in Cairo the notice of the 29th is closed");
+    assert.equal(isOpen("2026-11-30", LATE), true, "…and the one of the 30th is open all that day");
+    assert.deepEqual(["2026-11-28", "2026-11-29", "2026-11-30", "2026-12-06", "2026-12-07", "", "قريباً"].map(d => statusOf(d, NOON)), ["closed", "closing_soon", "closing_soon", "closing_soon", "open", "unknown", "unknown"]);
+    assert.equal(daysLeft("2026-11-29", NOON), 0); assert.equal(daysLeft("2026-12-01", NOON), 2); assert.equal(openOrUndated("", NOON), true); assert.equal(lastOpenDay("2026-12-01"), "2026-12-01");
   });
   test("every reader of the Worker and the intel centre gives the same answer", () => {
     for (const now of [NOON, LATE]) for (let i = -2; i <= 9; i++) {
@@ -48,20 +50,21 @@ describe("1. closes today = closed: one rule everywhere", () => {
       assert.equal(statusWord(d, "", "en", now), { closed: "closed", closing_soon: "closing soon", open: "open" }[st], "mail pack " + d);
       assert.equal(intelStatus("tender_gov", d, now), st, "intel " + d);
     }
-    assert.equal(tenderStatus("2026-11-29", NOON), "منتهية"); assert.equal(tenderStatus("", NOON), "غير محدد الموعد"); assert.equal(intelStatus("tender_gov", "", NOON), "info");
+    assert.equal(tenderStatus("2026-11-29", NOON), "تنتهي قريباً", "its last day: still open"); assert.equal(tenderStatus("2026-11-28", NOON), "منتهية");
+    assert.equal(tenderStatus("", NOON), "غير محدد الموعد"); assert.equal(intelStatus("tender_gov", "", NOON), "info");
   });
   test("the stored lists follow it: matches, the daily report's label, the import, the index builder, the intel centre's daily statuses", () => {
     const m = root("worker/src/matching-opps.js");
-    assert.match(m, /const ACTIVE = "\(deadline = '' OR deadline > \?\)"/); assert.match(m, /is\.deadline <= today\) return null/); assert.match(m, /expired: !!\(d && d <= today\)/);
-    assert.match(root("worker/src/daily-mail.js"), /m\[1\] <= today \? "منتهية"/);
-    assert.match(root("worker/src/acc-import.js"), /deadline > cairoDay\(\)/);
-    assert.match(root("worker/build-index.js"), /d <= TODAY \? 'منتهية'/);
-    assert.match(root("worker/src/web-public.js"), /deadline <= cairoDay\(nowMs\)/);
+    assert.match(m, /const ACTIVE = "\(deadline = '' OR deadline >= \?\)"/); assert.match(m, /is\.deadline < today\) return null/); assert.match(m, /expired: !!\(d && d < today\)/);
+    assert.match(root("worker/src/daily-mail.js"), /m\[1\] < today \? "منتهية"/);
+    assert.match(root("worker/src/acc-import.js"), /deadline >= cairoDay\(\)/);
+    assert.match(root("worker/build-index.js"), /d < TODAY \? 'منتهية'/);
+    assert.match(root("worker/src/web-public.js"), /deadline < cairoDay\(nowMs\)/);
     const e = root("worker-intel/src/engine.js");
-    assert.match(e, /substr\(deadline, 1, 10\) <= \? AND status!='closed'/); assert.match(e, /substr\(deadline, 1, 10\) > \? AND substr\(deadline, 1, 10\) <= \? AND status='open'/);
-    assert.match(root("worker-intel/src/api.js"), /d <= today\) \? 2/);
-    /* the reminder the day before: that day is the last open one */
-    assert.match(root("worker/src/digest.js"), /آخر يوم النهارده، الإغلاق بكرة/);
+    assert.match(e, /substr\(deadline, 1, 10\) < \? AND status!='closed'/); assert.match(e, /substr\(deadline, 1, 10\) >= \? AND substr\(deadline, 1, 10\) <= \? AND status='open'/);
+    assert.match(root("worker-intel/src/api.js"), /d < today\) \? 2/);
+    /* the reminder the day before: tomorrow is the last day */
+    assert.match(root("worker/src/digest.js"), /بكرة آخر يوم للتقديم/); assert.doesNotMatch(root("worker/src/digest.js"), /آخر يوم النهارده، الإغلاق بكرة/);
   });
   test("the pages: EARLY_JS (site.py) gives the same answer in the browser, in Cairo time, and no page keeps its own rule", () => {
     assert.match(root("site.py"), /'<script>' \+ EARLY_JS \+ '<\/script>'/);
@@ -72,19 +75,27 @@ describe("1. closes today = closed: one rule everywhere", () => {
         const d = addDays(cairoDay(now), i);
         assert.equal(box.MIGOPEN(d), isOpen(d, now), d); assert.equal(box.MIGLEFT(d), daysLeft(d, now), d); assert.equal(box.MIGTSTATUS(d), tenderStatus(d, now), d);
       }
+      assert.equal(box.MIGOPEN(cairoDay(now)), true, "today's closing date: open"); assert.equal(box.MIGTSTATUS(cairoDay(now)), "تنتهي قريباً");
       assert.equal(box.MIGOPEN(""), false); assert.equal(box.MIGLEFT(""), null); assert.equal(box.MIGTSTATUS(""), "غير محدد الموعد");
     }
     const home = root("home2.part.html"), opp = root("pages.part.py"), lists = root("oldlists.part.py"), adv = root("advisor.part.py"), gen = root("seo_build.part.py");
-    for (const [n, s] of [["home", home], ["opportunity", opp]]) { assert.match(s, /MIGLEFT\(c\)/, n); assert.doesNotMatch(s, /o\[7\] >= 0|t\[7\] >= 0/, n); assert.doesNotMatch(s, /new Date\(t\.closing_date/, n); }
-    assert.doesNotMatch(root("exportmarket.part.py"), /o\[7\] >= 0/); assert.match(root("map.part.py"), /MIGOPEN\(t\.closing_date\)/);
-    assert.match(lists, /MIGTSTATUS\(d\)/); assert.match(lists, /var today = window\.MIGTODAY \? MIGTODAY\(\)/);
-    assert.match(adv, /o\.open = n == null \|\| n > 0;/); assert.doesNotMatch(adv, /n >= 0 && n <= 7/); assert.match(adv, /if \(n <= 0\) return T\("انتهى موعد الإغلاق"/);
-    assert.match(root("data/acc.js"), /d <= 0 \? tag\(T\("منتهية", "Closed"\), "x"\)/); assert.match(root("data/mig-overlay.js"), /r\.closing_date <= td\) r\.status = "closed"/);
+    for (const [n, s] of [["home", home], ["opportunity", opp]]) {
+      assert.match(s, /MIGLEFT\(c\) : null; return n === null \? -1 : n;/, n + ": no date is never open");
+      assert.doesNotMatch(s, /o\[7\] > 0|t\[7\] > 0|t\[7\] <= 0|dleft\(x\[9\]\) > 0/, n); assert.doesNotMatch(s, /new Date\(t\.closing_date/, n);
+    }
+    assert.match(home, /d === 0 \? "تغلق اليوم"/); assert.match(opp, /n < 0 \? "مغلقة" : n === 0 \? "يُغلق اليوم"/); assert.match(opp, /shut = t\[7\] < 0/);
+    assert.doesNotMatch(root("exportmarket.part.py"), /o\[7\] > 0/); assert.match(root("map.part.py"), /MIGOPEN\(t\.closing_date\)/);
+    assert.match(lists, /MIGTSTATUS\(d\)/); assert.match(lists, /var today = window\.MIGTODAY \? MIGTODAY\(\)/); assert.match(lists, /d < today \? "منتهية"/);
+    assert.match(adv, /o\.open = n == null \|\| n >= 0;/); assert.doesNotMatch(adv, /n > 0 && n <= 7/); assert.match(adv, /if \(n < 0\) return T\("انتهى موعد الإغلاق"/); assert.match(adv, /if \(n === 0\) return T\("بيقفل النهارده", "Closes today"\)/);
+    assert.match(root("data/acc.js"), /d < 0 \? tag\(T\("منتهية", "Closed"\), "x"\)/); assert.match(root("data/mig-overlay.js"), /r\.closing_date < td\) r\.status = "closed"/);
+    assert.match(root("radar.part.py"), /\(a\[7\] < 0\) - \(b\[7\] < 0\)/); assert.match(root("regions.part.py"), /o\[7\] === 0 \? '⏳ يُغلق اليوم'/);
     /* the generated pages: the build-day status and the browser's refresh */
-    assert.match(gen, /elif dl > today:/); assert.doesNotMatch(gen, /elif dl >= today:/);
-    assert.match(gen, /if\(k<=0\)\{el\.className="sx-st sx-st-closed"/); assert.match(gen, /if\(k<=0\)\{el\.textContent="";el\.hidden=true;\}/); assert.match(gen, /if\(td>=el\.getAttribute\("data-show-after"\)\)/);
-    assert.doesNotMatch(gen, /آخر يوم للتقديم/);
-    assert.match(root("tools/daily_media/merge.py"), /if cd <= TODAY: return/);
+    assert.match(gen, /elif dl >= today:/); assert.doesNotMatch(gen, /elif dl > today:/);
+    assert.match(gen, /if\(k<0\)\{el\.className="sx-st sx-st-closed"/); assert.match(gen, /if\(k<0\)\{el\.textContent="";el\.hidden=true;\}else if\(k===0\)el\.textContent=EN\?"Last day to apply":"آخر يوم للتقديم"/);
+    assert.match(gen, /if\(td>el\.getAttribute\("data-show-after"\)\)/); assert.match(gen, /return X\(L, 'آخر يوم للتقديم', 'Last day to apply'\)/);
+    assert.match(root("tools/daily_media/merge.py"), /if cd < TODAY: return/); assert.doesNotMatch(root("tools/daily_media/merge.py"), /if cd <= TODAY: return/);
+    /* the home page's static fallback counts use the generator's rule */
+    assert.match(root("site.py"), /loc = \[d for d in loc if d and d >= today\]/);
   });
 });
 

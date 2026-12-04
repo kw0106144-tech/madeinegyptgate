@@ -148,7 +148,8 @@ An award names its winner and its awarding entity; the value only when the sourc
 - Procurement and project news abroad: `new-news.json` as above, plus `market` and `country_ar` / `country_en`.
 
 **What the script refuses** (and prints with its reason): a missing required field; a source that is not https; a publish date in
-the future; a tender / RFQ whose closing date is today or earlier (the pages count it as closed) or before its publish date; a
+the future; a tender / RFQ whose closing date is before today (the pages count it as closed; one that closes today is open until the end of the
+day, owner 2026-12-04) or before its publish date; a
 duplicate (same reference number + entity, same title + entity, same notice / source page — also against everything already in the
 data); an e-mail address, a phone number, or a person's name / contact line («المهندس …», «للتواصل», «Mr …», «contact person») in any
 text; a Gulf item from a non-GCC country or an international item from a GCC country; an unknown market, kind or category; a

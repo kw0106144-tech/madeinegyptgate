@@ -86,7 +86,7 @@ export function teaserFacts(env, inq, nowMs = Date.now()) {
   const gov = govName(inq.governorate || p.governorate || ""), govEn = govName(inq.governorate || p.governorate || "", true);
   const created = Date.parse(inq.created_at) || nowMs, close = addDays(cairoDay(created), TEASER_LIM.closeDays);
   const want = /^(\d{4}-\d{2}-\d{2})/.exec(String(p.deadline || "")), today = cairoDay(nowMs);
-  const deadline = want && want[1] > today && want[1] < close ? want[1] : close;   // a date that is today has closed (open.js)
+  const deadline = want && want[1] >= today && want[1] < close ? want[1] : close;   // open through its closing day (open.js, owner 2026-12-04)
   const sector = line(inq.sector || p.sector || "", 80);
   const plan = planForMarket(mk);
   return { title: teaserTitle(env, inq), title_en: teaserTitle(env, inq, true), items: teaserItems(env, inq), items_en: teaserItems(env, inq, true), sector, region: gov ? [gov + (mk === "local" ? "، مصر" : ""), govEn + (mk === "local" ? ", Egypt" : "")] : MARKET[mk], deadline, plan,

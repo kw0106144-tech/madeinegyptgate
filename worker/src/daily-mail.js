@@ -48,8 +48,8 @@ const abs = (env, u) => (/^https?:\/\//.test(String(u || "")) ? String(u) : site
 const LABEL = { tender: ["مناقصة", "Tender"], rfq: ["طلب عرض سعر", "RFQ"], award: ["ترسية", "Award"], project: ["مشروع", "Project"], procurement: ["أخبار مشتريات", "Procurement news"], news: ["خبر", "News"], event: ["معرض", "Event"], offer: ["عرض", "Offer"] };
 const kindOf = it => (it.kind === "news" && isProcurement(it) ? "procurement" : it.kind);
 const OPP = new Set(["tender", "rfq", "award", "project", "procurement"]);
-/* the ONE rule of open.js on the report's day: a notice that closes today is closed */
-const statusAr = (d, today) => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(d || "")); if (!m) return ""; return m[1] <= today ? "منتهية" : m[1] <= addDays(today, SOON_DAYS) ? "تنتهي قريباً" : "سارية"; };
+/* the ONE rule of open.js on the report's day: a notice is open through its closing day (owner 2026-12-04) */
+const statusAr = (d, today) => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(d || "")); if (!m) return ""; return m[1] < today ? "منتهية" : m[1] <= addDays(today, SOON_DAYS) ? "تنتهي قريباً" : "سارية"; };
 
 /* ---------- projects (items.json j) as dated items: first seen tracked in seen_items kind 'project' (its first sync is a baseline) ---------- */
 let PROJ = null;

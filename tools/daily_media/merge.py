@@ -123,7 +123,7 @@ def proc_common(t, closing=True):
         pd, cd = clean(t.get('publish_date')), clean(t.get('closing_date'))
         if not (DAY.match(pd) and DAY.match(cd)): return 'publish_date / closing_date not YYYY-MM-DD'
         if pd > TODAY: return 'publish_date %s is in the future (today %s)' % (pd, TODAY)
-        if cd <= TODAY: return 'closing_date %s is not after today (%s): the pages count it as closed' % (cd, TODAY)
+        if cd < TODAY: return 'closing_date %s is before today (%s): the pages count it as closed (open through its closing day, owner 2026-12-04)' % (cd, TODAY)
         if cd < pd: return 'closing_date before publish_date'
         if t.get('category') not in CATS: return 'category %r (tender|rfq)' % (t.get('category'),)
         if not clean(t.get('ref')): return 'ref (the notice number) is missing'

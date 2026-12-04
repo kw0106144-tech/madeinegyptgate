@@ -174,7 +174,7 @@ export function productStrength(prod, set) {
 export function matchScore(ms, is, it, m, nowMs = Date.now()) {
   const W = OPP.weights, today = cairoDay(nowMs), nowIso = iso(nowMs);
   if (it.closed) return null;
-  if (is.deadline && is.deadline <= today) return null;                                // closed (its closing date is today or earlier: open.js): never scored as active
+  if (is.deadline && is.deadline < today) return null;                                 // closed (its closing date has passed: open.js, open through its last day): never scored as active
   if (!inPlan(m, is.mk, nowIso)) return null;                                          // the market must be inside his plan
   const reasons = [], missing = [];
   // product
@@ -343,7 +343,7 @@ export function cardOut(r, lang, nowMs = Date.now()) {
   const en = lang === "en", c = jparse(r.item_json, {}), today = cairoDay(nowMs), d = dayOf(r.deadline || c.deadline);
   const kn = KIND_NAME[c.kind] || [c.kind || "", c.kind || ""], mk = REGION_NAME[c.market] || REGION_NAME.intl;
   return { key: r.item_key, source: r.source, kind: c.kind || "", kind_label: kn[en ? 1 : 0], title: (en && c.title_en) || c.title || "", ...(c.entity ? { entity: c.entity } : {}),
-    market: en ? mk[1] : c.market_ar || mk[0], deadline: d, days_left: daysLeft(d, today), expired: !!(d && d <= today), score: Number(r.score) || 0,
+    market: en ? mk[1] : c.market_ar || mk[0], deadline: d, days_left: daysLeft(d, today), expired: !!(d && d < today), score: Number(r.score) || 0,
     reasons: jparse(r.reasons, []).map(x => ({ code: x.code, text: textOf(x, en), ...(x.pts ? { pts: x.pts } : {}) })), missing: jparse(r.missing, []).map(x => ({ code: x.code, text: textOf(x, en) })),
     status: r.status, ...(c.link ? { link: c.link } : {}), ...(c.notice ? { notice_link: c.notice } : {}), created_at: r.created_at };
 }
@@ -356,8 +356,8 @@ async function dropHiddenWeb(env, rows) {
   catch (e) { ok = new Set(); }
   return rows.filter(r => r.source !== "web" || ok.has(r.item_key));
 }
-/* active = not dismissed, the closing date strictly after today (or unknown): a notice that closes today is closed (open.js) */
-const ACTIVE = "(deadline = '' OR deadline > ?)";
+/* active = not dismissed, the closing date today or later (or unknown): open through its last day (open.js, owner 2026-12-04) */
+const ACTIVE = "(deadline = '' OR deadline >= ?)";
 export async function listFor(env, memberId, { status = "active", limit = OPP.list, lang = "ar", nowMs = Date.now() } = {}) {
   const today = cairoDay(nowMs), n = Math.min(Math.max(parseInt(limit, 10) || OPP.list, 1), OPP.listMax);
   let where = "member_id = ?", args = [memberId];

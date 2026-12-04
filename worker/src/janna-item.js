@@ -29,7 +29,7 @@ export function absUrl(p) {
   return p.charAt(0) === "/" ? SITE + encodeURI(p.slice(1)) : SITE + p;
 }
 /* the honest 4-value tender status, at request time (same rule as src/index.js tenderStatus) */
-export function statusOf(deadline, nowMs = Date.now()) {   // open.js: a tender that closes today is closed
+export function statusOf(deadline, nowMs = Date.now()) {   // open.js: a tender is open through its closing day
   return { closed: "منتهية", closing_soon: "تنتهي قريباً", open: "سارية", unknown: "غير محدد الموعد" }[openStatus(deadline, nowMs)];
 }
 const T = ITEMS.t || [], Q = ITEMS.q || [], F = ITEMS.f || {}, P = ITEMS.p || [], O = ITEMS.o || [], Z = ITEMS.z || [], A = ITEMS.a || [], J = ITEMS.j || [];

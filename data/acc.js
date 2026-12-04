@@ -52,7 +52,7 @@
   /* a timestamp in a table cell: never broken inside (the live CSS allows overflow-wrap:anywhere in cells) */
   function fdh(iso, time) { return '<span class="nw">' + h(fd(iso, time)) + "</span>"; }
   function kb(n) { return n == null ? "—" : (n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"); }
-  /* calendar days from today (Cairo) to a date: 0 = that day is today; a tender / RFQ that closes today is closed (owner 2026-11-29) */
+  /* calendar days from today (Cairo) to a date: 0 = that day is today; a tender / RFQ is open through its closing day (owner 2026-12-04) */
   function dleft(d) { if (!d) return null; var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d)), t; if (!m) return null; try { t = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-"); } catch (e) { t = new Date(Date.now() + 72e5).toISOString().slice(0, 10).split("-"); } return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(+t[0], +t[1] - 1, +t[2])) / 864e5); }
   function safeUrl(u) { u = trim(u); if (/^https?:\/\/[^\s"'<>]+$/i.test(u)) return u; if (/^\/[A-Za-z0-9؀-ۿ%\/_\-.~#=?&]*$/.test(u) && u.indexOf("//") !== 0) return u; if (/^(img|media|data)\/[A-Za-z0-9\/_\-.]+$/.test(u)) return u; return ""; }
   function imgUrl(u) { u = trim(u); if (/^https:\/\/[^\s"'<>]+$/i.test(u)) return u; if (/^\/(media\/u|img)\/[A-Za-z0-9\/_\-.]+$/.test(u)) return u; if (/^img\/[A-Za-z0-9\/_\-.]+$/.test(u)) return u; if (/^\/media\/u\/[A-Za-z0-9\/_\-.]+\?e=\d+&s=[A-Za-z0-9_\-]+$/.test(u)) return u; return ""; }
@@ -1422,7 +1422,7 @@
   /* =====================================================================================================================
      Content sections built on the engine (live generic columns: title + excerpt · link · date · visible/hidden + key fields)
      ===================================================================================================================== */
-  function tendState(dl) { if (!dl) return tag(T("غير محدد الموعد", "No deadline"), "g"); var d = dleft(dl); return d == null ? tag(T("غير محدد الموعد", "No deadline"), "g") : d <= 0 ? tag(T("منتهية", "Closed"), "x") : d <= 7 ? tag(T("تنتهي قريباً", "Closing soon"), "p") : tag(T("سارية", "Open"), "ok"); }
+  function tendState(dl) { if (!dl) return tag(T("غير محدد الموعد", "No deadline"), "g"); var d = dleft(dl); return d == null ? tag(T("غير محدد الموعد", "No deadline"), "g") : d < 0 ? tag(T("منتهية", "Closed"), "x") : d <= 7 ? tag(T("تنتهي قريباً", "Closing soon"), "p") : tag(T("سارية", "Open"), "ok"); }
   function ttl(t, sub) { return '<b dir="auto">' + h(cut(t || "—", 140)) + "</b>" + (sub ? '<br><small dir="auto">' + h(cut(sub, 90)) + "</small>" : ""); }
   SEC.tenders = function () {
     ceSection({

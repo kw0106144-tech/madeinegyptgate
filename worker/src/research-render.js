@@ -17,7 +17,7 @@ const cut = (s, n) => { const a = Array.from(String(s || "")); return a.length <
 /* the honest four-value status of a deadline on the Cairo day of nowMs (index.js tenderStatus, web-public.js statusOf) */
 export function statusOf(deadline, nowMs = Date.now(), closed = false) {
   if (closed) return "closed";
-  const st = openStatus(deadline, nowMs);   // open.js: a notice that closes today is closed
+  const st = openStatus(deadline, nowMs);   // open.js: open through its closing day
   return st === "closing_soon" ? "closing" : st;
 }
 export const isOpen = st => st === "open" || st === "closing";

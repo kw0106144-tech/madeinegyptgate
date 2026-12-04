@@ -33,7 +33,7 @@ function engineKeep(id, recs) {
   const src = SEED[id], mp = src.mapping, today = cairoDay(NOW);
   const maxAge = (mp.max_age_days || (src.kind === "news" || src.kind === "project_news" ? 21 : 120)) * 864e5;
   return recs.map(r => normalise(r, src, NOW)).filter(Boolean)
-    .filter(it => (it.deadline && it.deadline > today) || !it.published_at || NOW - Date.parse(it.published_at) <= maxAge)
+    .filter(it => (it.deadline && it.deadline >= today) || !it.published_at || NOW - Date.parse(it.published_at) <= maxAge)
     .filter(it => it.status !== "closed").slice(0, LIMITS.maxItemsPerSource);
 }
 const CONTACT = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:\+|\b00)\d[\d\s().-]{7,}\d|\b0?1[0125]\d{8}\b|\b03\d{9}\b/;

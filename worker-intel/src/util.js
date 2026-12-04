@@ -177,14 +177,14 @@ export function fmtCairo(iso, lang) {
   return lang === "en" ? `${fmtDay(p.day, "en")}, ${p.time} (Cairo time)` : `${fmtDay(p.day, "ar")}، ${p.time} (توقيت القاهرة)`;
 }
 /* tender status from the deadline — same honest rule as the platform: no deadline → "info" (never "open" by default), and the ONE rule
-   of «open» (owner 2026-11-29; the platform's copy is worker/src/open.js, held together by worker/test/open-rule.test.mjs): a tender /
-   RFQ is open only while its closing date is STRICTLY AFTER today's Cairo date — one that closes today is closed */
+   of «open» (owner 2026-12-04 «مفتوحة لاخر يومها»; the platform's copy is worker/src/open.js, held together by
+   worker/test/owner-decisions-2026-11-29.test.mjs): a tender / RFQ is open THROUGH its closing date (today's Cairo date included), closed from the next day */
 export function statusFor(kind, deadline, nowMs = Date.now()) {
   if (!/^tender_|^rfq$/.test(kind)) return "info";
   const d = dayOf(deadline);
   if (!d) return "info";
   const today = cairoDay(nowMs);
-  if (d <= today) return "closed";
+  if (d < today) return "closed";
   if (d <= addDays(today, 7)) return "closing_soon";
   return "open";
 }

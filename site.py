@@ -487,11 +487,12 @@ def _en_js(js):
         return '<script>' + EN_JS() + '</script>'
     late = dict((k, v) for k, v in EN_NEW.items() if k not in have)
     return ('<script>(function(){' + mk + _json_en.dumps(late, ensure_ascii=False) + ';for(var k in A)if(!(k in D))D[k]=A[k];})();</script>') if late else ''
-# THE rule of «open» in the browser (owner decision 2026-11-29; the Worker's copy is worker/src/open.js, the generated pages' is the
-# refresh script of seo_build.part.py; worker/test/open-rule.test.mjs holds them together): a tender / RFQ is OPEN only while its closing
-# date is STRICTLY AFTER today's date in Cairo — one that closes today is CLOSED. Every app page gets these four before its own script:
+# THE rule of «open» in the browser (owner 2026-12-04 «مفتوحة لاخر يومها», replacing the 2026-11-29 rule; the Worker's copy is worker/src/open.js,
+# the generated pages' is the refresh script of seo_build.part.py; worker/test/owner-decisions-2026-11-29.test.mjs holds them together): a tender / RFQ is
+# OPEN THROUGH its closing date — one that closes today is open until the end of today in Cairo, and closed from the next day. Every app
+# page gets these four before its own script:
 #   MIGTODAY() "YYYY-MM-DD" in Cairo · MIGLEFT(date) days from today to the closing date (0 = closes today, null = no date) ·
-#   MIGOPEN(date) true only after today · MIGTSTATUS(date) "سارية" | "تنتهي قريباً" (7 days or less) | "منتهية" | "غير محدد الموعد".
+#   MIGOPEN(date) true through the closing day · MIGTSTATUS(date) "سارية" | "تنتهي قريباً" (7 days or less) | "منتهية" | "غير محدد الموعد".
 # Retail offers (owner 2026-11-29: the pages hide an ended offer by today's date on their own, between two daily updates): the SAME rule
 # as the generated pages (seo_build.part.py, seo/config.json offer_default_days) — an offer is current through its valid_to; a leaflet
 # without an end date counts as current for offer_default_days after it was checked. MIGOFFEREND(offer) "YYYY-MM-DD" | "" ·
@@ -502,8 +503,8 @@ EARLY_JS = ('(function(){var F;function today(){try{F=F||new Intl.DateTimeFormat
             'var t=F.format(new Date());if(/^\\d{4}-\\d{2}-\\d{2}$/.test(t))return t;}catch(e){}return new Date(Date.now()+72e5).toISOString().slice(0,10);}'
             'function left(d){var m=/^(\\d{4})-(\\d\\d)-(\\d\\d)/.exec(String(d==null?"":d).trim()),t=today().split("-");'
             'return m?Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(+t[0],+t[1]-1,+t[2]))/864e5):null;}'
-            'window.MIGTODAY=today;window.MIGLEFT=left;window.MIGOPEN=function(d){var n=left(d);return n!==null&&n>0;};'
-            'window.MIGTSTATUS=function(d){var n=left(d);return n===null?"غير محدد الموعد":n<=0?"منتهية":n<=7?"تنتهي قريباً":"سارية";};'
+            'window.MIGTODAY=today;window.MIGLEFT=left;window.MIGOPEN=function(d){var n=left(d);return n!==null&&n>=0;};'
+            'window.MIGTSTATUS=function(d){var n=left(d);return n===null?"غير محدد الموعد":n<0?"منتهية":n<=7?"تنتهي قريباً":"سارية";};'
             'var I=/^\\d{4}-\\d{2}-\\d{2}$/;window.MIGOFFEREND=function(o){if(!o)return"";if(I.test(o.valid_to||""))return o.valid_to;'
             'var b=[o.source_checked,o.valid_from].filter(function(x){return I.test(x||"");}).sort().pop();'
             'return b?new Date(Date.parse(b+"T12:00:00Z")+%d*864e5).toISOString().slice(0,10):"";};'
@@ -565,7 +566,7 @@ def _fill_counts(h):
     return h
 # «📈 المرصد الصناعي» (home2.part.html #obs, owner 2026-12-04): the page counts its figures itself at load from the data files and today's
 # date in Cairo; these are the same counts on the build day, written into the page for a visitor without JavaScript. The rule is the
-# generator's (seo_build.part.py: open = the closing date is AFTER the build day, closes today = closed; today = MIG_SEO_TODAY, else
+# generator's (seo_build.part.py: open = through the closing day, the build day included; today = MIG_SEO_TODAY, else
 # seo/config.json «today», else the build machine's date), so the stage's count check finds them among the counts the generator computed.
 def _data_obj(fn, var):
     try:
@@ -591,8 +592,8 @@ def _obs_fill(h):
         return (h.replace('%%OBS_OPENL%%', 'فرصة مفتوحة الآن').replace('%%OBS_LOCL%%', 'مناقصة سارية الآن في مصر')
                  .replace('%%OBS_OPENS%%', '').replace('%%OBS_SOON%%', '').replace('%%OBS_AWR%%', ''))
     loc = [_d(x[9]) for x in mt if isinstance(x, list) and len(x) > 9]
-    loc = [d for d in loc if d and d > today]
-    intl = [d for d in (_d(t.get('closing_date')) for t in real.get('tenders_intl') or [] if isinstance(t, dict)) if d and d > today]
+    loc = [d for d in loc if d and d >= today]
+    intl = [d for d in (_d(t.get('closing_date')) for t in real.get('tenders_intl') or [] if isinstance(t, dict)) if d and d >= today]
     soon = sum(1 for d in loc if (d - today).days <= 7)
     aws = [a for a in real.get('awards') or [] if isinstance(a, dict)]
     awr = sum(1 for a in aws if _d(a.get('date')) and 0 <= (today - _d(a.get('date'))).days <= 30)
@@ -614,8 +615,8 @@ en_add([('فرصتان مفتوحتان الآن', 'opportunities open now'), ('
         ('مناقصة سارية الآن في مصر', 'tenders open now in Egypt'), ('مناقصتان ساريتان الآن في مصر', 'tenders open now in Egypt'),
         ('مناقصات سارية الآن في مصر', 'tenders open now in Egypt'), ('في مصر: 1 · دولية: 1', '1 in Egypt · 1 international'),
         ('تنتهي خلال 7 أيام: 1', 'Closing within 7 days: 1'), ('آخر 30 يوماً: 1', 'Last 30 days: 1'),
-        ('الأرقام تُحسب عند فتح الصفحة من بيانات المنصة وتاريخ اليوم بتوقيت القاهرة؛ المفتوح = لم يحن موعد إغلاقه بعد.',
-         "The figures are counted when the page opens, from the platform's data and today's date in Cairo; open = its closing date has not come yet.")])
+        ('الأرقام تُحسب عند فتح الصفحة من بيانات المنصة وتاريخ اليوم بتوقيت القاهرة؛ المفتوح = حتى نهاية يوم إغلاقه.',
+         "The figures are counted when the page opens, from the platform's data and today's date in Cairo; open = until the end of its closing day.")])
 pages['home'] = pages['home'][:3] + (_obs_fill(_fill_counts(pages['home'][3])),) + pages['home'][4:]
 # market
 css, body, js = split_part(B + 'market.part.html')

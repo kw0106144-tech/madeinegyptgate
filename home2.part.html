@@ -759,7 +759,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
         <div class="rcard rmap"><h3>🗺️ خريطة المناطق الصناعية والحرة<small>خريطة تفاعلية ثلاثية الأبعاد · اضغط على أي موقع · <a href="map.html">خريطة الفرص الكاملة في كل محافظة ←</a></small></h3><div id="saMap"></div></div>
         <div class="rstats" id="obs"><a href="/tenders/#open"><div><b class="num" data-count="%%OBS_OPEN%%" data-k="opn">%%OBS_OPENF%%</b><span><i data-k="opnl" style="font-style:normal">%%OBS_OPENL%%</i>: مناقصات وطلبات أسعار ←<small data-k="opns" style="display:block;font-weight:600;opacity:.8">%%OBS_OPENS%%</small></span></div></a><a href="/tenders/#open"><div><b class="num" data-count="%%OBS_LOC%%" data-k="open">%%OBS_LOCF%%</b><span><i data-k="openl" style="font-style:normal">%%OBS_LOCL%%</i> ←<small data-k="openi" style="display:block;font-weight:600;opacity:.8">%%OBS_SOON%%</small></span></div></a><a href="cities.html"><div><b class="num" data-count="%%OBS_GOV%%" data-k="gov">%%OBS_GOV%%</b><span>محافظة مغطاة ←</span></div></a><a href="winners.html"><div><b class="num" data-count="%%OBS_AW%%" data-k="aw">%%OBS_AWF%%</b><span>ترسية منشورة ←<small data-k="awr" style="display:block;font-weight:600;opacity:.8">%%OBS_AWR%%</small></span></div></a></div>
       </div>
-      <span class="note">توزيع المصانع والشركات من دليل المنصة؛ الفرص حسب القطاع محسوبة من الفرص المفتوحة المنشورة؛ مواقع الخريطة تقريبية.<br>الأرقام تُحسب عند فتح الصفحة من بيانات المنصة وتاريخ اليوم بتوقيت القاهرة؛ المفتوح = لم يحن موعد إغلاقه بعد.</span>
+      <span class="note">توزيع المصانع والشركات من دليل المنصة؛ الفرص حسب القطاع محسوبة من الفرص المفتوحة المنشورة؛ مواقع الخريطة تقريبية.<br>الأرقام تُحسب عند فتح الصفحة من بيانات المنصة وتاريخ اليوم بتوقيت القاهرة؛ المفتوح = حتى نهاية يوم إغلاقه.</span>
     </div>
   </section>
 
@@ -907,7 +907,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
     Object.keys(n).forEach(function (k) { $$('[data-k="' + k + '"]').forEach(function (el) { if (n[k]) { el.dataset.count = n[k]; el.textContent = n[k]; } else { var a = el.closest("a"); if (a) a.hidden = true; } }); }); })();
   /* «📈 المرصد الصناعي» (owner 2026-12-04: «الارقام … ثابته مش بتتعدل»): every figure is counted HERE, at page load, from the data files
      the page loaded and today's date in Cairo, so it moves with each daily update and with each day that passes, without a rebuild.
-     Open = the closing date is AFTER today (MIGOPEN, the site's one rule: closes today = closed). Tenders and RFQs of Egypt = data/oldtend.js
+     Open = through the closing date (MIGOPEN, the site's one rule: open until the end of its last day, owner 2026-12-04). Tenders and RFQs of Egypt = data/oldtend.js
      MIGTEND plus any REAL.tenders record of Egypt that is not a MIGTEND row (the daily update writes both); international = REAL.tenders_intl;
      awards = REAL.awards. One opportunity is counted once (a record and its MIGTEND row by title; else its reference + title, or title + entity + date). The numbers the build wrote
      (site.py _obs_fill: the same counts on the build day) stay when a data file is missing. */
@@ -1023,8 +1023,9 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   ]; var T0_ = T.slice();
   /* only records located in one of Egypt's 27 governorates (or with no governorate code) are used from the data files */
   function inEG(c) { return !c || !!(window.MIGREG && MIGREG.by && MIGREG.by[c]); }
-  /* days to the closing date by the ONE rule of site.py EARLY_JS (Cairo date): open = more than 0 days left; closes today = closed */
-  function dleft(c) { var n = window.MIGLEFT ? MIGLEFT(c) : null; return n === null ? 0 : n; }
+  /* days to the closing date by the ONE rule of site.py EARLY_JS (Cairo date): open = 0 days left or more (open through its last day,
+     owner 2026-12-04); no date = -1, never counted as open */
+  function dleft(c) { var n = window.MIGLEFT ? MIGLEFT(c) : null; return n === null ? -1 : n; }
   function realOpps(openOnly) {
     if (!(window.REAL && REAL.tenders && REAL.tenders.length)) return null;
     return REAL.tenders.filter(function (t) { return inEG(t.region_code); }).map(function (t, i) {
@@ -1032,7 +1033,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
       var vs = v ? (v >= 1e9 ? (v / 1e9).toFixed(1) + " مليار" : (v / 1e6).toFixed(1) + " مليون") : "";
       var j = REAL.tenders.indexOf(t);
       return [(t.ref ? "ET" + t.ref : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar || "", t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.source_url, t.ref, t.procurement_type, t.publish_date, t.closing_date, window.MIGOID ? MIGOID(t, j) : "MD" + (j + 1)];
-    }).filter(function (o) { return !openOnly || (o[13] && o[7] > 0); });
+    }).filter(function (o) { return !openOnly || (o[13] && o[7] >= 0); });
   }
   function realIntl(openOnly) {
     if (!(window.REAL && REAL.tenders_intl && REAL.tenders_intl.length)) return null;
@@ -1041,7 +1042,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
       var d = dleft(t.closing_date);
       var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
       return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", (t.city ? t.city + " – " : "") + t.country_ar, MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date, "IN" + (i + 1)];
-    }).filter(function (o) { return !openOnly || (o[13] && o[7] > 0); });
+    }).filter(function (o) { return !openOnly || (o[13] && o[7] >= 0); });
   }
   
   
@@ -1054,7 +1055,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
     ((window.REAL && REAL.tenders) || []).forEach(function (t, j) { if (t && t.title_ar && !byT[t.title_ar]) byT[t.title_ar] = [t, j]; });
     var inM = {}; MIGTEND.forEach(function (x) { if (x) inM[x[3]] = 1; });
     var extra = (realOpps(true) || []).filter(function (o) { return !inM[o[2]]; });   /* a daily-update record of Egypt without its MIGTEND row */
-    return MIGTEND.filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(String(x[9] || "")) && dleft(x[9]) > 0; }).map(function (x) { /* open only: closes today = closed */
+    return MIGTEND.filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(String(x[9] || "")) && dleft(x[9]) >= 0; }).map(function (x) { /* open only: through its closing day */
       var d = dleft(x[9]), rj = byT[x[3]], oid = rj && window.MIGOID ? MIGOID(rj[0], rj[1]) : "";
       return [String(x[0]), "gov", x[3], x[4] || "", x[5] || (x[10] && window.MIGREG ? MIGREG.name(x[10]) : "مصر"), "المحلي", x[6] || "", d, oid, x[9], x[0], "", "", x[9], oid, oid ? "" : "tenders/search/#" + encodeURIComponent(String(x[0]))];
     }).concat(extra);
@@ -1074,7 +1075,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   function refT(t) { var r = String(t[0] == null ? "" : t[0]).replace(/^OFF:/, ""); return r ? "رقم الفرصة: " + r : ""; }
   function closeOf(t) { var x = new Date(NOW); x.setDate(x.getDate() + t[7]); x.setHours(15, 0, 0, 0); return x; }
   function dAr(x) { return new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", { day: "numeric", month: "long" }).format(x); }
-  function chipDays(t) { var d = t[7]; return '<span class="chip ' + (d <= 3 ? "chip-red" : d <= 10 ? "chip-amber" : "chip-green") + '">' + (d === 1 ? "تغلق بكرة" : d === 2 ? "تغلق بعد يومين" : d <= 10 ? "تغلق بعد " + d + " أيام" : "تغلق بعد " + d + " يوم") + '</span>'; }
+  function chipDays(t) { var d = t[7]; return '<span class="chip ' + (d <= 3 ? "chip-red" : d <= 10 ? "chip-amber" : "chip-green") + '">' + (d === 0 ? "تغلق اليوم" : d === 1 ? "تغلق بكرة" : d === 2 ? "تغلق بعد يومين" : d <= 10 ? "تغلق بعد " + d + " أيام" : "تغلق بعد " + d + " يوم") + '</span>'; }
   function matched() { return T.filter(function (t) { return (!F.s || t[6] === F.s) && (!F.k || t[1] === F.k) && (!F.r || MIGREG.of(t[4]) === F.r); }); }
   function blipXY(t, i) { var a = (-90 + MKS.indexOf(t[5]) * 72 + 14 + ((i * 37) % 44)) * Math.PI / 180, r = 22 + Math.min(t[7], 30) / 30 * 150; return [200 + r * Math.cos(a), 200 + r * Math.sin(a)]; }
   function renderRadar() {
@@ -1109,7 +1110,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   $("#fReg").innerHTML = MIGREG.opts(""); $("#fReg").addEventListener("change", function () { F.r = this.value; renderOpp(); });
   renderOpp(); setInterval(tickCd, 1000);
   /* the counts that link to /tenders/ use its own split: local tenders open now / closing within 7 days, and the international ones apart */
-  var TLOC = T.filter(function (t) { return !t[9] && t[7] > 0; }), TINT = T.filter(function (t) { return t[9] && t[7] > 0; });
+  var TLOC = T.filter(function (t) { return !t[9] && t[7] >= 0; }), TINT = T.filter(function (t) { return t[9] && t[7] >= 0; });
   var ENT = window.MIGLANG === "en", NSOON = OBS.ok ? OBS.soon : TLOC.filter(function (t) { return t[7] <= 7; }).length, NI = TINT.length;
   function arn(n, a1, a2, a3, a11) { var m = n % 100; return n === 1 ? a1 : n === 2 ? a2 : m >= 3 && m <= 10 ? a3 : a11; }
   $("#kClose").textContent = NSOON;
@@ -1174,7 +1175,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   var MC = [["السوق المحلي", "محافظات مصر الـ27", 486, "1–3 أيام برّاً", ["مواد البناء", "الغذائية", "البلاستيك"], .58, .52], ["السوق الخليجي", "دول مجلس التعاون الخليجي الست", 312, "3–7 أيام بحراً عبر البحر الأحمر", ["الغذائية", "مواد البناء", "المنسوجات"], .74, .44], ["السوق الأفريقي", "ليبيا، السودان، كينيا، تنزانيا ودول الكوميسا…", 158, "5–20 يوماً برّاً وبحراً", ["مواد البناء", "الأدوية", "الغذائية"], .2, .78], ["السوق الآسيوي", "الهند، الصين، فيتنام…", 121, "15–25 يوماً بحراً", ["الأسمدة", "البتروكيماويات", "المنسوجات"], .93, .62], ["السوق الأوروبي", "إيطاليا، إسبانيا، ألمانيا، هولندا…", 68, "4–12 يوماً بحراً عبر المتوسط", ["المنسوجات", "الحاصلات الزراعية المصنعة", "الأسمدة"], .22, .12], ["السوق الأمريكي", "الولايات المتحدة", 0, "", [], 0, 0, "e3", "الأمريكي"]];
   /* the US market (exportmarket.part.py «us», QIZ) has no route on this map (data/world.js has no Americas): its card opens its page; m[7] = its photo, m[8] = its label */
   /* each market card shows the open published opportunities counted from T and the sectors that appear most among them */
-  MC.forEach(function (m, i) { var mk = m[8] || MKS[i], l = T.filter(function (t) { return t[5] === mk && t[7] > 0; }), c = {}; l.forEach(function (t) { if (t[6]) c[t[6]] = (c[t[6]] || 0) + 1; }); m[2] = l.length; m[3] = ""; m[4] = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 3); });
+  MC.forEach(function (m, i) { var mk = m[8] || MKS[i], l = T.filter(function (t) { return t[5] === mk && t[7] >= 0; }), c = {}; l.forEach(function (t) { if (t[6]) c[t[6]] = (c[t[6]] || 0) + 1; }); m[2] = l.length; m[3] = ""; m[4] = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 3); });
   var xsel = 1;
   $("#xlist").innerHTML = MC.map(function (m, i) { return '<button class="xm' + (i === xsel ? " on" : "") + '" data-i="' + i + '"><span class="ph" style="background-image:url(img/' + (m[7] || "m" + i) + '.jpg)"></span><span><b>' + m[0] + '</b><small>' + m[1] + '</small></span><span class="n num">' + m[2] + '<small>فرصة مفتوحة</small><small style="color:#E2BE72;margin-top:2px">التفاصيل ←</small></span></button>'; }).join("");
   function xInfo() { var m = MC[xsel]; $("#xinfo").innerHTML = '<div class="row"><b>' + m[0] + '</b><span class="chip chip-green num">' + m[2] + ' فرصة مفتوحة</span></div>' + (m[4].length ? '<div class="row"><span class="muted">أكثر القطاعات في الفرص المنشورة</span><div class="tags">' + m[4].map(function (t) { return '<span class="chip chip-gold">' + t + '</span>'; }).join("") + '</div></div>' : '<div class="row"><span class="muted">مفيش فرص مفتوحة منشورة للسوق ده دلوقتي.</span></div>') + '<a class="btn btn-sm btn-green" href="export-market.html#' + ["local", "gulf", "africa", "asia", "europe", "us"][xsel] + '">صفحة ' + m[0] + ' ←</a>'; }
@@ -1284,7 +1285,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   }
   /* opportunities per sector: counted from the published open opportunities (T), not typed in */
   (function () { var nz = function (x) { return String(x || "").replace(/^ال/, "").replace(/[أإآ]/g, "ا"); };
-    SECS.forEach(function (s) { var k = nz(s[0].split(" ")[0]); s[1] = T.filter(function (t) { return t[7] > 0 && (t[6] === s[0] || nz(t[6]).indexOf(k) > -1); }).length; });
+    SECS.forEach(function (s) { var k = nz(s[0].split(" ")[0]); s[1] = T.filter(function (t) { return t[7] >= 0 && (t[6] === s[0] || nz(t[6]).indexOf(k) > -1); }).length; });
     SECS = SECS.filter(function (s) { return s[1] > 0; }); })();
   drawDonut();
   $("#legend").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; dsel = dsel === +b.dataset.i ? -1 : +b.dataset.i; drawDonut(); });
