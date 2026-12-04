@@ -46,6 +46,7 @@ test("merge.py: a verified offer is added with its computed discount; expired, u
       { ...GOOD, id: "seoudi-contact", product_ar: "عرض مع رقم", note: "للطلب اتصل 01012345678" },
       { ...GOOD, id: "seoudi-stale-check", product_ar: "فحص قديم", source_checked: day(-5) },
       { ...GOOD, id: "seoudi-no-end", product_ar: "بدون تاريخ نهاية", valid_to: undefined },
+      { ...GOOD, id: "seoudi-foreign-picture", product_ar: "صورة من موقع آخر", image_source_url: "https://images.example/oil.jpg" },   // the picture must be the retailer's own
     ]));
     writeFileSync(join(scratch, "gone-offers.json"), JSON.stringify(["btech-gone-item", "no-such-offer"]));
     const py = () => spawnSync("python3", ["-I", join(ROOT, "tools/daily_media/merge.py"), repo, scratch], { encoding: "utf8", env: { ...process.env, MIG_TODAY: day(0) } });   // the tool's day = the test's day
@@ -56,7 +57,13 @@ test("merge.py: a verified offer is added with its computed discount; expired, u
     const got = out.find(o => o.id === GOOD.id);
     assert.ok(got); assert.equal(got.discount_pct, 37.5); assert.equal(got.price_egp, 125); assert.equal(got.old_price_egp, 200); assert.equal(got.img, ""); assert.equal(got.valid_to, day(3)); assert.equal(got.source_url, GOOD.source_url); assert.equal(got.source_checked, day(0));
     assert.ok(ids.includes("seoudi-ends-today")); assert.ok(ids.includes("btech-fresh-undated")); assert.ok(!ids.includes("seoudi-ended-yesterday")); assert.ok(!ids.includes("btech-stale-undated")); assert.ok(!ids.includes("btech-gone-item"));
-    for (const id of ["seoudi-test-oil-1l-b", "seoudi-expired", "blog-offer", "spinneys-as-seoudi", "seoudi-typed-discount", "seoudi-no-price", "seoudi-old-below", "seoudi-contact", "seoudi-stale-check", "seoudi-no-end"]) assert.ok(!ids.includes(id), "refused: " + id);
+    for (const id of ["seoudi-test-oil-1l-b", "seoudi-expired", "blog-offer", "spinneys-as-seoudi", "seoudi-typed-discount", "seoudi-no-price", "seoudi-old-below", "seoudi-contact", "seoudi-stale-check", "seoudi-no-end", "seoudi-foreign-picture"]) assert.ok(!ids.includes(id), "refused: " + id);
+    assert.match(run.stdout, /image_source_url is not on the retailer's own site/);
+    /* the outlets page's stores (MIGOUTLETS): every retailer of the data with its own site, kept after its offers ended */
+    const ob = {}; ob.window = ob; vm.createContext(ob); vm.runInContext(readFileSync(join(repo, "data", "offers.js"), "utf8"), ob);
+    const st = ob.MIGOUTLETS.map(x => x.store_ar);
+    assert.ok(st.includes("أسواق سعودي") && st.includes("بي تك"), st.join(", "));
+    for (const x of ob.MIGOUTLETS) assert.match(x.site, /^https:\/\/[^/]+\/$/, x.store_ar);
     for (const why of ["duplicate (the same product", "has passed", "not a page of a retailer the data cites", "is not the retailer of spinneys-egypt.com", "discount_pct is computed", "price_egp is not a positive number", "old_price_egp must be a number above", "phone number in text", "must be opened on the day of the update", "valid_to is missing", "offer-gone no-such-offer"]) assert.ok(run.stdout.includes(why), "reason printed: " + why);
     assert.match(run.stdout, new RegExp("offers: \\d+ in the data .* 1 added, 0 updated, " + (endedBefore + 2) + " expired removed, 1 gone removed")); assert.match(run.stdout, /'offers': 1/);
     assert.match(run.stdout, /EXPIRED offer removed: seoudi-ended-yesterday/); assert.match(run.stdout, /EXPIRED offer removed: btech-stale-undated .*no end date, checked/);
@@ -72,9 +79,15 @@ test("the committed offers: every one has its retailer's own page and a positive
   const offers = offersOf(join(ROOT, "data", "offers.js"));
   assert.ok(offers.length > 0);
   for (const o of offers) {
-    assert.match(o.source_url, /^https:\/\/(?:[a-z0-9-]+\.)*(?:seoudisupermarket\.com|spinneys-egypt\.com|gourmetegypt\.com|metro-markets\.com|inyourshoe\.com|bypavo\.com|nilestock\.com|ariika\.com|nillens\.com|mahgoub\.com|homzmart\.com|btech\.com)\//, o.id);
+    assert.match(o.source_url, /^https:\/\/(?:[a-z0-9-]+\.)*(?:seoudisupermarket\.com|spinneys-egypt\.com|gourmetegypt\.com|metro-markets\.com|inyourshoe\.com|bypavo\.com|nilestock\.com|ariika\.com|nillens\.com|mahgoub\.com|homzmart\.com|btech\.com|elsallab\.com|rayashop\.com)\//, o.id);
     assert.ok(o.price_egp > 0, o.id);
   }
+  /* the outlets page never goes empty while the data knows stores: every store of an offer is one of MIGOUTLETS, with its own site */
+  const ob = {}; ob.window = ob; vm.createContext(ob); vm.runInContext(readFileSync(join(ROOT, "data", "offers.js"), "utf8"), ob);
+  const outl = new Set((ob.MIGOUTLETS || []).map(x => x.store_ar));
+  for (const o of offers) assert.ok(outl.has(o.store_ar), "outlet of " + o.id);
+  for (const x of ob.MIGOUTLETS) { assert.match(x.site, /^https:\/\/[^/]+\/$/, x.store_ar); assert.ok(x.store_en && (x.cities_ar || []).length, x.store_ar); }
+  for (const o of offers) if (o.img) assert.match(o.img, /^img\/offers\/[a-z0-9-]+\.jpg$/, o.id);
   /* the Worker's rule (Janna's offers search) = the generated pages' (seo/config.json offer_default_days) = the app pages' (site.py EARLY_JS) */
   assert.equal(OFFER_DAYS, JSON.parse(readFileSync(join(ROOT, "seo", "config.json"), "utf8")).offer_default_days);
   assert.equal(offerCurrent("2026-11-29", "", "2026-11-29"), true, "an offer is current through its last day"); assert.equal(offerCurrent("2026-11-28", "", "2026-11-29"), false);

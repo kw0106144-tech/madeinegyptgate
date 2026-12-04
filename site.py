@@ -563,7 +563,60 @@ def _fill_counts(h):
         n = _data_len(fn, var)
         h = h.replace('%%N_' + tok + 'F%%', '{:,}'.format(n) if n else '—').replace('%%N_' + tok + '%%', str(n))
     return h
-pages['home'] = pages['home'][:3] + (_fill_counts(pages['home'][3]),) + pages['home'][4:]
+# «📈 المرصد الصناعي» (home2.part.html #obs, owner 2026-12-04): the page counts its figures itself at load from the data files and today's
+# date in Cairo; these are the same counts on the build day, written into the page for a visitor without JavaScript. The rule is the
+# generator's (seo_build.part.py: open = the closing date is AFTER the build day, closes today = closed; today = MIG_SEO_TODAY, else
+# seo/config.json «today», else the build machine's date), so the stage's count check finds them among the counts the generator computed.
+def _data_obj(fn, var):
+    try:
+        import json as _jd
+        _s = open(B + 'data/' + fn, encoding='utf-8').read(); _i = _s.index('window.' + var + '=') + len('window.' + var + '=')
+        return _jd.JSONDecoder().raw_decode(_s[_i:].lstrip())[0]
+    except Exception:
+        return None
+def _obs_fill(h):
+    import datetime as _dt, json as _jo, os as _os
+    try: _cfg_today = _jo.load(open(B + 'seo/config.json', encoding='utf-8')).get('today')
+    except Exception: _cfg_today = None
+    _t = _os.environ.get('MIG_SEO_TODAY') or _cfg_today
+    try: today = _dt.date.fromisoformat(str(_t)[:10]) if _t else _dt.date.today()
+    except Exception: today = _dt.date.today()
+    def _d(v):
+        try: return _dt.date.fromisoformat(str(v)[:10])
+        except Exception: return None
+    mt, real, regs = _data_obj('oldtend.js', 'MIGTEND'), _data_obj('real.js', 'REAL'), _data_obj('regions.js', 'MIGREG')
+    if not isinstance(mt, list) or not isinstance(real, dict):
+        for k in ('OPEN', 'LOC', 'AW', 'GOV'): h = h.replace('%%OBS_' + k + '%%', '0')
+        for k in ('OPENF', 'LOCF', 'AWF'): h = h.replace('%%OBS_' + k + '%%', '—')
+        return (h.replace('%%OBS_OPENL%%', 'فرصة مفتوحة الآن').replace('%%OBS_LOCL%%', 'مناقصة سارية الآن في مصر')
+                 .replace('%%OBS_OPENS%%', '').replace('%%OBS_SOON%%', '').replace('%%OBS_AWR%%', ''))
+    loc = [_d(x[9]) for x in mt if isinstance(x, list) and len(x) > 9]
+    loc = [d for d in loc if d and d > today]
+    intl = [d for d in (_d(t.get('closing_date')) for t in real.get('tenders_intl') or [] if isinstance(t, dict)) if d and d > today]
+    soon = sum(1 for d in loc if (d - today).days <= 7)
+    aws = [a for a in real.get('awards') or [] if isinstance(a, dict)]
+    awr = sum(1 for a in aws if _d(a.get('date')) and 0 <= (today - _d(a.get('date'))).days <= 30)
+    gov = len((regs or {}).get('list') or []) if isinstance(regs, dict) else 0
+    n_all = len(loc) + len(intl)
+    def arn(n, a1, a2, a3, a11):
+        m = n % 100
+        return a1 if n == 1 else a2 if n == 2 else a3 if 3 <= m <= 10 else a11
+    rep = {'OPEN': str(n_all), 'OPENF': '{:,}'.format(n_all), 'LOC': str(len(loc)), 'LOCF': '{:,}'.format(len(loc)), 'AW': str(len(aws)),
+           'AWF': '{:,}'.format(len(aws)), 'GOV': str(gov or 27),
+           'OPENL': arn(n_all, 'فرصة مفتوحة الآن', 'فرصتان مفتوحتان الآن', 'فرص مفتوحة الآن', 'فرصة مفتوحة الآن'),
+           'LOCL': arn(len(loc), 'مناقصة سارية الآن في مصر', 'مناقصتان ساريتان الآن في مصر', 'مناقصات سارية الآن في مصر', 'مناقصة سارية الآن في مصر'),
+           'OPENS': 'في مصر: {:,} · دولية: {:,}'.format(len(loc), len(intl)),
+           'SOON': 'تنتهي خلال 7 أيام: {:,}'.format(soon) if soon else '',
+           'AWR': 'آخر 30 يوماً: {:,}'.format(awr)}
+    for k in sorted(rep, key=len, reverse=True): h = h.replace('%%OBS_' + k + '%%', rep[k])
+    return h
+en_add([('فرصتان مفتوحتان الآن', 'opportunities open now'), ('فرص مفتوحة الآن', 'opportunities open now'),
+        ('مناقصة سارية الآن في مصر', 'tenders open now in Egypt'), ('مناقصتان ساريتان الآن في مصر', 'tenders open now in Egypt'),
+        ('مناقصات سارية الآن في مصر', 'tenders open now in Egypt'), ('في مصر: 1 · دولية: 1', '1 in Egypt · 1 international'),
+        ('تنتهي خلال 7 أيام: 1', 'Closing within 7 days: 1'), ('آخر 30 يوماً: 1', 'Last 30 days: 1'),
+        ('الأرقام تُحسب عند فتح الصفحة من بيانات المنصة وتاريخ اليوم بتوقيت القاهرة؛ المفتوح = لم يحن موعد إغلاقه بعد.',
+         "The figures are counted when the page opens, from the platform's data and today's date in Cairo; open = its closing date has not come yet.")])
+pages['home'] = pages['home'][:3] + (_obs_fill(_fill_counts(pages['home'][3])),) + pages['home'][4:]
 # market
 css, body, js = split_part(B + 'market.part.html')
 pages['market'] = ('سوق صنع في مصر', 'market', css + '\n.spr { display: block; width: 100%; aspect-ratio: 1; background-size: 1000% 1000%; background-repeat: no-repeat; }\n.th { width: 100%; min-width: 0; } .th > .spr { width: 100%; height: 100%; min-width: 64px; min-height: 64px; }', body, '<script src="data/oldprod.js"></script><script src="data/oldfac.js"></script>' + js)

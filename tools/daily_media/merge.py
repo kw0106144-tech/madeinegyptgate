@@ -427,7 +427,9 @@ if mrep:
 # (seo_build.part.py, site.py EARLY_JS MIGOFFEROK): valid_to before today, or — a leaflet without an end date — checked more than
 # offer_default_days (seo/config.json, 14) ago. The pages hide them by today's date anyway; the data does not keep them.
 # Rules for a new offer:
-#   - the source is a retailer's OWN page among the ones the data already cites (OFFER_SOURCES; a new retailer = the owner's word + a line here);
+#   - the source is the OWN page of a retailer of OFFER_STORES (a new retailer = the owner's word + one entry there);
+#   - image_source_url (optional) = the product picture on the retailer's own site or its own image host: it becomes img/offers/<id>.jpg
+#     (a 480 px white square); a renewed offer keeps the picture it has;
 #   - the price is the number on that page, a positive number; old_price_egp (when the page shows it) is above it; the discount is
 #     COMPUTED here from the two, never typed; nothing is estimated;
 #   - valid_from / valid_to as the page says (YYYY-MM-DD); an offer that already ended is refused; a price without an end date has
@@ -435,9 +437,31 @@ if mrep:
 #   - source_checked = the day the page was opened (today or yesterday); no e-mail, phone or person in any text; an id seen before
 #     UPDATES that offer (a renewed leaflet: new price / dates) when its source_checked is newer, else it is a duplicate.
 OFFERS_JS = REPO + '/data/offers.js'
-OFFER_SOURCES = {'seoudisupermarket.com': 'أسواق سعودي', 'spinneys-egypt.com': 'سبينيز مصر', 'gourmetegypt.com': 'جورميه إيجيبت', 'metro-markets.com': 'مترو ماركت',
-                 'inyourshoe.com': 'إن يور شو (متجر إلكتروني)', 'bypavo.com': 'بافو مصر (متجر إلكتروني)', 'nilestock.com': 'نايل ستوك', 'ariika.com': 'أريكا (متجر إلكتروني)',
-                 'nillens.com': 'نيلينز', 'mahgoub.com': 'محجوب للسيراميك والأدوات الصحية', 'homzmart.com': 'هومزمارت', 'btech.com': 'بي تك'}
+# The retailers whose OWN pages an offer may come from (owner 2026-12-04: «العروض كل حاجه في اي منتج» — offers of every product category,
+# not food only). One entry per retailer: (store_ar exactly as in the data, store_en, its own domains, its own site, the image hosts its
+# own product pages use, its cities / governorates as its own site lists them). Each site was opened and its prices read; a new
+# retailer = the owner's word + one entry here (never an aggregator, a blog, social media or a screenshot).
+OFFER_STORES = [
+    ('أسواق سعودي', 'Seoudi Market', ('seoudisupermarket.com',), 'https://seoudisupermarket.com/', (), ['القاهرة', 'الجيزة'], ['Cairo', 'Giza'], ['CAI', 'GIZ']),
+    ('سبينيز مصر', 'Spinneys Egypt', ('spinneys-egypt.com',), 'https://spinneys-egypt.com/', (), ['القاهرة', 'الجيزة', 'الإسكندرية'], ['Cairo', 'Giza', 'Alexandria'], ['CAI', 'GIZ', 'ALX']),
+    ('جورميه إيجيبت', 'Gourmet Egypt', ('gourmetegypt.com',), 'https://gourmetegypt.com/', (), ['القاهرة', 'الجيزة'], ['Cairo', 'Giza'], ['CAI', 'GIZ']),
+    ('مترو ماركت', 'Metro Markets', ('metro-markets.com',), 'https://www.metro-markets.com/', ('metro-website-images.s3.eu-west-1.amazonaws.com/',),
+     ['القاهرة', 'الجيزة', 'الإسكندرية', 'المنصورة', 'الإسماعيلية', 'الغردقة', 'شرم الشيخ'], ['Cairo', 'Giza', 'Alexandria', 'Mansoura', 'Ismailia', 'Hurghada', 'Sharm El Sheikh'],
+     ['CAI', 'GIZ', 'ALX', 'DKH', 'ISM', 'BBA', 'JSN']),
+    ('بي تك', 'B.TECH', ('btech.com',), 'https://btech.com/', (), ['القاهرة', 'الجيزة', 'الإسكندرية', 'متجر إلكتروني'], ['Cairo', 'Giza', 'Alexandria', 'Online Store'], ['CAI', 'GIZ', 'ALX']),
+    ('راية شوب', 'Raya Shop', ('rayashop.com',), 'https://www.rayashop.com/', (), ['متجر إلكتروني'], ['Online Store'], []),
+    ('هومزمارت', 'Homzmart', ('homzmart.com',), 'https://homzmart.com/', ('eg-rv.homzmart.net/',), ['القاهرة', 'الجيزة'], ['Cairo', 'Giza'], ['CAI', 'GIZ']),
+    ('محجوب للسيراميك والأدوات الصحية', 'Mahgoub (mahgoub.com)', ('mahgoub.com',), 'https://www.mahgoub.com/', ('mahgoubceramic.storage.googleapis.com/',), ['متجر إلكتروني'], ['Online Store'], []),
+    ('مؤسسة مصطفى السلاب', 'Mostafa El Sallab Establishment', ('elsallab.com',), 'https://elsallab.com/', ('cdn.shopify.com/s/files/1/0369/8235/8155/',),
+     ['القاهرة', 'الجيزة', 'متجر إلكتروني'], ['Cairo', 'Giza', 'Online Store'], ['CAI', 'GIZ']),
+    ('إن يور شو (متجر إلكتروني)', 'IN YOUR SHOE (online store)', ('inyourshoe.com',), 'https://inyourshoe.com/', ('cdn.shopify.com/s/files/1/0050/2729/9397/',), ['متجر إلكتروني'], ['Online Store'], []),
+    ('بافو مصر (متجر إلكتروني)', 'PAVO Egypt (online store)', ('bypavo.com',), 'https://bypavo.com/', ('cdn.shopify.com/s/files/1/0130/1125/5355/',), ['متجر إلكتروني'], ['Online Store'], []),
+    ('نايل ستوك', 'Nile Stock', ('nilestock.com',), 'https://nilestock.com/', (), ['القاهرة', 'الجيزة', 'الإسكندرية', 'المنصورة', 'متجر إلكتروني'], ['Cairo', 'Giza', 'Alexandria', 'Mansoura', 'Online Store'], ['CAI', 'GIZ', 'ALX', 'DKH']),
+    ('أريكا (متجر إلكتروني)', 'ariika (online store)', ('ariika.com',), 'https://ariika.com/', ('cdn.shopify.com/s/files/1/0015/5094/2267/',), ['متجر إلكتروني'], ['Online Store'], []),
+    ('نيلينز', 'Nillens', ('nillens.com',), 'https://nillens.com/', ('cdn.shopify.com/s/files/1/0200/1890/',), ['القاهرة', 'الجيزة', 'متجر إلكتروني'], ['Cairo', 'Giza', 'Online Store'], ['CAI', 'GIZ']),
+]
+OFFER_SOURCES = dict((d, st[0]) for st in OFFER_STORES for d in st[2])   # own domain -> store_ar
+STORE_BY_AR = dict((st[0], st) for st in OFFER_STORES)
 OFFER_ID = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 try: OFFER_DAYS = int(json.load(open(REPO + '/seo/config.json', encoding='utf-8')).get('offer_default_days', 14))
 except Exception: OFFER_DAYS = 14
@@ -486,14 +510,54 @@ def offer_why(o, known):
         if o.get(k) is not None and not num(o[k]): return k + ' is not a number'
     why = bad_text(o.get('product_ar'), o.get('product_en'), o.get('brand'), o.get('note'), o.get('branch_example'), o.get('branch_en'), o.get('size_unit'))
     if why: return why
+    if o.get('image_source_url') and not offer_img_ok(o['image_source_url'], clean(o['store_ar'])): return "image_source_url is not on the retailer's own site or its own image host (OFFER_STORES)"
     cur = known.get(oid)
     if cur is not None and clean(str(cur.get('source_checked') or '')) >= sc: return 'duplicate (the same id, not checked later than the stored one)'
     return None
 def offer_num(v):
     v = float(v); return int(v) if v == int(v) else round(v, 2)
+def offer_img_ok(u, store_ar):
+    """an offer's picture comes only from the retailer's OWN site or the image host its own product pages use (OFFER_STORES)"""
+    m = re.match(r'^https://([^/\s:?#]+)(/[^\s]*)?$', clean(u) if isinstance(u, str) else '')
+    st = STORE_BY_AR.get(store_ar)
+    if not m or not st: return False
+    h, path = m.group(1).lower(), m.group(2) or '/'
+    return any(h == d or h.endswith('.' + d) for d in st[2]) or any((h + path).startswith(x) for x in st[4])
+def offer_picture(oid, u):
+    """the retailer's product picture → img/offers/<id>.jpg: a 480 px white square JPG, the picture whole in the middle (as every row's)"""
+    try:
+        import io
+        from PIL import Image
+        req = urllib.request.Request(u, headers={'User-Agent': 'madeinegyptgate-daily-update'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read(8 * 1024 * 1024 + 1)
+        if len(raw) > 8 * 1024 * 1024: return '', 'picture larger than 8 MB'
+        im = Image.open(io.BytesIO(raw)); im.load()
+        if im.mode in ('RGBA', 'LA', 'P'):
+            im = im.convert('RGBA'); bg = Image.new('RGB', im.size, (255, 255, 255)); bg.paste(im, mask=im.split()[-1]); im = bg
+        else:
+            im = im.convert('RGB')
+        from PIL import ImageChops   # the white margin around a product shot is trimmed, so the product fills the square like every row's
+        box = ImageChops.difference(im, Image.new('RGB', im.size, (255, 255, 255))).convert('L').point(lambda v: 255 if v > 12 else 0).getbbox()
+        if box and (box[2] - box[0]) * (box[3] - box[1]) < im.size[0] * im.size[1] * 0.9: im = im.crop(box)
+        im.thumbnail((440, 440), Image.LANCZOS)
+        out = Image.new('RGB', (480, 480), (255, 255, 255)); out.paste(im, ((480 - im.size[0]) // 2, (480 - im.size[1]) // 2))
+        rel = 'img/offers/%s.jpg' % oid
+        os.makedirs(os.path.join(REPO, 'img', 'offers'), exist_ok=True)
+        out.save(os.path.join(REPO, rel), 'JPEG', quality=86, optimize=True, progressive=True)
+        return rel, ''
+    except Exception as e:
+        return '', 'picture not saved: %s' % str(e)[:80]
 ohead, OFF = load_js(OFFERS_JS, 'MIGOFFERS') if os.path.exists(OFFERS_JS) else ('', None)
 if OFF is not None:
     off0 = json.dumps(OFF, ensure_ascii=False, sort_keys=True)
+    otail = TAILS.get(OFFERS_JS, '')
+    OUTLETS = []
+    for l in otail.split('\n'):
+        if l.startswith('window.MIGOUTLETS='):
+            try: OUTLETS = json.loads(l[len('window.MIGOUTLETS='):].rstrip().rstrip(';'))
+            except Exception: OUTLETS = []
+    stores_seen = [o.get('store_ar') for o in OFF]   # a store stays on the outlets page once it had an offer, even when all of them ended
     gone = read('gone-offers.json')
     gone = set(clean(g) for g in gone if isinstance(g, str)) if isinstance(gone, list) else set()
     kept, pruned, removed = [], [], []
@@ -505,6 +569,7 @@ if OFF is not None:
     for g in sorted(gone - set(o.get('id') for o in removed)): drop.append(('offer-gone', g, 'no such offer in the data'))
     OFF = kept
     known = dict((o.get('id'), o) for o in OFF)
+    ended_by_id = dict((o.get('id'), o) for o, e in pruned)
     okey = lambda o: dk(o.get('store_ar'), o.get('product_ar'), o.get('size_unit'), str(o.get('valid_to') or ''))
     seen_o = dict((okey(o), o.get('id')) for o in OFF)
     for o in read('new-offers.json'):
@@ -512,23 +577,31 @@ if OFF is not None:
         if not why and seen_o.get(okey(o), clean(o['id'])) != clean(o['id']): why = 'duplicate (the same product, size, store and end date as %s)' % seen_o[okey(o)]
         if why: drop.append(('offer', clean(o.get('product_ar') if isinstance(o, dict) and isinstance(o.get('product_ar'), str) else '')[:60], why)); continue
         oid, pr, old = clean(o['id']), offer_num(o['price_egp']), (offer_num(o['old_price_egp']) if o.get('old_price_egp') is not None else None)
-        prev = known.get(oid) or {}
+        prev = known.get(oid) or ended_by_id.get(oid) or {}   # an offer that ended and is read again today keeps its picture
         row = {'id': oid, 'product_ar': clean(o['product_ar']), 'product_en': clean(o['product_en']), 'brand': clean(o.get('brand')), 'made_in_egypt': o['made_in_egypt'],
                'category_ar': clean(o['category_ar']), 'size_unit': clean(o['size_unit']), 'price_egp': pr, 'old_price_egp': old,
                'discount_pct': round((old - pr) / old * 100, 1) if old else None, 'store_ar': clean(o['store_ar']), 'store_en': clean(o['store_en']),
                'cities_ar': [clean(c) for c in (o.get('cities_ar') or []) if clean(c)], 'region_codes': list(o.get('region_codes') or []),
                'branch_example': clean(o.get('branch_example')), 'lat': o.get('lat'), 'lon': o.get('lon'), 'approx': True if o.get('lat') is not None else None,
                'valid_from': o.get('valid_from') or None, 'valid_to': o.get('valid_to') or None, 'source_url': clean(o['source_url']), 'source_checked': clean(o['source_checked']),
-               'note': clean(o.get('note')) or None, 'image_file': prev.get('image_file') or '', 'img': prev.get('img') or '',   # a renewed offer keeps its picture; a new one has none
+               'note': clean(o.get('note')) or None, 'image_file': prev.get('image_file') or '', 'img': prev.get('img') or '',   # a renewed offer keeps its picture
                'category_en': clean(o['category_en']), 'branch_en': clean(o.get('branch_en'))}
+        if not row['img'] and o.get('image_source_url'):   # a new offer (or one without a picture): the retailer's own product picture
+            pic, why = offer_picture(oid, clean(o['image_source_url']))
+            if pic: row['img'] = row['image_file'] = pic; added['offer_pictures'] = added.get('offer_pictures', 0) + 1
+            else: drop.append(('offer-picture', oid, why))
         if oid in known:
             OFF[[x.get('id') for x in OFF].index(oid)] = row; added['offers_updated'] = added.get('offers_updated', 0) + 1
         else:
-            OFF.insert(0, row); added['offers'] = added.get('offers', 0) + 1
+            ka = 'offers_updated' if oid in ended_by_id else 'offers'   # read again after it ended: renewed, not new
+            OFF.insert(0, row); added[ka] = added.get(ka, 0) + 1
         known[oid] = row; seen_o[okey(row)] = oid
         tr(row['store_ar'], row['store_en']); tr(row['category_ar'], row['category_en']); tr(row['branch_example'], row['branch_en'])
         tr(row['size_unit'], o.get('size_unit_en')); tr(row['note'], o.get('note_en'))
         for c_ar, c_en in zip(o.get('cities_ar') or [], o.get('cities_en') or []): tr(c_ar, c_en)
+    renewed = set(o.get('id') for o in OFF) & set(ended_by_id)
+    if renewed: added['offers_renewed_after_end'] = len(renewed)
+    pruned = [(o, e) for o, e in pruned if o.get('id') not in renewed]
     if pruned: added['offers_expired_removed'] = len(pruned)
     if removed: added['offers_gone_removed'] = len(removed)
     undated = [o for o in OFF if not o.get('valid_to')]
@@ -537,7 +610,30 @@ if OFF is not None:
         added.get('offers', 0), added.get('offers_updated', 0), len(pruned), len(removed)))
     for o, e in pruned: print('EXPIRED offer removed: %s (%s, ended %s%s)' % (o.get('id'), o.get('store_ar'), e, '' if o.get('valid_to') else ': no end date, checked %s' % o.get('source_checked')))
     for o in removed: print('GONE offer removed: %s (%s)' % (o.get('id'), o.get('store_ar')))
-    if json.dumps(OFF, ensure_ascii=False, sort_keys=True) != off0: dump_js(OFFERS_JS, ohead, 'MIGOFFERS', OFF)
+    # the outlets page (sellers.part.py): every retailer that has had an offer, with its own site and its cities (its own list plus the
+    # cities of its offers in the data); live offers are counted by the page itself by today's date (MIGOFFEROK)
+    out0 = json.dumps(OUTLETS, ensure_ascii=False, sort_keys=True)
+    have = set(x.get('store_ar') for x in OUTLETS)
+    for k in stores_seen + [o.get('store_ar') for o in OFF]:
+        if k in STORE_BY_AR and k not in have: OUTLETS.append({'store_ar': k}); have.add(k)
+    order = dict((st[0], i) for i, st in enumerate(OFFER_STORES))
+    OUTLETS = sorted([x for x in OUTLETS if x.get('store_ar') in STORE_BY_AR], key=lambda x: order[x['store_ar']])
+    for x in OUTLETS:
+        st = STORE_BY_AR[x['store_ar']]
+        ca, ce, rc = list(st[5]), list(st[6]), list(st[7])
+        for o in OFF:
+            if o.get('store_ar') != x['store_ar']: continue
+            for c in o.get('cities_ar') or []:
+                if c not in ca: ca.insert(len(ca) - (1 if ca and ca[-1] == 'متجر إلكتروني' else 0), c)
+            for c in o.get('region_codes') or []:
+                if c not in rc: rc.append(c)
+        x.update({'store_en': st[1], 'site': st[3], 'cities_ar': ca, 'region_codes': rc})
+        tr(st[0], st[1])
+        for c_ar, c_en in zip(st[5], st[6]): tr(c_ar, c_en)
+    if json.dumps(OFF, ensure_ascii=False, sort_keys=True) != off0 or json.dumps(OUTLETS, ensure_ascii=False, sort_keys=True) != out0 or 'window.MIGOUTLETS=' not in otail:
+        TAILS[OFFERS_JS] = 'window.MIGOUTLETS=' + json.dumps(OUTLETS, ensure_ascii=False, separators=(',', ':')) + ';\n' + '\n'.join(l for l in otail.split('\n') if l and not l.startswith('window.MIGOUTLETS=')) + ('\n' if [l for l in otail.split('\n') if l and not l.startswith('window.MIGOUTLETS=')] else '')
+        dump_js(OFFERS_JS, ohead, 'MIGOFFERS', OFF)
+    print('outlets: %d stores on the outlets page (%s)' % (len(OUTLETS), ', '.join(x['store_en'] for x in OUTLETS)))
 
 dump_js(REPO + '/data/real.js', rhead, 'REAL', R)
 open(PJ, 'w', encoding='utf-8').write('\n'.join(pj_lines))

@@ -67,11 +67,13 @@ it covers ONLY this daily data update, after the checks below). `deploy-site` pu
    `for f in data/real.js data/projects.js data/videos.js data/offers.js data/i18n-en.js; do node --check $f; done`;
    `MIG_BUILD_DIR=<new empty dir>/site MIG_FPROF_MEDIA_REBUILD=0 bash deploy/deploy.sh build` prints `generator validation: 0 problem(s)`;
    `python3 deploy/stage.py stage --site <dir>/site --out <dir>/stage --seo-stats build/seo-stats.json` → `STAGE-REPORT.json` has
-   0 errors. Then `git checkout seo/lastmod.json seo/company-media.json` and make sure `git status` shows only `data/` and `img/yt/`.
-7. Nothing added → stop, commit nothing. Otherwise, on `main` (fast-forward on `origin/main`): `git add data img/yt && git commit`
+   0 errors. Then `git checkout seo/lastmod.json seo/company-media.json` and make sure `git status` shows only `data/`, `img/yt/` and
+   `img/offers/`.
+7. Nothing added → stop, commit nothing. Otherwise, on `main` (fast-forward on `origin/main`): `git add data img/yt img/offers && git commit`
    with a message like «Daily update: N news, N awards, N projects, N events, N videos, N tenders, N RFQs, N offers (N expired removed)» (section «Procurement») and
-   `git push origin main`. Only `data/` and
-   `img/yt/` may be in that commit; anything else goes through a pull request as CLAUDE.md says.
+   `git push origin main`. Only `data/`, `img/yt/` and
+   `img/offers/` (the offers' pictures, made by the script) may be in that commit; anything else goes through a pull request as
+   CLAUDE.md says.
 8. The English check, before the push: in the build of step 6 open `<dir>/site/news/index.html` and `<dir>/site/en/news/index.html`
    (Playwright or `python3 -m http.server`): the newest item is there and the English page shows no Arabic line except the language
    button. A line in Arabic → add the missing dictionary pair (`data/i18n-en.js`, load / dump the JSON after `window.I18N_EN=`) and
@@ -163,14 +165,20 @@ on two pages.
 
 ## Retail offers (every day — owner decision 2026-11-29)
 The offers section (`/offers/`, the offer pages, `/offers/search/`, `/outlets/`, the home page's offers, Janna's «offers» search)
-shows **current** retail offers of Egyptian products. `data/offers.js` (`MIGOFFERS`) is part of the daily update:
+shows **current** retail offers in Egyptian stores, in **every product category** (owner 2026-12-04: «العروض كل حاجه في اي منتج»:
+groceries, home appliances, electronics, furniture, ceramics and sanitary ware, clothes and shoes, home textiles, personal care …;
+Egyptian-made products first). `data/offers.js` (`MIGOFFERS`) is part of the daily update. Aim every day for at least 60 current
+offers from at least 10 stores in at least 8 categories, never padded: an offer that cannot be read on the store's page is left out.
 
 1. **Read what is stored**: every offer's `id`, `store_ar`, `valid_to`, `source_url`, `source_checked`.
-2. **Sources = the retailers' own offer pages already cited in the data**, opened today: Seoudi Market (seoudisupermarket.com),
-   Spinneys Egypt (spinneys-egypt.com), Gourmet Egypt (gourmetegypt.com), Metro Market (metro-markets.com), B.TECH (btech.com),
-   Homzmart (homzmart.com), Mahgoub (mahgoub.com), In Your Shoe (inyourshoe.com), Pavo (bypavo.com), Nile Stock (nilestock.com),
-   Ariika (ariika.com), Nillens (nillens.com). Never an offers aggregator, a blog, social media or a screenshot. A new retailer is
-   added only on the owner's word (one line in `OFFER_SOURCES` of `merge.py`).
+2. **Sources = the retailers' own offer and product pages** (`OFFER_STORES` in `merge.py`), opened today: Seoudi Market
+   (seoudisupermarket.com), Spinneys Egypt (spinneys-egypt.com), Gourmet Egypt (gourmetegypt.com), Metro Markets (metro-markets.com),
+   B.TECH (btech.com), Raya Shop (rayashop.com), Homzmart (homzmart.com), Mahgoub (mahgoub.com), Mostafa El Sallab (elsallab.com),
+   In Your Shoe (inyourshoe.com), Pavo (bypavo.com), Nile Stock (nilestock.com), Ariika (ariika.com), Nillens (nillens.com). The
+   price is the one the page SHOWS (the sale price and the struck-through price; a coupon, another seller's price or a hidden
+   «base price» is not a discount); an item out of stock or whose price changed is gone. Never an offers aggregator, a blog,
+   social media or a screenshot. A new retailer is one line in `OFFER_STORES` (its name, its own domains, its site, its own image
+   host, its cities), added only on the owner's word.
 3. **New offers** → `new-offers.json`, one object per offer, every field read on the retailer's page that day:
    `id` (kebab-case `store-product-size`), `product_ar`, `product_en`, `brand`, `made_in_egypt` (true|false), `category_ar`,
    `category_en`, `size_unit`, `price_egp` (the price on the page), `old_price_egp` (the crossed-out price when the page shows
@@ -180,12 +188,15 @@ shows **current** retail offers of Egyptian products. `data/offers.js` (`MIGOFFE
    (today), `note`; optional English twins for the dictionary: `size_unit_en`, `note_en`, `cities_en` [].
    **Never invent or estimate a price, a discount or a date.** The discount percentage is computed by the script from the two
    prices (a typed `discount_pct` is refused). A product whose price or validity cannot be read on the page is left out. A new
-   offer has no picture (never take one from another site); a renewed offer keeps the picture it had.
+   offer's picture: `image_source_url` = the product picture of the retailer's own page (its own domain or the image host its
+   product pages use, `OFFER_STORES`; any other host is refused); the script saves it as `img/offers/<id>.jpg` (480 px white square
+   JPG, the white margin trimmed) — check it shows the product and carries no watermark. A renewed offer keeps the picture it had.
 4. **Renewed offers**: the same product in a new leaflet keeps its `id`; send it again with the new price / dates and today's
    `source_checked` (the script updates the row instead of adding one). **An offer without an end date** counts as current for
    `offer_default_days` (14, `seo/config.json`) after `source_checked` — the pages' own rule; to keep it listed, read its page
    again and send it again with today's `source_checked`.
-5. **Offers the page no longer shows** → `gone-offers.json` = `["id", …]`: removed.
+5. **Offers the page no longer shows** → `gone-offers.json` = `["id", …]`: removed. (An offer that already ended is removed by
+   step 6; do not list it here.)
 6. **Ended offers are removed by the script on every run**, with or without input files: `valid_to` before today's Cairo date,
    or — no end date — checked more than 14 days ago. It prints each one. The pages do not wait for that: they stop listing an
    offer the day after it ends by themselves (`site.py` `EARLY_JS` `MIGOFFEROK` on the app pages, the generated pages' own
@@ -194,8 +205,11 @@ shows **current** retail offers of Egyptian products. `data/offers.js` (`MIGOFFE
    N gone removed` and every refused offer with its reason: a source that is not one of the retailers' own pages (or another
    retailer's), a missing field, a price that is not a positive number, an old price not above the price, a typed discount, a
    validity that has passed or is malformed, a page not opened on the day (`source_checked`), an e-mail / phone / person in a text,
-   a duplicate (the same id not checked later, or the same product + size + store + end date).
-8. Commit `data/offers.js` (and `data/i18n-en.js`) with the rest of the daily update (`data/` only, as step 7 above says); the
+   a duplicate (the same id not checked later, or the same product + size + store + end date), a picture from another site. It
+   also prints `outlets: N stores on the outlets page`: `window.MIGOUTLETS` (the second line of `data/offers.js`) lists every
+   store that has had an offer in the data, with its own site and its cities, so `/outlets/` is never empty; the page counts each
+   store's current offers itself by today's date.
+8. Commit `data/offers.js`, `data/i18n-en.js` and the new `img/offers/*.jpg` with the rest of the daily update (step 7 above); the
    commit message carries «N offers (N expired removed)». `data/offers.js` is in `deploy-worker`'s paths, so Janna's index is
    rebuilt. In the build of step 6 open `<dir>/site/offers/index.html` and `<dir>/site/en/offers/index.html`: the new offers are
    there, no ended offer is listed, and the English page shows no Arabic line.

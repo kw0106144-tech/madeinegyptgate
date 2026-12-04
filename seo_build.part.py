@@ -5007,15 +5007,17 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         chk = fmt_date(S['offers_checked'], L) if S.get('offers_checked') else ''
         no_end = sum(1 for o in cur if o['end_assumed'])
         h1 = X(L, 'عروض المنتجات المصرية في منافذ البيع', 'Offers on Egyptian Products in Stores')
-        intro = X(L, '%d عرضاً في %d متجراً من نشرات المتاجر، منها %d على منتجات مصنوعة في مصر، بالسعر بالجنيه ورابط النشرة. %d منها لا تذكر نشرتها تاريخ انتهاء، فتُعرض %d يوماً من تاريخ التحقق فقط.',
-                  '%d offers in %d stores from store leaflets, %d of them on products made in Egypt, with the price in EGP and the leaflet link. %d of them have no end date in the leaflet and are listed for %d days after they were checked only.') % (
-            len(cur), len(by_store), made, no_end, int(S['cfg'].get('offer_default_days', 14)))
+        # the offers are read on the stores' own offer and product pages (owner 2026-12-04: every product category, not only leaflets)
+        intro = X(L, '%d %s في %d %s، منها %d على منتجات مصنوعة في مصر، بالسعر بالجنيه ورابط صفحة المتجر. %d منها لا تذكر صفحتها تاريخ انتهاء، فتُعرض %d يوماً من تاريخ التحقق فقط.',
+                  '%d %s in %d %s, %d of them on products made in Egypt, with the price in EGP and the link to the store\'s own page. %d of them show no end date and are listed for %d days after they were checked only.') % (
+            len(cur), X(L, ar_noun(len(cur), 'عرض', 'عرضان', 'عروض', 'عرضاً'), 'offer' if len(cur) == 1 else 'offers'), len(by_store),
+            X(L, ar_noun(len(by_store), 'متجر', 'متجرين', 'متاجر', 'متجراً'), 'store' if len(by_store) == 1 else 'stores'), made, no_end, int(S['cfg'].get('offer_default_days', 14)))
         if chk:
-            intro += X(L, ' تاريخ التحقق من النشرات: %s.', ' Leaflets checked on %s.') % chk
+            intro += X(L, ' تاريخ التحقق من صفحات المتاجر: %s.', ' Store pages checked on %s.') % chk
         top = stats_html([(str(len(cur)), X(L, ar_noun(len(cur), 'عرض سارٍ', 'عرضان ساريان', 'عروض سارية', 'عرضاً سارياً'), 'current offers'), app or ''),
                           (str(len(by_store)), X(L, ar_noun(len(by_store), 'متجر', 'متجران', 'متاجر', 'متجراً'), 'stores'), ''),
                           (str(made), X(L, 'على منتجات مصنوعة في مصر', 'on products made in Egypt'), ''),
-                          (chk or '', X(L, 'تاريخ التحقق من النشرات', 'leaflets checked on'), '')])
+                          (chk or '', X(L, 'تاريخ التحقق من صفحات المتاجر', 'store pages checked on'), '')])
         hp = VIS_HUB_IMG['offers']
         return render_simple_hub(L, 'offers', html, h1, intro, [X(L, 'عروض المنتجات المصرية في منافذ البيع (%d عرضاً)', 'Offers on Egyptian Products in Stores (%d)') % len(cur)], [intro],
                                  [(X(L, o.get('product_ar'), o.get('product_en') or o.get('product_ar')), P_(L, o) + o['path']) for o in cur], 'M', X(L, 'عروض المنتجات المصرية', 'egyptian product offers'),
