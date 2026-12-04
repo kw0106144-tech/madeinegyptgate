@@ -1161,6 +1161,7 @@
     if (p && r.cr && r.cr.state === "draft" && !r.cr.deleted) a.push('<button type="button" class="btn s r" data-a="cepub" data-i="' + i + '">' + h(T("انشر", "Publish")) + "</button>");
     if (w && r.cr && r.cr.state === "draft" && r.cr.live_json) a.push('<button type="button" class="btn s l" data-a="cedis" data-i="' + i + '">' + h(T("تجاهل المسودة", "Discard draft")) + "</button>");
     if (p && r.kind === "add" && r.cr && !r.cr.deleted) a.push('<button type="button" class="btn s d" data-a="cedel" data-i="' + i + '">' + h(T("حذف", "Delete")) + "</button>");
+    if (p && r.cr && r.cr.deleted && r.cr.state !== "published") a.push('<button type="button" class="btn s d" data-a="cepub" data-i="' + i + '" title="' + h(T("ينفّذ الحذف على الموقع فورًا", "Applies the deletion on the site now")) + '">' + h(T("حذف نهائي", "Delete now")) + "</button>");
     if (p && r.kind === "base" && r.cr && !def.baseRO && r.cr.draft && Object.keys(r.cr.draft).length) a.push('<button type="button" class="btn s l" data-a="cerev" data-i="' + i + '" title="' + h(T("يرجّع بيانات البناء الأصلية", "Back to the build data")) + '">' + h(T("رجوع للأصل", "Revert")) + "</button>");
     return a.join(" ");
   }

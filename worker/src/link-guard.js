@@ -213,6 +213,7 @@ export function emailRisk(m, { own = [] } = {}) {
   if (INVOICE_RX.test(all) && outside.length) r.push("invoice_link");
   if (URGENT_RX.test(all) && PAY_RX.test(all)) r.push("urgent_payment");
   if (links.some(u => linkRisk(u).length)) r.push("risky_link");
-  if (spamCheck(all + "\n" + outside.join("\n")).spam) r.push("spam");
+  /* many links alone is a signature or a newsletter, not phishing: an e-mail counts as spam only with phishing wording or risky links */
+  if (spamCheck(all + "\n" + outside.join("\n")).reasons.some(x => x !== "link_flood")) r.push("spam");
   return { suspicious: r.length > 0, reasons: r };
 }
