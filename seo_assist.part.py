@@ -100,7 +100,6 @@ def assist_module(H):
              ul([T('لا ترفع مستنداتك ولا تدفع نيابةً عنك، ولا تطلب بيانات بطاقتك البنكية أبداً.', 'She does not upload your documents or pay for you, and never asks for your card details.'),
                  T('تفاصيل المناقصات وطلبات الأسعار والترسيات والمشاريع (الجهة والقيمة والمستندات ورابط الإعلان الرسمي) للأعضاء المشتركين وفق باقاتهم؛ تعرض جنة للزائر عنوان الفرصة وحالتها وتدعوه للتسجيل.',
                    'The details of tenders, RFQs, contract awards and projects (the entity, the value, the documents and the official notice) are for subscribed members within their plans; to a visitor Janna gives the title and the status of the opportunity and invites the registration.'),
-                 T('المنصة لا تطرح المناقصات ولا ترسيها.', 'The platform does not issue or award tenders.'),
                  T('جنة مساعدة ذكاء اصطناعي وقد تخطئ؛ للتأكيد تواصل مع فريق المنصة.', 'Janna is an AI assistant and can make mistakes; to be sure, contact the platform team.')])
              + '<p><a href="%s">%s</a></p>' % (esc(static_url('contact', L)), T('تواصل مع فريق المنصة ←', 'Contact the platform team →'))),
             (X(L, 'الخصوصية', 'Privacy'),
@@ -160,8 +159,7 @@ def assist_module(H):
             (X(L, 'حدود الخدمة', 'Limits of the service'),
              ul([T('يعمل باسم مع العضو 365 يوماً من تفعيل الباقة، وبعدها يعرض التجديد فقط.', 'Bassem works with a member for 365 days from the plan’s activation; after that he only offers the renewal.'),
                  T('الفرص في حدود أسواق باقتك.', 'The opportunities are within your plan’s markets.'),
-                 T('المنصة لا ترسي العقود ولا تضمن ترسية أي مناقصة أو عقد، والتقديم على المناقصات الحكومية عبر بواباتها الرسمية.',
-                   'The platform does not award contracts and guarantees no tender or contract; government tenders are bid on through their official portals.'),
+                 T('التقديم على المناقصات الحكومية عبر بواباتها الرسمية.', 'Government tenders are bid on through their official portals.'),
                  T('باسم مستشار ذكاء اصطناعي وقد يخطئ؛ راجع المعلومات المهمة قبل أي قرار.', 'Bassem is an AI advisor and can make mistakes; check important information before any decision.')])),
             (X(L, 'الخصوصية', 'Privacy'),
              privacy(L, X(L, 'ذاكرة باسم مرتبطة بحساب العضو، وتُعالج وفق سياسة الخصوصية وقانون حماية البيانات الشخصية رقم 151 لسنة 2020.',
@@ -174,9 +172,6 @@ def assist_module(H):
               (X(L, 'ما الفرق بين جنة وباسم؟', 'What is the difference between Janna and Bassem?'),
                X(L, 'جنة تستقبل كل زوار المنصة وتعرّفهم بها وتساعدهم في البحث والتسجيل، وباسم مستشار شخصي لأعضاء باقات الشركاء يتابع فرصهم وصفقاتهم يومياً.',
                  'Janna welcomes every visitor of the platform, introduces it and helps with search and registration; Bassem is the personal advisor of the partner plans’ members and follows their opportunities and deals every day.')),
-              (X(L, 'هل يضمن باسم الفوز بالمناقصات؟', 'Does Bassem guarantee winning tenders?'),
-               X(L, 'لا. يرصد الفرص ويساعد في متابعتها وصياغة المراسلات، والمنصة لا ترسي العقود ولا تضمن ترسية أي مناقصة.',
-                 'No. He finds the opportunities and helps you follow them and draft the correspondence; the platform does not award contracts and guarantees no tender.')),
               (X(L, 'بأي لغة يتحدث باسم؟', 'In which language does Bassem speak?'),
                X(L, 'العربية والإنجليزية.', 'Arabic and English.'))]
         h1 = X(L, 'باسم، المستشار الذكي للصفقات', 'Bassem, the AI deal advisor')
@@ -228,7 +223,7 @@ def assist_module(H):
         ar = ['# منصة صنع في مصر', '', '> ' + (HOST.get('IDENTITY_AR') or ''), '',
               'المالك: الجمعية المصرية للتنمية الصناعية', 'جمعية غير هادفة للربح مشهرة برقم 6189 لسنة 2017 (وزارة التضامن الاجتماعي).',
               'المشغّل: الحسيني جروب وشركاءه، استقبال الطلبات وتسجيل الشركاء وخدمة العملاء والتطوير', '',
-              'المنصة منصة معلومات وأعمال، لا ترسي العقود. تفاصيل المناقصات وطلبات الأسعار والترسيات والمشاريع للأعضاء المشتركين وفق باقاتهم.', '',
+              'المنصة منصة معلومات وأعمال. تفاصيل المناقصات وطلبات الأسعار والترسيات والمشاريع للأعضاء المشتركين وفق باقاتهم.', '',
               '## الأقسام الرئيسية', '']
         ar += ['- [%s](%s)' % (a, u(p)) for p, a, e in main]
         if secs:
@@ -240,7 +235,7 @@ def assist_module(H):
         en = ['# Made in Egypt Gate', '', '> ' + (HOST.get('IDENTITY_EN') or ''), '',
               'Owner: Egypt Industrial Development Association', 'A non-profit association registered under No. 6189 of 2017 (Ministry of Social Solidarity).',
               'Operator: ElHouseni Group & Partners — receiving requests, partner registration, customer service and development', '',
-              'The platform is an information and business platform, and it does not award contracts. The details of tenders, RFQs, contract awards and projects are for subscribed members within their plans.', '',
+              'The platform is an information and business platform. The details of tenders, RFQs, contract awards and projects are for subscribed members within their plans.', '',
               '## Main sections', '']
         en += ['- [%s](%s)' % (e, u(('/en' + p) if en_ok(p) else p)) for p, a, e in main]
         if secs:

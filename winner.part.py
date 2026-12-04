@@ -45,7 +45,7 @@ else {
     + (Object.keys(ents).length ? '<div class="card2"><h2>الجهات المتعاملة مع الشركة</h2><div class="wnl">' + Object.keys(ents).sort(function (p, q) { return ents[q] - ents[p]; }).map(function (e) { return '<div><b>' + esc(e) + '</b><small><span>' + nAw(ents[e]) + '</span></small></div>'; }).join("") + '</div></div>' : '');
   $("#wnA").innerHTML = '<div class="card2"><h2 style="font-size:1.02rem">ملخص الشركة</h2><div class="wnst"><div><b class="num">' + mine.length + '</b><span>' + (window.MIGLANG === "en" ? (mine.length === 1 ? "announced award" : "announced awards") : "ترسية معلنة") + '</span></div>' + (Object.keys(ents).length ? '<div><b class="num">' + Object.keys(ents).length + '</b><span>جهة مُرسية</span></div>' : '') + (egp ? '<div style="grid-column:1/-1"><b class="num">' + Math.round(egp * 1e6).toLocaleString("en-US") + '</b><span>إجمالي القيم بالجنيه</span></div>' : '') + (usd ? '<div style="grid-column:1/-1"><b class="num">' + usd.toLocaleString("en-US") + ' مليون $</b><span>إجمالي القيم بالدولار</span></div>' : '') + '</div>'
     + '<button class="btn btn-green" type="button" id="wnRfq">📝 اعرض منتجاتك على الشركة</button><button class="mig-fbtn" type="button" data-follow-kind="search" data-follow-id="' + esc(String(name).slice(0, 150)) + '" data-follow-label="' + esc(name) + '" data-follow-url="winner.html#' + id + '" data-follow-text="تابع ترسيات الشركة">☆ تابع ترسيات الشركة</button><a class="btn btn-line" href="winners.html">كل الشركات الفائزة</a><a class="btn btn-line" href="agencies.html">الجهات الحكومية</a></div>'
-    + '<div class="card2"><p class="muted" style="font-size:.84rem">الترسيات منشورة من مصادرها الرسمية والإعلامية؛ المنصة جهة إعلامية ولا تُرسي العقود.</p></div>';
+    + '<div class="card2"><p class="muted" style="font-size:.84rem">الترسيات منشورة من مصادرها الرسمية والإعلامية.</p></div>';
   /* the winning company is not a platform member: the platform never writes to it on anyone's behalf (anti-spam / no consent).
      The supplier records its interest (lead_interest) and is notified automatically of this company's new awards; MIG_CTX for Janna */
   var EN = window.MIGLANG === "en";
@@ -66,7 +66,7 @@ else {
 window.addEventListener("hashchange", function () { location.reload(); });
 ''')
 
-en_add([("تابع ترسيات الشركة", "Follow the company's awards")])
+en_add([("تابع ترسيات الشركة", "Follow the company's awards"), ("الترسيات منشورة من مصادرها الرسمية والإعلامية.", "Awards are published from official and media sources.")])
 
 # ---- Phase A (forms & honesty pass): winner.part.py is the last page file site.py runs before building PAGES, so every page
 # gets the shared clients (data/mig-api.js + data/mig-forms.js; both are safe to load twice) and the English entries for the new

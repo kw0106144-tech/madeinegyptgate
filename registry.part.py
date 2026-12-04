@@ -51,7 +51,7 @@ PAGES['winners'] = ('الشركات الفائزة – صنع في مصر', 'rfq
 <main class="wrap pbody2" id="top">
   <div class="card2"><h2>🏆 الأعلى ترسيةً</h2><div class="rk" id="rk"></div></div>
   <div class="tools2"><input type="search" id="q" placeholder="ابحث بالشركة أو المنافسة أو الجهة…" aria-label="بحث"><select id="ag" aria-label="الجهة"><option value="">كل الجهات</option></select><select id="sc" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="rg" aria-label="المحافظة"></select></div>
-  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">ترسيات معلنة من مصادرها الرسمية (رابط المصدر مع كل ترسية)؛ المنصة جهة إعلامية ولا تُرسي العقود.</span></div>
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">ترسيات معلنة من مصادرها الرسمية (رابط المصدر مع كل ترسية).</span></div>
   <div class="tw2"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 ''', HELP + '''
@@ -207,4 +207,5 @@ HEROS['contractors'] = ('m0.jpg', '<a href="projects.html">المشاريع</a> 
 en_add([("قطاع المقاولات والإنشاءات", "Contracting & Construction sector"), ("مصانع وشركات موثّقة من فريق المنصة", "Factories & companies verified by the platform team"), ("مقاولون فائزون بترسيات معلنة", "Contractors with published contract awards"), ("المنشآت المدرجة في دليل المنصة ضمن قطاع المقاولات والإنشاءات، ومصانع وشركات مصرية موثّقة من فريق المنصة بترسياتها المعلنة، بتخصصاتها ومحافظاتها.", "Listings in the platform directory under the Contracting & Construction sector, and Egyptian factories and companies verified by the platform team with their published awards, by speciality and governorate."), ("اعرض منتجاتك على الشركة", "Offer your products to the company"), ("تابع الجهة", "Follow the entity"), ("تابع الشركة", "Follow the company")])
 
 # the awards search page: the members-only label of a teaser row and the empty result line (audit 2026-11-29)
-en_add([("🔒 للأعضاء فقط", "🔒 Members only"), ("لا توجد نتائج.", "No results.")])
+en_add([("🔒 للأعضاء فقط", "🔒 Members only"), ("لا توجد نتائج.", "No results."),
+        ("ترسيات معلنة من مصادرها الرسمية (رابط المصدر مع كل ترسية).", "Contract awards announced by their official sources (with a source link for every award).")])
