@@ -38,6 +38,7 @@ import { handleAuth } from "./auth.js";             // /api/auth/*        one em
 import { handleMe } from "./me.js";                 // /api/me*           account, follows, notifications, prefs, stats, incoming
 import { handleMeDeleteRequest, handleVisitorEraseRequest } from "./delete-requests.js"; // 0010: «طلب حذف الحساب» (requests only; owner switches)
 import { handleInquiries, handleInquiryEmail, isInquiryAddress, inquiriesCron } from "./inquiries.js"; // /api/inquiries* + automatic routing
+import { handleRfqHub, isHubPath } from "./rfqhub.js"; // /api/inquiries/hub: read-only feed for the operator's RFQ Desk (owner 2026-12-04)
 import { handleBuyerOrders, isBuyerOrdersPath, handleMeOrders, isMeOrdersPath, ordersCron } from "./orders.js"; // 0017 «الطلبيات»: accept a quote → purchase order → delivery → receipt + ratings
 import { handleAdmin } from "./admin.js";           // /api/admin/*       monitoring console (no human step in any flow)
 import { handleEv, handleUnsub } from "./ev.js";    // /api/ev, /api/unsub
@@ -885,6 +886,7 @@ const WORKER = {
     if (/^\/api\/me\/opps\/?$/.test(url.pathname)) return handleOpps(req, env); // members-only opportunities: the locked fields of the plan (opp-lock.js) — before /api/me
     if (/^\/api\/me(\/|$)/.test(url.pathname)) return handleMe(req, env, ctx);
     if (isBuyerOrdersPath(url.pathname)) return handleBuyerOrders(req, env, ctx); // the buyer's quotes / purchase order / receipt / ratings (orders.js)
+    if (isHubPath(url.pathname)) return handleRfqHub(req, env); // the RFQ Desk feed (rfqhub.js) — before the inquiries family
     if (/^\/api\/inquiries(\/|$)/.test(url.pathname)) { const res = await handleInquiries(req, env, ctx); if (req.method === "POST" && res.status === 201) { try { const j = await res.clone().json(); if (j && j.ref) ctx.waitUntil(CC.payments.onInquiryCreated(env, j.ref, CC)); } catch (e) { /* ignore */ } } return res; }
     if (/^\/api\/admin(\/|$)/.test(url.pathname)) return handleAdmin(req, env, ctx);
     if (/^\/api\/ev\/guard\/?$/.test(url.pathname)) return handleGuardEv(req, env, ctx); // «حماية الموقع» (data/guard.js beacon)
