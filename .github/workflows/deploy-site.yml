@@ -20,6 +20,8 @@ on:
       - ".github/workflows/d1-migrate.yml"
       - ".github/workflows/app-android.yml"
       - ".github/workflows/app-ios.yml"
+      - ".github/workflows/firewall.yml"
+      - "deploy/firewall.py"
       - "deploy/ci/ci-worker.sh"
       - "deploy/ci/ci-intel.sh"
       - "deploy/ci/ci-d1-migrate.sh"

@@ -1,0 +1,63 @@
+# The Cloudflare firewall of madeinegyptgate.com, kept in code: deploy/firewall.py (owner 2026-12-04 «طبعااااا»: the same weekly
+# workflow as the Gulf platforms; the rules and what each one leaves alone are in docs/janna/SECURITY.md).
+# "check" reads the zone only; "apply" sets the WAF custom rules MIG-1 … MIG-5, the rate-limit rule, the Free managed ruleset and the
+# HTTPS / TLS zone settings. Every run first lints the rule set offline (no token).
+# Runs: a push to main that changes deploy/firewall.py or this file ("apply": the rules reach the zone right after the merge);
+# weekly, Monday 04:23 UTC ("apply": the zone is put back to the rules written here; the Gulf zones run at 03:17 / 03:41);
+# «Run workflow» with mode check | apply.
+# This is the ONE workflow that changes WAF rules (CLAUDE.md rule 9). It never touches DNS, routes, Workers (mis-egypt included),
+# KV, R2, D1, Pages or the account list migate_blocklist (read only: the Worker migate-shield keeps it current).
+# The token is given to refs/heads/main only: «Run workflow» on a branch or tag gets none and only lints (the script also refuses
+# apply outside main). No other workflow starts this one (no workflow_call, no workflow_run, no pull_request trigger).
+# Needs CLOUDFLARE_API_TOKEN with Zone WAF: Edit + Zone Settings: Edit on madeinegyptgate.com and Account Filter Lists: Read; without
+# them the run says which call was refused (::error::) and the zone keeps what it had.
+name: firewall
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/firewall.py"
+      - ".github/workflows/firewall.yml"
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check (read the zone only) or apply (set the rules)"
+        type: choice
+        options: [check, apply]
+        default: check
+
+permissions:
+  contents: read
+
+# one run at a time, a running one is never cancelled
+concurrency:
+  group: firewall
+  cancel-in-progress: false
+
+jobs:
+  firewall:
+    name: firewall (madeinegyptgate.com)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Lint the rule set (offline, no token)
+        env:
+          MODE: lint
+        run: python3 deploy/firewall.py
+
+      - name: Firewall
+        # the token only for main; the script takes it out of its environment at once (like deploy/ci/ci-lib.sh) and never prints it
+        if: github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN || '' }}
+          CLOUDFLARE_ACCOUNT_ID: 88c77c2b7595dd0ce510270175f69143
+          MODE: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'apply' || inputs.mode }}
+        run: python3 deploy/firewall.py

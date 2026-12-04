@@ -34,6 +34,9 @@ The owner's own guide is `OWNER-GUIDE-AR.md`.
    `deploy/deploy.sh production|preview|release|worker|db|domains|dns|cutover|rollback|secrets --set`. CI deploys; the owner holds
    the keys. Never change a workflow so that a branch, a tag or a pull request gets `CLOUDFLARE_API_TOKEN` or deploys (no new
    `on:` branches or `pull_request` triggers on the four workflows; `ci_ref_guard` and the `refs/heads/main` token condition stay).
+   The one approved exception that changes Cloudflare from CI outside those four: `firewall.yml` applies the zone's WAF rules from
+   `deploy/firewall.py`, from `main` only (owner 2026-12-04, 4.5). The same holds for it: never a branch, tag or `pull_request` trigger,
+   never `workflow_call` / `workflow_run`, the token only for `refs/heads/main`. Never run its `apply` / `remove` yourself.
 10. **The owner's old system is untouchable.** `/panel.html`, `/login.html`, `/api/index.php*`, `/data/auth.js`, `/data/me.js`,
     `/data/egadm.js` (`deploy/legacy-live.txt`) are answered by the Worker `mis-egypt` from Hostinger. Never build them, route them
     or "fix" them here (2.8).
@@ -53,6 +56,7 @@ Cloudflare account `88c77c2b7595dd0ce510270175f69143`, zone `madeinegyptgate.com
 | Intel centre `/intel/` + `/api/intel/*` | Worker `migate-intel`: D1 `migate-intel`, KV, Workers AI, crons `0 */2 * * *`, `30 */6 * * *`, `15 3 * * *`. Its zone routes were attached outside `worker-intel/wrangler.toml` (the routes block there is commented out on purpose; leave it) | `worker-intel/` | `deploy-intel` |
 | The owner's old admin | Worker `mis-egypt` → Hostinger PHP | not here (read-only copies in `docs/janna/legacy-live/`) | never |
 | WAF block list refresher | Worker `migate-shield` (cron, no routes) | `worker-shield/` | not by CI |
+| Zone firewall: WAF custom rules MIG-1…MIG-5, the rate-limit rule, the Free managed ruleset, HTTPS / TLS settings | zone `madeinegyptgate.com` (reads the account list `migate_blocklist`, never writes it) | `deploy/firewall.py` (rules and exemptions: `docs/janna/SECURITY.md`) | `firewall` (4.6) |
 | Fallback host from the deploy-1 days | Worker `migate-site` (site in R2, no routes) | `worker-site/`, `deploy/cutover-worker.sh`, `deploy/rollback-worker.sh` | not by CI (emergency only) |
 | Live video personas (Janna AR/EN, Bassem) | Anam | `anam/` = prepared changes, **not applied** (`anam/APPLY.md`) | never by CI; every Anam write needs the owner's OK |
 
@@ -599,6 +603,7 @@ source of truth for the steps. Read both before you change anything related.
 | `deploy-worker.yml` | push to `main` touching `worker/**` (not `.md`), the data files Janna's index reads (`data/mig-overlay.js`, `regions.js`, `factories.js`, `facx.js`, `oldfac.js`, `oldfacd.js`, `oldprod.js`, `oldtend.js`, `oldrfq.js`, `offers.js`, `zones.js`, `real.js`, `videos.js`, `projects.js`) or its own CI files; or «Run workflow» | `deploy/ci/ci-worker.sh` (+ `ci-overlay.py`) | Worker `janna-lookup` (code; its secrets, D1, R2 stay as they are) |
 | `deploy-intel.yml` | push to `main` touching `worker-intel/**` (not `.md`) or its own CI files; or «Run workflow» | `deploy/ci/ci-intel.sh` | Worker `migate-intel` (code only) |
 | `d1-migrate.yml` | manual only («Run workflow» with inputs, 4.4) | `deploy/ci/ci-d1-migrate.sh` | D1 `migate-db`: backup first, then ONE chosen migration file |
+| `firewall.yml` | push to `main` touching `deploy/firewall.py` or the workflow; weekly, Monday 04:23 UTC; «Run workflow» with `check` \| `apply` (4.6) | `deploy/firewall.py` | the zone's WAF custom rules, rate-limit rule, managed ruleset and HTTPS / TLS settings (nothing else) |
 
 So a change to a data file deploys both the site and the Worker; a change to a `.md` file or `docs/` deploys nothing. Each workflow
 runs one deploy at a time (`concurrency`, never cancelled: a newer push waits). **There is no daily rebuild yet**: the `schedule:`
@@ -685,7 +690,23 @@ has no workflow: a `worker-intel/migrations/` change needs a developer by hand (
 ### 4.5 What CI never does
 
 Change secrets, DNS, zone routes, KV or R2 content, Anam personas or the `mis-egypt` Worker; run migrations on push; deploy
-`migate-shield` or `migate-site`; commit to the repository; check ES5 (that is your job, 3.5).
+`migate-shield` or `migate-site`; commit to the repository; check ES5 (that is your job, 3.5). WAF rules change through ONE workflow
+only, `firewall.yml` (4.6, owner 2026-12-04); no other workflow or script may touch the zone's rules.
+
+### 4.6 `firewall` (`deploy/firewall.py`)
+
+The zone's firewall in code (owner 2026-12-04 «طبعااااا», the same weekly workflow as the Gulf platforms; every rule and what it leaves
+alone: `docs/janna/SECURITY.md`). Steps: the offline lint (`MODE=lint python3 deploy/firewall.py`: no token, Free-plan limits, expression
+length, the paths of `deploy/legacy-live.txt` exempt, the payment webhooks outside MIG-4 and the rate limit) → for `main` only, `check`
+(reads the zone) or `apply`: zone settings (Always Use HTTPS, TLS 1.2 minimum, TLS 1.3), the custom rules MIG-1…MIG-5 (rules whose
+description does not start with «MIG» are kept; each rule falls back to its narrower hand rule of 2026-11-18 when Cloudflare refuses
+it), the rate-limit rule MIG-RL, the Free managed ruleset when it is missing. A push run and the Monday run `apply`. Any refused call is an
+`::error::` and a non-zero exit; the zone keeps what it had. The list `migate_blocklist` is only read (`migate-shield` fills it); DNS,
+routes, Workers (`mis-egypt` included), KV, R2, D1 and Pages are never touched. The token: `refs/heads/main` only, taken out of the
+environment at once like `ci-lib.sh`, `permissions: contents: read`; it needs Zone WAF: Edit + Zone Settings: Edit on the zone and
+Account Filter Lists: Read. Changing a rule = a PR to `deploy/firewall.py` (+ SECURITY.md); after the merge the push run applies it.
+Rollback: `git revert` → merge (the push run applies the previous rules); to take the rules off, disable the workflow first, then the
+owner runs `MODE=remove` with his token or the calls at the end of SECURITY.md, and re-enters the hand rules listed there.
 
 ---
 
