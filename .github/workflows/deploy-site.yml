@@ -29,10 +29,12 @@ on:
         description: "Dry run: build, stage, patch and check everything, but do not deploy"
         type: boolean
         default: false
-  # The runbook (deploy/README-DEPLOY.md section 7) wants a daily rebuild: tender / offer statuses and dates are computed
-  # on the build day. To turn it on, uncomment (02:37 UTC):
-  # schedule:
-  #   - cron: "37 2 * * *"
+  # The daily rebuild (deploy/README-DEPLOY.md section 7; owner 2026-12-04: «المرصد الصناعي … الارقام ثابته مش بتتعدل»): tender / offer
+  # statuses, the hubs' dates and the static fallback counts are computed on the build day, so the site is rebuilt every day at
+  # 02:37 UTC even when nothing was pushed. GitHub runs a schedule on the default branch only (refs/heads/main); the token
+  # condition below and ci_ref_guard are unchanged.
+  schedule:
+    - cron: "37 2 * * *"
 
 permissions:
   contents: read

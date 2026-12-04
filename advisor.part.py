@@ -242,7 +242,7 @@ if (EN) document.title = "AI Deal Advisor – Made in Egypt Gate";
 /* ---------- dates ---------- */
 function pad(n) { return (n < 10 ? "0" : "") + n; }
 function isoD(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-/* today in Cairo (site.py EARLY_JS); an opportunity is open only while its closing date is after today: closes today = closed */
+/* today in Cairo (site.py EARLY_JS); an opportunity is open through its closing date (owner 2026-12-04): closed from the next day */
 var NOW = new Date(), TD = window.MIGTODAY ? MIGTODAY() : isoD(NOW);
 function dn(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; }
 function daysTo(s) { var v = dn(s); return isNaN(v) ? null : Math.round(v - dn(TD)); }
@@ -251,8 +251,8 @@ function daysSince(ts) { var t = Date.parse(ts); return isNaN(t) ? null : Math.f
 function fDL(s, lang) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); if (!m) return s || ""; try { return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-EG-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(new Date(+m[1], +m[2] - 1, +m[3])); } catch (e) { return s; } }
 function fD(s) { return s ? fDL(s, EN ? "en" : "ar") : "—"; }
 function fDT(ts) { try { return new Intl.DateTimeFormat(EN ? "en-GB" : "ar-EG-u-ca-gregory-nu-latn", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(ts)); } catch (e) { return ts || ""; } }
-function left(n) { if (n == null) return ""; if (n <= 0) return T("انتهى موعد الإغلاق", "Closing date passed"); if (n === 1) return T("فاضل يوم واحد", "1 day left"); if (n === 2) return T("فاضل يومين", "2 days left"); return EN ? n + " days left" : "فاضل " + n + (n <= 10 ? " أيام" : " يوم"); }
-function cdCls(n) { return n == null || n <= 0 ? "cd-gray" : n <= 3 ? "cd-red" : n <= 7 ? "cd-amber" : "cd-gray"; }
+function left(n) { if (n == null) return ""; if (n < 0) return T("انتهى موعد الإغلاق", "Closing date passed"); if (n === 0) return T("بيقفل النهارده", "Closes today"); if (n === 1) return T("فاضل يوم واحد", "1 day left"); if (n === 2) return T("فاضل يومين", "2 days left"); return EN ? n + " days left" : "فاضل " + n + (n <= 10 ? " أيام" : " يوم"); }
+function cdCls(n) { return n == null || n < 0 ? "cd-gray" : n <= 3 ? "cd-red" : n <= 7 ? "cd-amber" : "cd-gray"; }
 
 /* ---------- plan ---------- */
 var MP = window.MIGPLAN, PK = MP ? MP.key : "visitor", PMK = (MP && MP.plan && MP.plan.markets) || [];
@@ -328,7 +328,7 @@ var KV = "mig-adv-visit", VIS = LG(KV, null);
 if (!VIS || !VIS.cur) VIS = { cur: TD, prev: addDays(TD, -8) }; else if (VIS.cur !== TD) VIS = { cur: TD, prev: VIS.cur };
 LS(KV, VIS);
 var SINCE = VIS.prev, DATA_ASOF = "";
-OPPS.forEach(function (o) { var n = daysTo(o.closing_date); o.open = n == null || n > 0; o.isNew = !!(o.publish_date && o.publish_date > SINCE); o.groups = grp(o); if (o.publish_date && o.publish_date > DATA_ASOF && o.publish_date <= TD) DATA_ASOF = o.publish_date; });
+OPPS.forEach(function (o) { var n = daysTo(o.closing_date); o.open = n == null || n >= 0; o.isNew = !!(o.publish_date && o.publish_date > SINCE); o.groups = grp(o); if (o.publish_date && o.publish_date > DATA_ASOF && o.publish_date <= TD) DATA_ASOF = o.publish_date; });
 function rescore() { var K = kws(); OPPS.forEach(function (o) { var s = 0, n = daysTo(o.closing_date), hay = ((o.title_ar || "") + " " + (o.title_en || "")).toLowerCase(); o.match = PROF.sectors.some(function (k) { return o.groups.indexOf(k) > -1; }); o.kwm = K.some(function (k) { return hay.indexOf(k) > -1; }); if (o.match) s += 50; if (o.kwm) s += 25; if (o.isNew) s += 15; if (n != null && n >= 0) s += Math.max(0, 12 - n / 4); if (n != null && n < 2) s -= 6; o.score = s; }); }
 rescore();
 function oTitle(o) { return EN ? (o.title_en || o.title_ar || "") : (o.title_ar || o.title_en || ""); }
@@ -621,7 +621,7 @@ function reminders() {
   var r = [];
   DEALS.forEach(function (d) { if (!active(d)) return; var o = oppOf(d), t = oTitle(o), x;
     if (d.due_date) { x = daysTo(d.due_date); if (x != null && x < 0) r.push({ id: d.id, c: "red", p: 0, h: T("متأخر: ", "Overdue: ") + (d.next_action || T("الخطوة الجاية", "next action")), s: t, e: fD(d.due_date) }); else if (x != null && x <= 3) r.push({ id: d.id, c: "amber", p: 1 + x, h: (x === 0 ? T("النهارده: ", "Today: ") : T("قريباً: ", "Soon: ")) + (d.next_action || T("الخطوة الجاية", "next action")), s: t, e: fD(d.due_date) }); }
-    x = daysTo(o.closing_date); if (x != null && x > 0 && x <= 3 && ["discover", "contact", "offer", "negotiation"].indexOf(d.stage) > -1) r.push({ id: d.id, c: "red", p: x, h: left(x) + T(" على الإغلاق", " before closing"), s: t, e: fD(o.closing_date) });
+    x = daysTo(o.closing_date); if (x != null && x >= 0 && x <= 3 && ["discover", "contact", "offer", "negotiation"].indexOf(d.stage) > -1) r.push({ id: d.id, c: "red", p: x, h: left(x) + T(" على الإغلاق", " before closing"), s: t, e: fD(o.closing_date) });
     if (awaiting(d)) { var w = daysSince(loc(d.id).lastOut); if (w >= 3) r.push({ id: d.id, c: "blue", p: 5, h: EN ? "Awaiting reply for " + w + " days" : "مستني رد من " + w + " أيام", s: t, e: T("ابعت متابعة", "Send follow-up") }); }
   });
   return r.sort(function (a, b) { return a.p - b.p; });
@@ -673,7 +673,7 @@ function renderSay() {
   /* the platform's own app with buying off there (data/flags.js MIGFLAGS.buyOff, the store rules): the same words without «جدّد» */
   if (svcEnded()) { el.textContent = window.MIGFLAGS && MIGFLAGS.buyOff && MIGFLAGS.buyOff() ? T("مدة خدمتي السنوية معاك خلصت، فملخص الفرص اليومي والمكالمات وقفوا — وصفقاتك القديمة لسه موجودة هنا.", "My one-year service period with you has ended, so the daily brief and video calls have stopped — your earlier deals are still here.")
     : T("مدة خدمتي السنوية معاك خلصت، فملخص الفرص اليومي والمكالمات وقفوا. جدّد اشتراكك في باقة الشريك عشان نكمّل شغلنا سوا — وصفقاتك القديمة لسه موجودة هنا.", "My one-year service period with you has ended, so the daily brief and video calls have stopped. Renew your partner plan so we can keep working together — your earlier deals are still here."); return; }
-  var L = openList(), nw = L.filter(function (o) { return o.isNew; }), mine = nw.filter(function (o) { return o.match || o.kwm; }).length, soon = L.filter(function (o) { var n = daysTo(o.closing_date); return n != null && n > 0 && n <= 7; }).length, act = DEALS.filter(active).length, aw = DEALS.filter(awaiting).length;
+  var L = openList(), nw = L.filter(function (o) { return o.isNew; }), mine = nw.filter(function (o) { return o.match || o.kwm; }).length, soon = L.filter(function (o) { var n = daysTo(o.closing_date); return n != null && n >= 0 && n <= 7; }).length, act = DEALS.filter(active).length, aw = DEALS.filter(awaiting).length;
   el.textContent = EN ? "Since your last visit I found " + nw.length + " new opportunities in your markets" + (mine ? " (" + mine + " match your sectors)" : "") + ", and " + soon + " close within a week. You have " + act + " active deals" + (aw ? " and " + aw + " awaiting a reply." : ".")
     : "من آخر زيارة لقيتلك " + nw.length + " فرصة جديدة في أسواقك" + (mine ? " (منهم " + mine + " في قطاعك)" : "") + "، و" + soon + " فرصة بتقفل خلال أسبوع. عندك " + act + " صفقة شغالة" + (aw ? " و" + aw + " مستنية رد." : ".");
 }
@@ -704,7 +704,7 @@ function briefList() {
   if (BS.tab !== "all") L = L.filter(function (o) { return o.market === BS.tab; });
   if (BS.mine) L = L.filter(function (o) { return o.match || o.kwm; });
   if (BS.only === "new") L = L.filter(function (o) { return o.isNew; });
-  if (BS.only === "soon") L = L.filter(function (o) { var n = daysTo(o.closing_date); return n != null && n > 0 && n <= 7; });
+  if (BS.only === "soon") L = L.filter(function (o) { var n = daysTo(o.closing_date); return n != null && n >= 0 && n <= 7; });
   if (q) L = L.filter(function (o) { return [o.title_ar, o.title_en, o.entity_ar, o.entity_en, o.country_ar, o.country_en, o.sector_ar, o.ref, o.city].join(" ").toLowerCase().indexOf(q) > -1; });
   var cl = function (o) { var n = daysTo(o.closing_date); return n == null ? 9999 : n; };
   L.sort(BS.sort === "close" ? function (a, b) { return cl(a) - cl(b); } : BS.sort === "new" ? function (a, b) { return String(b.publish_date || "").localeCompare(String(a.publish_date || "")); } : function (a, b) { return (b.score - a.score) || (cl(a) - cl(b)); });
@@ -720,7 +720,7 @@ function oppCard(o) {
 }
 function renderBrief() {
   var L0 = openList(), el = $("#brief"), all = OPPS.filter(function (o) { return o.open; });
-  var nNew = L0.filter(function (o) { return o.isNew; }).length, nSoon = L0.filter(function (o) { var n = daysTo(o.closing_date); return n != null && n > 0 && n <= 7; }).length, nAct = DEALS.filter(active).length, nAw = DEALS.filter(awaiting).length;
+  var nNew = L0.filter(function (o) { return o.isNew; }).length, nSoon = L0.filter(function (o) { var n = daysTo(o.closing_date); return n != null && n >= 0 && n <= 7; }).length, nAct = DEALS.filter(active).length, nAw = DEALS.filter(awaiting).length;
   var tabs = '<button type="button" data-tab="all" class="' + (BS.tab === "all" ? "on" : "") + '">🌐 ' + T("كل أسواقي", "All my markets") + " <i>" + L0.length + "</i></button>" + ORDER.map(function (m) { var c = all.filter(function (o) { return o.market === m; }).length; return '<button type="button" data-tab="' + m + '" class="' + (BS.tab === m ? "on" : "") + (inPlan(m) ? "" : " lk") + '"' + (inPlan(m) ? "" : ' aria-label="' + esc(mName(m) + " – " + T("غير مشمول في باقتك", "not in your plan")) + '"') + ">" + (inPlan(m) ? MKT[m][2] : "🔒") + " " + esc(mName(m)) + " <i>" + c + "</i></button>"; }).join("");
   var body;
   if (BS.tab !== "all" && !inPlan(BS.tab)) {

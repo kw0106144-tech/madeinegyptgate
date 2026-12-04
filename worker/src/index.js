@@ -74,12 +74,12 @@ import { isInboxAddress, handleInboxEmail } from "./inbox-auto.js"; // inbox@REP
 // Admin Control Center (docs/janna/ACC-CONTRACT.md §0.2): one CC object handed to every new handler (no cross-area imports)
 import * as ACC from "./acc.js"; import * as CONTENT from "./content.js"; import * as PAY from "./payments.js"; import * as MAILC from "./email-center.js";
 import { handlePortalSso } from "./portal-sso.js"; // team portal (panel.gcctendersgate.org) sign-in: POST /api/auth/portal
-import { statusOf as openStatus, offerCurrent } from "./open.js"; // the ONE rule of «open»: a notice that closes today is closed
+import { statusOf as openStatus, offerCurrent } from "./open.js"; // the ONE rule of «open»: open through its closing day (owner 2026-12-04)
 export const CC = { acc: ACC, content: CONTENT, payments: PAY, email: MAILC, chatMedia: CHATMEDIA };   // Control Center (ACC-CONTRACT §0.2)
 
 /* tender status from the deadline at request time — the honest 4-value rule (data/oldtend.js §2) by the ONE rule of «open» (open.js,
-   owner 2026-11-29): the closing date is TODAY or earlier → منتهية (a tender that closes today is closed), within 7 days → تنتهي
-   قريباً, later → سارية, no deadline in the data → غير محدد الموعد (never «سارية» by default) */
+   owner 2026-12-04 «مفتوحة لاخر يومها»): the closing date has passed → منتهية (a tender that closes today is still open, its last day),
+   within 7 days (today included) → تنتهي قريباً, later → سارية, no deadline in the data → غير محدد الموعد (never «سارية» by default) */
 const STATUS_AR = { closed: "منتهية", closing_soon: "تنتهي قريباً", open: "سارية", unknown: "غير محدد الموعد" };
 export function tenderStatus(deadline, nowMs = Date.now()) { return STATUS_AR[openStatus(deadline, nowMs)]; }
 

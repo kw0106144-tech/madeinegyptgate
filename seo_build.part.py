@@ -871,7 +871,7 @@ def _seo_build_module(HOST):
             dl = pdate(t['deadline'])
             if not dl:
                 t['status'] = 'undated'
-            elif dl > today:          # the ONE rule of «open» (owner 2026-11-29, worker/src/open.js): closes today = closed
+            elif dl >= today:         # the ONE rule of «open» (owner 2026-12-04, worker/src/open.js): open through its closing day
                 t['status'] = 'soon' if (dl - today).days <= 7 else 'open'
             else:
                 t['status'] = 'closed'
@@ -1131,13 +1131,13 @@ addEventListener("resize",function(){if(n.classList.contains("open")){h.classLis
 d.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[data-lang]"):null;if(a)try{localStorage.setItem("mig-lang",a.getAttribute("data-lang"));}catch(x){}
 var r=e.target.closest?e.target.closest("a[data-rfq]"):null;if(r)try{sessionStorage.setItem("mig-rfq-to",r.getAttribute("data-rfq"));}catch(x){}});
 try{var alt=d.querySelector('link[rel="alternate"][hreflang="en"]');if(h.lang==="ar"&&alt&&localStorage.getItem("mig-lang")==="en"){var bn=d.createElement("a");bn.href=alt.getAttribute("href");bn.className="lang-banner";bn.setAttribute("data-lang","en");bn.setAttribute("lang","en");bn.textContent="English version of this page →";d.body.insertBefore(bn,d.body.firstChild);}}catch(e){}
-/* statuses computed at build time are re-checked against today's date in Cairo (the site is rebuilt daily, not every minute); a tender that closes today is closed */
+/* statuses computed at build time are re-checked against today's date in Cairo (the site is rebuilt daily, not every minute); a tender is open through its closing day (owner 2026-12-04) */
 try{var td;try{td=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}catch(x){}
 if(!/^\d{4}-\d{2}-\d{2}$/.test(td||"")){var nw=new Date();td=nw.getFullYear()+"-"+("0"+(nw.getMonth()+1)).slice(-2)+"-"+("0"+nw.getDate()).slice(-2);}
 var EN=h.lang==="en",each=function(s,f){[].forEach.call(d.querySelectorAll(s),f);};
 each("[data-deadline]",function(el){var dl=el.getAttribute("data-deadline"),k=Math.round((Date.parse(dl)-Date.parse(td))/864e5);if(isNaN(k))return;
-if(k<=0){el.className="sx-st sx-st-closed";el.textContent=EN?"Closed":"منتهية";}else if(k<=7&&/sx-st-open/.test(el.className)){el.className="sx-st sx-st-soon";el.textContent=EN?"Closing soon":"تنتهي قريباً";}});
-each("[data-show-after]",function(el){if(td>=el.getAttribute("data-show-after"))el.hidden=false;});
+if(k<0){el.className="sx-st sx-st-closed";el.textContent=EN?"Closed":"منتهية";}else if(k<=7&&/sx-st-open/.test(el.className)){el.className="sx-st sx-st-soon";el.textContent=EN?"Closing soon":"تنتهي قريباً";}});
+each("[data-show-after]",function(el){if(td>el.getAttribute("data-show-after"))el.hidden=false;});
 each("[data-from]",function(el){if(td>=el.getAttribute("data-from"))el.textContent=el.getAttribute("data-from-text")||el.textContent;});
 each("[data-after]",function(el){if(td>el.getAttribute("data-after"))el.textContent=el.getAttribute("data-after-text")||el.textContent;});
 each("[data-valid-to]",function(el){if(td>el.getAttribute("data-valid-to")){el.classList.add("sx-expired");var v=el.querySelector(".sx-vt");if(v)v.textContent=EN?" · ended":" · انتهى العرض";}});}catch(e){}
@@ -1331,7 +1331,7 @@ try{var td;try{td=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:
 if(!/^\d{4}-\d{2}-\d{2}$/.test(td||"")){var nw=new Date();td=nw.getFullYear()+"-"+("0"+(nw.getMonth()+1)).slice(-2)+"-"+("0"+nw.getDate()).slice(-2);}
 var AR=function(n){var m=n%100;return n===1?"يوم واحد":n===2?"يومان":(m>=3&&m<=10?n+" أيام":n.toLocaleString("en-US")+" يوماً");};
 [].forEach.call(d.querySelectorAll("[data-dl]"),function(el){var k=Math.round((Date.parse(el.getAttribute("data-dl"))-Date.parse(td))/864e5);if(isNaN(k))return;
-if(k<=0){el.textContent="";el.hidden=true;}else el.textContent=EN?k+(k===1?" day left":" days left"):"باقي "+AR(k);});}catch(e){}
+if(k<0){el.textContent="";el.hidden=true;}else if(k===0)el.textContent=EN?"Last day to apply":"آخر يوم للتقديم";else el.textContent=EN?k+(k===1?" day left":" days left"):"باقي "+AR(k);});}catch(e){}
 })();
 '''
 
@@ -2063,8 +2063,10 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     def days_left_txt(n, L):
         if n is None:
             return ''
-        if n <= 0:                     # closes today = closed: no «days left»
+        if n < 0:                      # closed: no «days left»
             return ''
+        if n == 0:                     # open through its closing day (owner 2026-12-04)
+            return X(L, 'آخر يوم للتقديم', 'Last day to apply')
         return X(L, 'باقي %s' % ar_count(n, 'يوم واحد', 'يومان', 'أيام', 'يوماً'), '%d day%s left' % (n, '' if n == 1 else 's'))
 
     def ent_html(ent, L, sep=' · '):
@@ -4351,7 +4353,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         if t['status'] == 'closed':
             banner = '<p class="banner-end">%s</p>' % X(L, 'هذه المناقصة مغلقة: موعد الإغلاق %s.', 'This tender is closed: closing date %s.') % fmt_date(t['deadline'], L)
         elif t['status'] in ('open', 'soon') and full_date(t.get('deadline')):
-            # shown by the browser from the closing day itself (closes today = closed, owner 2026-11-29), when that day comes after this build
+            # shown by the browser from the day AFTER the closing day (open through its last day, owner 2026-12-04), when that day comes after this build
             banner = '<p class="banner-end" data-show-after="%s" hidden>%s</p>' % (full_date(t['deadline']), X(L, 'هذه المناقصة مغلقة: موعد الإغلاق %s.', 'This tender is closed: closing date %s.') % fmt_date(t['deadline'], L))
         elif t['status'] == 'undated':
             banner = '<p class="banner-info">%s</p>' % (X(L, 'موعد الإغلاق غير معلن في البيانات المتاحة. تحقق من الإعلان الرسمي قبل التقديم.',
@@ -5007,15 +5009,17 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         chk = fmt_date(S['offers_checked'], L) if S.get('offers_checked') else ''
         no_end = sum(1 for o in cur if o['end_assumed'])
         h1 = X(L, 'عروض المنتجات المصرية في منافذ البيع', 'Offers on Egyptian Products in Stores')
-        intro = X(L, '%d عرضاً في %d متجراً من نشرات المتاجر، منها %d على منتجات مصنوعة في مصر، بالسعر بالجنيه ورابط النشرة. %d منها لا تذكر نشرتها تاريخ انتهاء، فتُعرض %d يوماً من تاريخ التحقق فقط.',
-                  '%d offers in %d stores from store leaflets, %d of them on products made in Egypt, with the price in EGP and the leaflet link. %d of them have no end date in the leaflet and are listed for %d days after they were checked only.') % (
-            len(cur), len(by_store), made, no_end, int(S['cfg'].get('offer_default_days', 14)))
+        # the offers are read on the stores' own offer and product pages (owner 2026-12-04: every product category, not only leaflets)
+        intro = X(L, '%d %s في %d %s، منها %d على منتجات مصنوعة في مصر، بالسعر بالجنيه ورابط صفحة المتجر. %d منها لا تذكر صفحتها تاريخ انتهاء، فتُعرض %d يوماً من تاريخ التحقق فقط.',
+                  '%d %s in %d %s, %d of them on products made in Egypt, with the price in EGP and the link to the store\'s own page. %d of them show no end date and are listed for %d days after they were checked only.') % (
+            len(cur), X(L, ar_noun(len(cur), 'عرض', 'عرضان', 'عروض', 'عرضاً'), 'offer' if len(cur) == 1 else 'offers'), len(by_store),
+            X(L, ar_noun(len(by_store), 'متجر', 'متجرين', 'متاجر', 'متجراً'), 'store' if len(by_store) == 1 else 'stores'), made, no_end, int(S['cfg'].get('offer_default_days', 14)))
         if chk:
-            intro += X(L, ' تاريخ التحقق من النشرات: %s.', ' Leaflets checked on %s.') % chk
+            intro += X(L, ' تاريخ التحقق من صفحات المتاجر: %s.', ' Store pages checked on %s.') % chk
         top = stats_html([(str(len(cur)), X(L, ar_noun(len(cur), 'عرض سارٍ', 'عرضان ساريان', 'عروض سارية', 'عرضاً سارياً'), 'current offers'), app or ''),
                           (str(len(by_store)), X(L, ar_noun(len(by_store), 'متجر', 'متجران', 'متاجر', 'متجراً'), 'stores'), ''),
                           (str(made), X(L, 'على منتجات مصنوعة في مصر', 'on products made in Egypt'), ''),
-                          (chk or '', X(L, 'تاريخ التحقق من النشرات', 'leaflets checked on'), '')])
+                          (chk or '', X(L, 'تاريخ التحقق من صفحات المتاجر', 'store pages checked on'), '')])
         hp = VIS_HUB_IMG['offers']
         return render_simple_hub(L, 'offers', html, h1, intro, [X(L, 'عروض المنتجات المصرية في منافذ البيع (%d عرضاً)', 'Offers on Egyptian Products in Stores (%d)') % len(cur)], [intro],
                                  [(X(L, o.get('product_ar'), o.get('product_en') or o.get('product_ar')), P_(L, o) + o['path']) for o in cur], 'M', X(L, 'عروض المنتجات المصرية', 'egyptian product offers'),

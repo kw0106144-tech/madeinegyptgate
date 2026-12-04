@@ -54,7 +54,7 @@ function engineKeep(id, recs) {
   const src = SEED[id], mp = src.mapping, today = cairoDay(NOW);
   const maxAge = (mp.max_age_days || (src.kind === "news" || src.kind === "project_news" ? 21 : 120)) * 864e5;
   const items = recs.map(r => normalise(r, src, NOW)).filter(Boolean)
-    .filter(it => (it.deadline && it.deadline > today) || !it.published_at || NOW - Date.parse(it.published_at) <= maxAge)
+    .filter(it => (it.deadline && it.deadline >= today) || !it.published_at || NOW - Date.parse(it.published_at) <= maxAge)
     .filter(it => it.status !== "closed").slice(0, LIMITS.maxItemsPerSource);
   const seen = new Set();
   return items.filter(it => !seen.has(it.id) && seen.add(it.id));
@@ -131,7 +131,7 @@ test("IsDB: every page read (closed notices first, ?status= ignored), only Activ
   const recs = run.all;
   common("isdb-tenders", recs);
   const kept = engineKeep("isdb-tenders", recs);
-  assert.equal(kept.length, 53, "54 distinct active notices (pages overlap by 8 rows; ids dedupe them), less the one that closes on the day of the fixtures: closes today = closed (owner 2026-11-29)");
+  assert.equal(kept.length, 54, "54 distinct active notices (pages overlap by 8 rows; ids dedupe them), the one that closes on the day of the fixtures included: open through its last day (owner 2026-12-04)");
   const active = [...new Map(recs.filter(r => r._raw.startsWith("status:active")).map(r => [r.ext_id, r])).values()];
   const by = k => active.filter(r => r.kind_hint === k);
   assert.deepEqual([by("tender").length, by("project").length, by("award").length], [11, 22, 21]);
@@ -165,7 +165,7 @@ test("GHANEPS: rows in «Bid Submission» only, public notice links, GMT publica
   assert.match(recs.find(r => r.ext_id === "4005458").summary, /^Extension of 10No\. portable water .* · National Competitive Tendering$/, "the notice description, when it adds to the title");
   assert.ok(recs.every(r => r.country === "Ghana" && r.published.endsWith("Z")));
   const kept = engineKeep("gh-ghaneps", recs);
-  assert.equal(kept.length, 86, "87 rows in «Bid Submission», less the one that closes on the day of the fixtures: closes today = closed (owner 2026-11-29)"); assert.ok(kept.every(i => i.market === "africa:gh"));
+  assert.equal(kept.length, 87, "87 rows in «Bid Submission», the one that closes on the day of the fixtures included: open through its last day (owner 2026-12-04)"); assert.ok(kept.every(i => i.market === "africa:gh"));
   assert.deepEqual([...new Set(kept.map(i => i.kind))].sort(), ["tender_gov", "tender_semi"]);
 });
 

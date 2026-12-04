@@ -22,6 +22,7 @@ SEL_CSS = COMMON_CSS + '''
 .os .ft { padding: 0 16px 16px; display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
 .os .ft .btn { flex: 1; justify-content: center; }
 .os .stat { display: flex; gap: 14px; padding: 0 18px; font-size: .84rem; color: var(--muted); } .os .stat b { color: var(--fg); }
+.os.none .hd { background: linear-gradient(135deg, #6b6b6b, #444); } .os .nof { padding: 16px 18px 0; margin: 0; font-size: .86rem; color: var(--muted); line-height: 1.7; }
 '''
 PAGES['suppliers'] = ('الموردون – صنع في مصر', 'factories', SEL_CSS, '''%HERO%
 <main class="wrap pbody2" id="top">
@@ -68,20 +69,31 @@ HEROS['suppliers'] = ('m3.jpg', '<a href="factories.html">دليل المصان�
 PAGES['outlets'] = ('منافذ البيع – صنع في مصر', 'market', SEL_CSS, '''%HERO%
 <main class="wrap pbody2" id="top">
   <p class="muted" style="margin-bottom:14px">منافذ البيع بالتجزئة والجمعيات التعاونية التي تعرض منتجات مصنوعة في مصر، مع أحدث العروض المرصودة على منتجات المصانع الوطنية.</p>
+  <p class="muted" id="ocnt" style="margin:-6px 0 12px;font-weight:700"></p>
   <div class="ostore" id="ost"></div>
 </main>
 ''', r'''
-var O = (window.MIGOFFERS || []).filter(function (o) { return !window.MIGOFFEROK || MIGOFFEROK(o); }), G = {}; /* ended offers are not counted (site.py EARLY_JS) */
-O.forEach(function (o) { var k = o.store_ar || o.store_en; if (!G[k]) G[k] = { n: k, en: o.store_en, c: [], items: [], site: "" }; var g = G[k]; g.items.push(o); (o.cities_ar || []).forEach(function (c) { if (g.c.indexOf(c) < 0) g.c.push(c); }); if (!g.site && o.source_url) { try { g.site = new URL(o.source_url).origin; } catch (x) {} } });
+var O = (window.MIGOFFERS || []).filter(function (o) { return !window.MIGOFFEROK || MIGOFFEROK(o); }), G = {}, K = []; /* ended offers are not counted (site.py EARLY_JS) */
+function grp(k, en, site) { if (!G[k]) { G[k] = { n: k, en: en || "", c: [], items: [], site: site || "" }; K.push(k); } return G[k]; }
+/* every store of the data (MIGOUTLETS in data/offers.js: its own site and cities), so the page is never empty while stores are known;
+   its live offers are counted here by today's date */
+(window.MIGOUTLETS || []).forEach(function (s) { var g = grp(s.store_ar || s.store_en, s.store_en, s.site); (s.cities_ar || []).forEach(function (c) { if (g.c.indexOf(c) < 0) g.c.push(c); }); });
+O.forEach(function (o) { var g = grp(o.store_ar || o.store_en, o.store_en, ""); g.items.push(o); if (!g.en && o.store_en) g.en = o.store_en; (o.cities_ar || []).forEach(function (c) { if (g.c.indexOf(c) < 0) g.c.push(c); }); if (!g.site && o.source_url) { var m = /^https:\/\/[^\/?#]+/.exec(o.source_url); if (m) g.site = m[0] + "/"; } });
 function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 /* Arabic noun after a number: 1, 2, 3–10, 11+ (English: singular / plural) */
 function pl(n, f) { return window.MIGLANG === "en" ? (n === 1 ? f[4] : f[5]) : n === 2 ? f[1] : n >= 3 && n <= 10 ? f[2] : n >= 11 ? f[3] : f[0]; }
 var PLO = ["عرض", "عرضان", "عروض", "عرضاً", "offer", "offers"], PLM = ["منتج مصري", "منتجان مصريان", "منتجات مصرية", "منتجاً مصرياً", "Egyptian product", "Egyptian products"];
-var S = Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.items.length - a.items.length; });
-$("#ost").innerHTML = S.map(function (g) { var made = g.items.filter(function (o) { return o.made_in_egypt != null ? !!o.made_in_egypt : !!o.made_in_uae; }).length, best = Math.max.apply(null, g.items.map(function (o) { return o.discount_pct || 0; }));
-  return '<div class="os"><div class="hd"><h3>🏬 ' + esc(g.n) + '</h3><small>' + esc(g.en || "") + (g.c.length ? ' · 📍 ' + esc(g.c.join("، ")) : '') + '</small></div>'
-    + '<div class="pr">' + g.items.slice(0, 8).map(function (o) { return '<a href="offer.html#' + esc(o.id) + '" title="' + esc(o.product_ar) + '" style="background-image:url(' + esc(o.img || o.image_file) + ')"></a>'; }).join("") + '</div>'
-    + '<div class="stat"><span><b>' + g.items.length + '</b> ' + pl(g.items.length, PLO) + '</span><span><b>' + made + '</b> ' + pl(made, PLM) + '</span>' + (best ? '<span>خصم حتى <b>' + best + '%</b></span>' : '') + '</div>'
-    + '<div class="ft" style="margin-top:12px"><a class="btn btn-green" href="offers/search/#store=' + encodeURIComponent(g.n) + '">عروض المنفذ ←</a>' + (g.site ? '<a class="btn btn-line" href="' + esc(g.site) + '" target="_blank" rel="noopener">موقع المنفذ ↗</a>' : '') + '</div></div>'; }).join("") || '<div class="card2">لا توجد منافذ حالياً.</div>';
+/* stores with live offers first (most offers first), then the others in the data's order */
+var S = K.map(function (k, i) { G[k].i = i; return G[k]; }).sort(function (a, b) { return (b.items.length - a.items.length) || (a.i - b.i); });
+var live = S.filter(function (g) { return g.items.length; }).length;
+$("#ocnt").textContent = S.length ? ("منافذ بعروض سارية الآن: " + live + " من " + S.length) : "";
+$("#ost").innerHTML = S.map(function (g) { var made = g.items.filter(function (o) { return o.made_in_egypt != null ? !!o.made_in_egypt : !!o.made_in_uae; }).length, best = Math.max.apply(null, g.items.map(function (o) { return o.discount_pct || 0; }).concat([0]));
+  return '<div class="os' + (g.items.length ? '' : ' none') + '"><div class="hd"><h3>🏬 ' + esc(g.n) + '</h3><small>' + esc(g.en || "") + (g.c.length ? ' · 📍 ' + esc(g.c.join("، ")) : '') + '</small></div>'
+    + (g.items.length ? '<div class="pr">' + g.items.slice(0, 8).map(function (o) { return '<a href="offer.html#' + esc(o.id) + '" title="' + esc(window.MIGLANG === "en" && o.product_en ? o.product_en : o.product_ar) + '" style="background-image:url(' + esc(o.img || o.image_file) + ')"></a>'; }).join("") + '</div>'
+      + '<div class="stat"><span><b>' + g.items.length + '</b> ' + pl(g.items.length, PLO) + '</span><span><b>' + made + '</b> ' + pl(made, PLM) + '</span>' + (best ? '<span>خصم حتى <b>' + best + '%</b></span>' : '') + '</div>'
+      : '<p class="nof">لا توجد عروض سارية مرصودة لهذا المنفذ حالياً.</p>')
+    + '<div class="ft" style="margin-top:12px">' + (g.items.length ? '<a class="btn btn-green" href="offers/search/#store=' + encodeURIComponent(g.n) + '">عروض المنفذ ←</a>' : '') + (g.site ? '<a class="btn btn-line" href="' + esc(g.site) + '" target="_blank" rel="noopener">موقع المنفذ ↗</a>' : '') + '</div></div>'; }).join("") || '<div class="card2">لا توجد منافذ حالياً.</div>';
 ''')
+en_add([("لا توجد عروض سارية مرصودة لهذا المنفذ حالياً.", "No current offers are recorded for this outlet right now."),
+        ("منافذ بعروض سارية الآن: {n} من {n}", "Outlets with current offers now: {n} of {n}")])
 HEROS['outlets'] = ('m2.jpg', '<a href="market.html">السوق</a> › منافذ البيع', 'منافذ البيع', 'الهايبر ماركت والجمعيات الاستهلاكية التي تبيع المنتج المصري، وعروضها الحالية على منتجات المصانع الوطنية.', '<a class="btn btn-gold" href="register.html">سجّل منفذ البيع ←</a>')

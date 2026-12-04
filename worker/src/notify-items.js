@@ -85,8 +85,8 @@ const STATUS = { open: ["سارية", "open"], closing_soon: ["بتقفل قري
 /* the deadline's status on the Cairo day (the platform's honest rule: ≤ 7 days = closing soon); no deadline → the stored status */
 export function statusWord(deadline, stored, lang, now = Date.now()) {
   const d = dayOf(deadline), today = cairoDay(now);
-  /* the ONE rule of open.js (a local copy: this module imports nothing at module level): a notice that closes today is closed */
-  const k = d ? (d <= today ? "closed" : d <= addDays(today, 7) ? "closing_soon" : "open") : STATUS[stored] ? stored : "";
+  /* the ONE rule of open.js (a local copy: this module imports nothing at module level): a notice is open through its closing day */
+  const k = d ? (d < today ? "closed" : d <= addDays(today, 7) ? "closing_soon" : "open") : STATUS[stored] ? stored : "";
   return k ? STATUS[k][lang === "en" ? 1 : 0] : "";
 }
 const mb = n => Math.max(0.1, Math.round((+n || 0) / 1e5) / 10).toFixed(1);

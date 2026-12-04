@@ -56,7 +56,7 @@ function show() {
   $("#mhero").innerHTML = HERO(m[2] + ".jpg", '<a href="home.html#export-map">جسر التصدير الرقمي</a> › ' + m[1], m[1], m[3], '<a class="btn btn-gold" href="register.html#' + ({ local: "basic", gulf: "premium", africa: "partner" }[k] || "strategic") + '">ادخل هذا السوق</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="#ops" onclick="event.preventDefault();document.getElementById(&quot;ops&quot;).scrollIntoView({behavior:&quot;smooth&quot;})">الفرص المفتوحة</a>');
   $("#mtabs").innerHTML = KEYS.map(function (x) { return '<a href="#' + x + '"' + (x === k ? ' class="on"' : '') + '>' + M[x][1] + '</a>'; }).join("");
   /* every number is counted from the published open opportunities of this market (no typed-in demand figures) */
-  var ops = OPPS.filter(function (o) { return o[5] === m[11] && o[7] > 0; }), sc = {}; ops.forEach(function (o) { if (o[6]) sc[o[6]] = (sc[o[6]] || 0) + 1; });
+  var ops = OPPS.filter(function (o) { return o[5] === m[11] && o[7] >= 0; }), sc = {}; ops.forEach(function (o) { if (o[6]) sc[o[6]] = (sc[o[6]] || 0) + 1; });
   var SECR = Object.keys(sc).sort(function (a, b) { return sc[b] - sc[a]; }).slice(0, 6).map(function (x) { return [x, sc[x]]; });
   m[8] = SECR.length ? SECR : [["—", 0]];
   /* follow: false — the platform's alerts cover sectors, governorates, entities and items, not whole export markets yet (no broken ☆ button) */
@@ -79,7 +79,7 @@ function show() {
    others are counted in a note («متاحة في باقة الشريك الأساسي»); the page text and its numbers stay market-wide (owner Q5) */
 function drawOps(k) {
   var m = M[k], P = window.MIGPLAN, EN = window.MIGLANG === "en"; if (!m) return;
-  var ops = OPPS.filter(function (o) { return o[5] === m[11] && o[7] > 0; });
+  var ops = OPPS.filter(function (o) { return o[5] === m[11] && o[7] >= 0; });
   if (P && P.plan.lv >= 1 && !P.market(k)) { $("#ops").innerHTML = P.scopeLockHTML(k); return; }
   var g = k === "gulf" && P && P.gcc && P.plan.lv >= 1 ? P.gcc() : null, hid = 0;
   if (g && g.pick && !g.pending) { var all = ops.length; ops = ops.filter(function (o) { return P.inScope("gulf", P.gccCode(o[4])); }); hid = all - ops.length; }

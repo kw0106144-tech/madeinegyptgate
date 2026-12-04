@@ -315,7 +315,7 @@ export function deadlineOf(text) {
   return best;
 }
 /* open | closing (≤ 7 days) | closed | unknown — the platform's honest tender rule (index.js tenderStatus) by the ONE rule of open.js:
-   never open without a deadline, and a notice that closes today is closed */
+   never open without a deadline, and open through its closing day (owner 2026-12-04) */
 export function statusOf(deadline, cancelled, nowMs = Date.now()) {
   if (cancelled) return "closed";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(deadline || ""))) return "unknown";
@@ -343,7 +343,7 @@ function judge(r, nowMs = Date.now()) {
   const deadline = dated ? deadlineOf(text) : "", cancelled = dated && CANCELLED.test(norm(text) + " " + text);
   /* the auto-publish gate (header): official source, a closing date ahead, not one the platform has */
   if (OFFICIAL_TYPES.has(type) && !officialSource(r)) return { why: "unofficial", x: null };
-  if (dated && (cancelled || (deadline && deadline <= cairoDay(nowMs)))) return { why: "closed", x: null }; // closes today = closed (open.js)
+  if (dated && (cancelled || (deadline && deadline < cairoDay(nowMs)))) return { why: "closed", x: null }; // open through its closing day (open.js)
   if (dated && !deadline) return { why: "no_deadline", x: null };
   if (OFFICIAL_TYPES.has(type) && knownTo(type, title || t0)) return { why: "duplicate", x: null };
   /* buyers and buyer lists: the company's or the body's own official page, never a person, never a company the directory has */

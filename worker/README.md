@@ -699,13 +699,14 @@ Owner: «الطلبات لازم تتقدم ويترد عليها … مفيش �
 
 ## Owner decisions 2026-11-29 — src/open.js, src/contacts.js (tests: test/owner-decisions-2026-11-29.test.mjs, test/daily-offers.test.mjs)
 
-- **A tender / RFQ / buyer request that closes today is CLOSED** — one rule: open = a closing date strictly after today's Cairo date.
+- **A tender / RFQ / buyer request is OPEN THROUGH its closing day** (owner 2026-12-04 «مفتوحة لاخر يومها», replacing the 2026-11-29
+  «closes today = closed») — one rule: open = a closing date today or later in Cairo; closed from the next day.
   `src/open.js` (`isOpen`, `isClosed`, `statusOf` → open | closing_soon | closed | unknown, `daysLeft`) is the Worker's copy; every reader
   asks it: `index.js tenderStatus` (the lookup, at request time), `janna-item.js`, `web-public.js` (found opportunities and the
   auto-publish gate), `research-render.js`, `notify-items.js` (a local copy: that module imports nothing at module level),
-  `daily-mail.js` (the members' and the owner's reports), `matching-opps.js` (an opportunity that closes today is neither scored nor
-  listed as active), `acc-import.js`, `teasers.js` (the closing date a teaser shows), `build-index.js` (the build-day status). The
-  reminder the day before a followed tender closes says «آخر يوم النهارده، الإغلاق بكرة» (`digest.js`). The pages use the same rule
+  `daily-mail.js` (the members' and the owner's reports), `matching-opps.js` (an opportunity whose closing date has passed is neither
+  scored nor listed as active), `acc-import.js`, `teasers.js` (the closing date a teaser shows), `build-index.js` (the build-day status). The
+  reminder the day before a followed tender's closing day says «بكرة آخر يوم للتقديم» (`digest.js`). The pages use the same rule
   (`site.py` `EARLY_JS`; the generated pages' status and refresh script in `seo_build.part.py`), and the intel centre its own copy
   (`worker-intel/src/util.js statusFor`, the daily status job and the API's ordering).
 - **No contact details in a quote** — `src/contacts.js` `contactIn(text, env)`: a phone number (Egyptian in any spelling, international,
