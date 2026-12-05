@@ -2238,11 +2238,19 @@ def check_counts(site, stats_path, rep):
         rep.error("hand_counts", "a number on an app page next to a count word is not a count computed from the data: compute it in its "
                   "part file from the data, or add an approved figure to COUNT_ALLOW (deploy/stage.py)", bad)
     dis = []
+    # owner 2026-12-05: a table's rows can use different forms of the counted noun («1 مناقصة سارية», «4 مناقصات سارية»): the rows of one
+    # page that share the words after the noun count together when deciding whether that page shows a table
+    rows = {}
+    for (kind, label), vals in seen.items():
+        rest = label.split(" ", 1)[1]
+        for v, ps in vals.items():
+            for pg in ps: rows.setdefault((kind, rest, pg), set()).add(v)
     for (kind, label), vals in sorted(seen.items()):
         per = {}
         for v, ps in vals.items():
             for pg in ps: per.setdefault(pg, set()).add(v)
-        if len(vals) > 1 and all(len(x) < 3 for x in per.values()):   # a label with 3+ numbers on one page is a table (per region, per sector)
+        rest = label.split(" ", 1)[1]
+        if len(vals) > 1 and all(len(x) < 3 and len(rows[(kind, rest, pg)]) < 3 for pg, x in per.items()):   # a label with 3+ numbers on one page is a table (per region, per sector)
             dis.append("«%s»: %s" % (label, "; ".join("%s on %s" % (v, ", ".join(sorted(p)[:3])) for v, p in sorted(vals.items()))))
     if dis:
         rep.error("counts_disagree", "the same words show different numbers on different pages", dis)
