@@ -29,13 +29,17 @@ export function resolveItem(kind, ref) {
   return I.get(kind + "|" + r) || null;
 }
 
+/* the first sync is a baseline (nothing is «new»); so is the first sync of a KIND the index did not carry before (the videos, 2026-12-05):
+   its existing rows are a baseline of their own, never a pile of old items in the next digests and daily reports */
 export async function syncSeen(env, list = items(), nowMs = Date.now()) {
   const any = await env.DB.prepare("SELECT 1 AS x FROM seen_items LIMIT 1").first("x");
-  const base = any ? 0 : 1, t = iso(nowMs);
+  const t = iso(nowMs), had = new Set();
+  if (any) for (const k of new Set(list.map(it => it.kind))) if (await env.DB.prepare("SELECT 1 AS x FROM seen_items WHERE kind = ? LIMIT 1").bind(k).first("x")) had.add(k);
+  const baseOf = it => (any && had.has(it.kind) ? 0 : 1), newKinds = any ? [...new Set(list.map(it => it.kind))].filter(k => !had.has(k)) : [];
   for (let i = 0; i < list.length; i += 50)
-    await env.DB.batch(list.slice(i, i + 50).map(it => env.DB.prepare("INSERT INTO seen_items (kind, item_id, first_seen_at, baseline) VALUES (?, ?, ?, ?) ON CONFLICT(kind, item_id) DO NOTHING").bind(it.kind, it.id, t, base)));
+    await env.DB.batch(list.slice(i, i + 50).map(it => env.DB.prepare("INSERT INTO seen_items (kind, item_id, first_seen_at, baseline) VALUES (?, ?, ?, ?) ON CONFLICT(kind, item_id) DO NOTHING").bind(it.kind, it.id, t, baseOf(it))));
   const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM seen_items WHERE first_seen_at = ? AND baseline = 0").bind(t).first("n");
-  return { baseline: !!base, added: n || 0 };
+  return { baseline: !any, added: n || 0, ...(newKinds.length ? { baseline_kinds: newKinds } : {}) };
 }
 /* items that first appeared after `sinceIso` (never baseline items) */
 export async function newSince(env, sinceIso, list = items()) {
@@ -69,7 +73,7 @@ export function inScope(m, it, nowIso) {
 
 /* Bassem's morning count: real new items in the member's scope (and sector, when set) during the last 24 h */
 export async function newCountFor(env, m, nowMs = Date.now()) {
-  const fresh = (await newSince(env, iso(nowMs - 86400000))).filter(it => inScope(m, it, iso(nowMs)) && it.kind !== "news");
+  const fresh = (await newSince(env, iso(nowMs - 86400000))).filter(it => inScope(m, it, iso(nowMs)) && it.kind !== "news" && it.kind !== "video"); // a video is no opportunity
   const st = new Set(tokens(m.sector || "")), match = st.size ? fresh.filter(it => tokens(it.sector + " " + it.title).some(t => st.has(t))) : fresh;
   return { count: match.length, top: match[0] ? line(match[0].title, 90) : "" };
 }
