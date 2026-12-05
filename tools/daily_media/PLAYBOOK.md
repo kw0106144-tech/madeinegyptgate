@@ -57,7 +57,16 @@ it covers ONLY this daily data update, after the checks below). `deploy-site` pu
    - `new-offers.json`, `gone-offers.json`: section «Retail offers» below.
    - `new-projects.json`: `name_ar, name_en, region_code, city, city_en, sector_ar (one of MIG.SECTORS in data/projects.js), stage
      (0 التخطيط … 6, as MIG.STAGES), value_egp_million (number or null), owner_ar/en, contractor_ar/en, consultant_ar/en ("" when not
-     published), start, end, update_date, update_ar, update_en, source_url`
+     published), start, end, update_date, update_ar, update_en, source_url`, optional `contacts` (below)
+   - `project-contacts.json` (owner decision 2026-12-05): `[{"id": "r015", "contacts": [...]}]` — the official contacts of an
+     existing project's owner / main company; they replace the project's element 17 (`[]` removes them). Each contact:
+     `name_ar, name_en` (the company or authority, never a person), `role_ar, role_en` («المالك» / "Owner" …), `official_tel` (an
+     Egyptian landline / switchboard, a 0800 toll-free number or a 5-digit hotline; never a mobile, never a foreign number) and / or
+     `official_email` (a generic mailbox such as info@ / contact@ on the company's own website domain; never a person's mailbox, never
+     a free-mail address), `website` (https), `source_url` (the https page of that same website you read them on TODAY) and `checked`
+     (today, YYYY-MM-DD). Read each value on the company's own contact page; skip what you cannot read there. They are FOR PAYING
+     MEMBERS ONLY: the site build locks them (`tools/opp_split.js`), the Worker serves them to a member's plan; the rules are
+     `tools/project_contacts.py` and `deploy/stage.py` refuses a build that carries one publicly (`project_contacts_public`).
    - `new-events.json`: `id (kebab-slug-year), name_ar, name_en, start_date, end_date, city, city_en, region_code, venue, venue_en,
      organizer, sector_ar, sector_en, url, about_ar, about_en, agenda_ar[], agenda_en[], source_url, image_source_url`
    - `new-videos.json`: `id, title_original, title_ar, title_en, channel, date, duration (MM:SS), category_ar (مصانع وجولات|لقاءات

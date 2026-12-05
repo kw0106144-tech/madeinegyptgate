@@ -185,6 +185,24 @@ for n in read('new-news.json'):
 R['news'].sort(key=lambda n: n['date'], reverse=True)
 tr('مشتريات', 'Procurement')
 
+# ---- the official contacts of a project's owner (data/projects.js element 17; owner 2026-12-05: for PAYING members only — the site
+# build locks them, tools/opp_split.js): the rules are tools/project_contacts.py (deploy/stage.py checks the same); a contact that
+# breaks one is dropped with its reason, the others of the same project are kept
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tools/ (next to this script's folder)
+import project_contacts as PCR
+def contacts_ok(cs, label):
+    if cs in (None, '', []): return []
+    if not isinstance(cs, list): drop.append(('project-contacts', str(label)[:60], 'contacts must be a list')); return []
+    out = []
+    for c in cs:
+        pr = PCR.problems(c, TODAY)
+        if pr: drop.append(('project-contacts', str(label)[:60], '; '.join(pr))); continue
+        c = dict((k, clean(c[k]) if isinstance(c[k], str) else c[k]) for k in PCR.KEYS if c.get(k))
+        if c.get('official_email'): c['official_email'] = c['official_email'].lower()
+        out.append(c)
+    if len(out) > PCR.MAX_PER_PROJECT: drop.append(('project-contacts', str(label)[:60], 'more than %d: the first %d kept' % (PCR.MAX_PER_PROJECT, PCR.MAX_PER_PROJECT)))
+    return out[:PCR.MAX_PER_PROJECT]
+
 # ---- project news: new projects (data/projects.js MIG.PROJECTS_REAL)
 PJ = REPO + '/data/projects.js'
 pj_lines = open(PJ, encoding='utf-8').read().split('\n')
@@ -212,12 +230,30 @@ for p in read('new-projects.json'):
     v = p.get('value_egp_million'); v = v if isinstance(v, (int, float)) and v > 0 else None
     na = 'لم يُعلن'
     pid = 'r%03d' % nxt; nxt += 1
-    P.append([pid, name, REGNAME[p['region_code']], clean(p.get('city')), p['sector_ar'], p['stage'], v, clean(p.get('owner_ar')) or na,
-              clean(p.get('contractor_ar')) or na, clean(p.get('consultant_ar')) or na, clean(p.get('start')), clean(p.get('end')), 0, [],
-              [[date, upd]], url, 'img/gov/gv-%s.jpg' % p['region_code']])
+    row = [pid, name, REGNAME[p['region_code']], clean(p.get('city')), p['sector_ar'], p['stage'], v, clean(p.get('owner_ar')) or na,
+           clean(p.get('contractor_ar')) or na, clean(p.get('consultant_ar')) or na, clean(p.get('start')), clean(p.get('end')), 0, [],
+           [[date, upd]], url, 'img/gov/gv-%s.jpg' % p['region_code']]
+    cs = contacts_ok(p.get('contacts'), name)
+    if cs: row.append(cs)
+    P.append(row)
     tr(name, p.get('name_en')); tr(upd, p.get('update_en')); tr(p.get('city'), p.get('city_en'))
     for k in ('owner', 'contractor', 'consultant'): tr(p.get(k + '_ar'), p.get(k + '_en'))
     added['projects'] += 1
+# the official contacts of an EXISTING project's owner / main company (owner 2026-12-05, members only): project-contacts.json =
+# [{"id": "r015", "contacts": [{name_ar, name_en, role_ar, role_en, official_tel?, official_email?, website, source_url, checked}]}]
+# — they REPLACE the project's element 17; an empty list removes them (a number that changed, a page that is gone)
+PJID = dict((p[0], p) for p in P)
+added['project_contacts'] = 0
+for x in read('project-contacts.json'):
+    pid = clean(x.get('id')) if isinstance(x, dict) else ''
+    if pid not in PJID: drop.append(('project-contacts', pid or '?', 'no such project id')); continue
+    if x.get('contacts') == []:
+        del PJID[pid][17:]; added['project_contacts'] += 1; continue
+    if len(PJID[pid]) < 17: drop.append(('project-contacts', pid, 'the project row is shorter than 17 fields')); continue
+    cs = contacts_ok(x.get('contacts'), pid)
+    if not cs: continue
+    del PJID[pid][17:]
+    PJID[pid].append(cs); added['project_contacts'] += 1
 pj_lines[PJI] = 'MIG.PROJECTS_REAL = ' + json.dumps(P, ensure_ascii=False, separators=(',', ':')) + ';'
 
 # ---- events (appended: event ids are positional)

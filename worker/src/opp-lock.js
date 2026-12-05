@@ -13,6 +13,10 @@
      401 login_required (no / bad / expired token) · 403 plan {need: "basic"} (visitor, «تسجيل بيانات الشركة فقط», expired plan)
      429 rate_limited (OPPS_PER_HOUR a member) · 503 store_off (no D1)
    Plan rules = the server's (common.js): Egypt items (t, q, rt, ra, p, l) need the market «local» of the plan in force (basic and up);
+   the projects' set p carries, beside owner / contractor / value / news / source, element 17: the OFFICIAL CONTACTS of the project's
+   owner / main company (owner decision 2026-12-05: a switchboard / hotline number and a generic mailbox on the company's own domain,
+   with the official page and the day checked — tools/project_contacts.py) — for a PAYING member only (a plan in force that includes
+   the projects; never a visitor, an expired plan or a plan without the projects: projectContactsOk, checked again on every answer);
    an international tender (ri) its market — the Gulf only for the member's chosen GCC states (gulfCovers) —; procurement news (rn) the
    «procurement» capability (premium and up). Staff (role admin, ADMIN_EMAILS, Control Center owner / admin / manager / support) get all.
 
@@ -191,11 +195,26 @@ export function lockWeb(it, acc) {
 }
 
 /* ---------- GET /api/me/opps ---------- */
+/* the projects' official contacts (p[17], owner 2026-12-05): the team, or a member whose plan IN FORCE is a paid one that includes the
+   projects (effPlan: an expired plan is a visitor) */
+export const PROJECT_CONTACTS = 17;
+export function projectContactsOk(acc) {
+  if (!acc || acc.who === "visitor") return false;
+  if (acc.who === "staff") return true;
+  return acc.who === "member" && !!acc.m && effPlan(acc.m) !== "visitor" && canSee(acc, "projects", "local");
+}
+/* L.p without element 17 (a caller that may read the projects but not their contacts: never served today, kept as the second lock) */
+function withoutContacts(p) {
+  const out = {};
+  for (const [id, v] of Object.entries(p || {})) { if (v && typeof v === "object" && PROJECT_CONTACTS in v) { const { [PROJECT_CONTACTS]: _c, ...rest } = v; void _c; out[id] = rest; } else out[id] = v; }
+  return out;
+}
 export function oppSets(acc, want) {
   const sets = {}, withheld = [];
   const pick = (k, ok) => { if (!want.includes(k)) return; if (ok) sets[k] = LK[k] || {}; else withheld.push(k); };
   const local = canSee(acc, "tenders", "local");
   for (const k of ["t", "q", "rt", "ra", "p", "l", "en"]) pick(k, local); /* "ov" (the Control Center edits) is added by handleOpps */
+  if (sets.p && !projectContactsOk(acc)) { sets.p = withoutContacts(sets.p); withheld.push("p:contacts"); }
   pick("rn", canSee(acc, "procurement"));
   if (want.includes("ri")) {
     const out = {}; let n = 0;

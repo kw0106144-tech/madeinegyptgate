@@ -32,8 +32,14 @@ const RI_LOCK = ["entity_ar", "entity_en", "estimated_value", "currency", "sourc
 const RA_LOCK_RX = /^(winner_|awarding_entity|value_|source_|entity_|details_|amount|currency$|ref$|detail_url$)/;
 const RN_LOCK = ["summary_ar", "summary_en", "url", "source_name", "image_url", "image_file"];
 /* MIG.PROJECTS_REAL: 6 value, 7 owner, 8 contractor, 9 consultant, 12 progress %, 13 packages, 14 updates (the project news: the dates
-   stay, the text is locked), 15 source url. Kept: 0 id, 1 name, 2 governorate, 3 location, 4 sector, 5 stage, 10 start, 11 end, 16 photo */
+   stay, the text is locked), 15 source url, 17 the official contacts of the project's owner / main company (owner decision 2026-12-05:
+   a switchboard / hotline number and a generic mailbox on the company's own domain, with the official https page they were read from
+   and the day checked — FOR PAYING MEMBERS ONLY; tools/project_contacts.py checks them). Kept: 0 id, 1 name, 2 governorate, 3 location,
+   4 sector, 5 stage, 10 start, 11 end, 16 photo. A row with contacts keeps an EMPTY element 17 in the public copy (the page then shows
+   the members-only lock; data/opp-full.js fills it for a member); a row without them stays 17 long (nothing to unlock). */
 const PROJ_BLANK = { 6: null, 7: "", 8: "", 9: "", 12: null, 13: [], 15: "" };
+const PROJ_CONTACTS = 17;
+const hasContacts = p => Array.isArray(p[PROJ_CONTACTS]) && p[PROJ_CONTACTS].length > 0;
 /* MIG.LEADS: 5 quantity, 6 unit, 8 deadline days, 9 budget, 10 notes, 11 source url (2 the contractor, 4 the title: the list's teaser) */
 const LEAD_LOCK = [5, 6, 8, 9, 10, 11];
 const PROCUREMENT = "أخبار المشتريات";
@@ -136,6 +142,8 @@ function split(texts) {
       const o = {};
       for (const i of Object.keys(PROJ_BLANK)) if (+i < p.length) { o[i] = p[i]; if (typeof p[i] === "string") keep(p[i]); p[i] = PROJ_BLANK[i]; }
       if (Array.isArray(p[14])) { o[14] = p[14]; p[14] = p[14].map(u => (Array.isArray(u) ? (keep(u[1]), [u[0], ""]) : u)); }
+      /* the contacts never stay in the public copy, whatever their shape: an empty array marks «locked contacts exist» */
+      if (p.length > PROJ_CONTACTS) { if (hasContacts(p)) { o[PROJ_CONTACTS] = p[PROJ_CONTACTS]; p.length = PROJ_CONTACTS + 1; p[PROJ_CONTACTS] = []; } else p.length = PROJ_CONTACTS; }
       L.p[s(p[0])] = o;
       return p;
     })).text;
@@ -164,7 +172,7 @@ function readFiles(dir) {
 }
 const splitDir = dir => split(readFiles(dir));
 
-module.exports = { FILES, TEND_LOCK, RFQ_LOCK, RT_LOCK, RI_LOCK, RN_LOCK, LEAD_LOCK, PROCUREMENT, split, splitDir, editJson, readJson, jsonEnd, tendKey, rtKey, riKey, raKey, nKey };
+module.exports = { FILES, PROJ_CONTACTS, TEND_LOCK, RFQ_LOCK, RT_LOCK, RI_LOCK, RN_LOCK, LEAD_LOCK, PROCUREMENT, split, splitDir, editJson, readJson, jsonEnd, tendKey, rtKey, riKey, raKey, nKey };
 
 if (require.main === module) {
   const a = process.argv.slice(2), opt = {};
