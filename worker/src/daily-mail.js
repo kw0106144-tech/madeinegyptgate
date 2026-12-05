@@ -1,6 +1,7 @@
 /* The daily e-mails of the owner's 2026-11-28 decisions (migration 0015; every part fails soft without it):
    1) «التقرير اليومي» — 10:00 Cairo time (MEMBER_REPORT_TIME), every REGISTERED member (a plan in force other than visitor, an address the
-      platform holds — never a directory profile): the new opportunities (tenders, RFQs, projects, procurement news, awards) and news that
+      platform holds — never a directory profile): the new opportunities (tenders, RFQs, projects, procurement news, awards), news,
+      exhibitions / events, videos / interviews and current retail offers (owner 2026-12-05: every section of the site) that
       match his products / sector (members.sector + products + his factory profile's products), ordered with his governorate first, and his
       own activity (requests he received in the last 24 h, requests still waiting for his answer). Members-only content follows his plan
       (digest.js inScope: the market of his plan, the Gulf states he chose, procurement news from Premium — the same rules as the alerts);
@@ -39,15 +40,18 @@ import { teasersCron } from "./teasers.js";
 import { ordersDayBlock } from "./orders.js";
 import { SOON_DAYS } from "./open.js";
 
-export const DM_LIM = Object.freeze({ time: "10:00", until: "21:00", ownerTime: "00:30", batch: 15, mailOpps: 15, mailNews: 8, pdfOpps: 60, pdfNews: 20, received: 20, titles: 30, outbox: 3000, csvRows: 3000 });
+export const DM_LIM = Object.freeze({ time: "10:00", until: "21:00", ownerTime: "00:30", batch: 15, mailOpps: 15, mailNews: 8, mailEvents: 5, mailVideos: 5, mailOffers: 8, pdfOpps: 60, pdfNews: 20, pdfMore: 20, received: 20, titles: 30, outbox: 3000, csvRows: 3000 });
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const timeOf = (v, d) => (HM.test(String(v || "")) ? String(v) : d);
 const tok = s => tokens(s, 200).filter(t => !GENERIC.has(t));
 const govKey = g => stem(norm(govName(String(g || "")).replace(/^محافظ[هة]\s*/, "")));
 const abs = (env, u) => (/^https?:\/\//.test(String(u || "")) ? String(u) : site(env) + String(u || "").replace(/^\//, ""));
-const LABEL = { tender: ["مناقصة", "Tender"], rfq: ["طلب عرض سعر", "RFQ"], award: ["ترسية", "Award"], project: ["مشروع", "Project"], procurement: ["أخبار مشتريات", "Procurement news"], news: ["خبر", "News"], event: ["معرض", "Event"], offer: ["عرض", "Offer"] };
+const LABEL = { tender: ["مناقصة", "Tender"], rfq: ["طلب عرض سعر", "RFQ"], award: ["ترسية", "Award"], project: ["مشروع", "Project"], procurement: ["أخبار مشتريات", "Procurement news"], news: ["خبر", "News"], event: ["معرض", "Event"], offer: ["عرض", "Offer"], video: ["فيديو", "Video"] };
 const kindOf = it => (it.kind === "news" && isProcurement(it) ? "procurement" : it.kind);
 const OPP = new Set(["tender", "rfq", "award", "project", "procurement"]);
+/* public sections of the report (owner 2026-12-05: the new items of every section that match the member): news, exhibitions and events,
+   videos and interviews, retail offers — public on the site, so no plan gate; an event or an offer that has ended is never listed */
+const PUB = new Set(["news", "event", "video", "offer"]);
 /* the ONE rule of open.js on the report's day: a notice is open through its closing day (owner 2026-12-04) */
 const statusAr = (d, today) => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(d || "")); if (!m) return ""; return m[1] < today ? "منتهية" : m[1] <= addDays(today, SOON_DAYS) ? "تنتهي قريباً" : "سارية"; };
 
@@ -85,11 +89,12 @@ export function matchScore(P, it, gov) {
 }
 const aboutOf = r => { const p = jparse(r.payload_json, {}), it = jparse(r.items_json, [])[0] || {}; return line(p.product || p.title || p.material || it.name || it.product || r.sector || "", 90); };
 export async function memberReport(env, m, fresh, nowMs = Date.now()) {
-  const now = iso(nowMs), P = await profileWords(env, m), hits = [], locked = new Map();
+  const now = iso(nowMs), today = cairoDay(nowMs), P = await profileWords(env, m), hits = [], locked = new Map();
   for (const it of fresh) {
-    const k = kindOf(it); if (!OPP.has(k) && k !== "news") continue;
+    const k = kindOf(it); if (!OPP.has(k) && !PUB.has(k)) continue;
+    if ((k === "event" || k === "offer") && it.deadline && it.deadline < today) continue; // ended (an offer's end date, an event's start)
     const sc = matchScore(P, it, m.governorate); if (!sc) continue;
-    if (k === "news" || inScope(m, it, now)) hits.push({ it, k, sc });
+    if (PUB.has(k) || inScope(m, it, now)) hits.push({ it, k, sc });
     else if (OPP.has(k)) { const need = k === "procurement" ? "premium" : planForMarket(it.market || "local"); locked.set(need, (locked.get(need) || 0) + 1); }
   }
   hits.sort((a, b) => b.sc - a.sc || String(b.it.date || "").localeCompare(String(a.it.date || "")));
@@ -98,10 +103,12 @@ export async function memberReport(env, m, fresh, nowMs = Date.now()) {
   const pending = await rows("SELECT r.created_at, i.ref, i.kind, i.sector, i.payload_json, i.items_json FROM inquiry_routes r JOIN inquiries i ON i.id = r.inquiry_id WHERE r.member_id = ? AND r.status = 'sent' AND i.status NOT IN ('closed', 'blocked') AND r.created_at > ? ORDER BY r.created_at DESC LIMIT 50", m.id, iso(nowMs - 30 * 86400000));
   /* the day's market inside his plan (counts only, platform-wide): the new items of each kind he may see */
   const market = {}; for (const it of fresh) { const k = kindOf(it); if (OPP.has(k) && inScope(m, it, now)) market[k] = (market[k] || 0) + 1; }
-  return { opps: hits.filter(h => h.k !== "news"), news: hits.filter(h => h.k === "news"), locked: [...locked.entries()], received, pending, market, empty: !hits.length && !received.length && !pending.length }; // a count of locked items alone is no report
+  const of = k => hits.filter(h => h.k === k);
+  return { opps: hits.filter(h => OPP.has(h.k)), news: of("news"), events: of("event"), videos: of("video"), offers: of("offer"), locked: [...locked.entries()], received, pending, market, empty: !hits.length && !received.length && !pending.length }; // a count of locked items alone is no report
 }
 const oppLine = (env, h, today) => { const it = h.it, st = statusAr(it.deadline, today);
   return `• [${LABEL[h.k][0]}] ${line(it.title, 200)}${it.entity ? " — " + line(it.entity, 80) : ""}${it.gov && norm(it.gov) !== norm("غير محددة") ? " (" + line(it.gov, 40) + ")" : ""}${it.deadline ? " · آخر موعد " + it.deadline + (st ? " (" + st + ")" : "") : ""}\n  ${abs(env, it.url)}`; };
+const pubOf = (R, k) => (R && Array.isArray(R[k]) ? R[k] : []); // a report made before 2026-12-05 has no events / videos / offers
 /* morning: Bassem's morning note for a partner ({ar, en} of whatsapp.js morningText + stop: the list bassem's stop link) — it opens the e-mail */
 export function reportText(env, m, R, { day, pdf = false, partner = false, morning = null } = {}) {
   const today = day, who = m.name ? " يا " + line(m.name, 40) : "", S = site(env), L = [], E = [];
@@ -110,6 +117,10 @@ export function reportText(env, m, R, { day, pdf = false, partner = false, morni
   else L.push(`صباح الخير${who}،\n${intro}`);
   if (R.opps.length) { L.push(`فرص جديدة تطابق نشاطك (${R.opps.length}):\n` + R.opps.slice(0, DM_LIM.mailOpps).map(h => oppLine(env, h, today)).join("\n") + (R.opps.length > DM_LIM.mailOpps ? `\n… و${R.opps.length - DM_LIM.mailOpps} كمان${pdf ? " في ملف الـ PDF المرفق" : " على المنصة"}.` : "")); }
   if (R.news.length) L.push(`أخبار في مجالك (${R.news.length}):\n` + R.news.slice(0, DM_LIM.mailNews).map(h => `• ${line(h.it.title, 200)}${h.it.date ? " (" + h.it.date + ")" : ""}\n  ${abs(env, h.it.url)}`).join("\n"));
+  const ev = pubOf(R, "events"), vd = pubOf(R, "videos"), of = pubOf(R, "offers");
+  if (ev.length) L.push(`معارض وفعاليات في مجالك (${ev.length}):\n` + ev.slice(0, DM_LIM.mailEvents).map(h => `• ${line(h.it.title, 200)}${h.it.gov ? " (" + line(h.it.gov, 40) + ")" : ""}${h.it.date ? " · يبدأ " + h.it.date : ""}\n  ${abs(env, h.it.url)}`).join("\n"));
+  if (vd.length) L.push(`فيديوهات ولقاءات في مجالك (${vd.length}):\n` + vd.slice(0, DM_LIM.mailVideos).map(h => `• ${line(h.it.title, 200)}${h.it.entity ? " — " + line(h.it.entity, 80) : ""}${h.it.date ? " (" + h.it.date + ")" : ""}\n  ${h.it.src && /^https:\/\//.test(h.it.src) ? h.it.src : abs(env, h.it.url)}`).join("\n"));
+  if (of.length) L.push(`عروض تجزئة في مجالك (${of.length}):\n` + of.slice(0, DM_LIM.mailOffers).map(h => `• ${line(h.it.title, 200)}${h.it.deadline ? " · لحد " + h.it.deadline : ""}\n  ${abs(env, h.it.url)}`).join("\n"));
   for (const [plan, n] of R.locked) L.push(`فيه كمان ${n} ${n === 1 ? "فرصة جديدة" : "فرص جديدة"} في مجالك تفاصيلها للأعضاء في ${PLAN_NAME[plan][0]}: ${S}register/#${plan}`);
   const act = [];
   if (R.received.length) act.push(`• طلبات وصلتك في آخر 24 ساعة: ${R.received.length}\n` + R.received.slice(0, 10).map(r => `  - ${r.ref}${aboutOf(r) ? " — " + aboutOf(r) : ""}`).join("\n"));
@@ -118,10 +129,11 @@ export function reportText(env, m, R, { day, pdf = false, partner = false, morni
   if (partner) L.push(pdf ? "التفاصيل كاملة (الفرص بجهاتها ومواعيدها، الطلبات المطابقة، الأخبار، والسوق النهارده في نطاق باقتك) في ملف الـ PDF المرفق." : `التفاصيل كاملة في لوحة التحكم: ${S}dashboard.html`);
   if (morning) E.push(morning.en + (morning.stop ? `\n\nStop Bassem's note only (the daily report keeps coming): ${morning.stop}` : ""), `Your daily report from Made in Egypt Gate for ${day}:`);
   else E.push(`Good morning,\nYour daily report from Made in Egypt Gate for ${day}:`);
-  E.push([`- New opportunities matching your activity: ${R.opps.length}`, `- News in your field: ${R.news.length}`, ...R.locked.map(([p, n]) => `- ${n} more matching opportunit${n === 1 ? "y" : "ies"} for members of the ${PLAN_NAME[p][1]} plan: ${S}register/#${p}`),
+  E.push([`- New opportunities matching your activity: ${R.opps.length}`, `- News in your field: ${R.news.length}`, `- Exhibitions and events in your field: ${pubOf(R, "events").length}`,
+    `- Videos and interviews in your field: ${pubOf(R, "videos").length}`, `- Retail offers in your field: ${pubOf(R, "offers").length}`, ...R.locked.map(([p, n]) => `- ${n} more matching opportunit${n === 1 ? "y" : "ies"} for members of the ${PLAN_NAME[p][1]} plan: ${S}register/#${p}`),
     `- Requests you received in the last 24 hours: ${R.received.length}`, `- Requests still waiting for your answer: ${R.pending.length}${R.pending.length ? " — answer from your dashboard: " + S + "dashboard.html#incoming" : ""}`].join("\n"));
   E.push(pdf ? "Every detail is in the attached PDF. Titles are listed above as published." : "Titles are listed above as published.");
-  const n = R.opps.length + R.news.length;
+  const n = R.opps.length + R.news.length + pubOf(R, "events").length + pubOf(R, "videos").length + pubOf(R, "offers").length;
   return { subject: partner ? `تقرير باسم اليومي — ${day} (${n} جديد) / Bassem's daily report` : `تقريرك اليومي من منصة صنع في مصر — ${n} جديد / Your daily report`, ar: L.join("\n\n"), en: E.join("\n\n") };
 }
 /* the partner's PDF: every detail the report has */
@@ -150,6 +162,11 @@ export function reportPdfOf(env, m, R, { day }) {
   h(`الأخبار في مجالك (${R.news.length}) / News`);
   if (!R.news.length) p("مفيش أخبار جديدة في مجالك النهارده.");
   for (const x of R.news.slice(0, DM_LIM.pdfNews)) { p(`- ${line(x.it.title, 300)}${x.it.date ? " (" + x.it.date + ")" : ""}`, { size: 10 }); p(abs(env, x.it.url), { size: 8.5, color: "muted" }); }
+  for (const [key, ar, en] of [["events", "معارض وفعاليات في مجالك", "Exhibitions and events"], ["videos", "فيديوهات ولقاءات في مجالك", "Videos and interviews"], ["offers", "عروض تجزئة في مجالك", "Retail offers"]]) {
+    const list = pubOf(R, key); if (!list.length) continue;
+    h(`${ar} (${list.length}) / ${en}`);
+    for (const x of list.slice(0, DM_LIM.pdfMore)) { p(`- ${line(x.it.title, 300)}${x.it.date ? " (" + x.it.date + ")" : ""}${x.it.deadline && key !== "events" ? " · لحد " + x.it.deadline : ""}`, { size: 10 }); p(key === "videos" && /^https:\/\//.test(x.it.src || "") ? x.it.src : abs(env, x.it.url), { size: 8.5, color: "muted" }); }
+  }
   h("السوق النهارده في نطاق باقتك / Today's market within your plan");
   const mk = Object.entries(R.market);
   p(mk.length ? mk.map(([k, n]) => `${LABEL[k][0]}: ${n}`).join(" · ") : "مفيش عناصر جديدة على المنصة النهارده في نطاق باقتك.");
@@ -225,7 +242,7 @@ export async function ownerReport(env, D) {
   if (seen.length) {
     const byKey = new Map([...dataItems(), ...projects()].map(it => [it.kind + "|" + it.id, it])), groups = new Map();
     for (const s of seen) { const it = byKey.get(s.kind + "|" + s.item_id); if (!it) continue; const k = kindOf(it) === "tender" && it.market !== "local" ? "tender_intl" : kindOf(it); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
-    const NAME = { ...Object.fromEntries(Object.entries(LABEL).map(([k, v]) => [k, v[0]])), tender: "مناقصات مصر", tender_intl: "مناقصات دولية", rfq: "طلبات عروض أسعار", award: "ترسيات", project: "مشروعات", procurement: "أخبار مشتريات", news: "أخبار", event: "معارض", offer: "عروض" };
+    const NAME = { ...Object.fromEntries(Object.entries(LABEL).map(([k, v]) => [k, v[0]])), tender: "مناقصات مصر", tender_intl: "مناقصات دولية", rfq: "طلبات عروض أسعار", award: "ترسيات", project: "مشروعات", procurement: "أخبار مشتريات", news: "أخبار", event: "معارض", offer: "عروض", video: "فيديوهات" };
     for (const [k, list] of groups) pub.push(`${NAME[k] || k}: ${list.length}\n` + list.slice(0, DM_LIM.titles).map(it => "  - " + line(it.title, 160)).join("\n") + (list.length > DM_LIM.titles ? `\n  … و${list.length - DM_LIM.titles} كمان` : ""));
   }
   const prods = await rows("SELECT live_json, draft_json FROM cc_member_products WHERE state = 'approved' AND reviewed_at >= ? AND reviewed_at < ? LIMIT 200", from, to);

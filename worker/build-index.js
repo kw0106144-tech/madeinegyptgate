@@ -77,6 +77,9 @@ const seenT = new Set(out.i.map(x => x[1]));
 (RL.events || []).forEach(e => I('event', e.id || hid(e.name_ar), e.start_date, e.sector_ar, GN(e.region_code) || c(e.city), e.name_ar, 'event.html#' + encodeURIComponent(e.id || ''), e.start_date, 'local', e.organizer || e.venue, e.source_url || e.url));
 (RL.awards || []).forEach(a => I('award', hid(a.title_ar + a.date), a.date, '', GN(a.region_code) || c(a.city), a.title_ar + (a.winner_ar ? ' — ' + a.winner_ar : ''), 'winners.html', '', 'local', a.awarding_entity_ar, a.source_url));
 (ctx.MIGOFFERS || []).forEach(o => I('offer', o.id, o.valid_from || o.checked_at || '', o.category_ar, (o.cities_ar || []).join('، '), o.product_ar + (o.store_ar ? ' — ' + o.store_ar : ''), 'offer.html#' + o.id, o.valid_to, 'local', o.store_ar, o.source_url || o.url));
+// videos and interviews (data/videos.js MIGVIDS, each verified on YouTube oEmbed): the members' daily report lists the new ones that match
+// (src/daily-mail.js); a kind first seen after the digest's baseline is a baseline of its own (src/digest.js syncSeen), never a pile of «new»
+(ctx.MIGVIDS || []).forEach(v => I('video', v.id, v.date, v.category_ar, GN(v.governorate), v.title_ar, 'videos.html', '', 'local', v.channel, v.source_url || v.url));
 // visible counts for the Control Center statistics (acc §3.1.2 contentCounts; hidden rows of hole collections are skipped)
 const vis = a => (a || []).filter(Boolean).length;
 out.n = { news: vis(RL.news), events: vis(RL.events), awards: vis(RL.awards), videos: vis(ctx.MIGVIDS), products: vis(ctx.MIGOLDP) };

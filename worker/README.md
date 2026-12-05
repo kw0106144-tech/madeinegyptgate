@@ -747,7 +747,9 @@ Owner: «الطلبات لازم تتقدم ويترد عليها … مفيش �
   batches of 15 a tick, every registered member (plan in force other than visitor; never a directory profile): the new items of the last
   24 h (digest.js `seen_items`; projects from `items.json j`, first seen tracked as `seen_items` kind `project` with its own baseline)
   matching his sector / products / factory profile products — tenders, RFQs, projects, procurement news, awards inside his plan
-  (`digest.js inScope`), news for everyone — and his own activity (requests received in 24 h, requests waiting for his answer).
+  (`digest.js inScope`), news, exhibitions / events, videos / interviews (`data.json i` kind `video`, 2026-12-05: a kind first synced
+  later is a baseline of its own, `syncSeen`) and current retail offers for everyone (an ended offer or a started event is never listed)
+  — and his own activity (requests received in 24 h, requests waiting for his answer).
   What matches outside his plan is only counted with the plan that includes it; a count alone sends nothing. Nothing to report → no
   e-mail. List `daily`, template `member_daily_report` (`mday-`).
 - **Bassem's daily report** (partner / strategic — the plans with `bassem`): the same e-mail as `partner_daily_report` (`pday-`) with a PDF
