@@ -928,7 +928,10 @@ def _seo_build_module(HOST):
         for i, p in enumerate(D.get('projects_real', [])):
             projects.append({'i': i, 'id': p[0], 'name': p[1], 'gov_text': p[2], 'gov': S['gov_ar2code'].get(p[2]) or gov_of(p[2]), 'loc': p[3], 'sector': p[4],
                              'stage': p[5], 'value': p[6], 'owner': p[7], 'contractor': p[8], 'consultant': p[9], 'start': p[10], 'end': p[11],
-                             'updates': p[14] or [], 'source': p[15] or '', 'img': p[16] or '', 'path': '/projects/%s/' % slug_ascii(p[0])})
+                             'updates': p[14] or [], 'source': p[15] or '', 'img': p[16] or '', 'path': '/projects/%s/' % slug_ascii(p[0]),
+                             # the owner's official contacts (p[17], owner 2026-12-05) are for paying members: only THAT they exist reaches
+                             # a generated page (the values never: no field here carries them; deploy/stage.py project_contacts_public)
+                             'has_contacts': len(p) > 17 and isinstance(p[17], list)})
         S['projects'] = projects
         S['stages'] = D.get('project_stages') or []
         # --- retail offers
@@ -4869,6 +4872,40 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
             return X(L, '%s مليار جنيه', 'EGP %s billion') % ('{:,.1f}'.format(v / 1000).rstrip('0').rstrip('.'))
         return X(L, '%s مليون جنيه', 'EGP %s million') % ('{:,.0f}'.format(v))
 
+    # the official contacts of a project's owner / main company (data/projects.js p[17]; owner decision 2026-12-05: FOR PAYING MEMBERS
+    # ONLY). The page never carries them: it says THAT they exist (the lock box) and this script, for a signed-in
+    # member (localStorage mig-tok), reads them from the Worker (GET /api/me/opps?sets=p: worker/src/opp-lock.js gives element 17 only
+    # to a plan in force that includes the projects) or from data/opp-full.js's session copy of the same answer. One text on every
+    # project page (ES5, no contact inside: deploy/stage.py project_contacts_public).
+    PJ_CONTACTS_JS = r"""(function(){var b=document.getElementById("pj-contacts");if(!b)return;var id=b.getAttribute("data-pj"),en=(document.documentElement.lang||"").slice(0,2)==="en",t="";
+try{t=localStorage.getItem("mig-tok")||"";}catch(e){}
+if(!t||!id||!window.XMLHttpRequest)return;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function L(a,e){return en?e:a;}
+function show(cs){var h="",i,c,w;for(i=0;i<cs.length;i++){c=cs[i];if(!c||!(c.official_tel||c.official_email))continue;w=String(c.website||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
+h+='<dl class="sx-facts"><dt>'+esc(en?c.role_en:c.role_ar)+'</dt><dd><b>'+esc(en?c.name_en:c.name_ar)+'</b></dd>'+
+(c.official_tel?'<dt>'+L("الهاتف","Phone")+'</dt><dd><a dir="ltr" href="tel:'+esc(String(c.official_tel).replace(/[^0-9+]/g,""))+'">'+esc(c.official_tel)+'</a></dd>':'')+
+(c.official_email?'<dt>'+L("البريد","E-mail")+'</dt><dd><a dir="ltr" href="mailto:'+esc(c.official_email)+'">'+esc(c.official_email)+'</a></dd>':'')+
+(w?'<dt>'+L("الموقع","Website")+'</dt><dd><a dir="ltr" href="https://'+esc(w)+'" target="_blank" rel="noopener">'+esc(w)+'</a></dd>':'')+
+(c.source_url?'<dt>'+L("المصدر","Source")+'</dt><dd><a href="'+esc(c.source_url)+'" target="_blank" rel="noopener nofollow">'+L("صفحة التواصل الرسمية ↗","Official contact page ↗")+'</a>'+(c.checked?' <small>('+L("تم التحقق ","checked ")+esc(c.checked)+')</small>':'')+'</dd>':'')+'</dl>';}
+if(!h)return;var d=b.querySelector(".pjc-body");if(d)d.innerHTML=h+'<p class="note">'+L("كما تنشرها الجهة على موقعها الرسمي: رقم المقسم أو الخط الساخن والبريد العام فقط، للأعضاء المشتركين.","As the company publishes them on its official website: the switchboard or hotline and the general mailbox only, for subscribed members.")+'</p>';}
+function pick(sets){var v=sets&&sets.p&&sets.p[id];return v&&v[17]&&v[17].length?v[17]:null;}
+try{var k=JSON.parse(sessionStorage.getItem("mig-opp-v1")||"null");if(k&&!k.neg&&k.k===t.slice(-16)&&k.at+3600000>Date.now()&&pick(k.sets)){show(pick(k.sets));return;}}catch(e){}
+try{var x=new XMLHttpRequest();x.open("GET","/api/me/opps?sets=p",true);x.setRequestHeader("Authorization","Bearer "+t);x.setRequestHeader("Accept","application/json");
+x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j=null;try{j=JSON.parse(x.responseText);}catch(e){}var cs=pick(j&&j.sets);if(cs)show(cs);};x.send(null);}catch(e){}})();"""
+    # the Arabic labels as \u escapes: the English page carries no Arabic text node for en_gate (the script runs the same)
+    PJ_CONTACTS_JS = re.sub(r'[\u0600-\u06ff]', lambda m: '\\u%04x' % ord(m.group(0)), PJ_CONTACTS_JS)
+
+    def project_contacts_box(p, L):
+        """the members-only box of the owner's official contacts: the lock for everyone in the HTML, the values for a member (script)"""
+        if not p.get('has_contacts'):
+            return ''
+        return ('<section class="card2" id="pj-contacts" data-pj="%s" translate="no"><h2>📞 %s</h2><div class="pjc-body"><p>🔒 %s <a href="%s" data-opp-free rel="nofollow">%s</a></p></div></section><script>%s</script>'
+                % (esc(p['id']), X(L, 'بيانات التواصل الرسمية للجهة المالكة', 'The owner\'s official contact details'),
+                   X(L, 'الهاتف والبريد الرسميين للجهة المالكة كما تنشرهما على موقعها متاحين للأعضاء المشتركين في باقة تشمل المشاريع.',
+                     'The owner\'s official phone and e-mail, as published on its own website, are for subscribed members whose plan includes the projects.'),
+                   esc(static_url('register', L, '#basic')), X(L, 'سجّل الآن', 'Register now'), PJ_CONTACTS_JS))
+
     def render_project(p, L):
         P = '/en' if L == 'en' else ''
         url = abs_url(P + p['path'])
@@ -4899,6 +4936,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         main = '<section class="card2"><h2>%s</h2><ul class="tlist">%s</ul></section>' % (X(L, 'آخر التحديثات المنشورة', 'Latest published updates'), ups) if ups else ''
         if lkd:
             main = members_box(L, 'p', app_url('projects') or None) + main
+        main = project_contacts_box(p, L) + main
         main += '<p class="note">%s</p>' % X(L, 'المنصة لا تنشر بنود توريد متوقعة أو غير مؤكدة للمشروع؛ المرجع هو المصدر الرسمي.', 'The platform does not publish expected or unconfirmed supply items; the reference is the official source.')
         sim = [x for x in S['projects'] if x is not p and (x['sector'] == p['sector'] or x['gov'] == p['gov'])][:5]
         if sim:

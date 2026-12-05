@@ -86,7 +86,9 @@ FX.forEach((f, i) => { if (!f) return; const k = 'x' + i; out.f[k] = [clean(f[4]
 /* ---- contract awards: winner, awarding entity, the published value(s) in millions with their currency */
 (RL.awards || []).forEach((a, i) => { if (!a || !c(a.title_ar)) return; const vals = [['egp', 'جنيه'], ['usd', 'دولار'], ['eur', 'يورو'], ['sar', 'ريال سعودي'], ['aed', 'درهم إماراتي']].map(([k, n]) => [k.toUpperCase(), num(a['value_' + k + '_million']), n]).filter(x => x[1] != null);
   out.a.push({ id: String(i), title: c(a.title_ar), winner: c(a.winner_ar), entity: c(a.awarding_entity_ar), gov: GN(a.region_code), city: c(a.city), date: c(a.date), values_million: vals, docs: c(a.source_url), path: enc(HW[String(i)] || 'winner.html#' + i) }); });
-/* ---- projects (MIG.PROJECTS_REAL, each with its source): value in EGP million only where published; NOT the progress % / packages */
+/* ---- projects (MIG.PROJECTS_REAL, each with its source): value in EGP million only where published; NOT the progress % / packages,
+   and NOT element 17 (the official contacts of the owner, owner 2026-12-05: for paying members only — they reach the Worker only in
+   out.L.p below, which GET /api/me/opps serves to a plan that includes the projects; the assistants' item records never carry them) */
 const M = ctx.MIG || {}, ST = M.STAGES || [], NA = s => (/^(لم يُعلن|لم يعلن|—|-)$/.test(c(s)) ? '' : c(s));
 (M.PROJECTS || M.PROJECTS_REAL || []).forEach(p => { if (!p || !c(p[1])) return; const nw = (p[14] || []).filter(Boolean).slice(-1)[0] || [];
   out.j.push({ id: c(p[0]), name: c(p[1]), gov: c(p[2]).replace(/^محافظة\s+/, ''), location: c(p[3]), sector: c(p[4]), stage: ST[p[5]] || '', value_mn_egp: num(p[6]), owner: NA(p[7]), contractor: NA(p[8]), consultant: NA(p[9]),

@@ -1302,6 +1302,75 @@ def check_app(site, rep):
         rep.warn("app_review", "the Android app on the site: worth a look", warns)
 
 
+def _project_rows(text):
+    """MIG.PROJECTS_REAL of a data/projects.js text (one JSON line) → rows, or None when it is missing / does not parse"""
+    for line in (text or "").split("\n"):
+        if line.startswith("MIG.PROJECTS_REAL = "):
+            try:
+                return json.loads(line[len("MIG.PROJECTS_REAL = "):].rstrip().rstrip(";"))
+            except ValueError:
+                return None
+    return None
+
+
+def check_project_contacts(site, rep):
+    """the official contacts of the projects' owners (owner decision 2026-12-05: data/projects.js element 17, FOR PAYING MEMBERS
+    ONLY): the repository's values must follow tools/project_contacts.py (a landline / hotline / 0800 number, never a mobile; a
+    generic mailbox on the company's own domain; the https page of that site and the day checked), and the build must carry NONE of
+    them: the public data/projects.js keeps element 17 empty (tools/opp_split.js), and no value appears in any page, JSON-LD,
+    sitemap, _seo/ file or data file of the upload (the Worker serves them to a member: GET /api/me/opps)"""
+    root = os.path.dirname(HERE)
+    src = os.path.join(root, "data", "projects.js")
+    if not os.path.isfile(src):
+        return
+    try:
+        sys.path.insert(0, os.path.join(root, "tools"))
+        import project_contacts as PC
+    except Exception as e:  # noqa: BLE001 — the rules module is part of the repository
+        rep.error("project_contacts", "tools/project_contacts.py could not be loaded: %s" % e)
+        return
+    finally:
+        if sys.path and sys.path[0] == os.path.join(root, "tools"):
+            sys.path.pop(0)
+    rows = _project_rows(read_text(src))
+    if rows is None:
+        rep.error("project_contacts", "data/projects.js MIG.PROJECTS_REAL is missing or does not parse")
+        return
+    bad = ["%s: %s" % x for r in rows for x in PC.project_problems(r)]
+    if bad:
+        rep.error("project_contacts", "project contacts (data/projects.js element 17) that break the owner's rule of 2026-12-05", bad)
+    n = sum(len(r[17]) for r in rows if isinstance(r, list) and len(r) > 17 and isinstance(r[17], list))
+    rep.stats["project_contacts"] = {"projects": sum(1 for r in rows if isinstance(r, list) and len(r) > 17 and r[17]), "contacts": n}
+    leaks = []
+    pub = os.path.join(site, "data", "projects.js")
+    prow = _project_rows(read_text(pub)) if os.path.isfile(pub) else []
+    if prow is None:
+        leaks.append("data/projects.js: MIG.PROJECTS_REAL does not parse in the upload")
+    for r in prow or []:
+        if isinstance(r, list) and len(r) > 17 and r[17]:
+            leaks.append("data/projects.js: project %s still carries its members-only contacts (element 17)" % r[0])
+    # a value that is ALSO a directory profile's published official contact (data/facx.js element 10, owner 2026-11-28) is public
+    # there by its own rule: only the project's link to it is for members
+    load_official(site)
+    pub_mail = set().union(*[v["emails"] for v in OFFICIAL.values()]) if OFFICIAL else set()
+    pub_tel = set().union(*[v["keys"] for v in OFFICIAL.values()]) if OFFICIAL else set()
+    needles = sorted((x for x in PC.needles(rows) if x.lower() not in pub_mail and ("@" in x or phone_key(x) not in pub_tel)),
+                     key=len, reverse=True)
+    if needles:
+        rx = re.compile("|".join(re.escape(x) for x in needles), re.I)
+        for d, dirs, files in os.walk(site):
+            for fn in files:
+                if fn.rsplit(".", 1)[-1].lower() not in ("html", "htm", "js", "json", "xml", "txt", "csv", "webmanifest", "css"):
+                    continue
+                path = os.path.join(d, fn)
+                m = rx.search(read_text(path) or "")
+                if m:
+                    leaks.append("%s: %s" % (os.path.relpath(path, site).replace(os.sep, "/"), m.group(0)))
+    if leaks:
+        rep.error("project_contacts_public", "members-only project contacts in the public upload (they reach a paying member "
+                  "only through the Worker)", leaks[:50])
+
+
 def read_text(path, limit=None):
     with open(path, "rb") as f:
         b = f.read() if limit is None else f.read(limit)
@@ -1672,6 +1741,7 @@ def run_checks(out, a, rep):
     check_robots(site, rep)
     check_pwa(site, rep)
     check_app(site, rep)
+    check_project_contacts(site, rep)
 
     # --- the build manifest: which pages this build wrote ---------------------------------------------------------------
     man = load_json_file(os.path.join(site, "_seo", "pages.json"), {}) or {}
