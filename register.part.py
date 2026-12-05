@@ -117,6 +117,7 @@ html[lang=en] .bi-ar { display: none; }
 
   <section class="wiz" id="form" style="scroll-margin-top:90px">
     <div data-mig-off="registrations" hidden></div>
+    <div class="card2" id="appOnly" hidden></div>
     <ol class="steps3" id="steps3" data-mig-feature="registrations"><li data-s="0" hidden><span class="n">0</span>الباقة</li><li data-s="1"><span class="n">2</span>بيانات الشركة</li><li data-s="2"><span class="n">3</span>النشاط والقطاعات</li><li data-s="3"><span class="n">4</span>المستندات</li><li data-s="4"><span class="n">5</span>مسؤول التسجيل</li><li data-s="5"><span class="n">6</span>مراجعة وإرسال</li><li data-s="6"><span class="n">7</span>استلام الطلب</li></ol>
     <form class="card2" id="regF" novalidate data-mig-feature="registrations">
       <div class="pbar3"><b id="pb3"></b></div>
@@ -125,6 +126,7 @@ html[lang=en] .bi-ar { display: none; }
       <div class="stp" data-s="0"></div><div class="chosen" id="chosen" data-mig-buy></div>
 
       <div class="stp" data-s="1">
+        <div class="note2" id="claimBox" role="status" hidden></div>
         <fieldset class="gccf" id="gccF" hidden aria-describedby="gccH gccN"><legend id="gccL"><span class="bi-ar">اختار 3 دول خليجية لباقتك المميزة · </span>Choose 3 Gulf states for your Premium plan *</legend>
           <p class="gcch" id="gccH">الفرص والمناقصات وطلبات الأسعار في الدول دي بتبقى ضمن باقتك. كل دول الخليج الست متاحة في باقة الشريك الأساسي.</p>
           <div class="gccg" id="gccG"></div><p class="gccn num" id="gccN" aria-live="polite"></p><p class="gcch" id="gccRO" role="status" hidden></p><input type="hidden" id="r-gcc">
@@ -140,7 +142,7 @@ html[lang=en] .bi-ar { display: none; }
         <label class="f2"><span class="lb"><span class="bi-ar">رقم الرخصة الصناعية / سجل المصانع · </span>Industrial Licence No.</span><input id="r-lic"></label>
         <label class="f2"><span class="lb"><span class="bi-ar">رقم التسجيل الضريبي (البطاقة الضريبية) · </span>Tax Registration No. *</span><input id="r-vat" required dir="ltr" inputmode="numeric" placeholder="9 أرقام · 123-456-789"></label>
         <label class="f2"><span class="lb"><span class="bi-ar">الموقع الإلكتروني · </span>Website</span><input id="r-web" dir="ltr" placeholder="www.company.com.eg"></label>
-        <label class="f2 full"><span class="lb"><span class="bi-ar">البريد الإلكتروني · </span>E-mail * </span><small class="muted">(عليه بيوصلك إيصال الطلب وكود الدخول ورابط الدفع)</small><input id="r-mail" type="email" required dir="ltr" placeholder="info@company.com.eg"></label>
+        <label class="f2 full"><span class="lb"><span class="bi-ar">البريد الإلكتروني · </span>E-mail * </span><small class="muted">(عليه بيوصلك إيصال الطلب ورابط الدفع)</small><input id="r-mail" type="email" required dir="ltr" placeholder="info@company.com.eg"></label>
       </div></div>
 
       <div class="stp" data-s="2">
@@ -151,12 +153,12 @@ html[lang=en] .bi-ar { display: none; }
 
       <div class="stp" data-s="3"><div class="card2" style="background:var(--sunken)"><h3 style="font-size:1rem;font-weight:800">📎 المستندات المطلوبة لتوثيق المنشأة</h3><ul style="margin:0;padding-inline-start:20px;line-height:2">
         <li>السجل التجاري</li><li>البطاقة الضريبية وشهادة التسجيل في ضريبة القيمة المضافة</li><li>الرخصة الصناعية / سجل المصانع لدى هيئة التنمية الصناعية (إن وجد)</li><li>شعار الشركة، والملف التعريفي (اختياري)</li></ul>
-        <p class="muted" style="margin:0">مش مطلوب ترفعها دلوقتي: رفع المستندات بيتفتح من حسابك على المنصة بعد تسجيل الطلب، وشارة «موثّق» بتظهر بعد مراجعتها.</p></div></div>
+        <p class="muted" style="margin:0">مش مطلوب ترفعها دلوقتي: رفع المستندات بيتفتح من حسابك على المنصة بعد الدفع وفتح الحساب، وشارة «موثّق» بتظهر بعد مراجعتها.</p></div></div>
 
       <div class="stp" data-s="4"><div class="fgrid2">
         <label class="f2"><span class="lb"><span class="bi-ar">مسؤول التسجيل – الاسم · </span>Reg Officer Name *</span><input id="o-name" required></label>
         <label class="f2"><span class="lb"><span class="bi-ar">متحرك · </span>Mobile No *</span><input id="o-mob" required dir="ltr" inputmode="tel" placeholder="+20 1X XXXX XXXX"></label>
-        <label class="f2 full"><span class="lb"><span class="bi-ar">الإيميل · </span>E-mail *</span><input id="o-mail" type="email" required dir="ltr"></label>
+        <label class="f2 full"><span class="lb"><span class="bi-ar">الإيميل · </span>E-mail *</span><small class="muted">(حساب شركتك على المنصة بيتفتح على الإيميل ده بعد الدفع)</small><input id="o-mail" type="email" required dir="ltr"></label>
         <label class="f2 full" style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="o-terms" style="margin-top:5px"> <span>أقرّ بصحة البيانات، وأوافق على <a href="legal.html#terms" target="_blank" style="color:var(--green);text-decoration:underline">الشروط والأحكام</a> و<a href="legal.html#membership" target="_blank" style="color:var(--green);text-decoration:underline">اتفاقية العضوية</a> و<a href="legal.html#privacy" target="_blank" style="color:var(--green);text-decoration:underline">سياسة الخصوصية</a>. مدة التسجيل في المنصة عام واحد.</span></label>
         <div class="full" id="o-cons"></div>
       </div></div>
@@ -180,7 +182,33 @@ $("#plansGrid").innerHTML = plansHTML(true);
    team without a plan (the server then issues no invoice) — app parity plan, item app-buy-switch */
 function buyOff() { return !!(window.MIGFLAGS && MIGFLAGS.buyOff && MIGFLAGS.buyOff()); }
 [].forEach.call(document.querySelectorAll('.phero p, .phero a[href="#plans"]'), function (x) { x.setAttribute("data-mig-buy", ""); });
-window.addEventListener("mig:flags", function () { if (buyOff()) { drawGcc(); prodHint(); } });
+window.addEventListener("mig:flags", function () { if (buyOff()) { drawGcc(); prodHint(); } appOnly(); });
+/* «مفيش حساب من غير دفع» (owner, 2026-12-04): an account opens only after a package is chosen AND paid. In the app with buying off nothing
+   can be paid, so the form is not offered there at all (nothing is sent that could lead to an account): an info box instead. */
+function appOnly() {
+  var on = buyOff(), bx = $("#appOnly"), en = window.MIGLANG === "en";
+  ["#regF", "#steps3"].forEach(function (q) { var el = $(q); if (el) el.style.display = on ? "none" : ""; });
+  bx.hidden = !on; if (!on) { bx.innerHTML = ""; return; }
+  bx.innerHTML = "<h2 style=\"font-size:1.1rem;font-weight:800\">" + (en ? "New accounts are not opened in the app" : "فتح حساب جديد مش متاح من التطبيق") + "</h2><p class=\"muted\">"
+    + (en ? "An account on the platform opens only after a company package is chosen and paid. If your company is already a member, sign in with its registered e-mail." : "الحساب على المنصة بيتفتح بس بعد اختيار باقة للشركة ودفعها. لو شركتك عضو في المنصة بالفعل، ادخل بالإيميل المسجّل.")
+    + "</p><div style=\"display:flex;gap:8px;flex-wrap:wrap\">" + (window.MIGAPI ? "<button class=\"btn btn-green\" type=\"button\" id=\"aoIn\">🔑 " + (en ? "Member sign-in" : "دخول الأعضاء") + "</button>" : "") + "<a class=\"btn btn-line\" href=\"/contact/\">" + (en ? "Contact the platform team" : "كلّم فريق المنصة") + "</a></div>";
+  var ai = $("#aoIn"); if (ai) ai.onclick = function () { MIGAPI.open({}).then(function () { location.href = "/dashboard/"; }, function () {}); };
+}
+/* «هل هذه منشأتك؟» on a directory profile opens this form with ?claim=<ref>: the ref goes with the application (payload.factory_ref) and,
+   once the package is PAID, becomes a claim request the platform team reviews (worker/src/acc-me.js claimAtActivation). Nothing is linked here. */
+var CLAIM = "";
+(function () {
+  var m = /[?&]claim=([^&#]*)/.exec(location.search), r = m ? decodeURIComponent(m[1]).trim().toLowerCase() : "";
+  if (/^(\d{1,6}|x\d{1,6}|c-[2-9a-hjkmnp-z]{8})$/.test(r)) CLAIM = r;
+})();
+function drawClaim() {
+  var bx = $("#claimBox"), en = window.MIGLANG === "en";
+  if (!CLAIM) { bx.hidden = false; bx.innerHTML = (en ? "📇 Is your company already in the platform directory? Open its page in the directory and press «Is this your company?»: this form then opens linked to it, and after payment the platform team links the profile to your account." : "📇 شركتك موجودة في دليل المنصة؟ افتح صفحتها في الدليل واضغط «هل هذه منشأتك؟»: الاستمارة دي بتتفتح مربوطة بيها، وبعد الدفع فريق المنصة بيراجع ربط الملف بحسابك.") + ' <a href="/factories/">' + (en ? "Open the directory" : "افتح الدليل") + "</a>"; return; }
+  bx.hidden = false;
+  bx.innerHTML = (en ? "📇 This application claims your company's profile in the platform directory (no. " : "📇 الطلب ده بيطالب بملف شركتك في دليل المنصة (رقم ") + '<b dir="ltr">' + CLAIM + "</b>)" + (en ? ". After payment, the platform team reviews the request and links the profile to your account. " : ". بعد الدفع، فريق المنصة بيراجع الطلب ويربط الملف بحسابك. ")
+    + '<a href="company.html#' + CLAIM + '" target="_blank" rel="noopener">' + (en ? "View the profile" : "شوف الملف") + '</a> · <button class="btn btn-line btn-sm" type="button" id="claimX">' + (en ? "Not my company — remove" : "مش شركتي — شيل الربط") + "</button>";
+  $("#claimX").onclick = function () { CLAIM = ""; try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} drawClaim(); };
+}
 /* deploy 2: the gateway is live (Control Center) → the step-5 note no longer says it is being set up */
 if (window.MIGPAYREADY && $("#payNote2")) $("#payNote2").innerHTML = (window.MIGLANG === "en" ? "🔒 Online payment happens on the secure payment gateway's own page (bank cards and e-wallets); our platform <b>never asks for or stores card details</b>. After you send the application, the secure payment link reaches the company e-mail within minutes, the account is activated automatically after payment, and the e-invoice (including VAT) reaches the same e-mail." : "🔒 الدفع الإلكتروني بيتم في صفحة بوابة الدفع الآمنة نفسها (البطاقات البنكية والمحافظ الإلكترونية)، ومنصتنا <b>مش بتطلب ولا بتحفظ بيانات أي كارت</b>. بعد ما تبعت الطلب، رابط الدفع الآمن بيوصلك على بريد الشركة خلال دقايق، والحساب بيتفعّل تلقائياً بعد الدفع، والفاتورة الإلكترونية (شاملة ضريبة القيمة المضافة) بتوصلك على نفس البريد.");
 try { var gt = sessionStorage.getItem("mig-gate"); if (gt) { sessionStorage.removeItem("mig-gate"); /* fixed text and the gated item («label: item») go in separate spans so each part is translated in English */ var EN = window.MIGLANG === "en", gi = gt.indexOf(": "), gw = document.createElement("div"); gw.className = "warn2"; gw.setAttribute("style", "background:var(--gold-soft);border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700"); [EN ? "🔒 To view" : "🔒 لعرض", " "].concat(gi > 0 ? [gt.slice(0, gi), ": ", gt.slice(gi + 2)] : [gt], [EN ? ". " : " ", "سجّل منشأتك واختر الباقة المناسبة. القوائم متاحة للتصفح، والتفاصيل والتقديم للمشتركين."]).forEach(function (t) { var sp = document.createElement("span"); sp.textContent = t; gw.appendChild(sp); }); $("#plans").insertAdjacentElement("afterbegin", gw); } } catch (x) {}
@@ -263,22 +291,21 @@ function finish() {
   var b = $("#next"), I = window.MIGINQ, cats = $$('input[name="cat"]:checked').map(function (i) { return i.value; }), f = fee();
   if (!I) { $("#err").textContent = EN ? "The sending service did not load, so nothing was sent. Please reload the page." : "خدمة الإرسال ماتحمّلتش، فمفيش حاجة اتبعتت. حدّث الصفحة."; return; }
   var box = document.createElement("div"); $("#err").textContent = "";
-  var nob = buyOff(), pk = nob ? "" : plan, pn = nob ? "" : P()[1];   /* buying off in this app: no plan — the team settles it */
-  if (nob) f = 0;
+  if (buyOff()) { appOnly(); return; }   /* buying off in this app: nothing is sent (no account without a paid package) */
+  var nob = false, pk = plan, pn = P()[1];
   var pl = { plan: pk, plan_name: pn, fee_egp: f, company: $("#r-name").value.trim(), manager: $("#r-mgr").value.trim(), tel: $("#r-tel").value.trim(), governorate: $("#r-emi").value, address: $("#r-addr").value.trim(),
     cr_no: $("#r-cr").value.trim(), licence_no: ($("#r-lic") || { value: "" }).value.trim(), tax_no: $("#r-vat").value.trim(), website: ($("#r-web") || { value: "" }).value.trim(), company_email: $("#r-mail").value.trim(),
-    activity: $("#r-act").value.trim(), products: $("#r-prod").value.trim().slice(0, 1000), sector: cats.join(","), terms: true, gcc: PICK() ? gccVal() : undefined };
+    activity: $("#r-act").value.trim(), products: $("#r-prod").value.trim().slice(0, 1000), sector: cats.join(","), terms: true, gcc: PICK() ? gccVal() : undefined, factory_ref: CLAIM || undefined };
   b.disabled = true;
   I.send({ kind: "signup", target_type: "plan", target_id: pk, target_name: pn, name: $("#o-name").value.trim(), company: $("#r-name").value.trim(), email: $("#o-mail").value.trim() || $("#r-mail").value.trim(), phone: $("#o-mob").value.trim(),
     consent_wa: I.waChecked("rg"), message: $("#r-act").value.trim(), payload: pl }, { box: box, btn: b, hideForm: false }).then(function (j) {
     $("#doneStep").innerHTML = '<div class="done-box"><span class="ic">✓</span><h2>' + (EN ? "Your application was received" : "استلمنا طلب اشتراك ") + (EN ? "" : esc($("#r-name").value)) + '</h2></div>' + box.innerHTML
       + '<div class="card2"><h3 style="font-size:1rem;font-weight:800">' + (EN ? "What happens now (automatically)" : "اللي بيحصل دلوقتي (تلقائياً)") + '</h3><ol style="margin:0;padding-inline-start:20px;line-height:2">'
-      + "<li>" + (EN ? "Sign in with a one-time code sent to your e-mail (no password) and complete your company profile." : "ادخل بكود لمرة واحدة بيوصلك على الإيميل (من غير باسورد) وكمّل ملف شركتك.") + "</li>"
       + (nob ? "" : "<li>" + (window.MIGPAYREADY ? (EN ? "The secure payment link reaches the company e-mail within minutes (the invoice e-mail); we never ask for card details on our pages." : "هيوصلك رابط الدفع الآمن على بريد الشركة خلال دقايق (إيميل الفاتورة)؛ ومش هنطلب منك بيانات كارت على صفحاتنا أبداً.") : (EN ? "Once secure online payment is live, its link is e-mailed to you automatically; we never ask for card details on our pages." : "أول ما الدفع الإلكتروني الآمن يشتغل، رابطه بيوصلك تلقائياً على الإيميل؛ ومش هنطلب منك بيانات كارت على صفحاتنا أبداً.")) + "</li>")
-      + (nob ? "" : "<li>" + (EN ? "Your plan is activated automatically after payment, and the e-invoice reaches the same e-mail." : "الباقة بتتفعّل تلقائياً بعد الدفع، والفاتورة الإلكترونية بتوصلك على نفس الإيميل.") + "</li>") + "</ol>"
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (window.MIGAPI ? '<button class="btn btn-green" type="button" id="regIn">🔑 ' + (EN ? "Sign in with an e-mail code" : "ادخل بكود على الإيميل") + "</button>" : "") + '<button class="btn btn-line" type="button" data-mgq-meet>📅 ' + (EN ? "Book a meeting with Janna" : "احجز اجتماع مع جنة") + '</button><a class="btn btn-line" href="home.html">' + (EN ? "Home" : "الرئيسية") + "</a></div></div>";
+      + "<li>" + (EN ? "Your platform account opens automatically after payment, on " : "حسابك على المنصة بيتفتح تلقائياً بعد الدفع، على ") + '<b dir="ltr">' + esc($("#o-mail").value.trim() || $("#r-mail").value.trim()) + "</b>" + (EN ? ", with exactly your plan's rights; the e-invoice reaches the same e-mail. There is no account before payment." : "، بصلاحيات باقتك بالظبط، والفاتورة الإلكترونية بتوصلك على نفس الإيميل. مفيش حساب قبل الدفع.") + "</li>"
+      + "<li>" + (EN ? "Then sign in with a one-time code sent to that e-mail (no password) and complete your company profile" : "بعدها تدخل بكود لمرة واحدة على نفس الإيميل (من غير باسورد) وتكمّل ملف شركتك") + (CLAIM ? (EN ? "; the platform team reviews linking your directory profile to it." : "، وفريق المنصة بيراجع ربط ملفك في الدليل بحسابك.") : ".") + "</li></ol>"
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" type="button" data-mgq-meet>📅 ' + (EN ? "Book a meeting with Janna" : "احجز اجتماع مع جنة") + '</button><a class="btn btn-line" href="home.html">' + (EN ? "Home" : "الرئيسية") + "</a></div></div>";
     go(6);
-    var ri = $("#regIn"); if (ri) ri.onclick = function () { MIGAPI.open({ email: $("#o-mail").value.trim() || $("#r-mail").value.trim() }).then(function () { location.href = "dashboard.html"; }, function () {}); };
   }, function (e) {
     b.disabled = false;
     if (e && e.code === "gcc_required" && PICK()) { go(1); $("#err").textContent = EN ? "The application was not sent: choose exactly " + gccW(PICK(), true) + "." : "الطلب ماتبعتش: اختار " + gccW(PICK(), false) + " بالظبط."; if (GB) GB.bad(); return; }
@@ -295,9 +322,9 @@ document.addEventListener("click", function (e) { var b = e.target.closest("[dat
 var h = (location.hash || "").slice(1);
 if (LIM.hasOwnProperty(h)) { plan = h; drawPick(); prodHint(); setTimeout(function () { $("#form").scrollIntoView({ block: "start" }); }, 200); }
 else if (h === "form") setTimeout(function () { $("#form").scrollIntoView({ block: "start" }); }, 200);
-drawGcc(); go(1); window.scrollTo(0, 0); if (h) setTimeout(function () { var t = document.getElementById(h === "plans" ? "plans" : "form"); if (t) t.scrollIntoView({ block: "start" }); }, 250);
+drawGcc(); drawClaim(); appOnly(); go(1); window.scrollTo(0, 0); if (h) setTimeout(function () { var t = document.getElementById(h === "plans" ? "plans" : "form"); if (t) t.scrollIntoView({ block: "start" }); }, 250);
 ''')
-HEROS['register'] = ('hero-poster.jpg', 'التسجيل', 'سجّل منشأتك في منصة صنع في مصر', 'اختر باقتك واملأ استمارة التسجيل وابعت طلبك؛ بتدخل بكود على الإيميل، ورابط الدفع الإلكتروني الآمن بيوصلك تلقائياً، والباقة بتتفعّل بعد الدفع.', '<a class="btn btn-gold" href="#form">ابدأ التسجيل</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="#plans">الباقات</a>')
+HEROS['register'] = ('hero-poster.jpg', 'التسجيل', 'سجّل منشأتك في منصة صنع في مصر', 'اختر باقتك واملأ استمارة التسجيل وابعت طلبك؛ رابط الدفع الإلكتروني الآمن بيوصلك تلقائياً، وحسابك على المنصة بيتفتح بعد الدفع بصلاحيات باقتك بالظبط.', '<a class="btn btn-gold" href="#form">ابدأ التسجيل</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="#plans">الباقات</a>')
 
 en_add([
  ("للمصانع الصغيرة والمتوسطة اللي عايزة تبيع وتستقبل طلبات في السوق المصري", "For small and medium factories that want to sell and receive requests in the Egyptian market"), ("مصر", "Egypt"),
@@ -317,15 +344,15 @@ en_add([
  ("أعلى مستويات الظهور والثقة المؤسسية، وكل الأسواق.", "The highest visibility and institutional trust, in every market."),
  ("مدة التسجيل عام واحد من تاريخ التفعيل. «تسجيل بيانات الشركة فقط» بيعمل لشركتك بروفايل في الدليل وفي نتائج البحث بس. من الباقة الأساسية وطالع بتشوف المناقصات وطلبات الأسعار والشركات الفائزة وأخبار المشاريع: في مصر للأساسية، ومعاها 3 دول خليجية تختارها وأخبار المشتريات للمميزة، وكل دول الخليج وأفريقيا والمستشار «باسم» للشريك الأساسي، وكل أسواق العالم و«باسم» وكل الخدمات الاستشارية للشريك الاستراتيجي. دليل الموردين والمقاولين والشركات مفتوح للكل.", "Registration lasts one year from activation. «Company data only» gives your company a profile in the directory and in search results only. From the Basic plan up you see tenders, RFQs, winning companies and project news: in Egypt with Basic; plus 3 Gulf states of your choice and procurement news with Premium; plus all Gulf states, Africa and the advisor «Bassem» with Core Partner; and all world markets, «Bassem» and all consulting services with Strategic Partner. The supplier, contractor and company directories are open to everyone."),
  ("بروفايل للشركة بس: ظهور الشركة في الدليل وفي نتائج البحث (الاسم والشعار ونبذة تعريفية وبيانات التواصل الرسمية). الباقة دي مابتفتحش المناقصات ولا طلبات الأسعار ولا الترسيات ولا أخبار المشاريع ولا أي فرص، ومن غير منتجات ولا استقبال طلبات — للفرص: الباقة الأساسية فأعلى.", "Profile only: your company in the directory and in search results (name, logo, a short profile and official contacts). This plan does not open tenders, RFQs, awards, project news or any opportunities, and has no products or incoming requests — for opportunities: Basic plan and up."),
- ("مسؤول التسجيل", "Registration officer"), ("مراجعة وإرسال", "Review & submit"), ("استلام الطلب", "Received"), ("(عليه بيوصلك إيصال الطلب وكود الدخول ورابط الدفع)", "(the receipt, sign-in code and payment link are sent here)"),
+ ("مسؤول التسجيل", "Registration officer"), ("مراجعة وإرسال", "Review & submit"), ("استلام الطلب", "Received"), ("(عليه بيوصلك إيصال الطلب ورابط الدفع)", "(the receipt and payment link are sent here)"),
  ("المستندات المطلوبة لتوثيق المنشأة", "Documents needed to verify your company"), ("السجل التجاري", "Commercial register"), ("البطاقة الضريبية وشهادة التسجيل في ضريبة القيمة المضافة", "Tax card and VAT registration certificate"),
  ("الرخصة الصناعية / سجل المصانع لدى هيئة التنمية الصناعية (إن وجد)", "Industrial licence / IDA factory register (if any)"), ("شعار الشركة، والملف التعريفي (اختياري)", "Company logo and company profile (optional)"),
- ("مش مطلوب ترفعها دلوقتي: رفع المستندات بيتفتح من حسابك على المنصة بعد تسجيل الطلب، وشارة «موثّق» بتظهر بعد مراجعتها.", "You don't need to upload them now: document upload opens in your platform account after the application, and the «Verified» badge appears after they are checked."),
+ ("مش مطلوب ترفعها دلوقتي: رفع المستندات بيتفتح من حسابك على المنصة بعد الدفع وفتح الحساب، وشارة «موثّق» بتظهر بعد مراجعتها.", "You don't need to upload them now: document upload opens in your platform account once you have paid and the account is open, and the «Verified» badge appears after they are checked."),
  ("الدفع الإلكتروني بيتم في صفحة بوابة الدفع الآمنة نفسها (البطاقات البنكية والمحافظ الإلكترونية)، ومنصتنا", "Online payment happens on the secure payment gateway's own page (bank cards and e-wallets); our platform"),
  ("مش بتطلب ولا بتحفظ بيانات أي كارت", "never asks for or stores any card details"),
  ("بوابة الدفع لسه بتتجهّز — أول ما تشتغل، رابط الدفع الآمن بيوصلك تلقائياً على بريد الشركة، والحساب بيتفعّل تلقائياً بعد الدفع، والفاتورة الإلكترونية (شاملة ضريبة القيمة المضافة {n}) بتوصلك على نفس البريد.", "The payment gateway is still being set up — once live, the secure payment link is e-mailed to your company automatically, the account is activated automatically after payment, and the e-invoice (including {n} VAT) reaches the same e-mail."),
- ("مراجعة الطلب وإرساله", "Review and submit the application"), ("تم استلام طلب الاشتراك", "Application received"),
- ("اختر باقتك واملأ استمارة التسجيل وابعت طلبك؛ بتدخل بكود على الإيميل، ورابط الدفع الإلكتروني الآمن بيوصلك تلقائياً، والباقة بتتفعّل بعد الدفع.", "Choose your plan, fill in the registration form and submit; you sign in with an e-mail code, the secure payment link reaches you automatically, and the plan is activated after payment."),
+ ("مراجعة الطلب وإرساله", "Review and submit the application"), ("(حساب شركتك على المنصة بيتفتح على الإيميل ده بعد الدفع)", "(your company's platform account opens on this e-mail after payment)"), ("تم استلام طلب الاشتراك", "Application received"),
+ ("اختر باقتك واملأ استمارة التسجيل وابعت طلبك؛ رابط الدفع الإلكتروني الآمن بيوصلك تلقائياً، وحسابك على المنصة بيتفتح بعد الدفع بصلاحيات باقتك بالظبط.", "Choose your plan, fill in the registration form and submit; the secure payment link reaches you automatically, and your platform account opens after payment with exactly your plan's rights."),
 ])
 
 # English for the plan matrix of 2026-11-18 (DESIGN Appendix A.1-A.3: cards, picker, summary)

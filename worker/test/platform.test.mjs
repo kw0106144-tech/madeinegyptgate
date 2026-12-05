@@ -3,7 +3,7 @@
 import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker, { platformCron } from "../src/index.js";
-import { D1, fakeEmail, waSwitchOn } from "./helpers.mjs";
+import { D1, fakeEmail, waSwitchOn, signable } from "./helpers.mjs";
 import { rank, inquiryMarket } from "../src/matching.js";
 import { tokens, norm } from "../src/text.js";
 import { newRef, REF_RX, inquiriesCron } from "../src/inquiries.js";
@@ -46,6 +46,7 @@ async function api(env, method, path, { body, token, ip = "10.0.0.1", ua = "Mozi
 }
 const codeOf = email => { const m = [...sent].reverse().find(s => s.to === email && /code|كود/.test(s.subject)); return m && m.text.match(/\b(\d{6})\b/)[1]; };
 async function signIn(env, email) {
+  await signable(env, email); // «مفيش حساب من غير دفع»: a lapsed member, unless the test made one
   assert.equal((await api(env, "POST", "/api/auth/request", { body: { email } })).status, 200);
   const r = await api(env, "POST", "/api/auth/verify", { body: { email, code: codeOf(email) } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
@@ -54,7 +55,7 @@ async function signIn(env, email) {
 /* a registered member factory (plan set by the platform) */
 async function member(env, email, plan, profile = {}) {
   const admin = await signIn(env, "boss@mig.test");
-  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, company: profile.company || "Co " + email, ...profile } });
+  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, reason: "test fixture", company: profile.company || "Co " + email, ...profile } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   return r.data.user;
 }
@@ -72,11 +73,19 @@ describe("auth: email code login", () => {
     assert.match(code, /^\d{6}$/);
     const row = await env.DB.prepare("SELECT code_hash FROM auth_codes").first();
     assert.notEqual(row.code_hash, code); // hashed, never stored in clear
+    // «مفيش حساب من غير دفع» (owner rule 2026-12-04): a right code for a mailbox without an account opens nothing and creates nothing
+    const no = await api(env, "POST", "/api/auth/verify", { body: { email: "new@factory.test", code } });
+    assert.deepEqual([no.status, no.data.code], [403, "not_registered"]);
+    assert.match(no.data.error, /سجّل شركتك واختار باقتك وادفع/); assert.match(no.data.error, /your account opens after payment/);
+    assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM members").first("n"), 0, "no row created");
+    // the account opens at payment (payments.js ensureMember + setPlan); then the same code signs in
+    const t0 = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO members (id, company, email, plan, verified, created_at, updated_at, plan_expires) VALUES ('u-paid', 'New Factory', 'new@factory.test', 'basic', 1, ?, ?, '2099-12-31T21:59:00.000Z')").bind(t0, t0).run();
     const v = await api(env, "POST", "/api/auth/verify", { body: { email: "new@factory.test", code } });
-    assert.equal(v.status, 200);
+    assert.equal(v.status, 200, v.text);
     assert.match(v.data.token, /^v2\./);
-    assert.equal(v.data.user.plan, "visitor");
-    assert.equal(v.data.user.role, "visitor");
+    assert.equal(v.data.user.plan, "basic");
+    assert.equal(v.data.user.role, "member");
     const me = await api(env, "GET", "/api/me", { token: v.data.token });
     assert.equal(me.status, 200);
     assert.equal(me.data.user.email, "new@factory.test");

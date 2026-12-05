@@ -145,7 +145,8 @@ describe("roles (§0.5, §12.1)", () => {
     const legacyAdmin = await mkMember(env, "flag@mig.test", { role: "admin" });
     assert.equal((await api(env, CC, "GET", "/api/admin/cc/whoami", { token: await tokenOf(env, legacyAdmin) })).data.role, "admin");
     const pk = await api(env, CC, "GET", "/api/admin/cc/whoami", { headers: { "X-Platform-Key": "pk-test-123" } });
-    assert.equal(pk.data.role, "platform"); assert.ok(!pk.data.perms.includes("import.run")); assert.ok(!pk.data.perms.includes("pay.config")); assert.ok(pk.data.perms.includes("members.plan"));
+    assert.equal(pk.data.role, "platform"); assert.ok(!pk.data.perms.includes("import.run")); assert.ok(!pk.data.perms.includes("pay.config"));
+    assert.ok(!pk.data.perms.includes("members.plan"), "a plan without an invoice is owner-only (2026-12-04): never X-Platform-Key");
     assert.equal((await api(env, CC, "GET", "/api/admin/cc/whoami", { headers: { "X-Platform-Key": "wrong" } })).status, 401);
   });
   test("a legacy-bridge session never gets a role, even for a staff mailbox; e-mail-link sessions are refused", async () => {
@@ -318,7 +319,9 @@ describe("members & subscriptions", () => {
     const created = await api(env, CC, "POST", "/api/inquiries", { body: RFQ });
     assert.equal(created.data.status, "in_progress");
     const f = await mkMember(env, "plast@fac.test", { company: "مصنع بلاستيك", sector: "الصناعات البلاستيكية", products: "براميل بلاستيك، جراكن" });
-    const r = await api(env, CC, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: own.token, body: { plan: "basic", plan_until: "2027-12-31" } });
+    let r = await api(env, CC, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: own.token, body: { plan: "basic", plan_until: "2027-12-31" } });
+    assert.deepEqual([r.status, r.data.code], [400, "reason_required"], "a comp states why (2026-12-04)");
+    r = await api(env, CC, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: own.token, body: { reason: "test fixture", plan: "basic", plan_until: "2027-12-31", reason: "شريك تجريبي باتفاق المالك" } });
     assert.equal(r.status, 200, r.text);
     assert.equal(r.data.member.plan, "basic"); assert.ok(r.data.member.activated_at); assert.equal(r.data.member.plan_until, "2027-12-31"); assert.equal(r.data.rematched, 1);
     const inq = await env.DB.prepare("SELECT status, routed_count FROM inquiries WHERE ref = ?").bind(created.data.ref).first();
@@ -326,15 +329,15 @@ describe("members & subscriptions", () => {
     assert.ok(sent.some(m => m.to === "plast@fac.test" && m.subject.includes(created.data.ref)));
     const ev = await env.DB.prepare("SELECT data FROM events WHERE member_id = ? AND type = 'member_set'").bind(f.id).first();
     assert.equal(JSON.parse(ev.data).plan, "basic");
-    const a = (await auditRows(env, "member.plan"))[0]; assert.equal(JSON.parse(a.after_json).plan, "basic");
-    const again = await api(env, CC, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: own.token, body: { plan: "premium", gcc: ["SA", "AE", "QA"] } }); // Premium needs its 3 GCC states
+    const a = (await auditRows(env, "member.plan"))[0]; assert.equal(JSON.parse(a.after_json).plan, "basic"); assert.ok(a.summary.includes("شريك تجريبي باتفاق المالك"), a.summary);
+    const again = await api(env, CC, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: own.token, body: { reason: "test fixture", plan: "premium", gcc: ["SA", "AE", "QA"], reason: "ترقية باتفاق المالك" } }); // Premium needs its 3 GCC states
     assert.equal(again.data.member.activated_at, r.data.member.activated_at); // already basic+: activated_at kept
-    assert.equal((await api(env, CC, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: own.token, body: { plan: "gold" } })).data.code, "invalid_plan");
+    assert.equal((await api(env, CC, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: own.token, body: { plan: "gold", reason: "اختبار" } })).data.code, "invalid_plan");
     assert.equal(BASE.csvText(["a"], [{ a: "=HYPERLINK(1)" }]), "﻿\"a\"\n\"'=HYPERLINK(1)\"\n");
   });
   test("create (409 same mailbox), patch with contact-only permission, suspend/unsuspend, extend, invite limit, delete owner-only", async () => {
     const env = mkEnv(), { CC } = fakeCC(env), own = await ownerTok(env), sup = await staffTok(env, "support"), adm = await staffTok(env, "admin");
-    let r = await api(env, CC, "POST", "/api/admin/cc/members", { token: own.token, body: { email: "New@Fac.test", company: "New Fac", phone: "01001234567", plan: "basic", plan_until: "2027-01-31", invite: true } });
+    let r = await api(env, CC, "POST", "/api/admin/cc/members", { token: own.token, body: { email: "New@Fac.test", company: "New Fac", phone: "01001234567", plan: "basic", plan_until: "2027-01-31", invite: true, reason: "عميل دفع نقداً في المكتب" } });
     assert.equal(r.status, 201, r.text); const id = r.data.member.id;
     assert.equal(r.data.member.phone, "+201001234567"); assert.equal(r.data.member.plan, "basic"); assert.equal(r.data.invite.sent, true);
     assert.ok(sent.some(m => m.to === "new@fac.test" && /https:\/\/madeinegyptgate\.com\/login\//.test(m.text) && !/login\.html/.test(m.text))); // deploy 2: /login/ (login.html = the old system)
@@ -351,6 +354,8 @@ describe("members & subscriptions", () => {
     r = await api(env, CC, "POST", `/api/admin/cc/members/${id}/status`, { token: own.token, body: { status: "active" } });
     assert.deepEqual([r.data.member.status, r.data.member.plan, r.data.member.inbox_paused], ["active", "basic", false]);
     r = await api(env, CC, "POST", `/api/admin/cc/members/${id}/extend`, { token: own.token, body: { days: 30 } });
+    assert.deepEqual([r.status, r.data.code], [400, "reason_required"]);
+    r = await api(env, CC, "POST", `/api/admin/cc/members/${id}/extend`, { token: own.token, body: { reason: "test fixture", days: 30, reason: "تعويض عن توقف الخدمة" } });
     assert.equal(r.data.member.plan_until, C.addDays("2027-01-31", 30));
     for (let i = 0; i < 2; i++) assert.equal((await api(env, CC, "POST", `/api/admin/cc/members/${id}/invite`, { token: adm.token, body: {} })).status, 200);
     assert.equal((await api(env, CC, "POST", `/api/admin/cc/members/${id}/invite`, { token: adm.token, body: {} })).status, 429); // 3/day incl. the one at creation

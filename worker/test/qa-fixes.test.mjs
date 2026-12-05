@@ -3,7 +3,7 @@
 import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
-import { D1, fakeEmail, waSwitchOn } from "./helpers.mjs";
+import { D1, fakeEmail, waSwitchOn, signable } from "./helpers.mjs";
 import { rank } from "../src/matching.js";
 import { inquiriesCron, trackUrl } from "../src/inquiries.js";
 import { bassemCron } from "../src/whatsapp.js";
@@ -46,6 +46,7 @@ async function api(env, method, path, { body, token, ip = "10.0.0.1", ua = "Mozi
 }
 const codeOf = email => { const m = [...sent].reverse().find(s => s.to === email && /code|كود/.test(s.subject)); return m && m.text.match(/\b(\d{6})\b/)[1]; };
 async function signIn(env, email) {
+  await signable(env, email); // «مفيش حساب من غير دفع»: a lapsed member, unless the test made one
   assert.equal((await api(env, "POST", "/api/auth/request", { body: { email } })).status, 200);
   const r = await api(env, "POST", "/api/auth/verify", { body: { email, code: codeOf(email) } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
@@ -53,7 +54,7 @@ async function signIn(env, email) {
 }
 async function member(env, email, plan, profile = {}) {
   const admin = await signIn(env, "boss@mig.test");
-  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, company: profile.company || "Co " + email, ...profile } });
+  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, reason: "test fixture", company: profile.company || "Co " + email, ...profile } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   return r.data.user;
 }
@@ -217,11 +218,14 @@ describe("security", () => {
     const open = env0({ ADVISOR_OPEN_MODE: "1" });
     assert.equal((await api(open, "POST", "/api/advisor/session", { body: { member_id: "evil-1", email: "attacker@evil.test", plan: "strategic" } })).status, 200);
     assert.equal((await api(open, "POST", "/api/advisor/session", { body: { member_id: "hij-1", email: "victim@corp.test", plan: "partner" } })).status, 200);
-    const a = await signIn(open, "attacker@evil.test");
-    assert.equal(a.user.plan, "visitor");
-    assert.notEqual(a.user.id, "evil-1");
-    const v = await signIn(open, "victim@corp.test");
-    assert.notEqual(v.user.id, "hij-1");
+    // never adopted: the open-mode rows are not the platform's (unverified), so the code opens nothing at all — and since 2026-12-04
+    // («مفيش حساب من غير دفع») no new account is created either
+    for (const [email, id] of [["attacker@evil.test", "evil-1"], ["victim@corp.test", "hij-1"]]) {
+      await api(open, "POST", "/api/auth/request", { body: { email } });
+      const r = await api(open, "POST", "/api/auth/verify", { body: { email, code: codeOf(email) } });
+      assert.deepEqual([r.status, r.data.code], [403, "not_registered"], email);
+      assert.deepEqual((await open.DB.prepare("SELECT id FROM members WHERE email = ?").bind(email).all()).results.map(x => x.id), [id], "no new row, the open-mode row untouched");
+    }
     const h = await api(open, "GET", "/api/auth/health");
     assert.deepEqual([h.data.ok, h.data.advisor_open_mode], [false, true]);
   });
@@ -233,8 +237,7 @@ describe("security", () => {
     const r = await api(env, "POST", "/api/auth/verify", { body: { email: "boss@mig.test", code } });
     assert.equal(r.status, 401);
     const own = await api(env, "POST", "/api/auth/verify", { body: { email: "boss+x@mig.test", code } });
-    assert.equal(own.status, 200);
-    assert.equal(own.data.user.role, "visitor"); // a different mailbox, not the admin
+    assert.deepEqual([own.status, own.data.code], [403, "not_registered"]); // a different mailbox, not the admin — and not a member (2026-12-04)
     const env2 = env0();
     for (let round = 0; round < 3; round++) {
       await api(env2, "POST", "/api/auth/request", { ip: "10.1.1." + round, body: { email: "t@x.test" } });
@@ -400,7 +403,7 @@ describe("honesty: settings that really apply, notifications, follows", () => {
     const f = await env.DB.prepare("SELECT item_id FROM follows WHERE ref_id = ?").bind(alias).first("item_id");
     assert.equal(f, it.id);
     assert.equal(it.url, "opportunity.html#" + alias.toLowerCase());
-    await env.DB.prepare("UPDATE members SET plan = 'profile' WHERE email = 'f@x.test'").run();
+    await env.DB.prepare("UPDATE members SET plan = 'profile', plan_expires = '' WHERE email = 'f@x.test'").run(); // a plan in force (the fixture is a lapsed member)
     const [y, mo, d] = it.deadline.split("-").map(Number);
     const before = new Date(Date.UTC(y, mo - 1, d) - 7 * 86400e3).toISOString().slice(0, 10);
     const r = await dailyJobs(env, cairoToUtc(before, "07:30"));
@@ -432,7 +435,7 @@ describe("honesty: settings that really apply, notifications, follows", () => {
     const r = await api(env, "POST", "/api/inquiries", { body: { kind: "lead_interest", name: "Mona", email: "m@b.test", message: "مهتم", target_type: "lead", target_id: "L7", target_name: "فرصة" } });
     const t = await api(env, "GET", `/api/inquiries/${r.data.ref}?t=${(sent.find(s => s.to === "m@b.test").text.match(/~([\w-]+)/) || [])[1]}`);
     assert.ok(!/هنبلغك تلقائياً/.test(t.data.events.at(-1).body));
-    assert.match(t.data.events.at(-1).body, /لو دخلت بحسابك/);
+    assert.match(t.data.events.at(-1).body, /لو عندك حساب عضو بنفس الإيميل ده/); // no account before payment (2026-12-04): only a member signs in
     const u = await signIn(env, "m@b.test");
     const f = await api(env, "GET", "/api/me/follows", { token: u.token });
     assert.deepEqual(f.data.items.map(x => [x.kind, x.ref_id]), [["lead", "L7"]]);

@@ -562,6 +562,15 @@ fit();W.addEventListener("resize",function(){hdr();fit();last=-1;spy();clr();});
         return ' srcset="%s" sizes="%s"' % (esc(', '.join(['%s %dw' % (pct(v[0]), v[1]) for v in vs] + ['%s %dw' % (pct(im['src']), im['w'])])), sizes)
 
     # ------------------------------------------------------------------ small helpers
+    def claim_url(c, L):
+        """«هل هذه منشأتك؟»: the register page with this profile's directory ref (?claim=<ref>), sent with the application and turned
+        into a claim request for the platform team once the package is paid (worker/src/acc-me.js claimAtActivation)"""
+        u = static_url('register', L)
+        ref = str((c or {}).get('hid') or '')
+        if re.match(r'^(\d{1,6}|x\d{1,6}|c-[2-9a-hjkmnp-z]{8})$', ref):
+            u += ('&' if '?' in u else '?') + 'claim=' + ref
+        return u + '#form'
+
     def en_only(L, s):
         """an extra text on an English page must not add Arabic (the EN gate counts text nodes)"""
         s = s or ''
@@ -869,7 +878,7 @@ fit();W.addEventListener("resize",function(){hdr();fit();last=-1;spy();clr();});
         if fg['cap']:
             secs.append(('capacity', X(L, 'القدرات الإنتاجية', 'Capacity'), capacity_block(L, fg['cap'])))
         off = c.get('official') or {}
-        secs.append(('certs', X(L, 'الشهادات', 'Certificates'), certs_block(L, fg['cert'], off)))
+        secs.append(('certs', X(L, 'الشهادات', 'Certificates'), certs_block(L, fg['cert'], off, c)))
         if fg['mkt'] or off.get('export'):
             secs.append(('markets', X(L, 'أسواق التصدير', 'Export markets'), markets_block(L, fg['mkt'], off)))
         gal = gallery_block(L, md, prods, ctx_caps)
@@ -931,7 +940,7 @@ fit();W.addEventListener("resize",function(){hdr();fit();last=-1;spy();clr();});
                  % (X(L, 'هل هذه منشأتك؟', 'Is this your company?'),
                     X(L, 'سجّل منشأتك أو طالِب بهذا الملف لتضيف صورك وفيديوهاتك ومنتجاتك وشهاداتك، وتصلك طلبات المشترين المطابقة تلقائياً.',
                       'Register your company or claim this profile to add your own photos, videos, products and certificates, and receive matching buyer requests automatically.'),
-                    esc(static_url('register', L)), X(L, 'سجّل منشأتك / طالِب بملفك', 'Register / claim this profile')))
+                    esc(claim_url(c, L)), X(L, 'سجّل منشأتك / طالِب بملفك', 'Register / claim this profile')))
         side = '<aside class="side-col" aria-label="%s">%s%s</aside>' % (X(L, 'التواصل', 'Contact'), contact, owner)
 
         # --- similar companies + related links (the classic page's links, kept crawlable)
@@ -1096,7 +1105,7 @@ fit();W.addEventListener("resize",function(){hdr();fit();last=-1;spy();clr();});
             return ('<section class="card" id="products"><h2>%s</h2><p class="muted">%s</p><div class="fp-cta"><p>%s</p><a class="btn btn-sm btn-green" href="%s">%s</a></div></section>'
                     % (X(L, 'المنتجات والخدمات', 'Products & services'), X(L, 'لم تُضف منتجات لهذه المنشأة بعد.', 'No products have been added for this company yet.'),
                        X(L, 'يضيف المصنع منتجاته وصورها من لوحة التحكم.', 'The factory adds its products and their photos from its dashboard.'),
-                       esc(static_url('register', L)), X(L, 'هل هذه منشأتك؟', 'Is this your company?')))
+                       esc(claim_url(c, L)), X(L, 'هل هذه منشأتك؟', 'Is this your company?')))
         cats = []
         for p in prods:
             if p['cat']:
@@ -1219,7 +1228,7 @@ fit();W.addEventListener("resize",function(){hdr();fit();last=-1;spy();clr();});
         return ('<section class="card" id="markets"><h2>%s</h2><div class="fp-mkts">%s</div></section>'
                 % (X(L, 'أسواق التصدير', 'Export markets'), ''.join(cards)))
 
-    def certs_block(L, facts, off=None):
+    def certs_block(L, facts, off=None, c=None):
         oc = [(a_, b_) for a_, b_ in ((off or {}).get('certs') or []) if L == 'ar' or (b_ and not AR_RX.search(b_))]
         if facts or oc:
             cards = ''.join('<div class="cert real"><span class="ic">%s</span><div><b>%s</b><small>%s</small>%s</div></div>'
@@ -1236,7 +1245,7 @@ fit();W.addEventListener("resize",function(){hdr();fit();last=-1;spy();clr();});
                 % (X(L, 'الشهادات والاعتمادات', 'Certificates & accreditations'), cards,
                    X(L, 'يضيف المصنع شهاداته من لوحة التحكم وتظهر هنا بعد مراجعة المنصة.', 'The factory adds its certificates from its dashboard; they appear here after the platform reviews them.'),
                    X(L, 'هل هذه منشأتك؟ سجّل منشأتك أو طالِب بملفك', 'Is this your company? Register it or claim this profile'),
-                   esc(static_url('register', L)), X(L, 'سجّل / طالِب بملفك', 'Register / claim')))
+                   esc(claim_url(c, L)), X(L, 'سجّل / طالِب بملفك', 'Register / claim')))
 
     def gallery_block(L, md, prods, ctx_caps):
         items = []

@@ -31,7 +31,8 @@ import { neutralizeLinks } from "./link-guard.js";
 import PostalMime from "postal-mime";
 import { authUser, isV2, isLinkSession } from "./auth.js"; // one platform login (email code) also opens the advisor for partner / strategic
 import { sendToMember, waOn } from "./whatsapp.js";
-import { effPlan } from "./common.js";
+import { effPlan, cairoDay } from "./common.js";
+import { cairoToUtc } from "./meetings.js"; // the end of a Cairo day (a plan year ends at 23:59 Cairo time, as payments.js targetExpiry)
 import { rematchForMember } from "./inquiries.js";
 import { deliver, mailReady, attachProvider, loadMailConfig } from "./email-center.js"; // e-mail center: provider, sender, idempotency, delivery log
 import { parseRefs, refTitles, resolveNotifyItems, notifyMail, notifyWa, dropFiles, replyItems, whyMap, NOTIFY_LIM } from "./notify-items.js"; // «ابعتلي» with the opportunities
@@ -251,7 +252,15 @@ async function issue(env, member) {
   return { token: await signToken(env.ADVISOR_SECRET, member.id, member.plan, exp), expires_at: new Date(exp * 1000).toISOString(), member: memberOut(member) };
 }
 function platformKeyOk(req, env) { return !!env.PLATFORM_KEY && safeEq(req.headers.get("X-Platform-Key") || "", env.PLATFORM_KEY); }
-/* upsert a member as the platform says it is (plan from the platform, never from the browser) */
+/* a paid year from now, to the end of that Cairo day (payments.js targetExpiry: 365 days) — «مفيش حساب من غير دفع» (owner rule
+   2026-12-04): a plan the platform activates here ends like a paid one instead of never */
+const YEAR_MS = 365 * 86400000;
+export function yearEndIso(nowMs = Date.now()) {
+  const d = cairoDay(nowMs + YEAR_MS), ms = cairoToUtc(d, "23:59");
+  return new Date(Number.isFinite(ms) ? ms : nowMs + YEAR_MS).toISOString();
+}
+/* upsert a member as the platform says it is (plan from the platform, never from the browser). plan_expires: the SAME plan still in force
+   keeps its end date (a repeated activation never extends it); otherwise one year from now (yearEndIso) */
 async function upsertVerified(env, b) {
   const memberId = str(b.member_id, 64), plan = line(b.plan, 20).toLowerCase(), company = line(b.company, 120), email = line(b.email, 254).toLowerCase();
   if (!/^[\w.@:+-]{1,64}$/.test(memberId)) return { error: err(400, "member_id required (1-64 chars: letters, digits, . _ - @ : +)") };
@@ -263,9 +272,10 @@ async function upsertVerified(env, b) {
     return { error: err(403, "plan not eligible", { eligible: ELIGIBLE }) };
   }
   const t = now();
+  const keep = existing && existing.plan === plan && existing.plan_expires && String(existing.plan_expires) > t, exp = keep ? existing.plan_expires : yearEndIso();
   // activated_at: the day the paid year starts (kept across devices; a renewal / re-activation after a lapse restarts it)
-  await env.DB.prepare("INSERT INTO members (id, company, email, plan, verified, created_at, updated_at, activated_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET company = excluded.company, email = excluded.email, plan = excluded.plan, verified = 1, updated_at = excluded.updated_at, activated_at = CASE WHEN members.activated_at = '' OR members.plan NOT IN ('partner', 'strategic') THEN excluded.activated_at ELSE members.activated_at END")
-    .bind(memberId, company, email, plan, t, t, t).run();
+  await env.DB.prepare("INSERT INTO members (id, company, email, plan, verified, created_at, updated_at, activated_at, plan_expires) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET company = excluded.company, email = excluded.email, plan = excluded.plan, verified = 1, updated_at = excluded.updated_at, plan_expires = excluded.plan_expires, activated_at = CASE WHEN members.activated_at = '' OR members.plan NOT IN ('partner', 'strategic') THEN excluded.activated_at ELSE members.activated_at END")
+    .bind(memberId, company, email, plan, t, t, t, exp).run();
   if (!existing) await event(env, "", memberId, "member_created", { plan, verified: true });
   else if (existing.plan !== plan) await event(env, "", memberId, "plan_changed", { from: existing.plan, to: plan });
   return { member: await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(memberId).first() };
@@ -376,8 +386,9 @@ async function session(req, env) {
     if (!self || self.id !== memberId) return err(409, "member exists");
   }
   const t = now(), isVerified = verified || !!(existing && existing.verified) ? 1 : 0;
-  await env.DB.prepare("INSERT INTO members (id, company, email, plan, verified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET company = excluded.company, email = excluded.email, plan = excluded.plan, verified = excluded.verified, updated_at = excluded.updated_at")
-    .bind(memberId, company, email, plan, isVerified, t, t).run();
+  const planEnd = existing && existing.plan === plan && existing.plan_expires && String(existing.plan_expires) > t ? existing.plan_expires : yearEndIso(); // as upsertVerified: never a plan without an end
+  await env.DB.prepare("INSERT INTO members (id, company, email, plan, verified, created_at, updated_at, plan_expires) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET company = excluded.company, email = excluded.email, plan = excluded.plan, verified = excluded.verified, updated_at = excluded.updated_at, plan_expires = excluded.plan_expires")
+    .bind(memberId, company, email, plan, isVerified, t, t, planEnd).run();
   if (!existing) await event(env, "", memberId, "member_created", { plan, verified: !!isVerified });
   const exp = Math.floor(Date.now() / 1000) + TOKEN_DAYS * 86400;
   return json({ token: await signToken(env.ADVISOR_SECRET, memberId, plan, exp), expires_at: new Date(exp * 1000).toISOString(), member: { id: memberId, company, email, plan, verified: !!isVerified, markets: PLAN_MARKETS[plan] } });

@@ -5,7 +5,10 @@
                         but not delivered yet (provider error → retried automatically by the cron; status stays "received")
                         kind signup: payload.plan (or target_id) + payload.gcc — for a plan whose members pick GCC states (matrix gcc_pick:
                         Premium 3) exactly that many of SA AE KW QA BH OM, else 400 gcc_required {pick, allowed}; stored normalised
-                        (payments.js copies it onto the member at activation)
+                        (payments.js copies it onto the member at activation); payload.factory_ref (optional): the directory
+                        company the applicant claims (register/?claim=<ref>) — kept with the application, it becomes a pending claim
+                        for the team when the paid plan is activated (acc-me.js claimAtActivation). No account before payment
+                        («مفيش حساب من غير دفع», owner rule 2026-12-04)
    GET  /api/inquiries/:ref?last4=NNNN | ?t=<signed> | Bearer owner     → {ref, kind, status, target_name, created_at, routed_count,
                         replies_count, events:[{type, body, created_at}]} (buyer-visible events only; &lang=en → English bodies)
    GET  /api/inquiries/health
@@ -270,7 +273,9 @@ async function create(req, env, ctx) {
       if (g.length !== pick) return err(400, "gcc_required", `اختار ${pick} دول خليجية بالظبط للباقة دي / pick exactly ${pick} Gulf states for this plan`, { pick, allowed: GCC });
       payload.gcc = g;
     } else delete payload.gcc;
-  }
+    const fr = typeof payload.factory_ref === "string" ? payload.factory_ref.trim() : ""; // the claimed directory company (checked again at activation)
+    if (fr && /^(\d{1,6}|x\d{1,6}|c-[2-9a-hjkmnp-z]{8})$/.test(fr)) payload.factory_ref = fr; else delete payload.factory_ref;
+  } else delete payload.factory_ref;
   if (!user && !internal) { const h = await human(req, env, b); if (h) return h; }
   const ih = await ipHash(req, env), key = emailKey(email);
   if (await isBlocked(env, { email, ip_hash: ih })) return err(403, "blocked", "requests from this sender are blocked");
@@ -318,15 +323,15 @@ async function recordOnly(env, inq, user) {
     lead_interest: ["اهتمامك بالفرصة اتسجّل.", "Your interest in the opportunity is recorded."],
     project_interest: ["اهتمامك بالمشروع اتسجّل.", "Your interest in the project is recorded."],
     entity_contact: ["رسالتك اتسجّلت. المنصة ما بتراسلش الجهات الحكومية نيابةً عن حد؛ تقدر تتواصل معاها من بياناتها الرسمية المنشورة في صفحتها.", "Your message is recorded. The platform does not write to public entities on anyone's behalf; use the official contact details published on its page."],
-    signup: ["طلب الاشتراك اتسجّل. تقدر تدخل دلوقتي بكود على الإيميل وتكمّل بيانات شركتك. الدفع الإلكتروني الآمن لسه بيتجهّز — أول ما يشتغل هيوصلك رابطه تلقائياً على الإيميل ده، ومش هنطلب منك بيانات كارت على صفحاتنا أبداً.", "Your application is recorded. You can sign in now with an email code and complete your company data. Secure online payment is being set up — once live, its link is emailed to you automatically; we never ask for card details on our pages."],
+    signup: ["طلب الاشتراك اتسجّل. حسابك بيتفتح بعد الدفع، بصلاحيات باقتك بالظبط، وبعدها تدخل بكود على الإيميل ده وتكمّل بيانات شركتك. رابط الدفع الآمن بيوصلك على الإيميل ده، ومش هنطلب منك بيانات كارت على صفحاتنا أبداً.", "Your application is recorded. Your account opens after payment, with exactly your package's rights; then you sign in with a code sent to this e-mail and complete your company data. The secure payment link reaches you at this e-mail; we never ask for card details on our pages."],
     profile_fix: ["طلب التصحيح اتسجّل وهيتطبّق في تحديث البيانات الجاي بعد التحقق من المصدر.", "Your correction is recorded and will be applied in the next data update after the source is checked."],
   }[inq.kind] || ["طلبك اتسجّل.", "Your request is recorded."];
-  if (noPlan) T.splice(0, 2, "طلب الاشتراك اتسجّل. تقدر تدخل دلوقتي بكود على الإيميل وتكمّل بيانات شركتك، وفريق المنصة هيتابع معاك الباقة المناسبة لحسابك.",
-    "Your application is recorded. You can sign in now with an e-mail code and complete your company data; the platform team will follow up with you on the right plan for your account.");
+  if (noPlan) T.splice(0, 2, "طلب الاشتراك اتسجّل. فريق المنصة هيتابع معاك الباقة المناسبة لشركتك، وحسابك بيتفتح لما باقتك تتفعّل.",
+    "Your application is recorded. The platform team will follow up with you on the right package for your company; your account opens once your package is active.");
   // «you will be notified» only where it is true: a signed-in sender follows the item now; anyone else after signing in
   // with this same e-mail (auth.js attaches their requests and follows the items then)
   const F = !FOLLOWED ? ["", ""] : user ? [" وبقيت متابعه في حسابك، فهتوصلك تحديثاته تلقائياً.", " You now follow it in your account, so its updates reach you automatically."]
-    : [" لو دخلت بحسابك بكود على نفس الإيميل ده، هتتابعه تلقائياً وتوصلك تحديثاته.", " Sign in with an email code on this same address and you will follow it automatically and get its updates."];
+    : [" لو عندك حساب عضو بنفس الإيميل ده ودخلت بكود، هتتابعه تلقائياً وتوصلك تحديثاته.", " If you have a member account on this same address, sign in with an e-mail code and you will follow it automatically and get its updates."];
   await env.DB.prepare("UPDATE inquiries SET status = 'recorded', updated_at = ? WHERE id = ?").bind(now(), inq.id).run();
   await ev(env, inq.id, "status", { visible: 1, body: T[0] + F[0], en: T[1] + F[1] });
   if (user && FOLLOWED)

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker, { tenderStatus, search } from "../src/index.js";
-import { D1, waSwitchOn } from "./helpers.mjs";
+import { D1, waSwitchOn, signable } from "./helpers.mjs";
 import { storeJson, forgetFeatures } from "../src/flags.js";
 import { inquiriesCron } from "../src/inquiries.js";
 import { bassemCron } from "../src/whatsapp.js";
@@ -57,6 +57,7 @@ async function api(env, method, path, { body, token, ip = "10.0.0.1" } = {}) {
 }
 const codeOf = email => { const m = [...sent].reverse().find(s => s.to === email && /code|كود/.test(s.subject)); return m && m.text.match(/\b(\d{6})\b/)[1]; };
 async function signIn(env, email) {
+  await signable(env, email); // «مفيش حساب من غير دفع»: a lapsed member, unless the test made one
   assert.equal((await api(env, "POST", "/api/auth/request", { body: { email } })).status, 200);
   const r = await api(env, "POST", "/api/auth/verify", { body: { email, code: codeOf(email) } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
@@ -64,7 +65,7 @@ async function signIn(env, email) {
 }
 async function member(env, email, plan, profile = {}) {
   const admin = await signIn(env, "boss@mig.test");
-  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, company: profile.company || "Co " + email, ...profile } });
+  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, reason: "test fixture", company: profile.company || "Co " + email, ...profile } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   return r.data.user;
 }

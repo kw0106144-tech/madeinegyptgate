@@ -7,7 +7,10 @@
    and hands them to src/index.js, which merges them into the lookup tagged «عضو على المنصة» (MEMBER_TAG). Fail-soft: no DB, no table or
    any read error → empty lists for the same 10 minutes, never an error to the caller. Contacts never leave: e-mails, phone numbers and
    links are cut from every text, and a text that reads like an instruction to the model is dropped (text.js). Read only: nothing here
-   writes to D1. */
+   writes to D1.
+   «مفيش حساب من غير دفع» (owner rule 2026-12-04): only records of a member whose paid plan is IN FORCE carry the tag — the record's account
+   (member_id) must have a plan (not visitor) that has not ended (plan_expires empty or later than now); an expired or unpaid account's
+   records wait for its renewal (the bundled directory data stays what it is: «منشأة في الدليل»). */
 import { stripPII, forLLM, instructionLike } from "./text.js";
 
 export const MEMBERS_TTL = 10 * 60 * 1000;
@@ -40,9 +43,12 @@ async function rows(env, sql, ...args) {
    unlinked listing, and an old request must not override that. The owner's switch «إيقاف كل التعديلات المنشورة» (cc_settings
    overlay.enabled = 0) stops these records too, as it stops the overlay on the site. */
 const LIVE = "NOT EXISTS (SELECT 1 FROM cc_settings WHERE k = 'overlay.enabled' AND v = '0')";
+/* the record's member has a paid plan in force (? = now, ISO) */
+const PAID = t => "EXISTS (SELECT 1 FROM members mm WHERE mm.id = " + t + ".member_id AND lower(trim(mm.plan)) NOT IN ('', 'visitor', 'none') AND (mm.plan_expires = '' OR mm.plan_expires IS NULL OR mm.plan_expires > ?))";
 async function load(env, nowMs, since = "") {
-  const P = await rows(env, `SELECT id, factory_ref, live_json, updated_at FROM cc_member_products WHERE state = 'approved' AND live_json != '' AND updated_at >= ? AND ${LIVE} ORDER BY updated_at DESC, id LIMIT ${MAX_ROWS}`, since);
-  const R = await rows(env, `SELECT id, kind, factory_ref, fields_json, reviewed_at FROM cc_company_requests WHERE state = 'approved' AND kind IN ('create', 'edit') AND reviewed_at >= ? AND ${LIVE} ORDER BY reviewed_at DESC, id DESC LIMIT ${MAX_ROWS}`, since);
+  const nowIso = new Date(nowMs).toISOString();
+  const P = await rows(env, `SELECT id, factory_ref, live_json, updated_at FROM cc_member_products WHERE state = 'approved' AND live_json != '' AND updated_at >= ? AND ${LIVE} AND ${PAID("cc_member_products")} ORDER BY updated_at DESC, id LIMIT ${MAX_ROWS}`, since, nowIso);
+  const R = await rows(env, `SELECT id, kind, factory_ref, fields_json, reviewed_at FROM cc_company_requests WHERE state = 'approved' AND kind IN ('create', 'edit') AND reviewed_at >= ? AND ${LIVE} AND ${PAID("cc_company_requests")} ORDER BY reviewed_at DESC, id DESC LIMIT ${MAX_ROWS}`, since, nowIso);
   /* companies: the approved requests of one listing, oldest first — a later one changes only the fields it carries (an edit sends the
      fields it changes), so a company created and then edited before the next deploy keeps its name */
   const byRef = new Map();

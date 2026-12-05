@@ -211,7 +211,10 @@ describe("U15 the dated lists: events, news, projects, awards", () => {
 describe("U16 the members' own records, live from D1 (src/lookup-members.js)", () => {
   beforeEach(() => resetMembers());
   const T0 = Date.parse("2026-11-20T08:00:00Z"), at = ms => new Date(ms).toISOString();
-  const env0 = () => ({ DB: new D1() });
+  /* «مفيش حساب من غير دفع» (2026-12-04): the records' accounts m1 / m2 have a paid plan in force (only those carry the member tag) */
+  const env0 = () => { const env = { DB: new D1() }, t = "2026-11-01T00:00:00.000Z";
+    env.DB.db.exec(`INSERT INTO members (id, company, email, plan, verified, created_at, updated_at, plan_expires) VALUES ('m1', 'A', 'm1@f.test', 'basic', 1, '${t}', '${t}', '2099-12-31T21:59:00.000Z'), ('m2', 'B', 'm2@f.test', 'premium', 1, '${t}', '${t}', '')`);
+    return env; };
   async function product(env, id, state, live, draft = live, ref = "406") {
     await env.DB.prepare("INSERT INTO cc_member_products (id, member_id, factory_ref, state, draft_json, live_json, submitted_at, created_at, updated_at) VALUES (?, 'm1', ?, ?, ?, ?, ?, ?, ?)")
       .bind(id, ref, state, JSON.stringify(draft || {}), live ? JSON.stringify(live) : "", at(T0), at(T0), at(T0)).run();
@@ -296,6 +299,20 @@ describe("U16 the members' own records, live from D1 (src/lookup-members.js)", (
     resetMembers();
     await env.DB.prepare("UPDATE cc_settings SET v = '1' WHERE k = 'overlay.enabled'").run();
     assert.equal((await memberData(env, fresh, DATA.v)).companies.length, 1);
+  });
+  test("«مفيش حساب من غير دفع»: an account whose paid plan ended, or that never paid, is not «عضو على المنصة» — its records wait for the renewal", async () => {
+    const env = env0();
+    await product(env, "p-ok000002", "approved", { ...ROLLER, name: "درافيل عضو ساري" });
+    await company(env, "cr-paid00001", "create", "c-paid0001", { name: "مصنع عضو ساري للدرافيل", sector: "الصناعات البلاستيكية والمطاط", type: "مصنع", gov: "GIZ" });
+    assert.deepEqual([(await memberData(env, T0)).products.length, (await memberData(env, T0)).companies.length], [1, 1]);
+    resetMembers();
+    await env.DB.prepare("UPDATE members SET plan_expires = '2026-01-01T00:00:00.000Z' WHERE id = 'm1'").run(); // the paid year ended
+    await env.DB.prepare("UPDATE members SET plan = 'visitor' WHERE id = 'm2'").run();                          // no paid plan
+    const m = await memberData(env, T0);
+    assert.deepEqual([m.products.length, m.companies.length], [0, 0]);
+    resetMembers();
+    await env.DB.prepare("UPDATE members SET plan_expires = '2099-01-01T00:00:00.000Z' WHERE id = 'm1'").run(); // renewed
+    assert.equal((await memberData(env, T0)).products.length, 1);
   });
   test("no tables, no DB, a failing read: no error — the bundled data answers (and the memo waits 10 minutes before reading again)", async () => {
     const env = env0(); env.DB.db.exec("DROP TABLE cc_member_products; DROP TABLE cc_company_requests;");

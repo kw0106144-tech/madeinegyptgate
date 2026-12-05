@@ -20,6 +20,7 @@
 import { readJson, line, now, iso, hex, sha256, safeEq, jparse, isEmail, emailKey, ipHash, rateOk, site, effPlan, PLAN_LV, PLAN_NAME, canonPlan, cairoDay, cairoHM, addDays, notify, mail, emailOn, adminEmails, sameMailbox, enc,
   GCC, gccPick, gccOf, normGcc, prefsOf, gccNextOf, gccNames } from "./common.js";
 import { findByEmail } from "./auth.js";
+import { claimAtActivation } from "./acc-me.js"; // «مفيش حساب من غير دفع»: the company picked at registration → a pending claim at activation
 import { configSecretOk, getSecret, putSecret, secretInfo } from "./crypto.js";
 import { cairoToUtc } from "./meetings.js";
 import { appBuyOff, APP_BUY_OFF_MSG } from "./app-ua.js"; // «🛠️ المطوّر» app_buy_ios / app_buy_android off: no checkout from that app
@@ -535,6 +536,13 @@ async function afterActivation(env, CC, inv, memberId, exp, actor, pg = {}) {
   try { const [va, ve] = await baseVars(env, fresh, [{ plan_until: untilText(exp) }, { plan_until: untilText(exp, true) }]); await sendTpl(env, CC, "payment_received", fresh.email, { id: `paid-${fresh.id}`, lang: await langOf(env, fresh), va, ve }); } catch (e) { console.warn("payments receipt mail", fresh.id); }
   try { await notify(env, memberId, { kind: "payment", ref: fresh.no, url: "dashboard.html#plan", title: `اتدفعت الفاتورة ${fresh.no} ✓`, title_en: `Invoice ${fresh.no} paid ✓`, body: `اتفعّلت ${fresh.plan_name} لحد ${untilText(exp)}.`, body_en: `Your plan is active until ${untilText(exp, true)}.` }); } catch (e) { /* bell is best effort */ }
   await sysAudit(env, { actor_id: actor.id, actor_email: actor.email, actor_role: actor.role, action: "pay.paid", target_type: "invoice", target_id: fresh.id, summary: `${fresh.no} paid → ${fresh.plan} until ${untilText(exp, true)}`, after: { status: "paid", plan: fresh.plan, plan_expires: exp, via: fresh.paid_via, provider: fresh.provider } });
+  // the company picked on the registration page (signup payload.factory_ref, register/?claim=<ref>): a pending claim for the team now that
+  // the account is open (owner rule 2026-12-04 «مفيش حساب من غير دفع»); the team's approval links it (acc-orders.js), as any claim
+  if (fresh.inquiry_ref) try {
+    const q = await env.DB.prepare("SELECT kind, payload_json FROM inquiries WHERE ref = ?").bind(fresh.inquiry_ref).first();
+    const ref = q && q.kind === "signup" ? line((jparse(q.payload_json, {}) || {}).factory_ref, 60) : "";
+    if (ref) await claimAtActivation(env, memberId, ref);
+  } catch (e) { console.warn("payments claim", fresh.id); }
   // a renewal whose application named other GCC states than the ones in force: they stay as they are — say so (review M-1)
   if (pg && pg.kept && pg.asked) try {
     await notify(env, memberId, { kind: "plan", ref: "gcc-kept:" + fresh.no, url: "dashboard.html#plan", title: "دولك الخليجية فضلت زي ما هي", title_en: "Your Gulf states stay the same",
@@ -817,7 +825,7 @@ export async function onInquiryCreated(env, ref, CC) {
       return { invoice: open, reused: true };
     }
     if (open) { // ONE open invoice per mailbox: two payable invoices for one company invite paying twice (review F4 / R2)
-      await invEvent(env, inq, 1, "عندك فاتورة اشتراك مفتوحة بالفعل على الإيميل ده — ادفعها، أو غيّر الباقة من «باقتي» في لوحتك بعد الدخول بكود على الإيميل.", "There is already an open subscription invoice for this e-mail — pay it, or change the plan in «My plan» on your dashboard after signing in with an e-mail code.");
+      await invEvent(env, inq, 1, "عندك فاتورة اشتراك مفتوحة بالفعل على الإيميل ده — ادفعها (حسابك بيتفتح بعد الدفع)، أو لو عايز باقة تانية رد على إيميل الفاتورة أو كلّمنا.", "There is already an open subscription invoice for this e-mail — pay it (your account opens after payment), or, for another package, reply to the invoice e-mail or contact us.");
       return quiet(`مفيش فاتورة جديدة: الفاتورة ${open.no} (${open.plan}) لسه مفتوحة للإيميل ده.`, `No new invoice: invoice ${open.no} (${open.plan}) is still open for this e-mail.`, "open_invoice", { invoice_no: open.no, plan });
     }
     let r;

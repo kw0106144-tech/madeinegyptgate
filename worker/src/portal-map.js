@@ -7,8 +7,8 @@
 /* portal section → [perms for view, extra perms for edit] */
 const CONTENT = [["content.read"], ["content.write", "media.upload"]];
 export const PORTAL_SECTION_PERMS = {
-  users: [["members.read"], ["members.write", "members.contact", "members.plan"]],
-  partners: [["members.read"], ["members.write", "members.contact", "members.plan"]],
+  users: [["members.read"], ["members.write", "members.contact"]],      // members.plan is owner-only (2026-12-04: no plan without an invoice)
+  partners: [["members.read"], ["members.write", "members.contact"]],
   customers: [["customers.read"], ["customers.write"]],
   members: [["directory.read", "legacy.contacts", "content.read"], ["directory.write", "directory.link", "directory.verify", "content.write", "media.upload"]],
   plans: [["plans.read"], []],

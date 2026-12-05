@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import worker, { tenderStatus } from "../src/index.js";
-import { D1 } from "./helpers.mjs";
+import { D1, signable } from "./helpers.mjs";
 import { earlyBox } from "./early-js.mjs";
 import { trackUrl } from "../src/inquiries.js";
 import { cairoDay, addDays } from "../src/common.js";
@@ -115,13 +115,14 @@ async function api(env, method, path, { body, token, ip = "10.0.0.1" } = {}) {
 }
 const codeOf = email => { const m = [...sent].reverse().find(s => s.to === email && /code|كود/.test(s.subject)); return m && m.text.match(/\b(\d{6})\b/)[1]; };
 async function signIn(env, email) {
+  await signable(env, email); // «مفيش حساب من غير دفع»: a lapsed member, unless the test made one
   assert.equal((await api(env, "POST", "/api/auth/request", { body: { email } })).status, 200);
   const r = await api(env, "POST", "/api/auth/verify", { body: { email, code: codeOf(email) } });
   assert.equal(r.status, 200, JSON.stringify(r.data)); return r.data;
 }
 async function member(env, email, plan, profile = {}) {
   const admin = await signIn(env, "boss@mig.test");
-  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, company: profile.company || "Co " + email, ...profile } });
+  const r = await api(env, "POST", "/api/admin/members", { token: admin.token, body: { email, plan, reason: "test fixture", company: profile.company || "Co " + email, ...profile } });
   assert.equal(r.status, 200, JSON.stringify(r.data)); return r.data.user;
 }
 const RFQ = { kind: "rfq", name: "Ahmed Buyer", company: "Buyer Co", email: "buyer@buyer.test", phone: "+20 100 123 4567", message: "محتاجين براميل بلاستيكية سعة 220 لتر", payload: { product: "براميل بلاستيك", sector: "الصناعات البلاستيكية", governorate: "CAI", quantity: "500", delivery: "مخزن العاشر من رمضان" } };

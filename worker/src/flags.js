@@ -6,8 +6,8 @@
    server where the feature runs (scope server | both):
      janna_live / bassem_live  janna-session.js  POST /api/janna/session (agent janna / bassem) → 503 feature_off
      bassem_live               bassem-meetings.js POST /api/admin/cc/meetings (a new meeting invite) → 503 feature_off
-     registrations             auth.js           POST /api/auth/verify for an e-mail WITHOUT an account → 503 feature_off (members sign in)
-                               inquiries.js      POST /api/inquiries kind signup → 503 feature_off (a staff entry still works)
+     registrations             inquiries.js      POST /api/inquiries kind signup → 503 feature_off (a staff entry still works). auth.js no longer
+                                                 needs it: an e-mail without an account is ALWAYS 403 not_registered («مفيش حساب من غير دفع», 2026-12-04)
      rfq_autoroute             inquiries.js      no automatic routing (new requests, cron retries, re-match): the team handles them
                                                  («محتاج تدخل», like a request without a match); the console's manual resend still routes
      bassem_morning            whatsapp.js       bassemCron: the morning message is skipped («كلّمني الساعة» keeps working)
@@ -122,9 +122,9 @@ export const FEATURES = Object.freeze([
     enforced_by: ["site"] },
   { key: "registrations", default: true, scope: "both",
     label_ar: "التسجيل الجديد", label_en: "New registrations",
-    desc_ar: "حسابات جديدة بكود على الإيميل وطلبات الاشتراك في الباقات. لو قفلته، الأعضاء الحاليين بيدخلوا عادي، وأي حد جديد بتظهرله رسالة إن التسجيل موقوف مؤقتاً. إضافة عضو من لوحة الإدارة بتفضل شغالة.",
-    desc_en: "New accounts by e-mail code and plan applications. Off: existing members sign in as usual; anyone new is told registration is paused. Adding a member from the Control Center keeps working.",
-    enforced_by: ["POST /api/auth/verify (an e-mail without an account) → 503 feature_off", "POST /api/inquiries (kind signup) → 503 feature_off", "site"] },
+    desc_ar: "طلبات الاشتراك في الباقات (الحساب بيتفتح بعد الدفع بس، سواء الزرار ده شغال أو لأ). لو قفلته، الأعضاء الحاليين بيدخلوا عادي، وأي طلب اشتراك جديد بتظهرله رسالة إن التسجيل موقوف مؤقتاً. إضافة عضو من لوحة الإدارة بتفضل شغالة.",
+    desc_en: "Plan applications (an account opens only after payment, whether this switch is on or off). Off: existing members sign in as usual; any new application is told registration is paused. Adding a member from the Control Center keeps working.",
+    enforced_by: ["POST /api/inquiries (kind signup) → 503 feature_off", "site"] },
   { key: "rfq_autoroute", default: true, scope: "server",
     label_ar: "توزيع الطلبات تلقائياً على المصانع", label_en: "Automatic routing of buyer requests",
     desc_ar: "طلبات الأسعار والسلال بتتبعت تلقائياً للمصانع المسجّلة المطابقة. لو قفلته، كل طلب جديد بيروح للفريق («محتاج تدخل») يوزّعه بنفسه، و«إعادة الإرسال» من لوحة الإدارة بتفضل شغالة.",

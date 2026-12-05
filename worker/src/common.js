@@ -12,7 +12,7 @@ import { prepareMail, mailReady } from "./email-center.js"; // e-mail center (AC
 export const PLAN_LV = { visitor: 0, profile: 1, basic: 2, premium: 3, partner: 4, strategic: 5 };
 const PLAN_ALIAS = { "": "visitor", none: "visitor", data: "profile", "data-only": "profile", data_only: "profile", core: "partner", "core-partner": "partner" };
 export const MARKETS = ["local", "gulf", "africa", "asia", "europe"];
-export const PLAN_SCOPE = { visitor: ["local"], profile: [], basic: ["local"], premium: ["local", "gulf"], partner: ["local", "gulf", "africa"], strategic: MARKETS }; // profile: no opportunity market (matrix m_local 0)
+export const PLAN_SCOPE = { visitor: [], profile: [], basic: ["local"], premium: ["local", "gulf"], partner: ["local", "gulf", "africa"], strategic: MARKETS }; // profile: no opportunity market (matrix m_local 0) // visitor: none («مفيش حساب من غير دفع», owner rule 2026-12-04: no opportunity market without a paid plan)
 export const PLAN_NAME = { visitor: ["زائر", "Visitor"], profile: ["تسجيل بيانات الشركة فقط", "Company data only"], basic: ["الباقة الأساسية", "Basic"], premium: ["الباقة المميزة", "Premium"], partner: ["باقة الشريك الأساسي", "Core Partner"], strategic: ["باقة الشريك الاستراتيجي", "Strategic Partner"] };
 export const canonPlan = p => { const k = String(p == null ? "" : p).toLowerCase().trim(); const a = PLAN_ALIAS[k] !== undefined ? PLAN_ALIAS[k] : k; return PLAN_LV[a] !== undefined ? a : "visitor"; };
 /* the plan in force right now (an expired plan counts as visitor) */

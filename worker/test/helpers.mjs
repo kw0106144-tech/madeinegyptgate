@@ -58,3 +58,16 @@ export async function waSwitchOn(env, on = true) {
   await loadServiceKeys(env, { fresh: true });
   return env;
 }
+/* «مفيش حساب من غير دفع» (owner rule 2026-12-04): an e-mail-code sign-in never CREATES an account (auth.js verify → 403 not_registered),
+   and a visitor (unpaid) row cannot sign in. Fixtures that need a signed-in account without a plan in force use a LAPSED member: a paid
+   plan that ended (effPlan = visitor), which still signs in (to renew). Called before /api/auth/verify for an address that has no row
+   yet (an ADMIN_EMAILS address is left alone: the owner's first sign-in opens his account). */
+export const LAPSED_AT = "2020-01-01T00:00:00.000Z";
+export async function signable(env, email) {
+  const e = String(email || "").toLowerCase();
+  const admins = String(env.ADMIN_EMAILS || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  if (!e || admins.includes(e)) return;
+  if (await env.DB.prepare("SELECT 1 AS x FROM members WHERE lower(email) = ?").bind(e).first()) return;
+  const t = new Date().toISOString(), id = "u" + Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+  await env.DB.prepare("INSERT INTO members (id, company, email, plan, verified, created_at, updated_at, plan_expires) VALUES (?, '', ?, 'basic', 1, ?, ?, ?)").bind(id, e, t, t, LAPSED_AT).run();
+}

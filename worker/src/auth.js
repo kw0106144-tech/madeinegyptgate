@@ -22,10 +22,16 @@
    App-store reviewers (review-signin.js, «🛠️ المطوّر» store_review_signin, default OFF): while the owner's switch is on and his period runs,
    /request for the ONE review address sends nothing and /verify takes the owner's code for it (audited review.signin) — a normal full
    session that ends with the owner's review period at the latest, and that never adopts the mailbox's earlier anonymous requests; every
-   other address and code follows the rules above exactly. */
-import { json, err, preflight, readJson, bodyErr, line, now, iso, hex, sha256, hmac, safeEq, b64url, unb64url, enc, isEmail, emailKey, ipHash, rateOk, rateCount, isBlocked, human, mail, emailOn, secretOf, userOut, effPlan, membersByMailbox, isGmail, site, isAdmin } from "./common.js";
+   other address and code follows the rules above exactly.
+   «مفيش حساب من غير دفع» (owner rule 2026-12-04): a sign-in never CREATES an account. After a right code, a mailbox without a member row
+   gets 403 not_registered (register the company, choose a package, pay: the account opens at activation, payments.js) and nothing is
+   written (only an ADMIN_EMAILS address — the owner — opens his own account at his first sign-in); a row whose plan is visitor (level 0) is refused the same way unless it is staff (cc_staff, ADMIN_EMAILS, role admin / seo,
+   a team-portal account) or the store review address while store_review_signin is on (a pre-created account: the review never creates
+   one). A paid plan that has EXPIRED still signs in (to renew). /request answers the same for every address (no oracle); the e-mailed
+   login links of existing members, the old-password bridge (acc-legacy.js) and the buyers' RFQ tracking without an account
+   (inquiries.js ref + last 4 digits) are unchanged. */
+import { json, err, preflight, readJson, bodyErr, line, now, iso, hex, sha256, hmac, safeEq, b64url, unb64url, enc, isEmail, emailKey, ipHash, rateOk, rateCount, isBlocked, human, mail, emailOn, secretOf, userOut, effPlan, canonPlan, PLAN_LV, membersByMailbox, isGmail, site, isAdmin } from "./common.js";
 import { respondioToken } from "./service-keys.js"; // the WhatsApp token: RESPONDIO_TOKEN or the Control Center slot (leaf module, no cycle)
-import { featureOn, offMessage } from "./flags.js";   // «🛠️ المطوّر»: registrations off → a NEW mailbox gets 503 feature_off (members sign in)
 import { reviewFor, reviewCodeOk, auditReviewSignin, staffish } from "./review-signin.js"; // «دخول مراجعي المتاجر»: store_review_signin (owner-only, audited)
 
 const CODES_GLOBAL_HOUR = 300, LINK_SESSION_HOURS = 24;
@@ -171,15 +177,18 @@ async function verify(req, env) {
     }
   }
   const mailbox = review ? email : row.email; // the exact address the code belongs to
-  // registrations paused (the owner's switch): only after a right code (the mailbox is proven, so nothing is revealed to anyone else), and
-  // before the code is used up — an existing member signs in as usual, a new address hears it clearly and nothing is created
-  if (!(await featureOn(env, "registrations")) && !(await findByEmail(env, mailbox))) return err(503, "feature_off", undefined, { feature: "registrations", message: offMessage("registrations") });
+  // «مفيش حساب من غير دفع»: only after a right code (the mailbox is proven, so nothing is revealed to anyone else), and before the code is
+  // used up — a mailbox with no account, or with a visitor (unpaid) row, hears it clearly and nothing is created or changed
+  let m = await signinRow(env, mailbox, !!rv);
+  // the one exception to «never created here»: an address of ADMIN_EMAILS (the owner's Worker setting) — his first sign-in opens his own
+  // account (the bootstrap owner, acc-base.js isBootstrap); never for the review address
+  const boot = !m && !rv && isAdmin(env, { email: mailbox, email_verified_at: "x" });
+  if (!m && !boot) return notRegistered();
   if (!review) {
     const used = await env.DB.prepare("UPDATE auth_codes SET used_at = ? WHERE id = ? AND used_at = ''").bind(t, row.id).run();
     if (!used.meta || used.meta.changes !== 1) return err(401, "invalid_code", "invalid or expired code");
   }
-  // one account per mailbox: an existing member row (e.g. activated by the platform for Bassem) is reused
-  let m = await findByEmail(env, mailbox);
+  // one account per mailbox: the existing member row (opened by a paid activation, or by the platform for its team) is reused — never created here
   if (review && (await staffish(env, m))) return err(401, "invalid_code", "invalid or expired code"); // the review code never opens a staff account
   if (!m) {
     const id = "u" + hex(8);
@@ -238,6 +247,32 @@ async function linkLogin(req, env) {
 /* the member row for a mailbox: the highest active plan wins (platform-activated rows before self-created ones). Only rows the
    platform verified or that an email-code sign-in created are ever adopted — a row anyone else created with this address
    (e.g. through the advisor's test-only open mode) is ignored, so it can neither raise this person's plan nor capture their login. */
+/* «مفيش حساب من غير دفع» (owner rule 2026-12-04) */
+export const NOT_REGISTERED_MSG = "البريد ده مش مسجّل كعضو. سجّل شركتك واختار باقتك وادفع، وحسابك بيتفتح بعد الدفع. / This e-mail is not a member yet: register your company, choose a package and pay; your account opens after payment.";
+const notRegistered = () => err(403, "not_registered", NOT_REGISTERED_MSG, { register: "register/" });
+/* a paid package was activated on this row (in force or EXPIRED: an expired member signs in to renew) — the raw plan, not effPlan */
+export const paidRow = m => !!(m && (PLAN_LV[canonPlan(m.plan)] || 0) > 0);
+const TEAM_COMPANY = "فريق المنصة"; // portal-sso.js memberFor: the row the team portal opens for a staff member (verified = 1)
+/* a staff account: an admin (role / ADMIN_EMAILS), a Control Center or team-board role (cc_staff, members.role seo), or a team-portal account */
+export async function staffRow(env, m) {
+  if (!m) return false;
+  if (m.role === "admin" || m.role === "seo" || isAdmin(env, { ...m, email_verified_at: m.email_verified_at || "x" })) return true;
+  if (m.verified && m.company === TEAM_COMPANY) return true;
+  try { if (await env.DB.prepare("SELECT 1 AS x FROM cc_staff WHERE member_id = ? AND disabled_at = ''").bind(m.id).first()) return true; } catch (e) { /* no Control Center tables yet */ }
+  try { if (await env.DB.prepare("SELECT 1 AS x FROM cc_audit WHERE actor_id = ? AND action = 'portal.signin' LIMIT 1").bind(m.id).first()) return true; } catch (e) { /* no audit table */ }
+  return false;
+}
+/* the row a code sign-in opens, or null (→ 403 not_registered): the usual findByEmail choice when it is paid or staff; else another row of
+   the same mailbox that is (e.g. an expired paid row beside a newer visitor row); review = the store review address with its switch on */
+async function signinRow(env, mailbox, review) {
+  const m = await findByEmail(env, mailbox);
+  if (!m) return null;
+  if (review || paidRow(m) || (await staffRow(env, m))) return m;
+  const rows = (await membersByMailbox(env, mailbox)).filter(x => (x.verified || x.email_verified_at) && x.id !== m.id);
+  rows.sort((a, b) => (PLAN_LV[canonPlan(b.plan)] || 0) - (PLAN_LV[canonPlan(a.plan)] || 0) || String(b.plan_expires || "").localeCompare(String(a.plan_expires || "")));
+  for (const x of rows) if (paidRow(x) || (await staffRow(env, x))) return x;
+  return null;
+}
 export async function findByEmail(env, email) {
   const rows = (await membersByMailbox(env, email)).filter(m => m.verified || m.email_verified_at);
   if (!rows.length) return null;
