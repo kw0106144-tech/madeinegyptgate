@@ -94,8 +94,9 @@ export function applyPlans(env, rows) {
   CUR = caps;
   if (typeof C.setPlanCaps === "function") C.setPlanCaps(caps);
   for (const p of Object.keys(C.PLAN_SCOPE)) {
-    // a plan without any market is allowed (profile = the directory listing only, DESIGN §3.3); only the visitor always browses Egypt
-    const mk = p === "visitor" ? ["local"] : caps[p] ? MK.filter(k => caps[p]["m_" + k]) : ORIG.scope[p];
+    // a plan without any market is allowed (profile = the directory listing only, DESIGN §3.3); the visitor has none («مفيش حساب من غير
+    // دفع», owner rule 2026-12-04: no opportunity market without a paid plan — the public pages stay open to everyone as they are)
+    const mk = p === "visitor" ? [] : caps[p] ? MK.filter(k => caps[p]["m_" + k]) : ORIG.scope[p];
     own(C.PLAN_SCOPE, p).splice(0, C.PLAN_SCOPE[p].length, ...mk);
   }
   for (const r of rows || []) if (C.PLAN_NAME[r.plan] && r.name_ar) C.PLAN_NAME[r.plan] = [String(r.name_ar), String(r.name_en || r.name_ar)];

@@ -20,9 +20,13 @@
    GET  /api/admin/members?q=&plan=                      → {items}
    POST /api/admin/members {email | id, plan, plan_expires?, company?, name?, title?, phone?, sector?, governorate?, products?, factory_ref?, role?}
                                                          → {user, rematched}   (activation → automatic re-matching of open requests)
+        «مفيش حساب من غير دفع» (owner rule 2026-12-04): a plan or an end date given here is a comp (no invoice) — the OWNER only (the
+        Control Center's members.plan ∈ OWNER_ONLY), with a reason (≥ 5 characters, kept in the event); never X-Platform-Key (403
+        owner_only). Paid plans come from payments.js. Removing a plan (visitor) and the profile fields stay as they were.
    GET  /api/admin/wa?flag=                              → {items}   (WhatsApp log: mood flags, stops, time choices) */
 import { json, err, preflight, readJson, bodyErr, line, str, now, hex, jparse, isAdmin, userOut, canonPlan, PLAN_LV, effPlan, emailKey, isEmail, safeEq, membersByMailbox, resubscribe } from "./common.js";
 import { authUser, isLinkSession, linkSessionErr } from "./auth.js";
+import { roleOf } from "./acc-base.js"; // the owner (ADMIN_EMAILS / cc_staff owner): the only one who may give a plan without an invoice
 import { asInq, routeInquiry, rematchForMember, REF_RX, needsTeam, latestCandidates, refreshCandidates, teamReply, teamFlow } from "./inquiries.js";
 import { directoryCandidates } from "./candidates.js";
 import { e164 } from "./whatsapp.js";
@@ -150,6 +154,13 @@ async function setMember(req, env, me) {
   const b = await readJson(req, 16384); const be = bodyErr(b); if (be) return be;
   const email = line(b.email, 254).toLowerCase(), id = line(b.id, 64);
   if (!id && !isEmail(email)) return err(400, "invalid_email", "email or id required");
+  // a plan or an end date without an invoice = a comp: the owner only, with its reason (same rule as the Control Center)
+  const comp = ("plan" in b && canonPlan(b.plan) !== "visitor") || ("plan_expires" in b && !!line(b.plan_expires, 40));
+  const reason = line(b.reason, 200);
+  if (comp) {
+    if (!me || (await roleOf(env, me)) !== "owner") return err(403, "owner_only", "باقة من غير فاتورة بيديها المالك بس / only the owner can give a plan without an invoice", { need: "owner" });
+    if (Array.from(reason).length < 5) return err(400, "reason_required", "اكتب سبب منح الباقة من غير فاتورة / state why this plan is given without an invoice", { min: 5 });
+  }
   const t = now();
   let m = id ? await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(id).first() : (await env.DB.prepare("SELECT * FROM members WHERE lower(email) = ? ORDER BY verified DESC, created_at ASC LIMIT 1").bind(email).first());
   if (!m) {
@@ -177,7 +188,7 @@ async function setMember(req, env, me) {
   await env.DB.prepare(`UPDATE members SET ${cols.map(c => c + " = ?").join(", ")}, updated_at = ? WHERE id = ?`).bind(...cols.map(c => set[c]), t, m.id).run();
   if (set.inbox_paused === 0 && m.email) await resubscribe(env, m.email, "incoming"); // un-pausing must also clear an earlier unsubscribe
   const fresh = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(m.id).first();
-  await env.DB.prepare("INSERT INTO events (deal_id, member_id, type, data, at) VALUES ('', ?, 'member_set', ?, ?)").bind(m.id, JSON.stringify({ by: me ? me.email : "platform", fields: cols, plan: fresh.plan }), t).run();
+  await env.DB.prepare("INSERT INTO events (deal_id, member_id, type, data, at) VALUES ('', ?, 'member_set', ?, ?)").bind(m.id, JSON.stringify({ by: me ? me.email : "platform", fields: cols, plan: fresh.plan, ...(comp ? { reason } : {}) }), t).run();
   let rematched = 0;
   if (PLAN_LV[effPlan(fresh)] >= PLAN_LV.basic && (set.activated_at || "sector" in set || "products" in set || "plan" in set || set.inbox_paused === 0)) rematched = (await rematchForMember(env, m.id)).sent;
   return json({ user: userOut(env, fresh), rematched });

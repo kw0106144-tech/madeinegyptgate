@@ -665,7 +665,7 @@ describe("the code's real e-mails (real flows, mocked Resend): every id maps to 
     const code = sent.at(-1).text.match(/\b(\d{6})\b/)[1];
     const admin = (await api("POST", "/api/auth/verify", { body: { email: "boss@mig.test", code } })).data;
     assert.ok(admin && admin.token);
-    assert.equal((await api("POST", "/api/admin/members", { token: admin.token, body: { email: "plast@f.test", plan: "basic", company: "Plast Co", sector: "الصناعات البلاستيكية", products: "براميل بلاستيك، جراكن", governorate: "القاهرة" } })).status, 200);
+    assert.equal((await api("POST", "/api/admin/members", { token: admin.token, body: { email: "plast@f.test", plan: "basic", reason: "test fixture", company: "Plast Co", sector: "الصناعات البلاستيكية", products: "براميل بلاستيك، جراكن", governorate: "القاهرة" } })).status, 200);
     const rfq = await api("POST", "/api/inquiries", { body: { kind: "rfq", name: "Ahmed Buyer", email: "buyer@buyer.test", phone: "01001234567", company: "Buyer Co", message: "مطلوب براميل بلاستيك 200 لتر", payload: { product: "براميل بلاستيك", quantity: "500", governorate: "CAI" }, source: "form" } });
     assert.equal(rfq.data.status, "routed");
     const nomatch = await api("POST", "/api/inquiries", { body: { kind: "rfq", name: "Mona", email: "mona@buyer.test", phone: "01001234568", company: "M Co", message: "نحتاج رخام جلالة 300 متر", payload: { product: "رخام جلالة", sector: "الرخام والجرانيت", quantity: "300 متر", governorate: "CAI" }, source: "form" } });

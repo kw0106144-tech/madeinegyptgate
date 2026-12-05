@@ -3170,8 +3170,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         if n_ver:
             inner = ''
             if n_ver_mem:
-                inner = X(L, ' (منها %s)' % ar_count(n_ver_mem, 'عضو واحد', 'عضوان', 'أعضاء', 'عضواً'),
-                          ' (%s of them %s)' % (fmt_n(n_ver_mem), 'a member' if n_ver_mem == 1 else 'members'))
+                inner = X(L, ' (منها %s في الدليل)' % ar_count(n_ver_mem, 'منشأة واحدة', 'منشأتان', 'منشآت', 'منشأة'),
+                          ' (%s of them listed in the directory)' % fmt_n(n_ver_mem))
             parts.append(X(L, '%s من فريق المنصة%s' % (ar_count(n_ver, 'شركة واحدة موثّقة', 'شركتان موثّقتان', 'شركات موثّقة', 'شركة موثّقة'), inner),
                            '%s %s verified by the platform team%s' % (fmt_n(n_ver), 'company' if n_ver == 1 else 'companies', inner)))
         if n_pub:
@@ -3691,11 +3691,11 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         govs = [g for g in S['hub_govs'] if g['n_members'] > 0]
         h1 = X(L, 'دليل المصانع والشركات المصرية', 'Directory of Egyptian Manufacturers & Suppliers')
         if L == 'ar':
-            intro = ('دليل منصة صنع في مصر: %s منشأة صناعية وتجارية في الدليل: %s منشأة عضو (%s مصنع و%s شركة ومورد)%s، موزعة على %d قطاعاً و%d محافظة. '
+            intro = ('دليل منصة صنع في مصر: %s منشأة صناعية وتجارية في الدليل: %s منشأة مدرجة (%s مصنع و%s شركة ومورد)%s، موزعة على %d قطاعاً و%d محافظة. '
                      'تصفّح حسب القطاع أو المحافظة أو المنطقة الصناعية، أو أرسل طلب عرض سعر واحداً يصل تلقائياً للمصانع المسجّلة المناسبة.') % (
                 fmt_n(n), fmt_n(n_mem), fmt_n(n_fac), fmt_n(n_mem - n_fac), ver_pub_tail(L, n_ver, n_ver_mem, n_pub), len(secs), len(govs))
         else:
-            intro = ('The Made in Egypt Gate directory: %s industrial and trading companies – %s member companies (%s factories, %s companies & suppliers)%s – '
+            intro = ('The Made in Egypt Gate directory: %s industrial and trading companies – %s listed companies (%s factories, %s companies & suppliers)%s – '
                      'across %d sectors and %d governorates. Browse by sector, governorate or industrial zone, or send one request for quotation.') % (
                 fmt_n(n), fmt_n(n_mem), fmt_n(n_fac), fmt_n(n_mem - n_fac), ver_pub_tail(L, n_ver, n_ver_mem, n_pub), len(secs), len(govs))
         sec_hubs = [s for s in S['hub_sectors'] if s['indexable'] and (L == 'ar' or s.get('en'))]
@@ -3723,8 +3723,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         top += visual_strips(L, products=featured_products(L, 12), videos=pick_videos(4, {'مصانع وجولات'}),
                              zones=sorted(S['zones'], key=lambda z: (-S['zone_members'].get(z['id'], 0), z['id']))[:8])
         faq = [(X(L, 'كم عدد المصانع والشركات في دليل المنصة؟', 'How many companies are in the directory?'),
-                X(L, 'يضم الدليل %s منشأة فريدة: %s منشأة عضو%s. الرقم محسوب من البيانات بتاريخ %s ولا يشمل أي أرقام تقديرية.',
-                  'The directory holds %s unique companies: %s member companies%s. Counted from the data on %s; no estimated figures.') % (
+                X(L, 'يضم الدليل %s منشأة فريدة: %s منشأة مدرجة%s. الرقم محسوب من البيانات بتاريخ %s ولا يشمل أي أرقام تقديرية.',
+                  'The directory holds %s unique companies: %s listed companies%s. Counted from the data on %s; no estimated figures.') % (
                     fmt_n(n), fmt_n(n_mem), ver_pub_tail(L, n_ver, n_ver_mem, n_pub), fmt_date(S['today'], L))),
                (X(L, 'هل تنشر المنصة أرقام هواتف المصانع؟', 'Does the platform publish factory phone numbers?'),
                 X(L, 'لا نعرض بيانات تواصل المصانع الأعضاء ولا أسماء أو أرقام أو بريد أشخاص؛ التواصل يتم عبر نموذج طلب عرض السعر، ويصل طلبك تلقائياً للمصانع المسجّلة المناسبة، ولو مفيش مصنع مسجّل مناسب، فريق المنصة يتابع طلبك بنفسه. أما ملفات الدليل المأخوذة من مصادر عامة فتعرض فقط بيانات التواصل الرسمية التي تنشرها الشركة نفسها (السنترال والبريد العام والموقع والعنوان) مع مصادرها.',

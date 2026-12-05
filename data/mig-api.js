@@ -125,6 +125,8 @@
     if (c === "too_many_attempts") return T("الكود ده اتلغى بعد محاولات غلط كتير. اطلب كود جديد.", "This code was cancelled after too many wrong attempts. Ask for a new one.");
     if (c === "send_failed") return T("ماقدرناش نبعت الكود دلوقتي. جرّب تاني بعد شوية.", "We couldn't send the code right now. Please try again shortly.");
     if (c === "invalid_email") return T("اكتب بريد إلكتروني صحيح.", "Enter a valid e-mail address.");
+    /* «مفيش حساب من غير دفع» (owner, 2026-12-04): a correct code for a mailbox with no paid member account opens nothing */
+    if (c === "not_registered") return T("البريد ده مش مسجّل كعضو. سجّل شركتك واختار باقتك وادفع، وحسابك بيتفتح بعد الدفع.", "This e-mail is not a member yet: register your company, choose a package and pay; your account opens after payment.");
     if (c === "rate_limited" || c === "limit" || e.status === 429) return T("محاولات كتير ورا بعض. استنى شوية وجرّب تاني.", "Too many attempts. Please wait a little and try again.");
     if (c === "auth" || c === "unauthorized" || e.status === 401) return T("لازم تسجّل الدخول الأول.", "Please sign in first.");
     /* 403 has several meanings: only "plan" is about the plan */
@@ -458,7 +460,15 @@
           pend(null); clearInterval(cdT); session(j, o.after); if (gone) return;
           step = "done"; busy(f, true, T("دخلت بنجاح ✓", "Signed in ✓"));
           if (o.onDone) o.onDone(j.user, j);
-        }, function (x) { if (gone) return; busy(f, false); bad(codeErr(x), inp); try { inp.select(); } catch (e2) {} });
+        }, function (x) {
+          if (x && x.code === "not_registered") {   /* no account for this mailbox: no session, the code is not retried */
+            pend(null); clearInterval(cdT); if (gone) return;
+            if (o.onNotRegistered) { o.onNotRegistered(email); return; }
+            busy(f, false); bad(errText(x));
+            if (!f.querySelector(".mig-reg") && !(window.MIGFLAGS && MIGFLAGS.buyOff && MIGFLAGS.buyOff())) { var rl = document.createElement("a"); rl.className = "mig-go mig-reg"; rl.href = "/register/" + (EN() ? "?lang=en" : ""); rl.textContent = T("سجّل شركتك واختار باقتك", "Register your company and choose a package"); f.appendChild(rl); }
+            return;
+          }
+          if (gone) return; busy(f, false); bad(codeErr(x), inp); try { inp.select(); } catch (e2) {} });
       });
       if (focus !== false) focusLater(inp);
     }

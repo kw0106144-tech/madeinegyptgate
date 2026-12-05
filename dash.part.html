@@ -141,8 +141,8 @@
   function lv() { return LV[pk()] || 0; }
   /* deploy 2: a capability of the member's plan from the live matrix (data/plans-live.js wraps MIGPLAN.can with the Control Center caps); level rule as fallback */
   function capOn(f, minLv) { var P0 = window.MIGPLAN; return P0 && P0.can && window.MIGPLANS ? !!P0.can(f) : lv() >= minLv; }
-  /* a signed-in account without a plan is a buyer account (free), not a «visitor» */
-  function planName(k) { k = k || pk(); if (k === "visitor") return T("حساب مشتري (مجاني)", "Buyer account (free)"); return P && P.name ? P.name(k) : k; }
+  /* a signed-in account without a plan in force: its package ended (or a staff seat) — there are no free accounts (owner, 2026-12-04) */
+  function planName(k) { k = k || pk(); if (k === "visitor") return T("من غير باقة سارية", "No package in force"); /* no free accounts (owner, 2026-12-04): here only a member whose package ended, or staff */ return P && P.name ? P.name(k) : k; }
   /* factory-only tabs: hidden for a buyer account (they register their company from «باقتي» instead) */
   var FAC = { incoming: 1, stats: 1 };
   /* the greeting: title + first name, else the company, else a neutral «أهلاً بيك» (never the e-mail's local part) */

@@ -543,7 +543,7 @@ def fix(s):
 pages = {}
 # home
 css, body, js = split_part(B + 'home2.part.html')
-en_add([('أعضاء المنصة', 'Platform members')])
+en_add([('أعضاء المنصة', 'Platform members'), ('منشآت من دليل المنصة', 'Companies from the platform directory'), ('منشأة في دليل المنصة', 'companies in the platform directory'), ('في دليل المنصة', 'In the platform directory')])
 # the export map heading (home2.part.html %%XM_AR%%: the export markets of exportmarket.part.py, owner 2026-12-03)
 en_add([('من مصنعك إلى ' + XM_AR + ' أسواق', 'From your factory to ' + XM_EN + ' markets'),
         ('مسارات التصدير من جمهورية مصر العربية إلى الأسواق ال' + XM_AR, 'Export routes from the Arab Republic of Egypt to the ' + XM_EN + ' markets')])

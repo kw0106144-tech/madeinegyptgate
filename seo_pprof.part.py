@@ -436,7 +436,7 @@ def pprof_module(H):
             badges.append('<span class="chip chip-green">%s</span>' % esc(X(L, VER_AR, VER_EN)))
         if mie:
             badges.append('<span class="chip chip-gold">%s</span>' % X(L, '🇪🇬 صنع في مصر', '🇪🇬 Made in Egypt'))
-        badges.append('<span class="chip chip-gray">%s</span>' % X(L, 'منتج عضو في المنصة', 'Member product on the platform'))
+        badges.append('<span class="chip chip-gray">%s</span>' % X(L, 'منتج من منشأة في الدليل', 'Product of a directory company'))
         if flags:
             badges.append('<span class="chip pv-inc">%s</span>' % X(L, 'بيانات غير مكتملة', 'Incomplete data'))
         # spec rows, one order in both views: category, maker, seller type, governorate, sector, origin, incomplete data

@@ -6,7 +6,7 @@
 import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
-import { D1, waSwitchOn } from "./helpers.mjs";
+import { D1, waSwitchOn, signable } from "./helpers.mjs";
 import { loadMailConfig, forgetMailCache } from "../src/email-center.js";
 import { forgetFeatures } from "../src/flags.js";
 import { fileSlot } from "../src/notify-items.js";
@@ -88,6 +88,7 @@ async function api(env, method, path, { body, token, ctx = mkCtx() } = {}) {
 }
 const codeOf = email => { const m = [...mail].reverse().find(s => s.body.to[0] === email && /code|كود/.test(s.body.subject)); return m && m.body.text.match(/\b(\d{6})\b/)[1]; };
 async function signIn(env, email) {
+  await signable(env, email); // «مفيش حساب من غير دفع»: a lapsed member, unless the test made one
   assert.equal((await api(env, "POST", "/api/auth/request", { body: { email } })).status, 200);
   const r = await api(env, "POST", "/api/auth/verify", { body: { email, code: codeOf(email) } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
@@ -95,7 +96,7 @@ async function signIn(env, email) {
 }
 async function partner(env, { wa = false, email = "core@f.test", phone = "01001112223" } = {}) {
   const admin = await signIn(env, "boss@mig.test");
-  const r = await api(env, "POST", "/api/admin/members", { token: admin, body: { email, plan: "partner", company: "Delta Cables", phone, name: "أحمد" } });
+  const r = await api(env, "POST", "/api/admin/members", { token: admin, body: { email, plan: "partner", reason: "test fixture", company: "Delta Cables", phone, name: "أحمد" } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   if (wa) await env.DB.prepare("UPDATE members SET prefs_json = ?, wa_last_in_at = ? WHERE email = ?").bind(JSON.stringify({ wa_optin: true }), wa === "window" ? new Date().toISOString() : "", email).run();
   const tok = await signIn(env, email);
@@ -439,7 +440,7 @@ describe("WhatsApp, limits and switches", () => {
     assert.doesNotMatch(b.text + b.html, /madeinegyptgate\.com\/intel\//); assert.ok(b.text.includes("الرابط الرسمي: " + DOC_URL));
     assert.equal(r.data.items[0].page, null);
     const basic = env0({ INTEL: st.binding }), admin = await signIn(basic, "boss@mig.test");
-    await api(basic, "POST", "/api/admin/members", { token: admin, body: { email: "basic@f.test", plan: "basic", company: "B" } });
+    await api(basic, "POST", "/api/admin/members", { token: admin, body: { email: "basic@f.test", plan: "basic", reason: "test fixture", company: "B" } });
     const tb = await signIn(basic, "basic@f.test"), n0 = st.log.length;
     assert.equal((await notify(basic, tb, { message: "x", items: ["intel:rw0000000a1"] })).status, 403); assert.equal(st.log.length, n0);
   });

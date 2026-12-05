@@ -163,16 +163,10 @@ _SG_JS = r'''(function () {
   var coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
   function stop() { if (F) { F.destroy(); F = null; } }
   /* the privacy consent is the line under the card here (fine: false), not a paragraph inside it */
-  function form(note, first) { stop(); F = A.signin(app, { note: note || "", after: false, fine: false, autofocus: !(first && coarse), onDone: done }); }
+  function form(note, first) { stop(); F = A.signin(app, { note: note || "", after: false, fine: false, autofocus: !(first && coarse), onDone: done, onNotRegistered: notReg }); }
   function focusBox() { var b = app.querySelector("[tabindex='-1']"); if (b) try { b.focus(); } catch (e) {} }
-  /* a brand-new account without a factory: the address is not a registered member's (the server made a free buyer account just now) */
-  function fresh(u) {
-    if (!u || u.company || u.factory_ref || u.verified || u.role === "admin" || (A.planOf ? A.planOf(u) : u.plan) !== "visitor") return false;
-    var c = Date.parse(u.created_at || ""); return !isNaN(c) && Math.abs(Date.now() - c) < 15 * 60000;
-  }
   function done(u) {
     stop(); oldOff();
-    if (fresh(u)) { regPath(u); return; }
     app.innerHTML = '<p class="mig-ok lgp-done" role="status" tabindex="-1">✓ ' + esc(T("دخلت بنجاح، بنحوّلك…", "Signed in — taking you there…")) + "</p>";
     focusBox();
     var t0 = Date.now(), go = function (to) { setTimeout(function () { location.replace(withLang(to)); }, Math.max(0, 300 - (Date.now() - t0))); };
@@ -180,12 +174,18 @@ _SG_JS = r'''(function () {
     /* the staff role is on GET /api/me (not on the sign-in answer): one call, then the member's own board */
     A.me(true).then(function (r) { go(staffDest(r && r.user) || DASH); }, function () { go(staffDest(u) || DASH); });
   }
-  function regPath(u) {
-    app.innerHTML = '<div class="lgp-box" role="status" tabindex="-1"><b>✓ ' + esc(T("دخلت بنجاح", "You're signed in")) + "</b><span>" + esc(T("بس البريد ده مش مربوط بمصنع مسجّل على المنصة.", "but this e-mail is not linked to a factory registered on the platform.")) + '</span><span class="lgp-em" dir="ltr">' + esc(u.email || "") + "</span></div>"
-      + '<p class="mig-hint">' + esc(T("لو مصنعك مسجّل عندنا ببريد تاني ادخل بيه، أو سجّل مصنعك دلوقتي.", "If your factory is registered with another e-mail, sign in with that one — or register your factory now.")) + "</p>"
-      + '<a class="mig-go" href="' + esc(withLang(U.register || "/register/")) + '">' + esc(T("سجّل مصنعك", "Register your factory")) + "</a>"
-      + '<button type="button" class="mig-alt" data-lg="other">' + esc(T("ادخل ببريد تاني", "Use another e-mail")) + "</button>"
-      + '<p class="lgp-back"><a href="' + esc(dest()) + '">' + esc(T("كمّل بالحساب ده (حساب مشتري)", "Continue with this account (buyer)")) + "</a></p>";
+  /* «مفيش حساب من غير دفع» (owner, 2026-12-04): the server opens no account at sign-in. A mailbox with no paid member account (and no staff
+     seat) gets 403 not_registered after a correct code (worker/src/auth.js): no session, and this card says how an account opens. In the
+     app with buying off, no link to the registration (nothing can be bought there). */
+  function notReg(em) {
+    stop();
+    var off = !!(window.MIGFLAGS && MIGFLAGS.buyOff && MIGFLAGS.buyOff());
+    app.innerHTML = '<div class="lgp-box" role="status" tabindex="-1"><b>' + esc(T("البريد ده مش مسجّل كعضو", "This e-mail is not a member yet")) + '</b><span class="lgp-em" dir="ltr">' + esc(em || "") + "</span><span>"
+      + esc(off ? T("الحساب على المنصة بيتفتح بس بعد اختيار باقة للشركة ودفعها.", "An account on the platform opens only after a company package is chosen and paid.")
+        : T("سجّل شركتك واختار باقتك وادفع، وحسابك بيتفتح بعد الدفع بصلاحيات باقتك بالظبط.", "Register your company, choose a package and pay; your account opens after payment with exactly your package's rights.")) + "</span></div>"
+      + '<p class="mig-hint">' + esc(T("لو شركتك عضو ببريد تاني، ادخل بيه.", "If your company is a member under another e-mail, sign in with that one.")) + "</p>"
+      + (off ? "" : '<a class="mig-go" href="' + esc(withLang(U.register || "/register/")) + '">' + esc(T("سجّل شركتك", "Register your company")) + "</a>")
+      + '<button type="button" class="mig-alt" data-lg="again">' + esc(T("ادخل ببريد تاني", "Use another e-mail")) + "</button>";
     focusBox();
   }
   /* «دخول فريق المنصة» (?team=1, the app's way to the boards): a staff member goes to his board, anyone else hears it is a team entry */
@@ -270,7 +270,8 @@ _SG_JS = r'''(function () {
   app.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("[data-lg]") : null; if (!b) return;
     var k = b.getAttribute("data-lg");
-    if (k === "code") { var em = (A.user() || {}).email || ""; stop(); F = A.signin(app, { email: em, after: false, fine: false, onDone: done }); return; }
+    if (k === "code") { var em = (A.user() || {}).email || ""; stop(); F = A.signin(app, { email: em, after: false, fine: false, onDone: done, onNotRegistered: notReg }); return; }
+    if (k === "again") { form(T("اكتب البريد اللي شركتك مسجّلة بيه.", "Enter the e-mail your company is registered with.")); return; }
     /* «خروج» / «ادخل ببريد تاني»: the server ends the session, then the form (data/mig-api.js fires mig:logout) */
     b.disabled = true; pend = k === "out" ? T("تم تسجيل الخروج.", "You are signed out.") : T("اكتب البريد اللي مصنعك مسجّل بيه.", "Enter the e-mail your factory is registered with.");
     A.logout().then(function () { if (A.token()) return; if (pend) { form(pend); pend = ""; } });

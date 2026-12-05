@@ -213,6 +213,27 @@ async function postCompany(req, env, m) {
   if (!(await first(env, "SELECT id FROM cc_company_requests WHERE id = ?", id))) fail(409, "open_request", "عندك طلب لسه بيتراجع — استنى رده أو اسحبه / you already have a request waiting for review");
   return { status: 201, body: { request: { id, kind, state: "pending", factory_ref: ref, fields: f, reject_reason: "", created_at: t } } };
 }
+/* «مفيش حساب من غير دفع» (owner rule 2026-12-04): the company a person picked on the registration page (register/?claim=<ref> → the signup's
+   payload.factory_ref) becomes a PENDING claim when his paid plan is activated (payments.js afterActivation) — the same checks as a
+   member's own claim (postCompany: a plan with a company profile, a ref that exists in the directory, not linked to this or another
+   account, no request of his waiting). The team approves or rejects it like any claim (acc-orders.js); nothing is linked before that.
+   Never throws → {id} | {skipped: why} */
+export async function claimAtActivation(env, memberId, ref) {
+  try {
+    ref = line(ref, 60);
+    if (!ref || !DIR_REF_RX.test(ref)) return { skipped: "no_ref" };
+    const m = await first(env, "SELECT * FROM members WHERE id = ?", line(memberId, 64));
+    if (!m) return { skipped: "no_member" };
+    if (!allowedFields(m).length) return { skipped: "plan" };
+    if (m.factory_ref) return { skipped: m.factory_ref === ref ? "linked" : "already_linked" };
+    if (!(await refExists(env, ref))) return { skipped: "invalid_factory_ref" };
+    if (await first(env, "SELECT id FROM members WHERE factory_ref = ? AND id != ?", ref, m.id)) return { skipped: "claimed" };
+    const id = "cr-" + rid(10), t = now();
+    await batch(env, [env.DB.prepare("INSERT INTO cc_company_requests (id, member_id, kind, factory_ref, fields_json, state, created_at, updated_at) SELECT ?, ?, 'claim', ?, '{}', 'pending', ?, ? WHERE NOT EXISTS (SELECT 1 FROM cc_company_requests WHERE member_id = ? AND state = 'pending')").bind(id, m.id, ref, t, t, m.id),
+      auditStmtIf(env, { ...actorOf(m), actor_role: "member", action: "member.company_request", target_type: "company_request", target_id: id, after: { kind: "claim", factory_ref: ref, fields: [], via: "registration" }, summary: `company claim ${ref} (registration, at payment)` }, "EXISTS (SELECT 1 FROM cc_company_requests WHERE id = ?)", [id])]);
+    return (await first(env, "SELECT id FROM cc_company_requests WHERE id = ?", id)) ? { id } : { skipped: "open_request" };
+  } catch (e) { console.warn("claim at activation", (e && e.message) || e); return { skipped: "error" }; }
+}
 async function withdrawRequest(env, m, id) {
   const r = await first(env, "SELECT * FROM cc_company_requests WHERE id = ? AND member_id = ?", line(id, 20), m.id);
   if (!r) fail(404, "not_found", "request not found");

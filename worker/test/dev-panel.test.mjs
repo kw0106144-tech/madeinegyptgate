@@ -427,7 +427,7 @@ describe("features: enforced in the real handlers", () => {
     await setFeatures(env, { bassem_live: false, janna_live: true }, o.token);
     assert.deepEqual([(await sess("bassem")).data.feature, (await sess("janna")).status], ["bassem_live", 200]);
   });
-  test("registrations off → a NEW e-mail gets 503 feature_off after its right code (nothing created, the code still valid); members sign in; signup applications refused", async () => {
+  test("registrations off → signup applications refused; a NEW e-mail is never an account (403 not_registered after its right code, nothing created, the code still valid, on or off); members sign in", async () => {
     const env = env0(), o = await owner(env);
     const code = async email => { const c = String(100000 + Math.floor(Math.random() * 899999)), t = Date.now();
       await env.DB.prepare("INSERT INTO auth_codes (email_key, email, code_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)").bind(emailKey(email), email, await sha256(secretOf(env) + "|code|" + email + "|" + c), new Date(t).toISOString(), new Date(t + 600000).toISOString()).run(); return c; };
@@ -435,10 +435,10 @@ describe("features: enforced in the real handlers", () => {
     const c1 = await code("new@buyer.test");
     assert.equal((await api(env, "POST", "/api/auth/verify", { body: { email: "new@buyer.test", code: "000000" } })).status, 401, "a wrong code is still a wrong code");
     let r = await api(env, "POST", "/api/auth/verify", { body: { email: "new@buyer.test", code: c1 } });
-    assert.deepEqual([r.status, r.data.error, r.data.feature], [503, "feature_off", "registrations"]);
+    assert.deepEqual([r.status, r.data.code], [403, "not_registered"]);
     assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE email = 'new@buyer.test'").first("n"), 0);
     assert.equal(await env.DB.prepare("SELECT used_at FROM auth_codes WHERE email = 'new@buyer.test'").first("used_at"), "");
-    await member(env, "u-old", "old@fac.test");
+    await member(env, "u-old", "old@fac.test", { plan: "basic" });
     r = await api(env, "POST", "/api/auth/verify", { body: { email: "old@fac.test", code: await code("old@fac.test") } });
     assert.equal(r.status, 200, r.text); assert.ok(r.data.token);
     const signup = { kind: "signup", name: "Mona Factory", company: "Mona Co", email: "mona@fac.test", phone: "01001234567", target_id: "basic", payload: { plan: "basic" } };
@@ -447,7 +447,8 @@ describe("features: enforced in the real handlers", () => {
     assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM inquiries").first("n"), 0);
     await setFeatures(env, { registrations: true }, o.token);
     r = await api(env, "POST", "/api/auth/verify", { body: { email: "new@buyer.test", code: c1 } });
-    assert.equal(r.status, 200, "the same code works once registrations are back: " + r.text);
+    assert.deepEqual([r.status, r.data.code], [403, "not_registered"], "registrations back on: still no account before payment");
+    assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE email = 'new@buyer.test'").first("n"), 0);
     assert.equal((await api(env, "POST", "/api/inquiries", { body: signup, ip: "10.9.0.2" })).status, 201);
   });
   test("rfq_autoroute off → a matching RFQ goes to the team (in_progress, no route, honest texts); cron and re-match stay off; back on → it routes", async () => {

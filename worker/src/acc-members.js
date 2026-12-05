@@ -4,6 +4,7 @@ import { line, str, now, iso, hex, isEmail, canonPlan, PLAN_LV, effPlan, userOut
   GCC, gccPick, normGcc, gccNextOf } from "./common.js";
 import { rematchForMember, inquiryListItem } from "./inquiries.js";
 import { e164 } from "./whatsapp.js";
+import { paidRow, staffRow } from "./auth.js"; // «مفيش حساب من غير دفع»: who can sign in at all
 import { cairoToUtc } from "./meetings.js";
 import { fail, HttpErr, body, paging, likeOf, all, first, countOf, allIn, hasTable, needTables, batch, auditStmt, actorOf, changed, csvText, csvRes, jget, dateOk, maskEmail,
   isBootstrap, adminList, MEMBER_ROLE, ROLES, ADMIN_GRANTS, TEAM_ROLES, factoryNames, refExists, DIR_REF_RX, sendTpl, loginUrl, validator, dayStartIso, dayAfterIso } from "./acc-base.js";
@@ -242,13 +243,14 @@ export async function createMember(req, env, ctx, adm) {
   if (pick && gcc.length !== pick) v.err("gcc", `اختار ${pick} دول خليجية للعضو / pick ${pick} Gulf states for this member`, "gcc_required");
   v.done();
   if (plan && canonPlan(plan) !== "visitor" && !adm.can("members.plan")) fail(403, "forbidden", "setting a plan needs members.plan", { need: "members.plan" });
+  const why = plan && canonPlan(plan) !== "visitor" ? compReason(b) : "";
   const id = "u" + hex(8), t = now(), row = { id, company: "", email, plan: "visitor", verified: 1, created_at: t, updated_at: t, ...set }, cols = Object.keys(row);
   await batch(env, [
     env.DB.prepare(`INSERT INTO members (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).bind(...cols.map(c => row[c])),
     metaUpsert(env, id, { source: "admin", notes }, t),
     adm.auditStmt("member.create", "member", id, null, { email, ...set, plan: plan || "visitor", status }, `${email} created`),
   ]);
-  if (plan && canonPlan(plan) !== "visitor") await setPlan(env, { memberId: id, plan, expires: until, by: adm.actor, reason: "admin", ip_hash: adm.ipHash, req_id: adm.reqId, ...(pick ? { gcc, gcc_src: "admin" } : {}) });
+  if (plan && canonPlan(plan) !== "visitor") await setPlan(env, { memberId: id, plan, expires: until, by: adm.actor, reason: "admin: " + why, ip_hash: adm.ipHash, req_id: adm.reqId, ...(pick ? { gcc, gcc_src: "admin" } : {}) });
   if (status !== "active") await applyStatus(env, adm, id, status);
   let invite = null;
   if (b.invite) invite = await sendInvite(env, adm, id, b.lang);
@@ -295,10 +297,19 @@ export async function patchMember(req, env, ctx, adm, id) {
 }
 
 /* ---------- plan / status / extend / invite / sessions / delete ---------- */
+/* «مفيش حساب من غير دفع» (owner rule 2026-12-04): a plan or a longer period given here has no invoice (a comp) — owner-only (members.plan ∈
+   OWNER_ONLY) and it states why; the reason goes into the audit row («سجل العمليات») next to the plan change */
+export const COMP_REASON_MIN = 5;
+export function compReason(b) {
+  const r = line(b && b.reason, 200);
+  if (Array.from(r).length < COMP_REASON_MIN) fail(400, "reason_required", "اكتب سبب منح الباقة من غير فاتورة / state why this plan is given without an invoice", { min: COMP_REASON_MIN, errors: [{ field: "reason", msg: "required" }] });
+  return r;
+}
 export async function postPlan(req, env, ctx, adm, id) {
   const b = await body(req);
   const raw = String(b.plan == null ? "" : b.plan).trim().toLowerCase(), p = canonPlan(raw);
   if (raw && raw !== "none" && p === "visitor" && raw !== "visitor") fail(400, "invalid_plan", "unknown plan", { plans: PLANS });
+  const why = p === "visitor" ? "" : compReason(b); // removing a plan needs no reason
   let expires;
   if ("plan_until" in b) { expires = untilIso(b.plan_until); if (expires === null) fail(400, "invalid_date", "plan_until must be YYYY-MM-DD"); }
   const m = await memberById(env, id); if (!m) fail(404, "not_found", "member not found");
@@ -310,7 +321,7 @@ export async function postPlan(req, env, ctx, adm, id) {
   const gcc = pick ? (sent ? normGcc(b.gcc) : normGcc(rawPrefs(m).gcc)) : [];
   const keepPending = pick > 0 && !sent && canonPlan(m.plan) === p;
   if (pick && gcc.length !== pick && !keepPending) gccError(pick, "admin");
-  const r = await setPlan(env, { memberId: m.id, plan: p, expires, by: adm.actor, reason: "admin", ip_hash: adm.ipHash, req_id: adm.reqId, ...(pick && gcc.length === pick ? { gcc, gcc_src: "admin" } : {}) });
+  const r = await setPlan(env, { memberId: m.id, plan: p, expires, by: adm.actor, reason: why ? "admin: " + why : "admin", ip_hash: adm.ipHash, req_id: adm.reqId, ...(pick && gcc.length === pick ? { gcc, gcc_src: "admin" } : {}) });
   return { body: { member: await memberRowOf(env, m.id), rematched: r.rematched } };
 }
 /* POST /members/:id/gcc {gcc} (members.plan): the team sets the member's GCC states at any time (audited member.gcc) — exactly the pick of
@@ -363,6 +374,7 @@ export async function postStatus(req, env, ctx, adm, id) {
 export async function postExtend(req, env, ctx, adm, id) {
   const b = await body(req), days = parseInt(b.days, 10);
   if (!Number.isInteger(days) || days < 1 || days > 1095) fail(400, "invalid_days", "days must be 1..1095");
+  const why = compReason(b);
   const m = await memberById(env, id); if (!m) fail(404, "not_found", "member not found");
   await guardTarget(env, adm, m);
   const meta = (await metaOf(env, m.id)) || {};
@@ -370,13 +382,15 @@ export async function postExtend(req, env, ctx, adm, id) {
   if (canonPlan(m.plan) === "visitor") fail(409, "state", "no plan to extend — choose a plan first");
   if (!m.plan_expires) fail(409, "state", "this plan has no expiry date");
   const base = Math.max(Date.now(), Date.parse(m.plan_expires) || 0);
-  const r = await setPlan(env, { memberId: m.id, plan: m.plan, expires: iso(base + days * 86400000), by: adm.actor, reason: `extend +${days}d`, ip_hash: adm.ipHash, req_id: adm.reqId });
+  const r = await setPlan(env, { memberId: m.id, plan: m.plan, expires: iso(base + days * 86400000), by: adm.actor, reason: `extend +${days}d: ${why}`, ip_hash: adm.ipHash, req_id: adm.reqId });
   return { body: { member: await memberRowOf(env, m.id), rematched: r.rematched } };
 }
 async function sendInvite(env, adm, id, lang) {
   const m = await memberById(env, id); if (!m) fail(404, "not_found", "member not found");
   await guardTarget(env, adm, m);
   if (!m.email || !isEmail(m.email) || /@invalid$/.test(m.email)) fail(409, "state", "this account has no e-mail");
+  // «مفيش حساب من غير دفع»: a sign-in invitation only for an account that can sign in (a paid plan, even an expired one, or staff)
+  if (!paidRow(m) && !(await staffRow(env, m))) fail(409, "not_paid", "الحساب ده مالوش باقة مدفوعة، فمش هيقدر يدخل — ابعتله فاتورة الأول / this account has no paid package, so it cannot sign in — send it an invoice first");
   if (!(await rateOk(env, "ccinv|" + m.id, 3, 86400))) fail(429, "rate_limited", "3 invitations per day per member", { limit: 3 });
   const id1 = await adm.audit("member.invite", "member", m.id, null, { to: maskEmail(m.email) }, `invite ${maskEmail(m.email)}`);
   const r = await sendTpl(env, adm.CC, "member_invite", m.email, { name: m.name || m.company || "", company: m.company || m.email, login_url: loginUrl(env) }, { lang: lang === "en" ? "en" : "ar", idTail: m.id + "-" + hex(3) });

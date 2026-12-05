@@ -202,6 +202,8 @@ describe("a membership application without a plan (the app's form while buying i
     const r2 = await send("basic", "plan@mig.test");
     const inq2 = await env.DB.prepare("SELECT id FROM inquiries WHERE ref = ?").bind(r2.data.ref).first();
     const ev2 = await env.DB.prepare("SELECT body FROM inquiry_events WHERE inquiry_id = ? AND buyer_visible = 1 AND type = 'status' ORDER BY id DESC LIMIT 1").bind(inq2.id).first();
-    assert.match(ev2.body, /الدفع الإلكتروني الآمن/);
+    assert.match(ev2.body, /حسابك بيتفتح بعد الدفع/); // «مفيش حساب من غير دفع» (2026-12-04): no sign-in before payment
+    assert.ok(!/تقدر تدخل دلوقتي/.test(ev2.body), ev2.body);
+    assert.match(ev.body, /حسابك بيتفتح لما باقتك تتفعّل/);
   });
 });

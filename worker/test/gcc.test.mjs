@@ -233,13 +233,13 @@ describe("Premium's 3 GCC states end to end", () => {
   test("Control Center: set-plan / create to Premium need the states (422) unless stored; POST /members/:id/gcc stores them any time (members.plan), audited, rematched; the CSV shows them", async () => {
     const env = mkEnv(), owner = await mkMember(env, OWNER), ot = await tok(env, owner), sup = await mkMember(env, "sup@mig.test", { staff: "support" }), st = await tok(env, sup);
     const f = await mkMember(env, "plast@fac.test", { sector: "الصناعات البلاستيكية", products: "براميل بلاستيك" });
-    let r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: ot, body: { plan: "premium", plan_until: "2027-12-31" } });
+    let r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "premium", plan_until: "2027-12-31" } });
     assert.deepEqual([r.status, r.data.code, r.data.pick], [422, "gcc_required", 3]);
-    r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: ot, body: { plan: "premium", plan_until: "2027-12-31", gcc: ["SA", "AE", "KW"] } });
+    r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "premium", plan_until: "2027-12-31", gcc: ["SA", "AE", "KW"] } });
     assert.equal(r.status, 200, r.text);
     assert.deepEqual([r.data.member.plan, r.data.member.gcc, r.data.member.gcc_src, r.data.member.gcc_stored], ["premium", { pick: 3, all: false, chosen: ["SA", "AE", "KW"], pending: false }, "admin", ["SA", "AE", "KW"]]);
     const pa = (await auditOf(env, "member.plan")).pop(); assert.deepEqual([pa.before.gcc, pa.after.gcc], [[], ["SA", "AE", "KW"]]);
-    r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: ot, body: { plan: "premium", plan_until: "2028-01-31" } });
+    r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "premium", plan_until: "2028-01-31" } });
     assert.equal(r.status, 200, "the stored choice is enough"); assert.deepEqual((await prefs(env, f.id)).gcc, ["SA", "AE", "KW"]);
     // a Qatari request: not in his states → in_progress; the team switches him to [QA, SA, AE] → it reaches him automatically
     const q = await api(env, "POST", "/api/inquiries", { body: { kind: "rfq", name: "Buyer", company: "Q Co", email: "buyer@q.test", phone: "+974 5555 1234", message: "محتاجين براميل بلاستيك", payload: { product: "براميل بلاستيك", sector: "الصناعات البلاستيكية", market: "gulf", country: "QA", quantity: "500" } } });
@@ -252,7 +252,7 @@ describe("Premium's 3 GCC states end to end", () => {
     const ga = (await auditOf(env, "member.gcc")).pop(); assert.deepEqual([ga.before.gcc, ga.after.gcc, ga.after.src, ga.actor_email], [["SA", "AE", "KW"], ["QA", "SA", "AE"], "admin", OWNER]);
     // create with a Premium plan
     assert.equal((await api(env, "POST", "/api/admin/cc/members", { token: ot, body: { email: "c@new.test", company: "C", plan: "premium" } })).data.code, "gcc_required");
-    r = await api(env, "POST", "/api/admin/cc/members", { token: ot, body: { email: "c@new.test", company: "C", plan: "premium", gcc: "KW,BH,OM" } });
+    r = await api(env, "POST", "/api/admin/cc/members", { token: ot, body: { email: "c@new.test", company: "C", plan: "premium", gcc: "KW,BH,OM", reason: "test fixture" } });
     assert.equal(r.status, 201, r.text); assert.deepEqual(r.data.member.gcc.chosen, ["KW", "BH", "OM"]);
     const pend = await mkMember(env, "pend@f.test", { plan: "premium" });
     const csv = (await api(env, "GET", "/api/admin/cc/members.csv", { token: ot })).text, head = csv.split("\n")[0];
@@ -346,14 +346,14 @@ describe("review fixes: whose states apply, reminders in scope, editing today's 
   test("R-3: the Control Center can change the end date of a Premium member who has not chosen yet without forcing a choice; moving INTO Premium still needs the states", async () => {
     const env = mkEnv(), owner = await mkMember(env, OWNER), ot = await tok(env, owner);
     const pp = await mkMember(env, "pp@f.test", { plan: "premium", expires: new Date(Date.now() + 30 * DAY).toISOString() });
-    let r = await api(env, "POST", `/api/admin/cc/members/${pp.id}/plan`, { token: ot, body: { plan: "premium", plan_until: "2027-12-31" } });
+    let r = await api(env, "POST", `/api/admin/cc/members/${pp.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "premium", plan_until: "2027-12-31" } });
     assert.equal(r.status, 200, r.text);
     assert.deepEqual([r.data.member.plan_until, r.data.member.gcc.pending], ["2027-12-31", true], "still «not chosen yet» (all six, prompted)");
     assert.equal((await prefs(env, pp.id)).gcc, undefined);
-    r = await api(env, "POST", `/api/admin/cc/members/${pp.id}/plan`, { token: ot, body: { plan: "premium", plan_until: "2027-12-31", gcc: ["SA"] } });
+    r = await api(env, "POST", `/api/admin/cc/members/${pp.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "premium", plan_until: "2027-12-31", gcc: ["SA"] } });
     assert.deepEqual([r.status, r.data.code], [422, "gcc_required"], "states sent must still be exactly 3");
     const b = await mkMember(env, "b@f.test", { plan: "basic", expires: new Date(Date.now() + 30 * DAY).toISOString() });
-    r = await api(env, "POST", `/api/admin/cc/members/${b.id}/plan`, { token: ot, body: { plan: "premium", plan_until: "2027-12-31" } });
+    r = await api(env, "POST", `/api/admin/cc/members/${b.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "premium", plan_until: "2027-12-31" } });
     assert.deepEqual([r.status, r.data.code], [422, "gcc_required"], "moving into Premium");
     r = await api(env, "PATCH", `/api/admin/cc/members/${pp.id}`, { token: ot, body: { phone: "+201112223334" } });
     assert.equal(r.status, 200, r.text);

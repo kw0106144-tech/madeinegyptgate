@@ -135,10 +135,12 @@ describe("F2 — only the owner changes an owner's or an admin's account", () =>
     assert.equal((await metaOf(env, owner.id)), null, "the owner was not suspended");
     assert.equal((await api(env, "POST", "/api/admin/cc/members", { token: at, body: { email: OWNER.replace("owner", "Owner"), plan: "basic" } })).status, 409, "the owner's mailbox exists");
     assert.equal((await api(env, "POST", "/api/admin/cc/members", { token: at, body: { email: "second-owner@mig.test" } }, )).status, 201);
-    // no regression: an admin on a plain member, the owner on an admin
-    assert.equal((await api(env, "POST", `/api/admin/cc/members/${plain.id}/plan`, { token: at, body: { plan: "basic", plan_until: "2027-01-01" } })).status, 200);
+    // an admin on a plain member: no plan without an invoice (members.plan ∈ OWNER_ONLY, owner rule 2026-12-04) — the owner may; the owner on an admin
+    r = await api(env, "POST", `/api/admin/cc/members/${plain.id}/plan`, { token: at, body: { reason: "test fixture", plan: "basic", plan_until: "2027-01-01" } });
+    assert.deepEqual([r.status, r.data.code], [403, "owner_only"]);
+    assert.equal((await api(env, "POST", `/api/admin/cc/members/${plain.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "basic", plan_until: "2027-01-01" } })).status, 200);
     assert.equal((await api(env, "POST", `/api/admin/cc/members/${plain.id}/sessions/revoke`, { token: at })).status, 200);
-    assert.equal((await api(env, "POST", `/api/admin/cc/members/${flag.id}/plan`, { token: ot, body: { plan: "basic" } })).status, 200);
+    assert.equal((await api(env, "POST", `/api/admin/cc/members/${flag.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "basic" } })).status, 200);
     r = await api(env, "POST", "/api/admin/cc/staff", { token: ot, body: { email: "other-admin@mig.test", role: "support" } });
     assert.equal(r.status, 201, r.text);
     const env2 = mkEnv({ ADMIN_EMAILS: OWNER + ",boss2@mig.test" }), a2 = await mkMember(env2, "adm@mig.test", { staff: "admin", role: "admin" });
