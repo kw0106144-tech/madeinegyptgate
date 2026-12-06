@@ -829,7 +829,7 @@ member's token gets **403 `{code:"plan"}`**. An expired `plan_expires` counts as
 ## Security & privacy
 - Login codes: 6 digits, only a keyed SHA-256 stored, bound to the EXACT address they were mailed to (`a+x@` never opens
   `a@`), 10 minutes, single use, 5 wrong attempts burn the code, 15 wrong codes per address per day lock it until the next
-  day, ≤5 codes per address per hour and 10 per day, ≤20 per IP per hour, ≤30 verify attempts per IP per 10 min; optional
+  day, ≤10 codes per address per hour and 30 per day, ≤20 per IP per hour, ≤30 verify attempts per IP per 10 min; optional
   Turnstile (`TURNSTILE_SECRET`: checked on `/api/auth/request` when a token is sent, required for anonymous requests).
 - Accounts: a sign-in reuses a row only if the platform verified it or an email-code sign-in created it (rows minted through
   the advisor's test-only open mode are never adopted). `/api/advisor/session` fails closed (503) without `PLATFORM_KEY`
