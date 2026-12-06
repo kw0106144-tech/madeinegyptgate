@@ -109,7 +109,7 @@ describe("auth: email code login", () => {
   });
   test("rate limits per address; same answer for any address; no email provider → honest 503", async () => {
     const env = env0();
-    for (let i = 0; i < 5; i++) assert.equal((await api(env, "POST", "/api/auth/request", { body: { email: "r@x.test" } })).status, 200);
+    for (let i = 0; i < 10; i++) assert.equal((await api(env, "POST", "/api/auth/request", { body: { email: "r@x.test" } })).status, 200);
     const r = await api(env, "POST", "/api/auth/request", { body: { email: "R+tag@x.test" } });
     assert.equal(r.status, 429);
     assert.equal(r.data.code, "rate_limited");

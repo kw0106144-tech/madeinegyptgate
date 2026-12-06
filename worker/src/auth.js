@@ -35,7 +35,7 @@ import { respondioToken } from "./service-keys.js"; // the WhatsApp token: RESPO
 import { reviewFor, reviewCodeOk, auditReviewSignin, staffish } from "./review-signin.js"; // «دخول مراجعي المتاجر»: store_review_signin (owner-only, audited)
 
 const CODES_GLOBAL_HOUR = 300, LINK_SESSION_HOURS = 24;
-const CODE_MIN = 10, MAX_ATTEMPTS = 5, TOKEN_DAYS = 30, CODES_PER_EMAIL_HOUR = 5, CODES_PER_EMAIL_DAY = 10, CODES_PER_IP_HOUR = 20, FAILS_PER_EMAIL_DAY = 15, LINK_DAYS = 7, LINKS_PER_IP_10MIN = 30;
+const CODE_MIN = 10, MAX_ATTEMPTS = 5, TOKEN_DAYS = 30, CODES_PER_EMAIL_HOUR = 10, CODES_PER_EMAIL_DAY = 30, CODES_PER_IP_HOUR = 20, FAILS_PER_EMAIL_DAY = 15, LINK_DAYS = 7, LINKS_PER_IP_10MIN = 30;
 
 /* ---------- signed one-time login links (no password, no code: the link itself was mailed to the member) ---------- */
 /* an admin account, or one that WOULD be admin once its address is confirmed (listed in ADMIN_EMAILS) — never gets a link */
