@@ -135,9 +135,9 @@ describe("F2 — only the owner changes an owner's or an admin's account", () =>
     assert.equal((await metaOf(env, owner.id)), null, "the owner was not suspended");
     assert.equal((await api(env, "POST", "/api/admin/cc/members", { token: at, body: { email: OWNER.replace("owner", "Owner"), plan: "basic" } })).status, 409, "the owner's mailbox exists");
     assert.equal((await api(env, "POST", "/api/admin/cc/members", { token: at, body: { email: "second-owner@mig.test" } }, )).status, 201);
-    // an admin on a plain member: no plan without an invoice (members.plan ∈ OWNER_ONLY, owner rule 2026-12-04) — the owner may; the owner on an admin
+    // an admin on a plain member: a plan without an invoice, with a reason (members.plan, owner + admin since 2026-12-06); the owner too; the owner on an admin
     r = await api(env, "POST", `/api/admin/cc/members/${plain.id}/plan`, { token: at, body: { reason: "test fixture", plan: "basic", plan_until: "2027-01-01" } });
-    assert.deepEqual([r.status, r.data.code], [403, "owner_only"]);
+    assert.equal(r.status, 200, r.text);
     assert.equal((await api(env, "POST", `/api/admin/cc/members/${plain.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "basic", plan_until: "2027-01-01" } })).status, 200);
     assert.equal((await api(env, "POST", `/api/admin/cc/members/${plain.id}/sessions/revoke`, { token: at })).status, 200);
     assert.equal((await api(env, "POST", `/api/admin/cc/members/${flag.id}/plan`, { token: ot, body: { reason: "test fixture", plan: "basic" } })).status, 200);

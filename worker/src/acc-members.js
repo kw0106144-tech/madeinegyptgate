@@ -297,8 +297,8 @@ export async function patchMember(req, env, ctx, adm, id) {
 }
 
 /* ---------- plan / status / extend / invite / sessions / delete ---------- */
-/* «مفيش حساب من غير دفع» (owner rule 2026-12-04): a plan or a longer period given here has no invoice (a comp) — owner-only (members.plan ∈
-   OWNER_ONLY) and it states why; the reason goes into the audit row («سجل العمليات») next to the plan change */
+/* «مفيش حساب من غير دفع» (owner rule 2026-12-04; opened to admins 2026-12-06): a plan or a longer period given here has no invoice (a comp) — owner + admin (members.plan,
+   not the limited admin, the portal or X-Platform-Key) and it states why; the reason goes into the audit row («سجل العمليات») next to the plan change */
 export const COMP_REASON_MIN = 5;
 export function compReason(b) {
   const r = line(b && b.reason, 200);
@@ -309,11 +309,11 @@ export async function postPlan(req, env, ctx, adm, id) {
   const b = await body(req);
   const raw = String(b.plan == null ? "" : b.plan).trim().toLowerCase(), p = canonPlan(raw);
   if (raw && raw !== "none" && p === "visitor" && raw !== "visitor") fail(400, "invalid_plan", "unknown plan", { plans: PLANS });
-  const why = p === "visitor" ? "" : compReason(b); // removing a plan needs no reason
   let expires;
   if ("plan_until" in b) { expires = untilIso(b.plan_until); if (expires === null) fail(400, "invalid_date", "plan_until must be YYYY-MM-DD"); }
   const m = await memberById(env, id); if (!m) fail(404, "not_found", "member not found");
-  await guardTarget(env, adm, m);
+  await guardTarget(env, adm, m); // an owner's or an admin's account: the owner only — before asking an admin for a reason
+  const why = p === "visitor" ? "" : compReason(b); // removing a plan needs no reason
   // a plan whose members pick GCC states (Premium): the states sent, else the stored choice — exactly `pick` of them (422 gcc_required).
   // A member already ON that plan (a new end date, a renewal by the team) who has not chosen yet stays «not chosen yet» (all six for now,
   // the prompt keeps asking him) when no states are sent — review: editing today's Premium members must never force a choice on them.
@@ -374,9 +374,9 @@ export async function postStatus(req, env, ctx, adm, id) {
 export async function postExtend(req, env, ctx, adm, id) {
   const b = await body(req), days = parseInt(b.days, 10);
   if (!Number.isInteger(days) || days < 1 || days > 1095) fail(400, "invalid_days", "days must be 1..1095");
-  const why = compReason(b);
   const m = await memberById(env, id); if (!m) fail(404, "not_found", "member not found");
-  await guardTarget(env, adm, m);
+  await guardTarget(env, adm, m); // the owner only on an owner's or an admin's account — before asking for a reason
+  const why = compReason(b);
   const meta = (await metaOf(env, m.id)) || {};
   if (meta.status === "suspended") fail(409, "state", "the account is suspended — reactivate it first");
   if (canonPlan(m.plan) === "visitor") fail(409, "state", "no plan to extend — choose a plan first");
