@@ -825,7 +825,9 @@
   }
   SEC.users = function (arg) { memberSection(false, arg); };
   SEC.partners = function (arg) { memberSection(true, arg); };
-  function memberForm(r, partners, done, pre) {
+  function memberForm(r, partners, done, pre, rgOk) {
+    /* the sector and governorate lists come from data/regions.js: load it first, or both selects open empty (owner video 2026-12-06) */
+    if (!rgOk && (!sectors().length || !govList().length)) { need(["regions"]).then(function () { memberForm(r, partners, done, pre, 1); }, function () { memberForm(r, partners, done, pre, 1); }); return; }
     var isNew = !r, fields = memberFields(isNew), vals = r ? { email: r.email, company: r.company, name: r.name || r.manager, phone: r.phone || r.tel, plan: planKey(r.plan), plan_until: r.plan_until || "", status: r.status || "active", title: r.title, sector: r.sector, governorate: r.governorate, products: r.products, factory_ref: r.factory_ref, inbox_paused: r.inbox_paused ? 1 : 0, notes: r.notes || "",
       gcc: gccState(r).chosen && gccState(r).chosen.length ? gccState(r).chosen.slice() : gccList(r.gcc_stored) } : { status: "active", plan: partners ? "partner" : "", invite: 0, gcc: [] };
     var shown = Object.assign({}, vals, pre || {});
