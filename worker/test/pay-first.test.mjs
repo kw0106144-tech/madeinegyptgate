@@ -172,13 +172,19 @@ describe("register → pay → account (+ the claimed directory company)", () =>
   });
 });
 
-describe("plans without an invoice: owner only, with a reason", () => {
-  test("members.plan ∈ OWNER_ONLY: never an admin, X-Platform-Key or the team portal; the owner gives a comp only with a reason (audited)", async () => {
-    assert.ok(OWNER_ONLY.has("members.plan")); assert.ok(!ROLE_PERMS.platform.includes("members.plan")); assert.ok(!ROLE_PERMS.admin.includes("members.plan")); assert.ok(!PORTAL_PERMS.includes("members.plan"));
+describe("plans without an invoice: owner + admin (owner 2026-12-06), with a reason", () => {
+  test("members.plan: the owner and an admin give a comp only with a reason (audited); never the limited admin, X-Platform-Key or the team portal", async () => {
+    assert.ok(!OWNER_ONLY.has("members.plan")); assert.ok(ROLE_PERMS.admin.includes("members.plan")); assert.ok(!ROLE_PERMS.manager.includes("members.plan")); assert.ok(!ROLE_PERMS.platform.includes("members.plan")); assert.ok(!PORTAL_PERMS.includes("members.plan"));
     const env = mkEnv(), owner = await mkMember(env, OWNER), ot = await tok(env, owner), adm = await mkMember(env, "adm@mig.test", { staff: "admin", role: "admin" }), at = await tok(env, adm);
     const f = await mkMember(env, "f@f.test");
-    let r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: at, body: { plan: "strategic", reason: "صديق للمالك" } });
-    assert.deepEqual([r.status, r.data.code], [403, "owner_only"]);
+    let r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: at, body: { plan: "strategic" } });
+    assert.deepEqual([r.status, r.data.code], [400, "reason_required"], "an admin states the reason too");
+    r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: at, body: { plan: "strategic", reason: "عميل دفع تحويل بنكي" } });
+    assert.equal(r.status, 200, r.text);
+    assert.match(await env.DB.prepare("SELECT summary FROM cc_audit WHERE action = 'member.plan' ORDER BY id DESC LIMIT 1").first("summary"), /عميل دفع تحويل بنكي/);
+    const lim = await mkMember(env, "rfqs@madeinegyptgate.com", { staff: "admin", role: "admin" });
+    r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: await tok(env, lim), body: { plan: "basic", reason: "مدير محدود" } });
+    assert.deepEqual([r.status, r.data.code], [403, "forbidden"], "the limited admin (rfqs@) never gives a plan");
     r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { headers: { "X-Platform-Key": "pk-test-123" }, body: { plan: "strategic", reason: "auto" } });
     assert.equal(r.status, 403);
     r = await api(env, "POST", `/api/admin/cc/members/${f.id}/plan`, { token: ot, body: { plan: "basic" } });

@@ -171,15 +171,16 @@ export const PERMS = ["stats.read", "members.read", "members.write", "members.co
    meetings.bassem = «📞 اجتماعات باسم» (send Bassem into a Meet / Zoom / Teams call of the team, list, cancel — bassem-meetings.js; every
    invite uses paid Anam minutes): owner + admin only — never editor / support, never X-Platform-Key (an invite needs a person)
    meetings.cap = the daily cap of those invites: owner only
-   members.plan = a plan, its end date or status set WITHOUT an invoice (a comp: «مفيش حساب من غير دفع», owner rule 2026-12-04): owner only —
-   never an admin, the team portal or X-Platform-Key; a comp also states its reason (acc-members.js compReason). Paid plans come from payments.js */
-export const OWNER_ONLY = new Set(["members.plan", "members.delete", "content.toggle", "pay.config", "email.config", "audit.export", "import.run", "keys.manage", "dev.manage", "meetings.cap"]);
+   members.plan = a plan, its end date or status set WITHOUT an invoice (a comp): owner + admin (owner 2026-12-06 «افتحها», after the
+   2026-12-04 owner-only rule «مفيش حساب من غير دفع») — never the limited admin (rfqs@), the team portal or X-Platform-Key (a person
+   decides); a comp still states its reason, audited (acc-members.js compReason). Paid plans come from payments.js */
+export const OWNER_ONLY = new Set(["members.delete", "content.toggle", "pay.config", "email.config", "audit.export", "import.run", "keys.manage", "dev.manage", "meetings.cap"]);
 const ADMIN_P = PERMS.filter(p => !OWNER_ONLY.has(p));
-const PERSON_ONLY = ["meetings.bassem"]; // never through X-Platform-Key
+const PERSON_ONLY = ["meetings.bassem", "members.plan"]; // never through X-Platform-Key (a comp plan needs a person)
 /* «مدير محدود» (owner request 2026-11-23): an admin listed here gets every admin permission except the general settings, the team and
    the plans/prices — for the shared rfqs@ team mailbox. The row in cc_staff stays role "admin"; roleOf() answers "manager". */
 export const LIMITED_ADMINS = ["rfqs@madeinegyptgate.com"];
-const LIMITED_DENY = ["settings.write", "staff.write", "plans.write", "plans.sync"];
+const LIMITED_DENY = ["settings.write", "staff.write", "plans.write", "plans.sync", "members.plan"];
 export const ROLE_PERMS = {
   owner: PERMS,
   admin: ADMIN_P,

@@ -715,6 +715,7 @@
       { n: "plan", l: ["الباقة", "Plan"], t: "sel", opts: PLANS, ro: !plan },
       { n: "gcc", l: ["دول الخليج (الباقة المميزة: اختار 3)", "Gulf states (Premium: pick 3)"], t: "gcc", ro: !plan, pick: function (v) { return ccPick(v.plan); }, hint: ["الفرص والمناقصات وطلبات الأسعار في الدول دي بتبقى ضمن باقته. كل دول الخليج الست في باقة الشريك الأساسي.", "Opportunities, tenders and RFQs in these states are in the member's plan. All 6 Gulf states are in the Core Partner plan."] },
       { n: "plan_until", l: ["الاشتراك حتى (YYYY-MM-DD) — اتركه فارغاً لبدون تاريخ", "Subscription until (YYYY-MM-DD) — leave empty for no date"], t: "date", ro: !plan },
+      { n: "reason", l: ["سبب منح الباقة من غير فاتورة", "Why this plan is given without an invoice"], max: 200, ro: !plan, w: 1, hint: ["مطلوب لما تختار باقة أو تغيّر التاريخ (5 حروف على الأقل) — بيتسجّل في «سجل العمليات». الباقة المدفوعة بتتفعّل لوحدها من الفاتورة.", "Required when you choose a plan or change the date (5 characters at least) — kept in the audit log. A paid plan is activated by its invoice on its own."] },
       { n: "status", l: ["الحالة", "Status"], t: "sel", opts: MST, ro: !plan },
       { n: "_pw", t: "html", html: '<div class="note" style="margin:0">' + h(T("الدخول بكود على الإيميل — مفيش باسورد. الحسابات القديمة تقدر تدخل بباسوردها القديم من صفحة الدخول.", "Sign-in is by an e-mail code — there is no password. Old accounts can still sign in with their old password on the sign-in page.")) + "</div>" },
       { n: "title", l: ["اللقب", "Title"], max: 40, ro: !(wr || ct) }, { n: "sector", l: ["القطاع", "Sector"], t: "sector", ro: !wr }, { n: "governorate", l: ["المحافظة", "Governorate"], t: "gov", ro: !wr },
@@ -804,8 +805,14 @@
       if (pk && r && gccList(r.gcc_stored).length !== pk) { t.value = from; toast(T("اختار الدول الخليجية للعضو الأول", "Choose the member's Gulf states first")); memberForm(r, partners, load, { plan: planKey(to) }); return; }
       if (!sure(T("تغيير باقة «" + who + "» من «" + pn(from) + "» لـ «" + pn(to) + "»؟\nالتغيير بيتنفّذ فوراً وتاريخ الانتهاء بيفضل زي ما هو. لو الحساب موقوف هيرجع نشط، ولو الباقة الجديدة بتستقبل طلبات، الطلبات المطابقة ممكن تتبعتله تلقائي.",
         "Change the plan of «" + who + "» from «" + pn(from) + "» to «" + pn(to) + "»?\nThe change applies at once and the end date stays as it is. A suspended account becomes active again, and if the new plan receives requests, matching requests may be sent to it automatically."))) { t.value = from; return; }
-      t.disabled = true;
-      POST("/admin/cc/members/" + enc(id) + "/plan", pk ? { plan: t.value || "", gcc: gccList(r && r.gcc_stored) } : { plan: t.value || "" }).then(function (j) { toast(T("تم تغيير الباقة ✓", "Plan changed ✓") + (j && j.rematched ? T(" — واتبعتله الطلبات المطابقة", " — matching requests sent") : "")); load(); badges(); }, function (e) { toast(errText(e), 1); load(); });
+      var go = function (why) {
+        t.disabled = true;
+        var bd = pk ? { plan: t.value || "", gcc: gccList(r && r.gcc_stored) } : { plan: t.value || "" }; if (why) bd.reason = why;
+        return POST("/admin/cc/members/" + enc(id) + "/plan", bd).then(function (j) { closeModal(); toast(T("تم تغيير الباقة ✓", "Plan changed ✓") + (j && j.rematched ? T(" — واتبعتله الطلبات المطابقة", " — matching requests sent") : "")); load(); badges(); }, function (e) { t.disabled = false; if (e && e.code === "reason_required") throw e; closeModal(); toast(errText(e), 1); load(); });
+      };
+      /* a plan without an invoice states why (server: reason_required, audited); removing a plan does not */
+      if (!planKey(to)) { go(""); return; }
+      askText(T("سبب منح الباقة", "Why this plan"), T("الباقة دي بتتدّي من غير فاتورة — اكتب السبب (5 حروف على الأقل)، وبيتسجّل في «سجل العمليات».", "This plan is given without an invoice — write why (5 characters at least); it is kept in the audit log."), 200, go, function () { closeModal(); t.value = from; });
     };
     c.on.rf = load;
     c.on.ex = function () { serverCsv("/admin/cc/members.csv" + qs({ q: F.q, plan: F.plan, status: F.status, expired: F.expired ? 1 : "", soon: F.soon ? 1 : "" }), partners ? "partners" : "users"); };
@@ -854,7 +861,7 @@
           var steps = [];
           if (Object.keys(prof).length) steps.push(function () { return PATCH("/admin/cc/members/" + enc(r.id), prof); });
           var pk = ccPick(v.plan), gNow = (v.gcc || []).slice().sort().join(), gWas = (vals.gcc || []).slice().sort().join();
-          if (can("members.plan") && (v.plan !== vals.plan || v.plan_until !== vals.plan_until)) steps.push(function () { return POST("/admin/cc/members/" + enc(r.id) + "/plan", pk ? { plan: v.plan || "", plan_until: v.plan_until || "", gcc: v.gcc || [] } : { plan: v.plan || "", plan_until: v.plan_until || "" }); });
+          if (can("members.plan") && (v.plan !== vals.plan || v.plan_until !== vals.plan_until)) steps.push(function () { return POST("/admin/cc/members/" + enc(r.id) + "/plan", pk ? { plan: v.plan || "", plan_until: v.plan_until || "", gcc: v.gcc || [], reason: v.reason || "" } : { plan: v.plan || "", plan_until: v.plan_until || "", reason: v.reason || "" }); });
           else if (can("members.plan") && pk && gNow !== gWas) steps.push(function () { return POST("/admin/cc/members/" + enc(r.id) + "/gcc", { gcc: v.gcc || [] }); });
           if (can("members.plan") && v.status !== vals.status) steps.push(function () { return POST("/admin/cc/members/" + enc(r.id) + "/status", { status: v.status }); });
           if (!steps.length) { closeModal(); toast(T("مفيش تغيير", "Nothing changed")); return; }
@@ -911,7 +918,7 @@
         + (au.length ? "<h3>" + h(T("سجل العمليات", "Audit history")) + '</h3><ol class="tl">' + au.map(function (a) { return "<li><b>" + h(a.action) + "</b><small>" + fdh(a.at, true) + " · " + h(a.actor_email || a.actor_id) + "</small>" + (a.summary ? '<div dir="auto">' + h(a.summary) + "</div>" : "") + "</li>"; }).join("") + "</ol>" : "") + "</div>";
       var bx = modal(html, { wide: true, on: {
         inv: function () { invoiceForm({ member_id: m.id, email: m.email }, function () { memberDetail(id, done); }); },
-        ext: function () { askDays(function (d) { return POST("/admin/cc/members/" + enc(m.id) + "/extend", { days: d }).then(function () { toast(T("اتمدّ الاشتراك ✓", "Subscription extended ✓")); done && done(); memberDetail(id, done); }); }); },
+        ext: function () { askDays(function (d, why) { return POST("/admin/cc/members/" + enc(m.id) + "/extend", { days: d, reason: why }).then(function () { toast(T("اتمدّ الاشتراك ✓", "Subscription extended ✓")); done && done(); memberDetail(id, done); }); }); },
         sus: function (b) { var to = (m.status || "active") === "suspended" ? "active" : "suspended"; if (to === "suspended" && !sure(T("إيقاف الحساب مؤقتاً؟", "Suspend this account?"))) return; b.disabled = true; POST("/admin/cc/members/" + enc(m.id) + "/status", { status: to }).then(function () { toast(T("تم ✓", "Done ✓")); done && done(); memberDetail(id, done); }, function (e) { b.disabled = false; toast(errText(e), 1); }); },
         mwclr: function (b) { if (!sure(T("تمسح ملخص الإنترنت بتاع العضو ده؟ باسم مش هيشوفه، ومش هيتدوّر عليه تاني إلا لو اسمه أو شركته اتغيّروا.", "Clear this member's web summary? Bassem will not see it, and he is not searched again unless his name or company changes."))) return; b.disabled = true; DEL("/admin/cc/members/" + enc(m.id) + "/web-summary").then(function () { toast(T("اتمسح ✓", "Cleared ✓")); memberDetail(id, done); }, function (e) { b.disabled = false; toast(errText(e), 1); }); },
         rev: function (b) { if (!sure(T("إنهاء كل جلسات الدخول المفتوحة للعضو ده؟", "End every open session of this member?"))) return; b.disabled = true; POST("/admin/cc/members/" + enc(m.id) + "/sessions/revoke").then(function (x) { toast(T("اتقفلت الجلسات: ", "Sessions ended: ") + nf(x && x.revoked != null ? x.revoked : 0)); memberDetail(id, done); }, function (e) { b.disabled = false; toast(errText(e), 1); }); },
@@ -921,8 +928,9 @@
     }, function (e) { modal(mh(T("تفاصيل العضو", "Member details")) + errH(e, false)); });
   }
   function askDays(fn) {
-    var f = [{ n: "days", l: ["عدد الأيام (1–1095)", "Days (1–1095)"], t: "int", req: 1, min: 1, maxv: 1095, def: 365 }];
-    var bx = modal(mh(T("مدّ الاشتراك", "Extend the subscription")) + formH(f, { days: 365 }) + '<div class="ft2">' + btn("ok", h(T("مدّ", "Extend")), "r") + '<button type="button" class="btn l" data-x>' + h(T("إلغاء", "Cancel")) + '</button></div><div class="er"></div>', { on: { ok: function (b) { var v = readForm(bx, f); if (showErrs(bx, validate(f, v))) return; b.disabled = true; fn(v.days).catch(function (e) { b.disabled = false; $(".er", bx).innerHTML = h(errText(e)) + errSmall(e); }); } } });
+    var f = [{ n: "days", l: ["عدد الأيام (1–1095)", "Days (1–1095)"], t: "int", req: 1, min: 1, maxv: 1095, def: 365 },
+      { n: "reason", l: ["السبب (مدة من غير فاتورة)", "Reason (a period without an invoice)"], req: 1, max: 200, w: 1 }];
+    var bx = modal(mh(T("مدّ الاشتراك", "Extend the subscription")) + formH(f, { days: 365 }) + '<div class="ft2">' + btn("ok", h(T("مدّ", "Extend")), "r") + '<button type="button" class="btn l" data-x>' + h(T("إلغاء", "Cancel")) + '</button></div><div class="er"></div>', { on: { ok: function (b) { var v = readForm(bx, f); if (showErrs(bx, validate(f, v))) return; b.disabled = true; fn(v.days, trim(v.reason || "")).catch(function (e) { b.disabled = false; $(".er", bx).innerHTML = h(errText(e)) + errSmall(e); }); } } });
   }
 
   /* =====================================================================================================================
