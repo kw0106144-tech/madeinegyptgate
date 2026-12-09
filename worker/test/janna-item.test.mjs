@@ -10,6 +10,9 @@ import { resumeContext, resumeTurns, cleanTurn, RESUME_MAX_CHARS } from "../src/
 
 const S = "https://madeinegyptgate.com";
 const NOW = Date.parse("2026-11-18T12:00:00Z");
+/* the «Taiba first for «حديد»» checks run on a fixed day: eg-tnd-003 closes 2026-12-08, and from the next day an open tender ranks
+   before it (open through the closing day, owner 2026-12-04), so the expectation must not depend on the day the suite runs */
+const TAIBA_DAY = Date.parse("2026-12-08T10:00:00Z");
 /* members-only opportunities (owner 2026-11-28, src/opp-lock.js): these lookups are a Bassem call's webhook — its Anam session's label says
    «madeinegyptgate-bassem-…» (Anam's GET /v1/sessions/<id> is mocked here) — so they get the full records; a visitor's teaser and the
    member / plan rules are tested in opp-lock.test.mjs */
@@ -52,23 +55,25 @@ describe("items.json — the full public records", () => {
 
 describe("/api/janna/lookup — richer, paged; POST (Anam) lean, GET full", () => {
   test("tenders «حديد»: id / ref_no / open_url / the amounts; Taiba first; the old fields stay on GET", async () => {
-    const r = await call("/api/janna/lookup", { method: "POST", body: { section: "tenders", query: "حديد" } });
-    assert.equal(r.status, 200);
-    for (const k of ["section", "query", "count", "results", "text"]) assert.ok(k in r.data, k);
-    assert.ok(r.data.count >= 10 && r.data.results.length === 6 && r.data.page === 1 && r.data.has_more === true);
-    const t = r.data.results[0];
-    for (const k of ["ref", "type", "status", "title", "entity", "governorate", "activity", "deadline"]) assert.ok(k in t, k);
-    for (const k of ["url", "list_url", "list_key"]) assert.ok(!(k in t), "POST is lean: " + k); /* speed 2026-11-20: open_url is the one link */
-    const g = (await call("/api/janna/lookup?section=tenders&query=" + encodeURIComponent("حديد"))).data.results[0];
-    for (const k of ["ref", "type", "status", "title", "entity", "governorate", "activity", "deadline", "url", "list_key"]) assert.ok(k in g, "GET keeps " + k);
-    assert.equal(t.id, "eg-tnd-003"); assert.equal(t.ref_no, "6/2026/2027"); assert.equal(t.bid_bond_egp, 1000000); assert.equal(t.booklet_price_egp, 7000);
-    assert.equal(t.open_url, S + "/tender-item/eg-tnd-003/");
-    for (const x of r.data.results) { assert.ok(x.id, x.title); assert.match(x.open_url, /^https:\/\/madeinegyptgate\.com\//); assert.equal(x.market, "local"); }
-    /* review #8: the paging hint only for a caller that pages / picks markets (Janna's janna_lookup has neither), with the final tool name */
-    assert.doesNotMatch(r.data.text, /page=|janna_item|platform_item/);
-    const r2 = await call("/api/janna/lookup", { method: "POST", body: { section: "tenders", query: "حديد", page: 1 } });
-    assert.match(r2.data.text, /page=2/); assert.match(r2.data.text, /platform_item/); assert.doesNotMatch(r2.data.text, /janna_item/);
-    assert.ok(r.data.text.length < 1400, "spoken text stays short: " + r.data.text.length);
+    mock.timers.enable({ apis: ["Date"], now: TAIBA_DAY }); try {
+      const r = await call("/api/janna/lookup", { method: "POST", body: { section: "tenders", query: "حديد" } });
+      assert.equal(r.status, 200);
+      for (const k of ["section", "query", "count", "results", "text"]) assert.ok(k in r.data, k);
+      assert.ok(r.data.count >= 10 && r.data.results.length === 6 && r.data.page === 1 && r.data.has_more === true);
+      const t = r.data.results[0];
+      for (const k of ["ref", "type", "status", "title", "entity", "governorate", "activity", "deadline"]) assert.ok(k in t, k);
+      for (const k of ["url", "list_url", "list_key"]) assert.ok(!(k in t), "POST is lean: " + k); /* speed 2026-11-20: open_url is the one link */
+      const g = (await call("/api/janna/lookup?section=tenders&query=" + encodeURIComponent("حديد"))).data.results[0];
+      for (const k of ["ref", "type", "status", "title", "entity", "governorate", "activity", "deadline", "url", "list_key"]) assert.ok(k in g, "GET keeps " + k);
+      assert.equal(t.id, "eg-tnd-003"); assert.equal(t.ref_no, "6/2026/2027"); assert.equal(t.bid_bond_egp, 1000000); assert.equal(t.booklet_price_egp, 7000);
+      assert.equal(t.open_url, S + "/tender-item/eg-tnd-003/");
+      for (const x of r.data.results) { assert.ok(x.id, x.title); assert.match(x.open_url, /^https:\/\/madeinegyptgate\.com\//); assert.equal(x.market, "local"); }
+      /* review #8: the paging hint only for a caller that pages / picks markets (Janna's janna_lookup has neither), with the final tool name */
+      assert.doesNotMatch(r.data.text, /page=|janna_item|platform_item/);
+      const r2 = await call("/api/janna/lookup", { method: "POST", body: { section: "tenders", query: "حديد", page: 1 } });
+      assert.match(r2.data.text, /page=2/); assert.match(r2.data.text, /platform_item/); assert.doesNotMatch(r2.data.text, /janna_item/);
+      assert.ok(r.data.text.length < 1400, "spoken text stays short: " + r.data.text.length);
+    } finally { mock.timers.reset(); }
   });
   test("paging: limit ≤ 10, page 2 continues, a page past the end is empty and says so", async () => {
     const a = search("tenders", "حديد", "", 50, 1), b = search("tenders", "حديد", "", 10, 2);
@@ -315,11 +320,13 @@ describe("review 2026-11-18 fixes (holo5 fix round)", () => {
     const u = search("tenders", "حديد", "", 10, undefined, "mars"); assert.equal(u.count, 0); assert.equal(u.market_unknown, "mars"); assert.match(u.text, /mars/); assert.match(u.text, /gulf/);
   });
   test("#10 tenders: railway entities / titles do not match «حديد» / steel; Taiba (activity الحديد والصلب) stays first", () => {
-    const r = search("tenders", "حديد", "", 10, 1, "local");
-    assert.equal(r.results[0].id, "eg-tnd-003");
-    for (const x of r.results) assert.doesNotMatch(x.title + " " + x.entity, /سكك الحديد|للسكك الحديدية|السكك الحديدية/, x.title);
-    const a = search("tenders", "steel", "", 10, 1, "all");
-    for (const x of a.results) assert.doesNotMatch(x.title, /الصابورة/, x.title);
+    mock.timers.enable({ apis: ["Date"], now: TAIBA_DAY }); try {
+      const r = search("tenders", "حديد", "", 10, 1, "local");
+      assert.equal(r.results[0].id, "eg-tnd-003");
+      for (const x of r.results) assert.doesNotMatch(x.title + " " + x.entity, /سكك الحديد|للسكك الحديدية|السكك الحديدية/, x.title);
+      const a = search("tenders", "steel", "", 10, 1, "all");
+      for (const x of a.results) assert.doesNotMatch(x.title, /الصابورة/, x.title);
+    } finally { mock.timers.reset(); }
   });
   test("#1 (review 2026-11-19) a title word with an attached و/ل/ب/ف/ك, a digit or a stemmed «ال» still matches (as the live substring lookup did)", () => {
     const all = q => { const out = []; let p = 1, r; do { r = search("tenders", q, "", 10, p, "local"); out.push(...r.results.map(x => x.title)); p++; } while (r.has_more && p < 30); return out; };
