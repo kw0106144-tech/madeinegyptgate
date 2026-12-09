@@ -1,7 +1,7 @@
 // lookup-index 2026-11-20 (the Al-Atlal call, Anam session 8bacbfac: 39 searches, nothing found): janna_lookup searches what the companies
 // write about themselves (data.json f[6], worker/build-index.js), as WHOLE words, the results that hold ALL the words first, with the
 // AR / EN / FR synonym groups of src/lookup-terms.js and an honest count. Runs on the real src/data.json + src/items.json.
-import { test, describe } from "node:test";
+import { test, describe, mock } from "node:test";
 import assert from "node:assert/strict";
 import worker, { search } from "../src/index.js";
 import DATA from "../src/data.json";
@@ -9,6 +9,9 @@ import ITEMS from "../src/items.json";
 import { stem, tokens, norm } from "../src/text.js";
 import { concepts, canon, variants, phraseTokens, lookupVersion } from "../src/lookup-terms.js";
 import { findItem } from "../src/janna-item.js";
+/* the «Taiba first for «حديد»» checks run on a fixed day: eg-tnd-003 closes 2026-12-08, and from the next day an open tender ranks
+   before it (open through the closing day, owner 2026-12-04), so the expectation must not depend on the day the suite runs */
+const TAIBA_DAY = Date.parse("2026-12-08T10:00:00Z");
 
 const names = r => r.results.map(x => x.name || x.title || x.product);
 const byUrl = new Map(DATA.f.map(f => ["https://madeinegyptgate.com/" + f[5], f]));
@@ -157,11 +160,13 @@ describe("janna_lookup on the real directory (the investigation's queries)", () 
     assert.equal(c.count, c.count_all); assert.ok(c.count >= 10 && c.count < 60, String(c.count));
   });
   test("tenders: the category still counts (Taiba first for «حديد»); a phrase with no tender says so; a generic word alone returns nothing", () => {
-    const t = search("tenders", "حديد", "", 10, 1, "local");
-    assert.equal(t.results[0].id, "eg-tnd-003"); assert.equal(t.count, t.count_all);
-    const r = search("tenders", "أسياخ حديد"); // session 685cdbfb: 16 of 17 were undated rows that matched only the category
-    assert.equal(r.count_all, 0); assert.ok(r.results.every(x => x.match === "related")); assert.match(r.text, /من نفس المجال بكلمات قريبة/);
-    assert.equal(search("tenders", "الأعشاب الطبية").count, 0, "session 216f67f3: no tender is about herbs; «الطبية» alone is not a match");
+    mock.timers.enable({ apis: ["Date"], now: TAIBA_DAY }); try {
+      const t = search("tenders", "حديد", "", 10, 1, "local");
+      assert.equal(t.results[0].id, "eg-tnd-003"); assert.equal(t.count, t.count_all);
+      const r = search("tenders", "أسياخ حديد"); // session 685cdbfb: 16 of 17 were undated rows that matched only the category
+      assert.equal(r.count_all, 0); assert.ok(r.results.every(x => x.match === "related")); assert.match(r.text, /من نفس المجال بكلمات قريبة/);
+      assert.equal(search("tenders", "الأعشاب الطبية").count, 0, "session 216f67f3: no tender is about herbs; «الطبية» alone is not a match");
+    } finally { mock.timers.reset(); }
   });
   test("review 2026-11-20: lists with «و», two-word field phrases, spoken requests, names and the city widening", () => {
     const mg = search("factories", "رخام وجرانيت", "", 10); // the data writes «والجرانيت» (one stored word): 2 results before
