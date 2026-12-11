@@ -7,6 +7,40 @@ if not OUT.endswith('/'): OUT += '/'
 os.makedirs(OUT, exist_ok=True)
 for _d in ('img', 'media'):
     if not os.path.exists(OUT + _d): os.symlink(B + _d, OUT + _d)
+# The directory as the SEO build sees it (owner 2026-11-28: every number is computed from the data and agrees across pages): the
+# MIGOLDFAC listings AFTER the published Control Center overlay, from the same dump the generator reads (tools/dump-data.mjs ->
+# build/data.json or MIG_SEO_DATA; re-dumped when a data file or the overlay is newer, the rule of load_data in seo_build.part.py,
+# which then finds it fresh). Home and about count from it, so a listing added or hidden in the Control Center moves their counts
+# together with the hubs. None when the dump cannot be made: the callers then read data/oldfac.js itself.
+_DIR_EARLY = []
+def _dir_listings():
+    if _DIR_EARLY:
+        return _DIR_EARLY[0]
+    import json as _jx, subprocess as _sp, sys as _sys
+    res = None
+    try:
+        out = os.environ.get('MIG_SEO_DATA') or (B + 'build/data.json')
+        data_dir = B + 'site/data' if os.path.isdir(B + 'site/data') else B + 'data'
+        newest = 0
+        for f in os.listdir(B + 'data'):
+            if f.endswith('.js'):
+                newest = max(newest, os.path.getmtime(B + 'data/' + f))
+        for f in ('exportmarket.part.py', 'tools/dump-data.mjs'):
+            if os.path.exists(B + f):
+                newest = max(newest, os.path.getmtime(B + f))
+        ovf = os.environ.get('MIG_OVERLAY_FILE') or (B + 'build/overlay.js')
+        if os.path.exists(ovf):
+            newest = max(newest, os.path.getmtime(ovf))
+        if not os.path.exists(out) or os.path.getmtime(out) < newest:
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            _sp.run(['node', B + 'tools/dump-data.mjs', data_dir, out], check=True, stdout=_sys.stderr)
+        fac = _jx.load(open(out, encoding='utf-8')).get('fac')
+        if isinstance(fac, list):
+            res = [o for o in fac if o]   # a null slot = a removed or hidden listing
+    except Exception as e:
+        print('site.py: directory counts from data/oldfac.js (no data dump: %s)' % e, file=_sys.stderr)
+    _DIR_EARLY.append(res)
+    return res
 # data/: members-only opportunities (owner decision 2026-11-28) — tenders, RFQs, project and procurement news, contract awards and the
 # contractors' material requests are for members. The published copies of data/oldtend.js, oldrfq.js, real.js and projects.js carry the
 # teaser fields only (title, sector, governorate, country, dates, status: tools/opp_split.js writes them here as real files); the locked
@@ -554,6 +588,8 @@ pages['home'] = ('منصة صنع في مصر', 'home', css, fix(body), js.repla
 # honest counts (owner decision: no hand-written numbers): the home counters (%%N_…%% in home2.part.html) are computed here from the
 # data files themselves; a file that cannot be read leaves «—» and the page's own script fills the counter from the loaded data
 def _data_len(fn, var):
+    if var == 'MIGOLDFAC' and _dir_listings() is not None:
+        return len(_dir_listings())   # the directory after the Control Center overlay, as the hubs count it
     try:
         import json as _jd
         _s = open(B + 'data/' + fn, encoding='utf-8').read(); _i = _s.index('window.' + var + '=') + len('window.' + var + '=')
