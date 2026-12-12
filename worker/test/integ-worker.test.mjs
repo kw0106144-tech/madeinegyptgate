@@ -412,9 +412,9 @@ describe("production wrangler.toml", () => {
     const src = readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
     const served = [...new Set([...src.matchAll(/\\\/api\\\/([a-z]+)/g)].map(m => m[1]))];
     // "janna": /api/janna/session (src/janna-session.js) is matched by a pattern; lookup + health keep their endsWith checks
-    // deploy 2 (Control Center): index (/api/index.php, served but deliberately NOT routed), pay, plans, settings, team
-    assert.deepEqual(served.sort(), ["admin", "advisor", "auth", "ev", "inquiries", "janna", "me", "meetings", "unsub", "wa", "index", "pay", "plans", "settings", "team"].sort());
-    const need = ["janna/*", "advisor/*", "meetings*", "auth/*", "me", "me/*", "inquiries*", "admin/*", "ev", "unsub*", "wa/*", "plans*", "settings*", "pay/*", "ev/*", "team/*"];
+    // deploy 2 (Control Center): index (/api/index.php, served but deliberately NOT routed), pay, plans, settings, team; taxonomy (0018, read only)
+    assert.deepEqual(served.sort(), ["admin", "advisor", "auth", "ev", "inquiries", "janna", "me", "meetings", "unsub", "wa", "index", "pay", "plans", "settings", "team", "taxonomy"].sort());
+    const need = ["janna/*", "advisor/*", "meetings*", "auth/*", "me", "me/*", "inquiries*", "admin/*", "ev", "unsub*", "wa/*", "plans*", "settings*", "pay/*", "ev/*", "team/*", "taxonomy*"];
     for (const host of ["madeinegyptgate.com", "www.madeinegyptgate.com"]) for (const n of need) assert.ok(patterns.includes(`${host}/api/${n}`), `${host}/api/${n}`);
     for (const s of served.filter(x => x !== "index")) assert.ok(need.some(n => n.startsWith(s)), s); // /api/index.php: served by index.js, deliberately NOT routed (mis-egypt keeps it)
     assert.ok(!patterns.some(p => /index\.php/.test(p)), "no /api/index.php route");

@@ -53,6 +53,9 @@ routes = [
   { pattern = "www.madeinegyptgate.com/api/ev/*", zone_name = "madeinegyptgate.com" },
   { pattern = "madeinegyptgate.com/api/team/*", zone_name = "madeinegyptgate.com" },
   { pattern = "www.madeinegyptgate.com/api/team/*", zone_name = "madeinegyptgate.com" },
+  # «التصنيف الموحد لمنصات Made in» (src/taxonomy.js): GET /api/taxonomy, /api/taxonomy/* — read only, public (migration 0018)
+  { pattern = "madeinegyptgate.com/api/taxonomy*", zone_name = "madeinegyptgate.com" },
+  { pattern = "www.madeinegyptgate.com/api/taxonomy*", zone_name = "madeinegyptgate.com" },
   { pattern = "madeinegyptgate.com/data/overlay.js*", zone_name = "madeinegyptgate.com" },
   { pattern = "www.madeinegyptgate.com/data/overlay.js*", zone_name = "madeinegyptgate.com" },
   { pattern = "madeinegyptgate.com/media/u/*", zone_name = "madeinegyptgate.com" },

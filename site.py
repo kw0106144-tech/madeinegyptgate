@@ -105,6 +105,7 @@ exec(open(B + 'pay.part.py', encoding='utf-8').read())  # pay.html → /pay/: in
 exec(open(B + 'delete-account.part.py', encoding='utf-8').read())  # delete-account.html → /delete-account/: «حذف الحساب» requests (app parity; noindex; switch account_delete)
 exec(open(B + 'research.part.py', encoding='utf-8').read())  # research.html → /research/: «بحث وكتابة عميقة», a member's document from Bassem (noindex; private: no analytics, never in the service worker)
 exec(open(B + 'market-opportunities.part.py', encoding='utf-8').read())  # market-opportunities.html → /market-opportunities/: «فرص السوق», the web opportunities published at once, never their source (noindex; switch web_leads_public)
+exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-taxonomy.html → /master-taxonomy/: «التصنيف الموحد لمنصات Made in» v0.3-r6 (GET /api/taxonomy/*, read only; 503 taxonomy_off until migration 0018; noindex, not paid-gated)
 exec(open(B + 'team-seo.part.py', encoding='utf-8').read())  # seo-team.html → /seo-team/: «لوحة فريق الـ SEO» (roles seo/editor/admin/owner; noindex, not in sitemaps)
 exec(open(B + 'team-data.part.py', encoding='utf-8').read())  # data-desk.html → /data-desk/: «لوحة فريق الداتا — مكتب الاستقبال» (roles data/admin/owner; noindex)
 exec(open(B + 'panel.part.py', encoding='utf-8').read())  # key «admin» → /admin/: «لوحة التحكم» Admin Control Center (ACC-CONTRACT §1; standalone PAGE_WRITERS page, noindex,nofollow)
@@ -337,13 +338,14 @@ html.jw-on .site-ftr .ftr-end { --pl: 254px; --fh: 206px; }
 # the main menu of EVERY page: header() below (the app pages) and seo_build.part.py nav_links() (the generated pages: the same items,
 # sub-menus and clean URLs, English from the dictionary). Edit it here only; seo_build reads it from this file in standalone runs, so it
 # stays a plain list from «NAV = [» to the closing «]» on its own line.
-# «طلبات الأسعار» (owner 2026-11-25): every item but «تتبع حالة الطلب» opens for an active paid plan only — the menu points at the
+# «طلبات الأسعار» (owner 2026-11-25): every item but «تتبع حالة الطلب» and «التصنيف الموحد للقطاعات» (master-taxonomy.html, a public
+# read-only reference, as on the UAE platform; not in GATES) opens for an active paid plan only — the menu points at the
 # interactive pages (/rfq/search/, /tenders/search/, /awards/search/, agencies, market-opportunities, deal), which GATES below locks
 # (feature «paid»); the generated hubs /rfq/, /tenders/, /awards/ stay public for search engines and already lock every detail.
 NAV = [
  ('home', 'الرئيسية', 'home.html', [('الصفحة الرئيسية', 'home.html'), ('من نحن', 'about.html'), ('الرؤية والرسالة', 'about.html#vision'), ('الباقات والتسجيل', 'register.html#plans'), ('المنصات الدولية', 'intl.html'), ('البورصة الصناعية', 'bourse.html'), ('المركز القانوني', 'legal.html'), ('المراجع الرسمية ومواقع تهمك', 'useful-links.html')]),
  ('market', 'المنتجات', 'market.html', []),
- ('rfq', 'طلبات الأسعار', '/rfq/search/', [('سوق طلبات الأسعار (RFQs)', '/rfq/search/'), ('المناقصات الحكومية', '/tenders/search/'), ('الشركات الفائزة', '/awards/search/'), ('الجهات الحكومية', 'agencies.html'), ('كل الفرص المفتوحة', '/tenders/search/'), ('فرص السوق', 'market-opportunities.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('تتبع حالة الطلب', 'track.html')]),
+ ('rfq', 'طلبات الأسعار', '/rfq/search/', [('سوق طلبات الأسعار (RFQs)', '/rfq/search/'), ('المناقصات الحكومية', '/tenders/search/'), ('الشركات الفائزة', '/awards/search/'), ('الجهات الحكومية', 'agencies.html'), ('كل الفرص المفتوحة', '/tenders/search/'), ('فرص السوق', 'market-opportunities.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('التصنيف الموحد للقطاعات', 'master-taxonomy.html'), ('تتبع حالة الطلب', 'track.html')]),
  ('projects', 'المشاريع', 'projects.html', [('مشاريع مصر', 'projects.html'), ('طلبات المواد من المقاولين', 'contractor-leads.html'), ('طلبات الاستشاريين', 'consultant-leads.html'), ('دليل المقاولين والموردين', 'contractors.html'), ('أخبار المشاريع', 'project-news.html')]),
  ('factories', 'المصانع', 'factories.html', []),
  ('cities', 'المحافظات', 'region.html', [('🗺️ كل المحافظات (27 محافظة)', 'region.html'), ('📍 خريطة الفرص في المدن', 'map.html')] + [(n, 'region.html#' + c) for c, n in [('CAI', 'القاهرة'), ('GIZ', 'الجيزة'), ('ALX', 'الإسكندرية'), ('QLB', 'القليوبية'), ('SHR', 'الشرقية'), ('MNF', 'المنوفية'), ('GHR', 'الغربية'), ('DKH', 'الدقهلية'), ('DMT', 'دمياط'), ('PTS', 'بورسعيد'), ('ISM', 'الإسماعيلية'), ('SUZ', 'السويس'), ('BNS', 'بني سويف'), ('AST', 'أسيوط'), ('SHG', 'سوهاج')]] + [('🏭 المناطق الصناعية والحرة والمدن الجديدة', 'cities.html')]),

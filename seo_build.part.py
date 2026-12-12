@@ -2409,7 +2409,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     # dictionary's English (what data/i18n.js shows on the app pages) and links the /en/ twins where the build wrote them (else
     # keep_english() adds ?lang=en). Real <a href> links: without JS a sub-menu opens on hover / keyboard focus (CSS) and every title
     # link is the section's own page; the ☰ accordion on phones is SEO_JS (the same rules as site.py SHARED_JS).
-    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)'}   # only where the dictionary has no entry (tr() → None)
+    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy'}   # only where the dictionary has no entry (tr() → None)
     _NAV = {}
 
     def nav_def():
