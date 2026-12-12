@@ -112,7 +112,7 @@ html.tt-lock, html.tt-lock body { overflow: hidden; }
 <div id="txBox" translate="no" aria-live="polite"><p class="tx-m">…</p></div>
 <noscript><p class="tx-m">التصنيف الموحد بيحتاج JavaScript عشان يشتغل.</p></noscript>
 </main>
-<script src="data/master-taxonomy.js" defer></script>
+<script src="data/master-taxonomy.js?v=r7b" defer></script>
 ''', '')
 en_add([('التصنيف الموحد لمنصات Made in – صنع في مصر', 'Unified taxonomy of the Made in platforms – Made in Egypt Gate'),
         ('التصنيف الموحد لمنصات Made in', 'Unified taxonomy of the Made in platforms'), ('التصنيف الموحد', 'Unified taxonomy'),
