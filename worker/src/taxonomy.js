@@ -1,5 +1,8 @@
-/* GET /api/taxonomy/* — «التصنيف الموحد لمنصات Made in», the unified taxonomy v0.3-r6 shared by the Made in platforms (the same version
-   that is live on madeinuaegate.com). Port of madeinuaegate functions/_lib/master-taxonomy.js (commit fe7009d), READ ONLY and public:
+/* GET /api/taxonomy/* — «التصنيف الموحد لمنصات Made in», the unified taxonomy v0.3-r7 shared by the Made in platforms (the same version
+   that is live on madeinuaegate.com). Port of madeinuaegate functions/_lib/master-taxonomy.js (commit fe7009d; the public view of
+   commit 7cd45ee), READ ONLY. A visitor gets the public /stats (version, levels, review counts), /tree, /search and the public /node (no
+   decisions, review items, product roles, legacy codes, replaced codes or owner wording); /rules and /changes (and /legacy, /review)
+   answer 403 admin_only. Signed-in staff (isStaff below) get everything listed here:
 
      stats      version, counts by level and status, legacy mappings by platform and match, the procurement and RFQ counts of the seed
      tree       the 20 groups and their sectors with rolled-up counts; ?parent= the children of one node (lazy); ?parent=&all=1 a whole branch
@@ -8,7 +11,7 @@
      search?q=  nodes by Arabic or English name (?tree=1: also by code, with the ancestors the tree opens)
      rules      the standing classification rules, the product roles (HDPE pipes), the disputed records with the owner's decision, the
                 review of the names under several sectors (APPROVED / KEPT_SEPARATE / PENDING_RULE / PENDING_HUMAN_REVIEW) with the
-                rulings of r5 and r6 («عائلة المنتج»)
+                rulings of r5, r6 («عائلة المنتج») and r7 («في التغليف S097»)
      changes    the change log
 
    Left out on purpose (the UAE API has them): /groups (the tree answers it), /legacy and /review (the UAE platform's request review
@@ -21,7 +24,7 @@ import { json, err, preflight, ipHash, rateOk } from "./common.js";
 import { authUser, bearer, staffRow, isLinkSession } from "./auth.js";
 import { hasTable } from "./acc-base.js";
 import { ApiError, errOut, taxOff } from "./taxonomy-base.js";
-import { rulesView } from "./taxonomy-rules.js";
+import { rulesView, duplicateReview } from "./taxonomy-rules.js";
 import { treeView, searchTree, nodeExtra } from "./taxonomy-tree.js";
 
 const PER = 50;
@@ -93,6 +96,36 @@ async function stats(db) {
   return { version, revision, levels, legacy, review, procurement: proc, awarding_authority: aa ? aa.n : 0, rfq_status, buyer_verification };
 }
 
+/* what a visitor gets from /stats (madeinuaegate functions/_lib/master-taxonomy.js publicStats, commit 7cd45ee): the version number, the
+   counts per level and a summary of the duplicate-name review (counts only, for the deploy's live check); no notes, decisions, legacy,
+   procurement, RFQ or verification figures */
+async function publicStats(db, where) {
+  const v = await one(db, "SELECT version FROM tax_versions WHERE approved_by IS NOT NULL ORDER BY version DESC LIMIT 1");
+  const levels = await all(db, "SELECT level, status, COUNT(*) AS n FROM tax_nodes GROUP BY level, status ORDER BY level, status");
+  const r = await duplicateReview(db);
+  return { version: v ? { version: v.version } : null, levels, legacy: [], env: where, admin: false, public: true,
+    review_summary: { total: r.total, decisions: r.decisions, counts: r.counts } };
+}
+/* an item's public view (publicNode there): names, path, children, activities, products, related sectors and linked-record counts; the
+   review notes, decisions, product roles, legacy mappings, replaced codes, procurement source categories and the technical view stay with
+   staff. Any value that still names the owner's ruling (the review's own wording) is dropped too. */
+const INTERNAL_KEYS = ["decisions", "review_items", "product_roles", "legacy", "replaces", "admin_view", "tech_file", "review"];
+const NOTE_KEYS = ["approval_note", "tech_note"]; // the team's own note on a node or a source, on every node of the answer
+const OWNER_WORD = /خالد|khaled/i;
+const scrub = v => {
+  if (Array.isArray(v)) return v.map(scrub).filter(x => x !== undefined);
+  if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) { if (INTERNAL_KEYS.includes(k) || NOTE_KEYS.includes(k)) continue; const y = scrub(x); if (y !== undefined) o[k] = y; } return o; }
+  return typeof v === "string" && OWNER_WORD.test(v) ? undefined : v;
+};
+export function publicNode(j) {
+  const o = scrub({ ...j });
+  o.legacy = [];
+  o.related = scrub((j.related || []).filter(x => x.kind !== "boundary"));
+  if (j.procurement) o.procurement = { rfqs_primary: j.procurement.rfqs_primary || 0, rfqs_related: j.procurement.rfqs_related || 0, source_categories: [] };
+  o.admin = false; o.public = true;
+  return o;
+}
+
 async function node(db, id, admin) {
   if (!ID_RE.test(id)) throw new ApiError(400, "bad_id", "رمز غير صالح / invalid id");
   if (/^G\d{2}$/.test(id)) {
@@ -145,8 +178,18 @@ export async function handleTaxonomy(req, env) {
     if (!env || !env.DB || typeof env.DB.prepare !== "function" || !(await hasTable(env, "tax_nodes")) || !(await hasTable(env, "tax_versions"))) return taxOff();
     try { if (!(await rateOk(env, "tax|" + (await ipHash(req, env)), RATE.n, RATE.sec))) return err(429, "rate_limited", "طلبات كتير ورا بعض — جرّب تاني بعد دقيقة / too many requests — try again in a minute"); } catch (e) { /* limiter unavailable: pass */ }
     const db = env.DB;
-    const admin = p === "/node" && (await isStaff(req, env));
-    if (p === "/stats") return json({ ...(await stats(db)), env: "live" });
+    /* madeinuaegate commit 7cd45ee (khaled 2026-12-13 00:21 «نفّذ الإخفاء» / 00:22 «أدوات المراجعة بس»): on the live site the review and
+       admin material (old categories, pending requests, rules and disputed records, change log, decisions, notes) is for this platform's
+       signed-in staff only (isStaff: auth.js staffRow, full sign-in); visitors get the tree, search and the item details. This Worker
+       serves the live site only (there is no staging copy of the Egypt API), so every visitor gets the public view. /legacy and /review
+       are not served here at all (404 for staff); a visitor gets the same 403 as on the UAE platform. */
+    const where = "live";
+    const INTERNAL = new Set(["/legacy", "/review", "/rules", "/changes"]);
+    const admin = (p === "/stats" || p === "/node" || INTERNAL.has(p)) && (await isStaff(req, env));
+    const pub = where === "live" && !admin;
+    if (pub && INTERNAL.has(p)) return err(403, "admin_only", "للإدارة فقط / admins only");
+    if (p === "/stats") return json(pub ? await publicStats(db, where) : { ...(await stats(db)), env: where, admin });
+    if (p === "/node" && pub) return json(publicNode(await node(db, String(url.searchParams.get("id") || ""), false)));
     if (p === "/node") return json(await node(db, String(url.searchParams.get("id") || ""), admin));
     if (p === "/search") return json(await search(db, url));
     if (p === "/rules") return json(await rulesView(db));

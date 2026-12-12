@@ -105,7 +105,7 @@ exec(open(B + 'pay.part.py', encoding='utf-8').read())  # pay.html → /pay/: in
 exec(open(B + 'delete-account.part.py', encoding='utf-8').read())  # delete-account.html → /delete-account/: «حذف الحساب» requests (app parity; noindex; switch account_delete)
 exec(open(B + 'research.part.py', encoding='utf-8').read())  # research.html → /research/: «بحث وكتابة عميقة», a member's document from Bassem (noindex; private: no analytics, never in the service worker)
 exec(open(B + 'market-opportunities.part.py', encoding='utf-8').read())  # market-opportunities.html → /market-opportunities/: «فرص السوق», the web opportunities published at once, never their source (noindex; switch web_leads_public)
-exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-taxonomy.html → /master-taxonomy/: «التصنيف الموحد لمنصات Made in» v0.3-r6 (GET /api/taxonomy/*, read only; 503 taxonomy_off until migration 0018; noindex, not paid-gated)
+exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-taxonomy.html → /master-taxonomy/: «التصنيف الموحد لمنصات Made in» v0.3-r7 (GET /api/taxonomy/*, read only; visitors: tree and search only; 503 taxonomy_off until migration 0018; noindex, not paid-gated)
 exec(open(B + 'team-seo.part.py', encoding='utf-8').read())  # seo-team.html → /seo-team/: «لوحة فريق الـ SEO» (roles seo/editor/admin/owner; noindex, not in sitemaps)
 exec(open(B + 'team-data.part.py', encoding='utf-8').read())  # data-desk.html → /data-desk/: «لوحة فريق الداتا — مكتب الاستقبال» (roles data/admin/owner; noindex)
 exec(open(B + 'panel.part.py', encoding='utf-8').read())  # key «admin» → /admin/: «لوحة التحكم» Admin Control Center (ACC-CONTRACT §1; standalone PAGE_WRITERS page, noindex,nofollow)
@@ -165,6 +165,16 @@ main#top { scroll-margin-top: 400px; }
   html.nav-open { overflow: hidden; }
   html.nav-open .site-hdr { z-index: 80; }
   html.nav-open .mig-cc, html.nav-open .mig-ccbtn { visibility: hidden !important; }
+  /* as on madeinuaegate (commit 7cd45ee, «ال scroll down مش شغال»): the open menu ends with room below its last item (a phone's bottom bar
+     and home indicator), and every floating button, figure and teaser that sits over the bottom of the screen (back to top, WhatsApp, the
+     chat bot, Janna and Bassem with their stands and bubbles, the ask button, the plan pill, captions, the hologram) hides while it is
+     open, so nothing covers the last items */
+  .site-nav.open { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.nav-open .totop, html.nav-open .wa-float, html.nav-open .sanad-btn, html.nav-open .sanad-tip, html.nav-open .ask-btn, html.nav-open .planpv,
+  html.nav-open .jn-mini, html.nav-open .jn-fig, html.nav-open .jn-bub, html.nav-open .jn-beam, html.nav-open .jnl-btn,
+  html.nav-open .jw-st, html.nav-open .jw-hint, html.nav-open .jw-sb, html.nav-open .mig-wb-bar,
+  html.nav-open .bs-mini, html.nav-open .bs-fig, html.nav-open .bs-bub, html.nav-open .bst-st, html.nav-open .bst-hint, html.nav-open .bst-sb, html.nav-open .bst-tail,
+  html.nav-open .mgh { visibility: hidden !important; }
   /* an accordion: every section starts closed and opens from its title (the section's own page is the first link inside it).
      Rows of at least 44px with a divider, the chevron at the row's end (it turns over when the section is open), the open
      section's links on a soft panel; the page you are on is marked. The generated pages' header has the same menu (NAV, seo_build nav_links()). */

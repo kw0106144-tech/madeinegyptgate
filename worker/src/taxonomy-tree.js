@@ -1,6 +1,6 @@
 /* Ported from madeinuaegate functions/_lib/taxonomy-tree.js (commit fe7009d) for the Egypt Worker, unchanged except the imports and
-   without the change-request writes (below): the same unified taxonomy
-   v0.3-r6, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0018_unified_taxonomy.sql. */
+   without the change-request writes (below), with the own-country RFQ filter of commit 7cd45ee (HERE below): the same unified taxonomy
+   v0.3-r7, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0018_unified_taxonomy.sql. */
 /* The tree view of the Made in master taxonomy (owner 2026-12-12 22:45: redesign of the sector tree), STAGING ONLY.
    Reads the existing taxonomy tables (tax_nodes, tax_names, tax_groups, tax_assignments, …); it creates no second taxonomy and changes
    no node, id, name, parent or assignment.
@@ -21,6 +21,11 @@
    (suppliers, products) at or below the node, rfqs = requests whose primary sector is in the branch, pending = items in the
    duplicate-name review still waiting for approval. */
 import { ApiError } from "./taxonomy-base.js";
+/* madeinuaegate commit 7cd45ee (khaled 2026-12-13 00:21): each platform shows only its own country's records. The RFQ evidence seeded with
+   the taxonomy came from the UAE archive; this Worker serves the Egypt platform only, so it counts the rows of Egypt alone
+   (rfq_classification.country = 'EG'; the seed has none, so the Egypt tree shows no UAE request). */
+export const HERE = "EG";
+const MINE = " AND country = '" + HERE.replace(/[^A-Z-]/g, "") + "'", MINE_C = MINE.replace(" country", " c.country");
 
 const all = async (db, sql, ...a) => (await db.prepare(sql).bind(...a).all()).results || [];
 const one = async (db, sql, ...a) => db.prepare(sql).bind(...a).first();
@@ -49,7 +54,7 @@ async function rollup(db, sectors) {
     const keys = prefixes(r.node_id); const g = groupOf.get(r.node_id.slice(0, 4)); if (g) keys.push(g);
     for (const p of keys) { const s = p + "|" + r.entity_type + "|" + r.entity_id; if (seen.has(s)) continue; seen.add(s); if (!m.has(p)) m.set(p, { products: 0, linked: 0, rfqs: 0, pending: 0 }); m.get(p).linked++; }
   }
-  for (const r of await soft(() => all(db, "SELECT primary_sector_id AS id FROM rfq_classification WHERE primary_sector_id IS NOT NULL" + inS("primary_sector_id")), []))
+  for (const r of await soft(() => all(db, "SELECT primary_sector_id AS id FROM rfq_classification WHERE primary_sector_id IS NOT NULL" + MINE + inS("primary_sector_id")), []))
     if (NODE_ID.test(r.id)) bump(r.id, "rfqs");
   /* a name still waiting: khaled's newest ruling (tax_review_decisions_now, else tax_duplicate_review_decisions) wins over the review's own status */
   const waitQ = t => `SELECT x.node_id AS id FROM tax_duplicate_review_nodes x JOIN tax_duplicate_review d ON d.n = x.n
@@ -136,9 +141,9 @@ export async function nodeExtra(db, id, admin) {
   const sector = id.slice(0, 4);
   const procurement = {
     rfqs_primary: (m.get(id) || ZERO).rfqs,
-    rfqs_related: id.length === 4 ? (await soft(() => one(db, "SELECT COUNT(*) AS n FROM rfq_related_sectors WHERE sector_id = ? AND status = 'related'", id), { n: 0 })).n : 0,
+    rfqs_related: id.length === 4 ? (await soft(() => one(db, "SELECT COUNT(*) AS n FROM rfq_related_sectors WHERE sector_id = ? AND status = 'related' AND entity_id IN (SELECT entity_id FROM rfq_classification WHERE 1 = 1" + MINE + ")", id), { n: 0 })).n : 0,
     source_categories: id.length === 4 ? await soft(() => all(db, `SELECT p.source_category, COUNT(*) AS n FROM rfq_classification c JOIN procurement_classification p
-      ON p.entity_type = c.entity_type AND p.entity_id = c.entity_id WHERE c.primary_sector_id = ? GROUP BY p.source_category ORDER BY n DESC`, id), []) : [],
+      ON p.entity_type = c.entity_type AND p.entity_id = c.entity_id WHERE c.primary_sector_id = ?${MINE_C} GROUP BY p.source_category ORDER BY n DESC`, id), []) : [],
     application_links: id.length === 4 ? (await soft(() => one(db, "SELECT COUNT(*) AS n FROM tax_application_links WHERE sector_id = ?", id), { n: 0 })).n : 0,
   };
   const decisions = await soft(() => all(db, `SELECT entity_id, primary_sector_id, related_sector_id, not_primary_sector_id, decided_at, scope FROM tax_dispute_decisions

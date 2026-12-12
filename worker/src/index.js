@@ -52,7 +52,7 @@ import { handleMemory, memoryCron, budgetEnv, TICK } from "./memory.js"; // /api
 // ---- 0009 memory upgrades: Janna's visitor memory, «بنك المعلومات», the daily memory update ----
 import { handleVisitorMemory } from "./visitor.js";   // /api/janna/memory[/tasks]  Janna's memory of her visitors
 import { handleKnowledge } from "./knowledge.js";     // /api/janna/knowledge  the personas' knowledge_lookup tool
-import { handleTaxonomy } from "./taxonomy.js";       // /api/taxonomy/*  the unified taxonomy of the Made in platforms v0.3-r6 (read only, migration 0018)
+import { handleTaxonomy } from "./taxonomy.js";       // /api/taxonomy/*  the unified taxonomy of the Made in platforms v0.3-r7 (read only; review tools staff-only; migration 0018)
 import { dailyMemory } from "./daily.js";              // day digests + «ملخص العميل» + tasks / knowledge merge / caps report (once per Cairo day)
 import { dailyJobs, newCountFor } from "./digest.js";
 import { oppCron, oppAlerts, handleMeOpps, OPP as OPP_LIM } from "./matching-opps.js"; // «فرص مناسبة لمصنعك»: 0016, switch opp_matching
