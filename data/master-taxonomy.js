@@ -139,6 +139,7 @@
     if (n.level < 5) h += '<span class="tt-c" title="' + esc(T("عدد البنود الفرعية المباشرة", "Direct children")) + '">' + num(n.kids) + " " + T("فرعي", "sub") + "</span>" +
       '<span class="tt-c" title="' + esc(T("المنتجات والخدمات تحته", "Products and services below")) + '">' + num(c.products) + " " + T("منتج", "prod.") + "</span>";
     else h += '<span class="tt-c">' + T("منتج / خدمة", "Product / service") + "</span>";
+    if (RECN && RECN[v.id]) h += '<span class="tt-c tt-g" title="' + esc(T("شركات ومناقصات وطلبات ومشروعات منشورة على المنصة", "Companies, tenders, requests and projects published on this platform")) + '">' + num(RECN[v.id].all) + " " + T("سجل", "records") + "</span>";
     if (c.linked) h += '<span class="tt-c tt-g" title="' + esc(T("سجلات مرتبطة", "Linked records")) + '">' + num(c.linked) + " " + T("مرتبط", "linked") + "</span>";
     if (c.pending && !LIVE) h += '<span class="tt-c tt-w" title="' + esc(T("بنود في مراجعة الأسماء المكررة بانتظار الاعتماد", "Items in the duplicate-name review, pending approval")) + '">' + num(c.pending) + " " + T("بانتظار المراجعة", "pending") + "</span>";
     if (n.status === "deprecated") h += '<span class="tt-c">' + T("موقوف", "Deprecated") + "</span>";
@@ -218,6 +219,69 @@
   var ETYPE = { member: ["موردون ومصانع (أنشطة)", "Suppliers and factories (activities)"], product: ["منتجات مسجلة", "Registered products"] };
   var RROLE = { PRIMARY_PRODUCT: ["القطاع الأساسي المقترح", "Recommended primary"], RELATED_PROCUREMENT: ["علاقة مشتريات", "Related procurement"], SUPPLIER_ACTIVITY: ["نشاط مورد", "Supplier activity"], APPLICATION_END_USE: ["مجال استخدام", "End use"], SEPARATE_PRODUCT: ["منتج مستقل", "Separate product"], PENDING_HUMAN_REVIEW: ["بانتظار المراجعة", "Pending review"] };
   var PROLE = { CANONICAL_PRODUCT: ["المنتج الأساسي", "Canonical product"], INDUSTRY_PROCUREMENT_RELATION: ["علاقة صناعة ومشتريات", "Industry / procurement relation"], APPLICATION_END_USE: ["مجال استخدام", "End use"] };
+  /* the platform's published records by node (/tax-records.js, built by records-index.part.py from the data the public pages show):
+     companies, tenders, requests for quotation and projects, matched to a node through their own published category. Links only. */
+  var REC = null, RECN = null, RECW = [], RECALL = {};
+  var RTYPE = { c: ["الشركات والمصانع", "Companies and factories"], t: ["المناقصات", "Tenders"], r: ["طلبات عروض الأسعار", "Requests for quotation"], p: ["المشروعات", "Projects"] };
+  function recIndex() {
+    var sg = {}, g, i, r, id, c;
+    for (g in REC.g) if (REC.g.hasOwnProperty(g)) for (i = 0; i < REC.g[g].length; i++) sg[REC.g[g][i]] = g;
+    RECN = {};
+    for (i = 0; i < REC.r.length; i++) {
+      r = REC.r[i]; id = r[1];
+      while (id) {
+        c = RECN[id] || (RECN[id] = { all: 0 }); c.all++; c[r[0]] = (c[r[0]] || 0) + 1;
+        id = id.length > 4 ? id.slice(0, id.length - 3) : id.charAt(0) === "S" ? sg[id] : null;
+      }
+    }
+  }
+  function recLoad(cb) {
+    if (REC) { cb(); return; }
+    RECW.push(cb); if (RECW.length > 1) return;
+    var s = document.createElement("script"), done = function (ok) {
+      REC = ok && window.MIGTAXREC && window.MIGTAXREC.r ? window.MIGTAXREC : { r: [], g: {}, failed: 1 }; recIndex();
+      var w = RECW, i; RECW = []; for (i = 0; i < w.length; i++) w[i]();
+    };
+    s.src = "/tax-records.js"; s.async = true;
+    s.onload = function () { done(true); }; s.onerror = function () { done(false); };
+    document.body.appendChild(s);
+  }
+  function recOpen(r) {
+    if (r[0] !== "t" && r[0] !== "r" || !r[4] || r[5] === "p") return r[5] === "x" ? false : null;
+    return window.MIGOPEN ? MIGOPEN(r[4]) : r[4] >= new Date(Date.now() + 144e5).toISOString().slice(0, 10);
+  }
+  function recLine(r) {
+    var o = recOpen(r), st = "", d = "";
+    if (r[0] === "t" || r[0] === "r") {
+      st = o === true ? '<span class="tt-c tt-g">' + T(r[0] === "t" ? "سارية" : "مفتوح", "Open") + "</span>" : o === false ? '<span class="tt-c">' + T(r[0] === "t" ? "منتهية" : "مغلق", "Closed") + "</span>" :
+        '<span class="tt-c">' + T("الموعد غير منشور", "No deadline published") + "</span>";
+      if (r[4]) d = '<span class="tx-m">' + (r[5] === "p" ? T("نُشر ", "Published ") : T("آخر موعد ", "Deadline ")) + '<span dir="ltr">' + esc(r[4]) + "</span></span>";
+    }
+    return '<li class="tt-rec"><a href="/' + esc(r[6]) + '">' + esc(r[2]) + "</a> " + st + (r[3] ? ' <span class="tx-m">· ' + esc(r[3]) + "</span>" : "") + (d ? " " + d : "") + "</li>";
+  }
+  function recShow(id) {
+    var el = document.getElementById("ttRec"); if (!el) return;
+    if (!REC) { el.innerHTML = '<p class="tx-m">…</p>'; recLoad(function () { if (TS.sel === id) recShow(id); }); return; }
+    var sg = /^G/.test(id) ? (REC.g[id] || []) : null, by = { c: [], t: [], r: [], p: [] }, i, r, k, h = "", tot = 0, a, ty = ["c", "t", "r", "p"], max;
+    for (i = 0; i < REC.r.length; i++) { r = REC.r[i]; if (r[1] === id || r[1].indexOf(id + ".") === 0 || (sg && sg.indexOf(r[1].slice(0, 4)) >= 0)) { by[r[0]].push(r); tot++; } }
+    var title = T("سجلات المنصة في هذا البند", "This platform's records under this item");
+    if (REC.failed) { el.innerHTML = secn(title, '<p class="tx-er">' + T("تعذر تحميل السجلات الآن. حدّث الصفحة.", "The records could not be loaded. Reload the page.") + "</p>"); return; }
+    if (!tot) { el.innerHTML = secn(title, '<p class="tx-m">' + T("لا توجد شركات أو مناقصات أو طلبات أو مشروعات منشورة على المنصة تحت هذا البند حتى الآن.", "No company, tender, request or project published on this platform is filed under this item yet.") + "</p>"); return; }
+    var rank = function (x) { var o = recOpen(x); return o === true ? 2 : o === false ? 0 : 1; };
+    a = []; for (k = 0; k < ty.length; k++) if (by[ty[k]].length) a.push(tile(by[ty[k]].length, T(RTYPE[ty[k]][0], RTYPE[ty[k]][1]), "g"));
+    h += '<div class="tt-tiles">' + a.join("") + "</div>";
+    for (k = 0; k < ty.length; k++) {
+      a = by[ty[k]]; if (!a.length) continue;
+      if (ty[k] === "t" || ty[k] === "r") a.sort(function (x, y) { return rank(y) - rank(x) || (y[4] < x[4] ? -1 : y[4] > x[4] ? 1 : 0); });
+      max = RECALL[id + ":" + ty[k]] ? a.length : 20;
+      var li2 = []; for (i = 0; i < a.length && i < max; i++) li2.push(recLine(a[i]));
+      h += '<h4 class="tt-rh">' + T(RTYPE[ty[k]][0], RTYPE[ty[k]][1]) + " (" + a.length + ")</h4>" + li(li2) +
+        (a.length > max ? '<button type="button" class="tt-more" data-rmore="' + ty[k] + '">' + T("عرض الكل", "Show all") + " (" + a.length + ")</button>" : "");
+    }
+    el.innerHTML = secn(title, h, T("كل سجل هنا مربوط بهذا البند من تصنيفه المنشور على المنصة، ويفتح صفحته. حالة المناقصة أو الطلب من آخر موعد منشور له.",
+      "Each record is linked here by its own published category and opens its page. A tender's or request's status comes from its published deadline."));
+    el.onclick = function (ev) { var b = ev.target; while (b && b !== el && !(b.getAttribute && b.getAttribute("data-rmore"))) b = b.parentNode; if (!b || b === el) return; RECALL[id + ":" + b.getAttribute("data-rmore")] = 1; recShow(id); };
+  }
   function details(id) {
     var el = document.getElementById("ttDetIn"); if (!el) return;
     el.innerHTML = '<p class="tx-m">…</p>';
@@ -229,7 +293,7 @@
       h += '<div class="tt-dh"><p class="tt-lv">' + L(LEVEL, lvl) + '</p><h2 class="tt-dt">' + esc(T(n.ar || n.en, n.en || n.ar)) + '</h2><p class="tt-de" dir="' + (EN() ? "rtl" : "ltr") + '">' + esc(T(n.en || "", n.ar || "")) + "</p>" +
         '<div class="tx-bs"><code class="tt-code" dir="ltr">' + esc(n.id) + "</code>" + (lvl === 0 ? "" : n.status === "deprecated" ? kb(T("موقوف", "Deprecated"), "") : LIVE ? "" : kb(T("مقترح، معتمد للتجربة فقط", "Proposed, approved for staging only"), "")) + (c.pending && !LIVE ? kb(esc(c.pending) + " " + T("بانتظار المراجعة", "pending review"), "w") : "") + "</div></div>";
       h += '<div class="tt-tiles">' + tile(j.children.length, T("بند فرعي", "children")) + (lvl < 3 && j.activities ? tile(j.activities.length, T("نشاط", "activities")) : "") +
-        (lvl < 5 ? tile(lvl === 0 ? c.products : j.products_total, T("منتج وخدمة", "products & services")) : "") + (PUB() && !c.linked ? "" : tile(c.linked || 0, T("سجل مرتبط", "linked records"), c.linked ? "g" : "")) + (PUB() && !c.rfqs ? "" : tile(c.rfqs || 0, T("طلب شراء أساسي", "RFQs (primary)"))) + "</div>";
+        (lvl < 5 ? tile(lvl === 0 ? c.products : j.products_total, T("منتج وخدمة", "products & services")) : "") + (!c.linked ? "" : tile(c.linked || 0, T("سجل مرتبط", "linked records"), c.linked ? "g" : "")) + (PUB() && !c.rfqs ? "" : tile(c.rfqs || 0, T("طلب شراء أساسي", "RFQs (primary)"))) + "</div>" + '<div id="ttRec"></div>';
       x = T(n.description_ar, n.description_en); if (x) h += secn(T("الوصف", "Description"), "<p>" + esc(x) + "</p>");
       if (j.path && j.path.length) h += secn(T("البند الأب", "Parent"), "<p>" + pick(j.path[j.path.length - 1]) + "</p>");
       if (n.replaced_by) h += secn(T("حل محله", "Replaced by"), '<p><a href="#" data-ttsel="' + esc(n.replaced_by) + '">' + esc(n.replaced_by) + "</a></p>");
@@ -257,6 +321,7 @@
       if (a.length) h += secn(T("التصنيفات القديمة المربوطة", "Legacy categories mapped here") + " (" + j.legacy.length + ")", li(a), j.legacy.length > 40 ? T("يُعرض أول 40.", "First 40 shown.") : "");
       if (j.admin) h += adminPanel(j);
       el.innerHTML = h;
+      recShow(id);
     });
   }
   /* admin only (the platform's existing admin list): read the linked records, conflicts, pending suggestions and history; send a
@@ -378,6 +443,7 @@
       document.getElementById("ttSum").innerHTML = PUB() ? "" : '<div class="tt-tiles tt-top">' + tile((TS.kids.ROOT || []).length, T("مجموعة", "groups")) + tile(lv[1] || 0, T("قطاع رئيسي", "sectors")) + tile(lv[3] || 0, T("نشاط", "activities")) +
         tile(lv[5] || 0, T("منتج وخدمة", "products & services")) + (PUB() && !s.linked ? "" : tile(s.linked, T("سجل مرتبط", "linked records"), s.linked ? "g" : "")) + (LIVE ? "" : tile(s.pending, T("بند بانتظار المراجعة", "items pending review"), s.pending ? "w" : "")) + "</div>";
       crumbs(TS.sel); drawTree();
+      recLoad(function () { if (document.getElementById("ttTree")) drawTree(); });
       if (selId) reveal(selId); else if (TS.sel) select(TS.sel);
     };
     if (TS.loaded) { go(); return; }

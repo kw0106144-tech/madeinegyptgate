@@ -106,6 +106,7 @@ exec(open(B + 'delete-account.part.py', encoding='utf-8').read())  # delete-acco
 exec(open(B + 'research.part.py', encoding='utf-8').read())  # research.html → /research/: «بحث وكتابة عميقة», a member's document from Bassem (noindex; private: no analytics, never in the service worker)
 exec(open(B + 'market-opportunities.part.py', encoding='utf-8').read())  # market-opportunities.html → /market-opportunities/: «فرص السوق», the web opportunities published at once, never their source (noindex; switch web_leads_public)
 exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-taxonomy.html → /master-taxonomy/: «التصنيف الموحد لمنصات Made in» v0.3-r7 (GET /api/taxonomy/*, read only; visitors: tree and search only; 503 taxonomy_off until migration 0018; noindex, not paid-gated)
+exec(open(B + 'records-index.part.py', encoding='utf-8').read())  # /tax-records.js: the published records by master-taxonomy node (build_tax_records below)
 exec(open(B + 'team-seo.part.py', encoding='utf-8').read())  # seo-team.html → /seo-team/: «لوحة فريق الـ SEO» (roles seo/editor/admin/owner; noindex, not in sitemaps)
 exec(open(B + 'team-data.part.py', encoding='utf-8').read())  # data-desk.html → /data-desk/: «لوحة فريق الداتا — مكتب الاستقبال» (roles data/admin/owner; noindex)
 exec(open(B + 'panel.part.py', encoding='utf-8').read())  # key «admin» → /admin/: «لوحة التحكم» Admin Control Center (ACC-CONTRACT §1; standalone PAGE_WRITERS page, noindex,nofollow)
@@ -766,6 +767,7 @@ def _bust(h):
 for _k in ('panel', 'login'):
     pages.pop(_k, None)                        # legacy routes: /panel.html and /login.html stay on the owner's old system (deploy 2 keeps them)
 seo_prepare(OUT)                       # SEO: hash maps for seo_rewrite_links (company.html#N → /factories/<slug>/ …)
+build_tax_records(OUT)  # after seo_prepare: its links are the clean URLs (records-index.part.py)
 if globals().get('PPROF'): pages['market'] = PPROF['market'](pages['market'])   # PPROF hook (seo_pprof.part.py): product-view CSS + quick-view data for /market/
 _SC = SEO_STATE['cfg']
 # English for the footer (site_footer: hub links, partners, quick links …): the generator renders both languages from the same data and

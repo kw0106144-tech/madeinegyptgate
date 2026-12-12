@@ -95,6 +95,8 @@ html.tt-lock, html.tt-lock body { overflow: hidden; }
 .tt-sec { padding-block: 10px; border-bottom: 1px dashed var(--line); } .tt-sec:last-child { border-bottom: 0; }
 .tt-sec h3 { margin: 0 0 6px; font-size: .95rem; } .tt-sec p { margin: 0; }
 .tt-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: .88rem; } .tt-ul li { overflow-wrap: anywhere; }
+.tt-rh { margin: 12px 0 6px; font-size: .88rem; color: var(--green-deep, #005A2B); } .tt-rec a { font-weight: 700; } .tt-rec .tt-c { margin-inline-start: 4px; }
+.tt-more { margin-top: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--green); border-radius: 99px; padding: 4px 14px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .tt-det a { color: var(--green); text-decoration: none; } .tt-det a:hover { text-decoration: underline; }
 .tt-adm { background: var(--sunken); border-radius: 12px; padding: 10px 12px; margin-top: 8px; border: 0; }
 .tt-adm details { margin-block: 6px; } .tt-adm summary { cursor: pointer; color: var(--green); font-weight: 700; min-height: 32px; }
@@ -112,7 +114,7 @@ html.tt-lock, html.tt-lock body { overflow: hidden; }
 <div id="txBox" translate="no" aria-live="polite"><p class="tx-m">…</p></div>
 <noscript><p class="tx-m">التصنيف الموحد بيحتاج JavaScript عشان يشتغل.</p></noscript>
 </main>
-<script src="data/master-taxonomy.js?v=r7b" defer></script>
+<script src="data/master-taxonomy.js?v=r8" defer></script>
 ''', '')
 en_add([('التصنيف الموحد لمنصات Made in – صنع في مصر', 'Unified taxonomy of the Made in platforms – Made in Egypt Gate'),
         ('التصنيف الموحد لمنصات Made in', 'Unified taxonomy of the Made in platforms'), ('التصنيف الموحد', 'Unified taxonomy'),
