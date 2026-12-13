@@ -117,6 +117,7 @@ export async function handleAuth(req, env) {
     if (path === "/verify") return await verify(req, env);
     if (path === "/logout") return await logout(req, env);
     if (path === "/link") return await linkLogin(req, env);
+    if (path === "/password") return await (await import("./member-password.js")).passwordLogin(req, env); // «الدخول بالباسورد» (0018)
     return err(404, "not_found", "not found");
   } catch (e) {
     console.error("auth error", e && e.stack || e);

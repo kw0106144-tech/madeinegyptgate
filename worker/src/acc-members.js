@@ -5,6 +5,7 @@ import { line, str, now, iso, hex, isEmail, canonPlan, PLAN_LV, effPlan, userOut
 import { rematchForMember, inquiryListItem } from "./inquiries.js";
 import { e164 } from "./whatsapp.js";
 import { paidRow, staffRow } from "./auth.js"; // «مفيش حساب من غير دفع»: who can sign in at all
+import { pwStoreOn, pwProblem, setPasswordStmt, clearPasswordStmt, passwordInfo, withPassword } from "./member-password.js"; // 0018: «الدخول بالباسورد»
 import { cairoToUtc } from "./meetings.js";
 import { fail, HttpErr, body, paging, likeOf, all, first, countOf, allIn, hasTable, needTables, batch, auditStmt, actorOf, changed, csvText, csvRes, jget, dateOk, maskEmail,
   isBootstrap, adminList, MEMBER_ROLE, ROLES, ADMIN_GRANTS, TEAM_ROLES, factoryNames, refExists, DIR_REF_RX, sendTpl, loginUrl, validator, dayStartIso, dayAfterIso } from "./acc-base.js";
@@ -131,9 +132,10 @@ async function rowsOf(env, rows) {
   const inv = new Map();
   for (const r of await allIn(env, ph => `SELECT member_id, no, total_minor, issued_at FROM cc_invoices WHERE status = 'open' AND test = 0 AND member_id IN (${ph}) ORDER BY issued_at DESC`, ids)) if (!inv.has(r.member_id)) inv.set(r.member_id, { no: r.no, total_minor: r.total_minor });
   const names = await factoryNames(env, rows.map(r => r.factory_ref));
-  return rows.map(m => ({ env, m, meta: metas.get(m.id), staff: staff.get(m.id), inv: inv.get(m.id), fname: names.get(m.factory_ref) || "" }));
+  const pws = await withPassword(env, ids); // 0018
+  return rows.map(m => ({ env, m, meta: metas.get(m.id), staff: staff.get(m.id), inv: inv.get(m.id), fname: names.get(m.factory_ref) || "", pw: pws.has(m.id) }));
 }
-function memberRow({ env, m, meta, staff, inv, fname }) {
+function memberRow({ env, m, meta, staff, inv, fname, pw }) {
   const u = userOut(env, m);
   // gcc (userOut) = what the plan in force covers; gcc_stored = the saved choice (also unused / history); gcc_next = the states chosen with
   // an unpaid invoice (they apply when that invoice is paid)
@@ -142,7 +144,7 @@ function memberRow({ env, m, meta, staff, inv, fname }) {
     name: m.name || "", phone: m.phone || "", plan_set: canonPlan(m.plan), plan_until: cairoDate(m.plan_expires), status: (meta && meta.status) || "active",
     requested_plan: (meta && meta.requested_plan) || "", suspended_plan: (meta && meta.suspended_plan) || "", last_seen_at: m.last_seen_at || "", verified: !!m.verified,
     email_verified: !!m.email_verified_at, factory_ref: m.factory_ref || "", factory_name: fname, role: isBootstrap(env, m) ? "owner" : staff || (m.role === "admin" ? "admin" : ""),
-    open_invoice: inv || null, source: (meta && meta.source) || "", legacy_id: (meta && meta.legacy_id) || "", tags: (meta && meta.tags) || "", updated_at: m.updated_at || "" };
+    open_invoice: inv || null, has_password: !!pw, source: (meta && meta.source) || "", legacy_id: (meta && meta.legacy_id) || "", tags: (meta && meta.tags) || "", updated_at: m.updated_at || "" };
 }
 export async function memberRows(env, rows) { return (await rowsOf(env, rows)).map(memberRow); }
 export async function memberRowOf(env, id) { const m = await memberById(env, id); return m ? (await memberRows(env, [m]))[0] : null; }
@@ -241,14 +243,20 @@ export async function createMember(req, env, ctx, adm) {
   const notes = str(b.notes || "", 2001); if (notes.length > 2000) v.err("notes", "الملاحظات أطول من 2000 حرف / notes too long");
   const pick = plan ? gccPick(canonPlan(plan)) : 0, gcc = pick ? normGcc(b.gcc) : [];
   if (pick && gcc.length !== pick) v.err("gcc", `اختار ${pick} دول خليجية للعضو / pick ${pick} Gulf states for this member`, "gcc_required");
+  // 0018 «الدخول بالباسورد»: optional; empty = e-mail code only
+  const pw = typeof b.password === "string" && b.password !== "" ? b.password : "";
+  if (pw) { const pp = pwProblem(pw, email); if (pp) v.err("password", pp, "invalid_password"); }
   v.done();
+  if (pw && adminList(env).includes(email)) fail(400, "staff_code_only", "حسابات المالك والإدارة بتدخل بكود على الإيميل بس / owner and admin accounts sign in with an e-mail code only");
+  if (pw && !(await pwStoreOn(env))) fail(503, "password_off", "الباسورد محتاج ملف 0018_member_password.sql يتشغّل الأول — احفظ العضو من غير باسورد دلوقتي / apply migrations/0018_member_password.sql first, or save without a password");
   if (plan && canonPlan(plan) !== "visitor" && !adm.can("members.plan")) fail(403, "forbidden", "setting a plan needs members.plan", { need: "members.plan" });
   const why = plan && canonPlan(plan) !== "visitor" ? compReason(b) : "";
   const id = "u" + hex(8), t = now(), row = { id, company: "", email, plan: "visitor", verified: 1, created_at: t, updated_at: t, ...set }, cols = Object.keys(row);
   await batch(env, [
     env.DB.prepare(`INSERT INTO members (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).bind(...cols.map(c => row[c])),
     metaUpsert(env, id, { source: "admin", notes }, t),
-    adm.auditStmt("member.create", "member", id, null, { email, ...set, plan: plan || "visitor", status }, `${email} created`),
+    adm.auditStmt("member.create", "member", id, null, { email, ...set, plan: plan || "visitor", status, ...(pw ? { password: "set" } : {}) }, `${email} created`),
+    ...(pw ? [await setPasswordStmt(env, id, pw, adm.actor)] : []),
   ]);
   if (plan && canonPlan(plan) !== "visitor") await setPlan(env, { memberId: id, plan, expires: until, by: adm.actor, reason: "admin: " + why, ip_hash: adm.ipHash, req_id: adm.reqId, ...(pick ? { gcc, gcc_src: "admin" } : {}) });
   if (status !== "active") await applyStatus(env, adm, id, status);
@@ -263,6 +271,15 @@ export async function patchMember(req, env, ctx, adm, id) {
   await guardTarget(env, adm, m);
   const CONTACT = new Set(["name", "title", "phone", "company"]);
   for (const k of ["plan", "plan_until", "status", "plan_expires", "role"]) if (k in b) fail(400, "use_plan_endpoint", `${k} changes through /plan or /status`, { field: k });
+  /* 0018 «الدخول بالباسورد»: password = a new one (members.write), password_clear = back to the e-mail code only. Never on a staff account */
+  const pw = typeof b.password === "string" && b.password !== "" ? b.password : "", pwClear = !!b.password_clear;
+  delete b.password; delete b.password_clear;
+  if (pw || pwClear) {
+    if (!adm.can("members.write")) fail(403, "forbidden", "needs members.write", { need: "members.write" });
+    if (await staffRow(env, m)) fail(400, "staff_code_only", "حسابات فريق المنصة والإدارة بتدخل بكود على الإيميل بس / staff and admin accounts sign in with an e-mail code only");
+    if (!(await pwStoreOn(env))) fail(503, "password_off", "الباسورد محتاج ملف 0018_member_password.sql يتشغّل الأول / apply migrations/0018_member_password.sql first");
+    if (pw) { const pp = pwProblem(pw, ("email" in b ? line(b.email, 254) : "") || m.email); if (pp) fail(400, "invalid_password", pp, { field: "password" }); }
+  }
   const keys = Object.keys(b);
   if (!adm.can("members.write") && keys.some(k => !CONTACT.has(k))) fail(403, "forbidden", "needs members.write", { need: "members.write" });
   if (!adm.can("members.write") && !adm.can("members.contact")) fail(403, "forbidden", "needs members.contact", { need: "members.contact" });
@@ -279,6 +296,12 @@ export async function patchMember(req, env, ctx, adm, id) {
   if ("notes" in b) { const n = str(b.notes || "", 2001); if (n.length > 2000) v.err("notes", "الملاحظات أطول من 2000 حرف / notes too long"); else metaSet.notes = n; }
   if ("tags" in b) metaSet.tags = line(b.tags, 200);
   v.done();
+  if (pw || pwClear) { // the password alone (it never enters the diff / audit values: only "set" / "cleared")
+    const had = (await passwordInfo(env, m.id)).set;
+    await batch(env, [pw ? await setPasswordStmt(env, m.id, pw, adm.actor) : clearPasswordStmt(env, m.id),
+      adm.auditStmt(pw ? "member.password_set" : "member.password_clear", "member", m.id, { password: had ? "set" : "none" }, { password: pw ? "set" : "none" }, `${m.email}: password ${pw ? (had ? "changed" : "set") : "cleared"}`)]);
+    if (!Object.keys(b).length) return { body: { member: await memberRowOf(env, m.id), changed: ["password"] } };
+  }
   const before = {}; for (const k of Object.keys(set)) before[k] = m[k];
   const meta = (await metaOf(env, m.id)) || {}; for (const k of Object.keys(metaSet)) before[k] = meta[k] || "";
   const d = changed(before, { ...set, ...metaSet });
@@ -457,6 +480,7 @@ export async function deleteMember(req, env, ctx, adm, id) {
     ...(mw ? [env.DB.prepare("DELETE FROM member_web_profile WHERE member_id = ?").bind(m.id)] : []),       // 0013: «اللي ظاهر عنه على الإنترنت»
     ...rs.stmts,                                                                                                 // 0014: his research documents and their sources
     ...(opp ? [env.DB.prepare("DELETE FROM opp_matches WHERE member_id = ?").bind(m.id)] : []),               // 0016: «فرص مناسبة لمصنعك»
+    ...((await pwStoreOn(env)) ? [clearPasswordStmt(env, m.id)] : []),                                           // 0018: his password
     metaUpsert(env, m.id, { notes: "deleted " + t, legacy_profile_json: "{}", tags: "", status: "active", requested_plan: "", suspended_plan: "", suspended_expires: "" }, t),
     adm.auditStmt("member.delete", "member", m.id, { email: maskEmail(m.email), plan: m.plan, company: m.company ? "(set)" : "", ...(erase ? { bassem_memory_rows: memRows, factory_profile: profile, tasks: taskRows, janna_visitors: vids.length } : {}) },
       { email: `deleted+${m.id}@invalid`, ...(reason ? { reason } : {}), ...(kb.stmts.length ? { knowledge_askers: kb.askers, knowledge_removed: kb.removed } : {}), ...(callRows ? { call_rows: callRows } : {}), ...(rs.rows ? { research_rows: rs.rows } : {}) }, `anonymised ${maskEmail(m.email)}` + (erase ? ` · Bassem memory erased (${memRows} rows${profile ? " + factory profile" : ""}${taskRows ? " + " + taskRows + " tasks" : ""}${vids.length ? " + Janna visitor memory (" + vids.length + ")" : ""}${kb.stmts.length ? " + knowledge bank (" + kb.askers + " asker lists, " + kb.removed + " entries)" : ""}) · legal request: ${reason}` : "")),
