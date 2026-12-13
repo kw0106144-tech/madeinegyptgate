@@ -1,4 +1,4 @@
-/* GET /api/taxonomy/* — «التصنيف الموحد لمنصات Made in», the unified taxonomy v0.3-r7 shared by the Made in platforms (the same version
+/* GET /api/taxonomy/* — «التصنيف الموحد لمنصات Made in», the unified taxonomy v0.3-r8 shared by the Made in platforms (the same version
    that is live on madeinuaegate.com). Port of madeinuaegate functions/_lib/master-taxonomy.js (commit fe7009d; the public view of
    commit 7cd45ee), READ ONLY. A visitor gets the public /stats (version, levels, review counts), /tree, /search and the public /node (no
    decisions, review items, product roles, legacy codes, replaced codes or owner wording); /rules and /changes (and /legacy, /review)

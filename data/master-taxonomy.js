@@ -1,4 +1,4 @@
-/* master-taxonomy.html: «التصنيف الموحد لمنصات Made in» v0.3-r7 on the Egypt platform (ES5, no dependencies). Ported from madeinuaegate
+/* master-taxonomy.html: «التصنيف الموحد لمنصات Made in» v0.3-r8 on the Egypt platform (ES5, no dependencies). Ported from madeinuaegate
    data/master-taxonomy.js (commit fe7009d). Reads GET /api/taxonomy/* through window.MIGAPI (data/mig-api.js; the Worker janna-lookup,
    worker/src/taxonomy.js) and writes nothing: the Egypt page has no change-request forms. Four tabs: the tree (a lazy, keyboard-navigable
    tree with search and a details panel, a bottom sheet on a phone; groups -> sectors -> ... -> items), search, the classification rules

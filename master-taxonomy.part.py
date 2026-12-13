@@ -1,4 +1,4 @@
-# master-taxonomy.html: «التصنيف الموحد لمنصات Made in» v0.3-r7 — one reference for sectors, activities, products and services, and
+# master-taxonomy.html: «التصنيف الموحد لمنصات Made in» v0.3-r8 — one reference for sectors, activities, products and services, and
 # where the old categories of the six Made in platforms map to it. Ported from madeinuaegate master-taxonomy.part.py (commit fe7009d,
 # where it is live): the same tree, search, rules and change log, in the Egypt platform's colours (var(--green) etc.) and shell (HERO,
 # the site menu under «طلبات الأسعار»). data/master-taxonomy.js (ES5) reads GET /api/taxonomy/* through window.MIGAPI (the Worker

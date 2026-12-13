@@ -1,4 +1,4 @@
-// «التصنيف الموحد لمنصات Made in» v0.3-r7 on the Egypt Worker (src/taxonomy.js, GET /api/taxonomy/*, migration 0018_unified_taxonomy.sql).
+// «التصنيف الموحد لمنصات Made in» v0.3-r8 on the Egypt Worker (src/taxonomy.js, GET /api/taxonomy/*, migration 0018_unified_taxonomy.sql).
 // Ported from madeinuaegate functions/_tests/master-taxonomy.test.mjs (commit fe7009d) where the Egypt port serves the same endpoint, plus
 // what the Egypt port adds: 503 taxonomy_off before the migration, read only (no proposals, no legacy / review endpoints), the staff
 // technical view through auth.js staffRow, and the migration being additive. D1 = node:sqlite with the real schema.sql (which carries the
@@ -94,7 +94,7 @@ describe("migration 0018_unified_taxonomy.sql", () => {
     assert.deepEqual(rows("SELECT platform, COUNT(*) AS n FROM tax_legacy_map GROUP BY platform ORDER BY platform").map(r => r.platform + ":" + r.n), ["EG:901", "KW:204", "OM:220", "QA:350", "SA:660", "UAE:773"]);
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_nodes WHERE parent_id NOT IN (SELECT id FROM tax_nodes) AND parent_id NOT IN (SELECT id FROM tax_groups)").n, 0, "no orphan");
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_nodes WHERE status = 'deprecated' AND (replaced_by IS NULL OR replaced_by NOT IN (SELECT id FROM tax_nodes))").n, 0);
-    assert.equal(one("SELECT COUNT(*) AS n FROM tax_changelog").n, 52, "r6 adds one entry (00:08), r7 one (packaging, 00:14)");
+    assert.equal(one("SELECT COUNT(*) AS n FROM tax_changelog").n, 53, "r6 adds one entry (00:08), r7 one (packaging, 00:14), r8 one (S008 and S095, 09:11)");
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_assignments").n, 0, "no proposal is written as a confirmed assignment");
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_change_requests").n, 0);
     const d = new D1(); d.db.exec(MIG); const n1 = d.db.prepare("SELECT (SELECT COUNT(*) FROM tax_nodes) + (SELECT COUNT(*) FROM tax_names) + (SELECT COUNT(*) FROM tax_changelog) AS n").get().n;
@@ -103,17 +103,17 @@ describe("migration 0018_unified_taxonomy.sql", () => {
 });
 
 describe("GET /api/taxonomy/* (read only, public)", () => {
-  test("stats: version 0.3-r7 for live, counts by level (staff: the full stats; a visitor: the public stats)", async () => {
+  test("stats: version 0.3-r8 for live, counts by level (staff: the full stats; a visitor: the public stats)", async () => {
     const s = await A("/stats");
     assert.equal(s.status, 200); assert.equal(s.j.env, "live"); assert.equal(s.j.admin, true);
-    assert.equal(s.j.version.version, "0.3-r7"); assert.equal(s.j.version.approved_for, "live"); assert.equal(s.j.revision, null);
+    assert.equal(s.j.version.version, "0.3-r8"); assert.equal(s.j.version.approved_for, "live"); assert.equal(s.j.revision, null);
     assert.equal(s.j.awarding_authority, 13);
     const lv = {}; for (const x of s.j.levels) if (x.status === "proposed") lv[x.level] = x.n;
     assert.deepEqual(lv, { 1: 120, 2: 579, 3: 795, 4: 1147, 5: 4199 });
     assert.deepEqual(s.j, (await A("")).j, "/api/taxonomy = stats");
     assert.deepEqual((await G("/stats")).j, (await G("")).j, "/api/taxonomy = stats for a visitor too");
     const viaRouter = await worker.fetch(new Request(ORIGIN + "/api/taxonomy/stats/"), env(), { waitUntil() {} });
-    assert.equal(viaRouter.status, 200); assert.equal((await viaRouter.json()).version.version, "0.3-r7");
+    assert.equal(viaRouter.status, 200); assert.equal((await viaRouter.json()).version.version, "0.3-r8");
   });
   test("read only: writes 405, the UAE-only and admin endpoints are not served", async () => {
     for (const m of ["POST", "PUT", "PATCH", "DELETE"]) assert.equal((await G("/stats", { method: m })).status, 405, m);
@@ -161,7 +161,7 @@ describe("GET /api/taxonomy/* (read only, public)", () => {
     await G("/search?q=" + encodeURIComponent("%' OR 1=1 --"));
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_nodes").n, before);
   });
-  test("rules (staff): the five standing rules, HDPE roles, the two disputed records, the duplicate-name review {APPROVED 136, KEPT_SEPARATE 29, PENDING_HUMAN_REVIEW 2}", async () => {
+  test("rules (staff): the five standing rules, HDPE roles, the two disputed records, the duplicate-name review {APPROVED 138, KEPT_SEPARATE 29}", async () => {
     const R = (await A("/rules")).j;
     assert.deepEqual(R.rules.map(r => r.code), ["PRODUCT_PRIMARY", "SUPPLIER_ACTIVITY", "APPLICATION_END_USE", "PRODUCT_FAMILY", "PACKAGING_PRIMARY"]);
     assert.deepEqual(R.roles.map(r => r.node_id + ":" + r.role).sort(), ["S023.05.01.01.03:CANONICAL_PRODUCT", "S051.04.01.01.02:APPLICATION_END_USE", "S106.03.01.02.01:INDUSTRY_PROCUREMENT_RELATION"]);
@@ -172,7 +172,7 @@ describe("GET /api/taxonomy/* (read only, public)", () => {
     assert.deepEqual(R.violations, []);
     const V = R.review;
     assert.equal(V.available, true); assert.equal(V.total, 167); assert.equal(V.decisions, 167);
-    assert.deepEqual(V.counts, { APPROVED: 136, KEPT_SEPARATE: 29, PENDING_HUMAN_REVIEW: 2 });
+    assert.deepEqual(V.counts, { APPROVED: 138, KEPT_SEPARATE: 29 });
     assert.equal(V.rows.filter(r => r.status === "PENDING_RULE").length, 0, "with the packaging rule (r7) no rule still waits");
     assert.deepEqual(rows("SELECT status, COUNT(*) AS n FROM tax_duplicate_review GROUP BY status ORDER BY status").map(r => r.status + ":" + r.n),
       ["PENDING_HUMAN_REVIEW:31", "RECOMMENDED_PENDING_APPROVAL:120", "SEPARATE_PRODUCTS_RECOMMENDED:16"], "the review rows are not rewritten");
@@ -195,7 +195,7 @@ describe("GET /api/taxonomy/* (read only, public)", () => {
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_review_decisions_now").n, 167);
     assert.ok((await A("/node?id=S102")).j.review_items.some(x => x.n === 75 && x.status === "APPROVED" && x.recommended_sector_id === "S102"));
   });
-  test("r7 «في التغليف S097»: 15 packaging names and 126 under packaging; the material item stays as a relation; 47 and 122 wait; r5/r6 untouched", async () => {
+  test("r7 «في التغليف S097»: 15 packaging names and 126 under packaging; the material item stays as a relation; 47 and 122 waited for r8; r5/r6 untouched", async () => {
     const V = (await A("/rules")).j.review, row = n => V.rows.find(r => r.n === n);
     const pack = { 28: "S097.01.01.02.01", 29: "S097.04.01.01.04", 46: "S097.04.01.01.03", 74: "S097.03.01.01.02", 86: "S097.01.01.01.02",
       113: "S097.04.02.01.02", 114: "S097.03.01.01.04", 115: "S097.01.01.01.04", 117: "S097.03.01.01.03", 118: "S097.05.01.02.04",
@@ -207,7 +207,7 @@ describe("GET /api/taxonomy/* (read only, public)", () => {
       assert.deepEqual(r.nodes.filter(x => x.recommended_role === "PRIMARY_PRODUCT").map(x => x.node_id), [node]);
       assert.ok(r.nodes.filter(x => x.node_id !== node).every(x => x.recommended_role !== "PRIMARY_PRODUCT"), "the other item stays, as a relation");
     }
-    for (const n of [47, 122]) assert.equal(row(n).status, "PENDING_HUMAN_REVIEW", "row " + n);
+    for (const n of [47, 122]) assert.equal(row(n).decision.version, "0.3-r8", "r7 did not cover row " + n);
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_duplicate_review_rulings WHERE version = '0.3-r7'").n, 16);
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_duplicate_review_rulings WHERE version = '0.3-r6'").n, 4);
     assert.equal(one("SELECT COUNT(*) AS n FROM tax_duplicate_review_decisions WHERE status = 'PENDING_RULE'").n, 19, "the r5 rows are as written");
@@ -215,9 +215,23 @@ describe("GET /api/taxonomy/* (read only, public)", () => {
     assert.equal(one("SELECT approved_for FROM tax_versions WHERE version = '0.3-r7'").approved_for, "live");
     assert.equal(one("SELECT version FROM tax_changelog WHERE id = 52").version, "0.3-r7");
   });
-  test("changes (staff): the 52 log rows", async () => {
+  test("r8 «S008 - S095»: coveralls under S008, children's play equipment under S095; the other item stays as a relation", async () => {
+    const V = (await A("/rules")).j.review, row = n => V.rows.find(r => r.n === n);
+    for (const [n, sec, node, other] of [[47, "S008", "S008.04.01.02.02", "S100.04.01.01.01"], [122, "S095", "S095.04.01.01.04", "S113.02.01.01.04"]]) {
+      const r = row(n);
+      assert.equal(r.status, "APPROVED", "row " + n); assert.equal(r.recommended_sector_id, sec); assert.equal(r.recommended_node_id, node);
+      assert.equal(r.decision.version, "0.3-r8");
+      assert.deepEqual(r.nodes.filter(x => x.recommended_role === "PRIMARY_PRODUCT").map(x => x.node_id), [node]);
+      assert.ok(r.nodes.some(x => x.node_id === other && x.recommended_role !== "PRIMARY_PRODUCT"), "the other item stays, as a relation");
+    }
+    assert.equal(V.rows.filter(r => r.status === "PENDING_HUMAN_REVIEW").length, 0);
+    assert.equal(one("SELECT COUNT(*) AS n FROM tax_duplicate_review_rulings WHERE version = '0.3-r8'").n, 2);
+    assert.equal(one("SELECT COUNT(*) AS n FROM tax_nodes").n, 6852, "nothing deleted or merged");
+    assert.equal(one("SELECT approved_for FROM tax_versions WHERE version = '0.3-r8'").approved_for, "live");
+  });
+  test("changes (staff): the 53 log rows", async () => {
     const c = (await A("/changes")).j.rows;
-    assert.equal(c.length, 52); assert.equal(c.filter(x => x.version === "0.3-r6").length, 1); assert.equal(c.filter(x => x.version === "0.3-r7").length, 1);
+    assert.equal(c.length, 53); assert.equal(c.filter(x => x.version === "0.3-r6").length, 1); assert.equal(c.filter(x => x.version === "0.3-r7").length, 1);
   });
 });
 
@@ -264,9 +278,9 @@ describe("visitors of the live site get the tree, search and item details only (
   test("public /stats: version, levels, env, public, review counts only; no notes, legacy, procurement, RFQ or verification figures", async () => {
     const s = (await G("/stats")).j;
     assert.deepEqual(Object.keys(s).sort(), ["admin", "env", "legacy", "levels", "public", "review_summary", "version"]);
-    assert.deepEqual(s.version, { version: "0.3-r7" }); assert.equal(s.admin, false); assert.equal(s.public, true); assert.equal(s.env, "live");
+    assert.deepEqual(s.version, { version: "0.3-r8" }); assert.equal(s.admin, false); assert.equal(s.public, true); assert.equal(s.env, "live");
     assert.deepEqual(s.legacy, []);
-    assert.deepEqual(s.review_summary, { total: 167, decisions: 167, counts: { APPROVED: 136, KEPT_SEPARATE: 29, PENDING_HUMAN_REVIEW: 2 } });
+    assert.deepEqual(s.review_summary, { total: 167, decisions: 167, counts: { APPROVED: 138, KEPT_SEPARATE: 29 } });
     const lv = {}; for (const x of s.levels) if (x.status === "proposed") lv[x.level] = x.n;
     assert.deepEqual(lv, { 1: 120, 2: 579, 3: 795, 4: 1147, 5: 4199 });
     assert.ok(!/خالد|khaled/i.test(JSON.stringify(s)), "no owner wording in the public stats");
