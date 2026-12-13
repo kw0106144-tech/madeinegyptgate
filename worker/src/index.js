@@ -52,6 +52,7 @@ import { handleMemory, memoryCron, budgetEnv, TICK } from "./memory.js"; // /api
 // ---- 0009 memory upgrades: Janna's visitor memory, «بنك المعلومات», the daily memory update ----
 import { handleVisitorMemory } from "./visitor.js";   // /api/janna/memory[/tasks]  Janna's memory of her visitors
 import { handleKnowledge } from "./knowledge.js";     // /api/janna/knowledge  the personas' knowledge_lookup tool
+import { handleTaxonomy } from "./taxonomy.js";       // /api/taxonomy/*  the unified taxonomy of the Made in platforms v0.3-r8 (read only; review tools staff-only; migration 0018)
 import { dailyMemory } from "./daily.js";              // day digests + «ملخص العميل» + tasks / knowledge merge / caps report (once per Cairo day)
 import { dailyJobs, newCountFor } from "./digest.js";
 import { oppCron, oppAlerts, handleMeOpps, OPP as OPP_LIM } from "./matching-opps.js"; // «فرص مناسبة لمصنعك»: 0016, switch opp_matching
@@ -893,6 +894,7 @@ const WORKER = {
     if (/^\/api\/ev\/?$/.test(url.pathname)) return handleEv(req, env, ctx);
     if (/^\/api\/unsub\/?$/.test(url.pathname)) return handleUnsub(req, env, ctx);
     if (/^\/api\/wa(\/|$)/.test(url.pathname)) return handleWA(req, env, ctx);
+    if (/^\/api\/taxonomy(\/|$)/.test(url.pathname)) return handleTaxonomy(req, env); // «التصنيف الموحد» (taxonomy.js): GET only, public, 503 taxonomy_off until 0018
     if (/^\/api\/janna\/session\/?$/.test(url.pathname)) return handleJannaSession(req, env, ctx, { bootMs });
     if (/^\/api\/janna\/item\/?$/.test(url.pathname)) return handleItem(req, env, ctx); // holo5, janna-item.js
     if (/^\/api\/janna\/memory\/erase-request\/?$/.test(url.pathname)) return handleVisitorEraseRequest(req, env, ctx); // 0010: a request only (visitor_erase_request)

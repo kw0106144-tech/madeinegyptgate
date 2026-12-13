@@ -2080,11 +2080,20 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
             return ''
         return '<span class="sx-ent">%s%s</span><span class="sx-ent-lk">%s%s</span>' % (esc(ent), esc(sep), esc(X(L, '🔒 الجهة للمشتركين', '🔒 Issuer for members')), esc(sep))
 
+    # International records (owner 2026-12-13 «بدل محلية اكتب دولية»; the same rule as data/regions.js MIGREG.intl): no Egyptian governorate
+    # and a country that is not Egypt → «دولية · <country>» / "International · <country>" where a local record shows its governorate
+    EG_RX = re.compile(r'^\s*(?:جمهورية\s+)?مصر(?:\s+العربية)?\s*$|^\s*(?:arab\s+republic\s+of\s+)?egypt\s*$|^\s*eg\s*$', re.I)
+    def intl_place(L, gov, c_ar, c_en):
+        c_ar, c_en = (c_ar or '').strip(), (c_en or '').strip()
+        if S['gov_by_code'].get(gov or '') or not (c_ar or c_en) or EG_RX.match(c_ar) or EG_RX.match(c_en):
+            return ''
+        return X(L, 'دولية · ' + (c_ar or c_en), 'International · ' + (c_en or T(L, c_ar)))
+
     def tender_card(t, L):
         P = '/en' if L == 'en' and t.get('en_ok') else ''
         st = tender_badge(t, L)
         ent = ent_html(T(L, t['entity'], t.get('entity_en')) if t['entity'] else '', L)
-        m = ' · '.join(x for x in ['', gov_name(t.get('gov'), L) or (X(L, t.get('country'), t.get('country_en') or t.get('country')) if t['src'] == 'intl' else ''),
+        m = ' · '.join(x for x in ['', gov_name(t.get('gov'), L) or ((intl_place(L, t.get('gov'), t.get('country'), t.get('country_en')) or X(L, t.get('country'), t.get('country_en') or t.get('country'))) if t['src'] == 'intl' else ''),
                                    (X(L, 'آخر موعد ', 'Closes ') + fmt_date(t['deadline'], L)) if t.get('deadline') else ''] if x)
         nm = T(L, t['title'], t.get('title_en'))
         dl = ''
@@ -2409,7 +2418,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     # dictionary's English (what data/i18n.js shows on the app pages) and links the /en/ twins where the build wrote them (else
     # keep_english() adds ?lang=en). Real <a href> links: without JS a sub-menu opens on hover / keyboard focus (CSS) and every title
     # link is the section's own page; the ☰ accordion on phones is SEO_JS (the same rules as site.py SHARED_JS).
-    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)'}   # only where the dictionary has no entry (tr() → None)
+    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy'}   # only where the dictionary has no entry (tr() → None)
     _NAV = {}
 
     def nav_def():
@@ -4241,7 +4250,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         P = '/en' if L == 'en' and t.get('en_ok') else ''
         st = tender_badge(t, L)
         ent = ent_html(T(L, t['entity'], t.get('entity_en')) if t['entity'] else '', L)
-        m = ' · '.join(x for x in ['', gov_name(t.get('gov'), L) or (X(L, t.get('country'), t.get('country_en') or t.get('country')) if t['src'] == 'intl' else ''),
+        m = ' · '.join(x for x in ['', gov_name(t.get('gov'), L) or ((intl_place(L, t.get('gov'), t.get('country'), t.get('country_en')) or X(L, t.get('country'), t.get('country_en') or t.get('country'))) if t['src'] == 'intl' else ''),
                                    (X(L, 'آخر موعد ', 'Closes ') + fmt_date(t['deadline'], L)) if t.get('deadline') else ''] if x)
         nm = T(L, t['title'], t.get('title_en'))
         return '<li%s><a href="%s"%s>%s</a> %s<span class="m">%s</span></li>' % (opp_mk(t), esc(lk(L, t['path'])), '' if L == 'ar' or not AR_RX.search(nm) else ' lang="ar"', esc(nm), st, ent + esc(m))
@@ -4665,8 +4674,9 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         def aw_li(a):
             vals = [('%s %s' % ('{:,}'.format(a[k]), X(L, ca, ce))) for k, ca, ce in (('value_egp_million', 'مليون جنيه', 'million EGP'), ('value_usd_million', 'مليون دولار', 'million USD'), ('value_eur_million', 'مليون يورو', 'million EUR')) if a.get(k)]
             ent = TX(L, a.get('awarding_entity_ar') or '') if a.get('awarding_entity_ar') else None
-            return ('<li><a href="%s">%s</a><span class="m">%s · %s</span>%s%s</li>'
-                    % (esc(('/en' if L == 'en' and a.get('en_ok') else '') + a['path']), esc(T(L, a.get('title_ar'))), esc(lock_txt(L) if a.get('locked') else T(L, a.get('winner_ar'))), esc(fmt_date(a.get('date'), L)),
+            ip = intl_place(L, a.get('region_code'), a.get('country_ar'), a.get('country_en'))   # an award abroad: «دولية · <country>»
+            return ('<li><a href="%s">%s</a><span class="m">%s · %s%s</span>%s%s</li>'
+                    % (esc(('/en' if L == 'en' and a.get('en_ok') else '') + a['path']), esc(T(L, a.get('title_ar'))), esc(lock_txt(L) if a.get('locked') else T(L, a.get('winner_ar'))), esc(fmt_date(a.get('date'), L)), (' · ' + esc(ip)) if ip else '',
                        ('<small class="muted">%s</small>' % esc(ent)) if ent else '', ('<span class="chip chip-gold">%s</span>' % esc(vals[0])) if vals else ''))
         lis = ''.join(aw_li(a) for a in A)
         app = app_url('winners')

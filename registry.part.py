@@ -27,6 +27,23 @@ RCSS = COMMON_CSS + '''
 .cc .av { width: 46px; height: 46px; border-radius: 12px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; flex: none; }
 @media (max-width: 900px) { .rk, .cgrid2 { grid-template-columns: 1fr 1fr; } .ent { grid-template-columns: 1fr; } .ent-side { position: static; } }
 @media (max-width: 520px) { .rk, .cgrid2 { grid-template-columns: 1fr; } .bars3 div { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .bars3 .t { grid-column: 1 / -1; grid-row: 2; } }
+/* phones (visitor audit 2026-12-13: the winners table was cut at the side): a table wider than the screen shows a shadow on the side that
+   scrolls; under 640 px the winners table (.wst) becomes one card per award, every column kept with its name (data-l, set by the page) */
+@media (max-width: 900px) { .tw2 { -webkit-overflow-scrolling: touch; background: linear-gradient(to right, var(--surface) 30%, rgba(255,255,255,0)) left center / 40px 100% no-repeat local, linear-gradient(to left, var(--surface) 30%, rgba(255,255,255,0)) right center / 40px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.2), rgba(0,0,0,0)) left center / 14px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.2), rgba(0,0,0,0)) right center / 14px 100% no-repeat scroll, var(--surface); } }
+@media (max-width: 640px) {
+  .tw2.wst { overflow: visible; background: var(--surface); }
+  .wst table { display: block; width: 100%; min-width: 0; }
+  .wst thead { display: none; }
+  .wst tbody, .wst tr { display: block; width: 100%; }
+  .wst tr { padding: 10px 12px; }
+  .wst tr + tr { border-top: 1px solid var(--line); }
+  .wst td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; padding: 4px 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
+  .wst td::before { content: attr(data-l); flex: none; color: var(--muted); font-size: .78rem; font-weight: 700; text-align: start; }
+  .wst td:first-child { display: block; text-align: start; padding-bottom: 6px; }
+  .wst td:first-child::before, .wst td[colspan]::before { content: none; }
+  .wst td[colspan] { display: block; }
+  .wst tr:hover td { background: none; }
+}
 '''
 HELP = '''
 function cTotals() { var t = {}; REG.awards.forEach(function (w) { var x = t[w[3]] || (t[w[3]] = { n: 0, v: 0, u: 0 }); x.n++; x.v += w[4]; x.u += w[9] || 0; }); return t; }
@@ -42,6 +59,9 @@ function aed(v) { return v ? REG.money(v) + " جنيه" : REG.money(v); }
 function usd(u) { var b = u >= 1000, x = b ? Math.round(u / 100) / 10 : Math.round(u * 10) / 10; return window.MIGLANG === "en" ? "USD " + x + (b ? " billion" : " million") : x + (b ? " مليار دولار" : " مليون دولار"); }
 function amt(v, u) { return u ? (v ? '<span>' + aed(v) + '</span> + ' : '') + '<span>' + usd(u) + '</span>' : aed(v); }
 function AG(id) { return REG.a(id) || ["", "جهة غير معلنة", "", "", ""]; }
+/* an award abroad (data/registry.js column 10, data/regions.js MIGREG.intlLabel): «🌍 دولية · <country>» under its title, where the
+   governorate of a local award would be (owner 2026-12-13 «بدل محلية اكتب دولية»); a local row is unchanged */
+function intlTag(w) { return w[10] ? '<br><small class="muted wi-intl">🌍 <span>' + esc(w[10]).replace(" · ", "</span> · <span>") + '</span></small>' : ""; }
 function HAY(a) { return a.map(function (s) { s = String(s == null ? "" : s); return s + " " + (window.MIGHAY ? MIGHAY(s) : ""); }).join(" ").toLowerCase(); }
 REG.agencies.forEach(function (a) { if (!a[1]) a[1] = "جهة غير معلنة"; }); REG.companies.forEach(function (c) { if (!c[1]) c[1] = "شركة غير معلنة"; });
 '''
@@ -52,7 +72,7 @@ PAGES['winners'] = ('الشركات الفائزة – صنع في مصر', 'rfq
   <div class="card2"><h2>🏆 الأعلى ترسيةً</h2><div class="rk" id="rk"></div></div>
   <div class="tools2"><input type="search" id="q" placeholder="ابحث بالشركة أو المنافسة أو الجهة…" aria-label="بحث"><select id="ag" aria-label="الجهة"><option value="">كل الجهات</option></select><select id="sc" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="rg" aria-label="المحافظة"></select></div>
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">ترسيات معلنة من مصادرها الرسمية (رابط المصدر مع كل ترسية).</span></div>
-  <div class="tw2"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tw2 wst"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 ''', HELP + '''
 /* members-only (owner 2026-11-28): the public copy of the awards carries no winner, awarding entity or value. A viewer whose plan has no
@@ -64,7 +84,7 @@ function CO(id) { return (id && REG.c(id)) || null; }
 var T = cTotals(), top = Object.keys(T).filter(function (id) { return !!CO(id); }).sort(function (a, b) { return T[b].v - T[a].v || T[b].u - T[a].u; }).slice(0, 6);
 if (!top.length) $("#rk").parentNode.hidden = true;
 $("#rk").innerHTML = top.map(function (id, i) { var c = CO(id); return '<a href="entity.html#' + id + '"><span class="pos num">' + (i + 1) + '</span><b>' + c[1] + '</b><small class="muted">' + c[2] + ' · 📍 ' + c[3] + '</small><b class="v">' + amt(T[id].v, T[id].u) + '</b><small class="muted"><b class="num">' + T[id].n + '</b> ترسية</small></a>'; }).join("");
-opts("#ag", REG.awards.map(function (w) { return AG(w[2])[1]; })); opts("#sc", REG.awards.map(function (w) { return w[6]; })); $("#rg").innerHTML = MIGREG.opts(MIGREG.take());
+opts("#ag", REG.awards.map(function (w) { return AG(w[2])[1]; })); opts("#sc", REG.awards.map(function (w) { return w[6]; })); $("#rg").innerHTML = MIGREG.opts(MIGREG.take()) + (REG.awards.some(function (w) { return w[10]; }) ? '<option value="INTL">دولية</option>' : "");
 /* hide the sector filter and the bidders column while the data has nothing to tell apart */
 var SEC = $("#sc").options.length > 2; if (!SEC) { $("#sc").hidden = true; $$(".tw2 thead th")[3].style.display = "none"; }
 var BID = REG.awards.some(function (w) { return w[7] !== "—" && w[7] !== "" && w[7] != null; }); if (!BID) $$(".tw2 thead th")[5].style.display = "none";
@@ -85,11 +105,17 @@ function render() {
   var q = $("#q").value.trim(), ag = $("#ag").value, sc = $("#sc").value, rg = $("#rg").value;
   if (EXACT && q !== EXACT.v) EXACT = null;
   q = q.toLowerCase();
-  var l = REG.awards.filter(function (w) { var c = CO(w[3]) || ["", "", "", ""], a = AG(w[2]); return (!ag || a[1] === ag) && (!sc || w[6] === sc) && (!rg || MIGREG.of(c[3]) === rg) && (EXACT ? w[EXACT.k] === EXACT.id : (!q || HAY([w[1], c[1], a[1], w[0]]).indexOf(q) > -1)); });
+  var l = REG.awards.filter(function (w) { var c = CO(w[3]) || ["", "", "", ""], a = AG(w[2]); return (!ag || a[1] === ag) && (!sc || w[6] === sc) && (!rg || (rg === "INTL" ? !!w[10] : MIGREG.of(c[3]) === rg)) && (EXACT ? w[EXACT.k] === EXACT.id : (!q || HAY([w[1], c[1], a[1], w[0]]).indexOf(q) > -1)); });
   /* the total only when the values are in this viewer's copy (a teaser row has none: «إجمالي غير معلنة» was wrong for it) */
   $("#cnt").innerHTML = '<span>' + l.length + ' ترسية</span>' + (l.some(function (w) { return !!CO(w[3]) || w[4] || w[9]; }) || !l.length ? ' · <span>إجمالي</span> ' + amt(l.reduce(function (s, w) { return s + w[4]; }, 0), l.reduce(function (s, w) { return s + (w[9] || 0); }, 0)) : '');
-  $("#tb").innerHTML = l.map(function (w) { var c = CO(w[3]), a = AG(w[2]), lk = !c && !a[0] && !w[4] && !w[9]; /* lk: a teaser row (see above) */ return '<tr><td><b>' + w[1] + '</b><br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td>' + (c ? '<a href="entity.html#' + c[0] + '">' + c[1] + '</a>' : LOCKED) + '</td><td>' + (a[0] ? '<a href="entity.html#' + a[0] + '">' + a[1] + '</a>' : lk ? LOCKED : a[1]) + '</td>' + (SEC ? '<td>' + LB(w[6]) + '</td>' : '') + '<td class="num">' + (lk ? LOCKED : '<b>' + amt(w[4], w[9]) + '</b>') + '</td>' + (BID ? '<td class="num">' + w[7] + '</td>' : '') + '<td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
+  $("#tb").innerHTML = l.map(function (w) { var c = CO(w[3]), a = AG(w[2]), lk = !c && !a[0] && !w[4] && !w[9]; /* lk: a teaser row (see above) */ return '<tr><td><b>' + w[1] + '</b>' + intlTag(w) + '<br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td>' + (c ? '<a href="entity.html#' + c[0] + '">' + c[1] + '</a>' : LOCKED) + '</td><td>' + (a[0] ? '<a href="entity.html#' + a[0] + '">' + a[1] + '</a>' : lk ? LOCKED : a[1]) + '</td>' + (SEC ? '<td>' + LB(w[6]) + '</td>' : '') + '<td class="num">' + (lk ? LOCKED : '<b>' + amt(w[4], w[9]) + '</b>') + '</td>' + (BID ? '<td class="num">' + w[7] + '</td>' : '') + '<td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
+  wlab();
 }
+/* every cell carries its column's name (data-l): an award's card on a phone (CSS .wst) shows it before the value; the sector and bidders
+   names only while the table shows those columns (SEC / BID above) */
+var WCOL = (window.MIGLANG === "en" ? [["Tender", 1], ["Winning company", 1], ["Awarding entity", 1], ["Sector", SEC], ["Value", 1], ["Bidders", BID], ["Date", 1]]
+  : [["المنافسة", 1], ["الشركة الفائزة", 1], ["الجهة", 1], ["القطاع", SEC], ["القيمة", 1], ["المتقدمون", BID], ["التاريخ", 1]]).filter(function (c) { return c[1]; }).map(function (c) { return c[0]; });
+function wlab() { $$("#tb tr").forEach(function (tr) { for (var i = 0; tr.children && i < tr.children.length; i++) if (!tr.children[i].hasAttribute("colspan")) tr.children[i].setAttribute("data-l", WCOL[i] || ""); }); }
 $("#q").addEventListener("input", render); ["#ag", "#sc", "#rg"].forEach(function (id) { $(id).addEventListener("change", render); });
 render();
 window.addEventListener("hashchange", function () { if (hq()) { render(); var t = document.querySelector(".tw2"); if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" }); } });
@@ -191,7 +217,7 @@ function show() {
   function eq(k) { return by[k] + byU[k] * 1e6 * RATE; }
   var keys = Object.keys(by).sort(function (a, b) { return eq(b) - eq(a); }), mx = keys.length ? eq(keys[0]) : 0, MIX = keys.some(function (k) { return byU[k]; }) && keys.some(function (k) { return by[k]; });
   var BIDS = aw.some(function (w) { return w[7] !== "—" && w[7] !== "" && w[7] != null; }), NB = aw.filter(function (w) { return typeof w[7] === "number"; });
-  $("#ent").innerHTML = '<div style="display:flex;flex-direction:column;gap:18px;min-width:0"><div class="card2 cin"><h2>' + (isA ? "ترسيات الجهة" : "ترسيات الشركة") + '</h2><div class="tw2"><table><thead><tr><th>المنافسة</th><th>' + (isA ? "الفائز" : "الجهة") + '</th><th>القيمة</th>' + (BIDS ? '<th>المتقدمون</th>' : '') + '<th>التاريخ</th></tr></thead><tbody>' + aw.map(function (w) { var o = isA ? REG.c(w[3]) : AG(w[2]); return '<tr><td><b>' + w[1] + '</b><br><small class="muted" dir="ltr">' + w[0] + '</small></td><td>' + (o[0] ? '<a href="#' + o[0] + '">' + o[1] + '</a>' : o[1]) + '</td><td class="num"><b>' + amt(w[4], w[9]) + '</b></td>' + (BIDS ? '<td class="num">' + w[7] + '</td>' : '') + '<td>' + dAr(w[5]) + '</td></tr>'; }).join("") + (aw.length ? '' : '<tr><td colspan="' + (BIDS ? 5 : 4) + '" class="muted" style="text-align:center">لا توجد ترسيات مسجلة بعد.</td></tr>') + '</tbody></table></div></div>' +
+  $("#ent").innerHTML = '<div style="display:flex;flex-direction:column;gap:18px;min-width:0"><div class="card2 cin"><h2>' + (isA ? "ترسيات الجهة" : "ترسيات الشركة") + '</h2><div class="tw2"><table><thead><tr><th>المنافسة</th><th>' + (isA ? "الفائز" : "الجهة") + '</th><th>القيمة</th>' + (BIDS ? '<th>المتقدمون</th>' : '') + '<th>التاريخ</th></tr></thead><tbody>' + aw.map(function (w) { var o = isA ? REG.c(w[3]) : AG(w[2]); return '<tr><td><b>' + w[1] + '</b>' + intlTag(w) + '<br><small class="muted" dir="ltr">' + w[0] + '</small></td><td>' + (o[0] ? '<a href="#' + o[0] + '">' + o[1] + '</a>' : o[1]) + '</td><td class="num"><b>' + amt(w[4], w[9]) + '</b></td>' + (BIDS ? '<td class="num">' + w[7] + '</td>' : '') + '<td>' + dAr(w[5]) + '</td></tr>'; }).join("") + (aw.length ? '' : '<tr><td colspan="' + (BIDS ? 5 : 4) + '" class="muted" style="text-align:center">لا توجد ترسيات مسجلة بعد.</td></tr>') + '</tbody></table></div></div>' +
     '<div class="card2 cin" style="animation-delay:.1s"><h2>' + (isA ? "أكبر الشركات الفائزة لدى الجهة" : "أكبر الجهات المتعاملة مع الشركة") + '</h2><div class="bars3">' + keys.map(function (k) { return '<div><span>' + k + '</span><span class="t"><i data-w="' + (mx > 0 ? eq(k) / mx * 100 : 0) + '"></i></span><b class="num">' + amt(by[k], byU[k]) + '</b></div>'; }).join("") + '</div>' + (MIX ? '<span class="note2">' + (window.MIGLANG === "en" ? "Bar lengths are approximate: USD values are counted at about EGP 50 per dollar." : "أطوال الأشرطة تقريبية: القيم بالدولار محسوبة بنحو 50 جنيهاً للدولار.") + '</span>' : '') + '</div></div>' +
     '<aside class="ent-side"><div class="card2"><h2>ملخص</h2><dl class="kv2"><dt>عدد الترسيات</dt><dd class="num">' + aw.length + '</dd><dt>إجمالي القيمة</dt><dd>' + (aw.length ? amt(tot, totU) : '—') + '</dd>' + (NB.length ? '<dt>متوسط المتقدمين</dt><dd class="num">' + Math.round(NB.reduce(function (s, w) { return s + w[7]; }, 0) / NB.length) + '</dd>' : '') + '<dt>المحافظة</dt><dd>' + e[3] + '</dd>' + (isA ? '<dt>القطاع</dt><dd>' + LB(e[2]) + '</dd><dt>النوع</dt><dd>' + LB(e[4]) + '</dd>' : (e[5] && e[5] !== "—" ? '<dt>التخصص</dt><dd>' + e[5] + '</dd>' : '')) + (!isA && /^https?:/.test(e[6] || "") ? '<dt>المصدر</dt><dd><a href="' + e[6] + '" target="_blank" rel="noopener">الموقع / المصدر ↗</a></dd>' : '') + '</dl><span class="note2">المصدر: الترسيات والمناقصات المعلنة رسمياً.</span></div>' +
     '<div class="card2"><h2>روابط</h2><a class="btn btn-line" href="winners.html">كل الترسيات</a><a class="btn btn-line" href="agencies.html">الجهات الحكومية</a><a class="btn btn-line" href="contractors.html">دليل المقاولين</a></div></aside>';

@@ -1369,7 +1369,6 @@ CREATE TABLE IF NOT EXISTS order_ratings (
 );
 CREATE INDEX IF NOT EXISTS order_ratings_supplier ON order_ratings(supplier_id, created_at);
 CREATE INDEX IF NOT EXISTS order_ratings_day ON order_ratings(created_at);
-
 -- 0018_member_password.sql (see migrations/): «الدخول بالباسورد»
 CREATE TABLE IF NOT EXISTS member_passwords (
   member_id TEXT PRIMARY KEY,
@@ -1377,3 +1376,119 @@ CREATE TABLE IF NOT EXISTS member_passwords (
   set_by    TEXT NOT NULL DEFAULT '',
   set_at    TEXT NOT NULL
 );
+
+-- ---- 0019_unified_taxonomy.sql: «التصنيف الموحد لمنصات Made in» v0.3-r8 (src/taxonomy.js, GET /api/taxonomy/*) — the CREATE statements
+-- only, in the migration's order. The ~2.7 MB of seed rows (6,852 nodes, names, legacy mappings, the owner's decisions) stay in the migration
+-- file, so the Worker tests do not load them for every database; run the migration after this schema to get them (see its notes) ----
+-- from master-taxonomy.sql
+CREATE TABLE IF NOT EXISTS tax_groups (id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'proposed', sort_order INTEGER);
+CREATE TABLE IF NOT EXISTS tax_nodes (
+  id TEXT PRIMARY KEY, parent_id TEXT, level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 5),
+  group_id TEXT NOT NULL, primary_sector_id TEXT, status TEXT NOT NULL DEFAULT 'proposed' CHECK(status IN('proposed','approved','deprecated')),
+  source TEXT NOT NULL, version TEXT NOT NULL, replaced_by TEXT, deprecated_in TEXT, approval_note TEXT, hs TEXT, isic TEXT, sort_order INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT);
+CREATE INDEX IF NOT EXISTS ix_tax_nodes_parent ON tax_nodes(parent_id);
+CREATE TABLE IF NOT EXISTS tax_names (node_id TEXT NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL, description TEXT, name_original TEXT, PRIMARY KEY(node_id, lang));
+CREATE TABLE IF NOT EXISTS tax_related (node_id TEXT NOT NULL, related_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'related', PRIMARY KEY(node_id, related_id, kind));
+CREATE TABLE IF NOT EXISTS tax_assignments (
+  entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, node_id TEXT NOT NULL, is_primary INTEGER NOT NULL DEFAULT 0,
+  assigned_by TEXT, assigned_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(entity_type, entity_id, node_id));
+CREATE INDEX IF NOT EXISTS ix_tax_assign_node ON tax_assignments(node_id, entity_type);
+CREATE TABLE IF NOT EXISTS tax_legacy_map (platform TEXT NOT NULL, list TEXT NOT NULL, legacy_key TEXT NOT NULL, legacy_ref TEXT, legacy_label_en TEXT NOT NULL DEFAULT '',
+  source_repo TEXT, source_file TEXT, source_line INTEGER, record_count INTEGER, node_id TEXT, other_node_ids TEXT, group_hint TEXT,
+  match TEXT NOT NULL CHECK(match IN('exact','broader','narrower','partial','none','excluded')), awarding_authority_code TEXT, note TEXT, version TEXT,
+  PRIMARY KEY(platform, list, legacy_key, legacy_label_en));
+CREATE TABLE IF NOT EXISTS tax_awarding_authority (code TEXT PRIMARY KEY, name_ar TEXT NOT NULL, name_en TEXT NOT NULL,
+  legacy_platform TEXT, legacy_list TEXT, legacy_key TEXT, status TEXT NOT NULL DEFAULT 'proposed' CHECK(status IN('proposed','approved','deprecated')));
+CREATE TABLE IF NOT EXISTS tax_awarding_links (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, aa_code TEXT NOT NULL REFERENCES tax_awarding_authority(code),
+  assigned_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(entity_type, entity_id, aa_code));
+CREATE TABLE IF NOT EXISTS tax_changelog (id INTEGER PRIMARY KEY AUTOINCREMENT, node_id TEXT, action TEXT NOT NULL, old_value TEXT, new_value TEXT, by_email TEXT, at TEXT NOT NULL DEFAULT (datetime('now')), version TEXT);
+CREATE TABLE IF NOT EXISTS buyer_ownership (buyer_id TEXT PRIMARY KEY,
+  ownership TEXT NOT NULL DEFAULT 'UNVERIFIED' CHECK(ownership IN('GOVERNMENT','SEMI_GOVERNMENT','STATE_OWNED','PRIVATE_INDEPENDENT','UNVERIFIED')),
+  evidence TEXT, source_url TEXT, verified_by TEXT, verified_at TEXT);
+CREATE TABLE IF NOT EXISTS procurement_classification (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL,
+  source_category TEXT NOT NULL DEFAULT 'UNVERIFIED' CHECK(source_category IN('GOVERNMENT_PROCUREMENT','SEMI_GOVERNMENT_PROCUREMENT','STATE_OWNED_CORPORATE_PROCUREMENT','PRIVATE_SECTOR_PROCUREMENT','UNVERIFIED')),
+  procurement_channel TEXT, buyer_id TEXT, buyer_ownership TEXT, evidence TEXT, status TEXT NOT NULL DEFAULT 'proposed', verified_by TEXT, verified_at TEXT,
+  PRIMARY KEY(entity_type, entity_id));
+CREATE INDEX IF NOT EXISTS ix_proc_class_cat ON procurement_classification(source_category);
+CREATE TABLE IF NOT EXISTS tax_versions (version TEXT PRIMARY KEY, status TEXT NOT NULL, approved_for TEXT, approved_by TEXT, approved_at TEXT,
+  note TEXT, loaded_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS tax_assignment_review (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, proposed_node_id TEXT, related_ids TEXT,
+  status TEXT NOT NULL CHECK(status IN('PROPOSED_PENDING_REVIEW','PENDING_CLASSIFICATION','APPROVED','REJECTED')),
+  confidence TEXT, basis TEXT, evidence TEXT, reasoning TEXT, flag TEXT, title TEXT, posted TEXT, deadline TEXT, source_url TEXT,
+  original_category TEXT, version TEXT, reviewed_by TEXT, reviewed_at TEXT, PRIMARY KEY(entity_type, entity_id));
+CREATE INDEX IF NOT EXISTS ix_tax_review_status ON tax_assignment_review(status);
+CREATE TABLE IF NOT EXISTS proc_source_categories (code TEXT PRIMARY KEY, name_ar TEXT NOT NULL, name_en TEXT NOT NULL, ownership TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS buyer_ownership_classes (code TEXT PRIMARY KEY, name_ar TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_tax_nodes_group ON tax_nodes(group_id, level);
+CREATE INDEX IF NOT EXISTS ix_tax_legacy_node ON tax_legacy_map(node_id);
+CREATE INDEX IF NOT EXISTS ix_tax_related_rel ON tax_related(related_id);
+CREATE TABLE IF NOT EXISTS tax_source_names (platform TEXT NOT NULL, list TEXT NOT NULL, country_ar TEXT NOT NULL, country_en TEXT NOT NULL,
+  name_ar TEXT NOT NULL, name_en TEXT NOT NULL, PRIMARY KEY(platform, list));
+CREATE TABLE IF NOT EXISTS rfq_classification (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, country TEXT NOT NULL,
+  source_name_ar TEXT NOT NULL, source_name_en TEXT NOT NULL, source_file TEXT, source_url TEXT, source_record_id TEXT NOT NULL,
+  title TEXT, description TEXT, posted TEXT, deadline TEXT, qty TEXT,
+  buyer_name TEXT, named_entity TEXT, named_role TEXT,
+  buyer_verification TEXT NOT NULL DEFAULT 'UNVERIFIED_BUYER' CHECK(buyer_verification IN('VERIFIED_BUYER','UNVERIFIED_BUYER','OWNERSHIP_UNVERIFIED','GOVERNMENT_ENTITY','STATE_OWNED','SEMI_GOVERNMENT','PRIVATE_INDEPENDENT')),
+  buyer_basis TEXT, procurement_source_category TEXT NOT NULL DEFAULT 'UNVERIFIED',
+  primary_sector_id TEXT, classification_status TEXT NOT NULL CHECK(classification_status IN('PROPOSED_PENDING_REVIEW','PENDING_CLASSIFICATION','APPROVED','REJECTED')),
+  rationale TEXT, confidence_level TEXT, confidence_score INTEGER CHECK(confidence_score IS NULL OR confidence_score BETWEEN 0 AND 100), evidence TEXT,
+  rfq_verified INTEGER NOT NULL DEFAULT 0, source_verified_at TEXT, record_read_at TEXT, data_issue TEXT, version TEXT,
+  PRIMARY KEY(entity_type, entity_id));
+CREATE TABLE IF NOT EXISTS rfq_related_sectors (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, sector_id TEXT NOT NULL, basis TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'related' CHECK(status IN('related','dropped')), PRIMARY KEY(entity_type, entity_id, sector_id));
+-- from rfq-evidence.sql
+CREATE TABLE IF NOT EXISTS rfq_source_checks (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, checked_at TEXT NOT NULL,
+  source_state TEXT NOT NULL CHECK(source_state IN ('OPEN','CLOSED','CANCELLED','AWARDED','ARCHIVED_RECORD','NOT_FOUND','REDIRECTS_TO_LIST','UNREACHABLE')),
+  proves_status INTEGER NOT NULL DEFAULT 0 CHECK(proves_status IN (0,1)),
+  url TEXT, evidence TEXT NOT NULL, checked_by TEXT NOT NULL, PRIMARY KEY(entity_type, entity_id, checked_at));
+CREATE TABLE IF NOT EXISTS rfq_source_archive (source_file TEXT PRIMARY KEY, saved_at TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('HISTORICAL_ARCHIVE','LIVE_SOURCE')),
+  what_ar TEXT NOT NULL, what_en TEXT NOT NULL);
+-- from rules-product-roles.sql
+CREATE TABLE IF NOT EXISTS tax_classification_rules (code TEXT PRIMARY KEY, sort_order INTEGER NOT NULL, name_ar TEXT NOT NULL, name_en TEXT NOT NULL,
+  rule_ar TEXT NOT NULL, rule_en TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tax_product_roles (node_id TEXT PRIMARY KEY, canonical_node_id TEXT NOT NULL, sector_id TEXT NOT NULL,
+  role TEXT NOT NULL CHECK(role IN ('CANONICAL_PRODUCT','INDUSTRY_PROCUREMENT_RELATION','APPLICATION_END_USE')),
+  basis_ar TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL, version TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_tax_product_one_primary ON tax_assignments(entity_id) WHERE entity_type = 'product' AND is_primary = 1;
+CREATE TABLE IF NOT EXISTS tax_application_links (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, sector_id TEXT NOT NULL, basis TEXT NOT NULL,
+  created_by TEXT, created_at TEXT NOT NULL, PRIMARY KEY(entity_type, entity_id, sector_id));
+CREATE TABLE IF NOT EXISTS tax_disputes (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, engine_sector TEXT, reviewer_sector TEXT,
+  question_ar TEXT NOT NULL, owner_rule_ar TEXT NOT NULL, missing_ar TEXT,
+  status TEXT NOT NULL DEFAULT 'PENDING_HUMAN_APPROVAL' CHECK(status IN ('PENDING_HUMAN_APPROVAL','DECIDED')),
+  decided_sector TEXT, decided_by TEXT, decided_at TEXT, opened_at TEXT NOT NULL, PRIMARY KEY(entity_type, entity_id));
+-- from rules-review.sql
+CREATE TABLE IF NOT EXISTS tax_dispute_decisions (entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, primary_sector_id TEXT NOT NULL,
+  related_sector_id TEXT, not_primary_sector_id TEXT, basis_ar TEXT NOT NULL, scope TEXT NOT NULL CHECK(scope IN ('staging')),
+  decided_by TEXT NOT NULL, decided_at TEXT NOT NULL, version TEXT NOT NULL, PRIMARY KEY(entity_type, entity_id));
+CREATE TABLE IF NOT EXISTS tax_duplicate_review (n INTEGER PRIMARY KEY, name_key TEXT NOT NULL UNIQUE, name_en TEXT NOT NULL, name_ar TEXT,
+  original_sectors TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('RECOMMENDED_PENDING_APPROVAL','SEPARATE_PRODUCTS_RECOMMENDED','PENDING_HUMAN_REVIEW','APPROVED','REJECTED')),
+  recommended_node_id TEXT, recommended_sector_id TEXT, policy TEXT, rationale_ar TEXT NOT NULL,
+  reviewed_by TEXT NOT NULL, reviewed_at TEXT NOT NULL, approved_by TEXT, approved_at TEXT, version TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tax_duplicate_review_nodes (n INTEGER NOT NULL, node_id TEXT NOT NULL, sector_id TEXT NOT NULL,
+  recommended_role TEXT NOT NULL CHECK(recommended_role IN ('PRIMARY_PRODUCT','RELATED_PROCUREMENT','SUPPLIER_ACTIVITY','APPLICATION_END_USE','SEPARATE_PRODUCT','PENDING_HUMAN_REVIEW')),
+  PRIMARY KEY(n, node_id));
+-- from tree-decisions-r5.sql
+CREATE TABLE IF NOT EXISTS tax_duplicate_review_decisions (n INTEGER PRIMARY KEY,
+  status TEXT NOT NULL CHECK(status IN ('APPROVED','KEPT_SEPARATE','PENDING_RULE','PENDING_HUMAN_REVIEW')),
+  primary_sector_id TEXT, primary_node_id TEXT, basis_ar TEXT NOT NULL, decided_by TEXT, decided_at TEXT, version TEXT NOT NULL);
+-- from tree-decisions-r6.sql
+CREATE TABLE IF NOT EXISTS tax_duplicate_review_rulings (n INTEGER NOT NULL, version TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('APPROVED','KEPT_SEPARATE','PENDING_RULE','PENDING_HUMAN_REVIEW')),
+  primary_sector_id TEXT, primary_node_id TEXT, basis_ar TEXT NOT NULL, decided_by TEXT, decided_at TEXT, PRIMARY KEY(n, version));
+CREATE VIEW IF NOT EXISTS tax_review_decisions_now AS SELECT d.n,
+  CASE WHEN EXISTS (SELECT 1 FROM tax_duplicate_review_rulings u WHERE u.n = d.n) THEN (SELECT u.status FROM tax_duplicate_review_rulings u WHERE u.n = d.n ORDER BY u.version DESC LIMIT 1) ELSE d.status END AS status,
+  CASE WHEN EXISTS (SELECT 1 FROM tax_duplicate_review_rulings u WHERE u.n = d.n) THEN (SELECT u.primary_sector_id FROM tax_duplicate_review_rulings u WHERE u.n = d.n ORDER BY u.version DESC LIMIT 1) ELSE d.primary_sector_id END AS primary_sector_id,
+  CASE WHEN EXISTS (SELECT 1 FROM tax_duplicate_review_rulings u WHERE u.n = d.n) THEN (SELECT u.primary_node_id FROM tax_duplicate_review_rulings u WHERE u.n = d.n ORDER BY u.version DESC LIMIT 1) ELSE d.primary_node_id END AS primary_node_id,
+  CASE WHEN EXISTS (SELECT 1 FROM tax_duplicate_review_rulings u WHERE u.n = d.n) THEN (SELECT u.basis_ar FROM tax_duplicate_review_rulings u WHERE u.n = d.n ORDER BY u.version DESC LIMIT 1) ELSE d.basis_ar END AS basis_ar,
+  CASE WHEN EXISTS (SELECT 1 FROM tax_duplicate_review_rulings u WHERE u.n = d.n) THEN (SELECT u.decided_by FROM tax_duplicate_review_rulings u WHERE u.n = d.n ORDER BY u.version DESC LIMIT 1) ELSE d.decided_by END AS decided_by,
+  CASE WHEN EXISTS (SELECT 1 FROM tax_duplicate_review_rulings u WHERE u.n = d.n) THEN (SELECT u.decided_at FROM tax_duplicate_review_rulings u WHERE u.n = d.n ORDER BY u.version DESC LIMIT 1) ELSE d.decided_at END AS decided_at,
+  CASE WHEN EXISTS (SELECT 1 FROM tax_duplicate_review_rulings u WHERE u.n = d.n) THEN (SELECT u.version FROM tax_duplicate_review_rulings u WHERE u.n = d.n ORDER BY u.version DESC LIMIT 1) ELSE d.version END AS version
+  FROM tax_duplicate_review_decisions d;
+-- from tree-proposals.sql
+CREATE TABLE IF NOT EXISTS tax_change_requests (id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK(kind IN ('ADD_CHILD','EDIT_NAMES','MOVE_NODE')), node_id TEXT NOT NULL, payload TEXT NOT NULL DEFAULT '{}', reason TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'PENDING_APPROVAL' CHECK(status IN ('PENDING_APPROVAL','APPROVED','REJECTED','WITHDRAWN')),
+  requested_by TEXT NOT NULL, requested_at TEXT NOT NULL, decided_by TEXT, decided_at TEXT, decision_note TEXT);
+CREATE INDEX IF NOT EXISTS ix_tax_change_requests_node ON tax_change_requests(node_id, status);

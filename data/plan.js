@@ -101,7 +101,7 @@
   /* a page gate waiting for the server (see MIGPLAN.gate) */
   var pendingGate = "", gateT = 0;
   function gateUrl(f) { return "register.html#" + ((FEAT[f] || 0) >= 4 ? "partner" : "plans"); }
-  function gateOut(f) { try { sessionStorage.setItem("mig-gate", document.title); } catch (e) {} location.replace(gateUrl(f)); }
+  function gateOut(f) { try { sessionStorage.setItem("mig-gate", document.title); sessionStorage.setItem("mig-gate-f", JSON.stringify({ t: document.title, f: f || "" })); } catch (e) {} location.replace(gateUrl(f)); }
   /* the team (role admin, not previewing a plan) always reaches the «طلبات الأسعار» pages; the server still decides every action */
   function staffPass(f) { return f === "paid" && role === "admin" && !PV; }
   function gateDone(f) {
@@ -239,7 +239,7 @@
         return false;
       }
       if (f === "advisor" && onPage("advisor")) return false;
-      try { sessionStorage.setItem("mig-gate", document.title); } catch (e) {}
+      try { sessionStorage.setItem("mig-gate", document.title); sessionStorage.setItem("mig-gate-f", JSON.stringify({ t: document.title, f: f || "" })); } catch (e) {}   /* the feature: register.part.py names the plan it needs */
       return true;
     },
     /* where a gate sends a visitor: the plans list, or the partner plans for the advisor */
@@ -264,7 +264,7 @@
       if (was !== k || JSON.stringify(P.gcc()) !== g0) { try { window.dispatchEvent(new CustomEvent("mig:plan", { detail: { key: k, was: was, gcc: P.gcc() } })); } catch (e) {} }
       if (was !== k) {
         var pg = pageKey(), f = GATE[pg];
-        if (f && PL[was].lv >= FEAT[f] && PL[k].lv < FEAT[f] && !staffPass(f)) { ss("mig-gate", document.title); location.replace("register.html#plans"); }
+        if (f && PL[was].lv >= FEAT[f] && PL[k].lv < FEAT[f] && !staffPass(f)) { ss("mig-gate", document.title); ss("mig-gate-f", JSON.stringify({ t: document.title, f: f })); location.replace("register.html#plans"); }
       }
       pvBar();
     },

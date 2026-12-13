@@ -130,10 +130,13 @@ function realOpps(openOnly) {
 function realIntl(openOnly) {
   if (!(window.REAL && REAL.tenders_intl && REAL.tenders_intl.length)) return null;
   var MK = { gulf: "الخليجي", africa: "الأفريقي", asia: "الآسيوي", europe: "الأوروبي" }, now = new Date(); now.setHours(0, 0, 0, 0);
+  /* «دولية · <country> – <city>» where a local opportunity shows its governorate or city (owner 2026-12-13 «بدل محلية اكتب دولية»;
+     data/regions.js MIGREG.intl); a Gulf item's country stays in the text (MIGPLAN.gccCode reads it) */
+  function intlPlace(t) { var x = window.MIGREG && MIGREG.intl ? MIGREG.intl(t) : null; return x ? "دولية" + (x.ar || x.en ? " · " + (x.ar || x.en) : "") + (t.city ? " – " + t.city : "") : (t.city ? t.city + " – " : "") + (t.country_ar || ""); }
   return REAL.tenders_intl.map(function (t, i) {
     var d = dleft(t.closing_date);
     var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
-    return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", (t.city ? t.city + " – " : "") + t.country_ar, MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date, String(t.ref || "")];
+    return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", intlPlace(t), MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date, String(t.ref || "")];
   }).filter(function (o) { return !openOnly || o[7] >= 0; });
 }
 /* only published opportunities with a source are shown; the illustrative MSG-* list above is never used (owner decision: remove anything unverified) */

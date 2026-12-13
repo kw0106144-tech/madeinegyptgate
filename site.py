@@ -105,6 +105,8 @@ exec(open(B + 'pay.part.py', encoding='utf-8').read())  # pay.html → /pay/: in
 exec(open(B + 'delete-account.part.py', encoding='utf-8').read())  # delete-account.html → /delete-account/: «حذف الحساب» requests (app parity; noindex; switch account_delete)
 exec(open(B + 'research.part.py', encoding='utf-8').read())  # research.html → /research/: «بحث وكتابة عميقة», a member's document from Bassem (noindex; private: no analytics, never in the service worker)
 exec(open(B + 'market-opportunities.part.py', encoding='utf-8').read())  # market-opportunities.html → /market-opportunities/: «فرص السوق», the web opportunities published at once, never their source (noindex; switch web_leads_public)
+exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-taxonomy.html → /master-taxonomy/: «التصنيف الموحد لمنصات Made in» v0.3-r8 (GET /api/taxonomy/*, read only; visitors: tree and search only; 503 taxonomy_off until migration 0018; noindex, not paid-gated)
+exec(open(B + 'records-index.part.py', encoding='utf-8').read())  # /tax-records.js: the published records by master-taxonomy node (build_tax_records below)
 exec(open(B + 'team-seo.part.py', encoding='utf-8').read())  # seo-team.html → /seo-team/: «لوحة فريق الـ SEO» (roles seo/editor/admin/owner; noindex, not in sitemaps)
 exec(open(B + 'team-data.part.py', encoding='utf-8').read())  # data-desk.html → /data-desk/: «لوحة فريق الداتا — مكتب الاستقبال» (roles data/admin/owner; noindex)
 exec(open(B + 'panel.part.py', encoding='utf-8').read())  # key «admin» → /admin/: «لوحة التحكم» Admin Control Center (ACC-CONTRACT §1; standalone PAGE_WRITERS page, noindex,nofollow)
@@ -164,6 +166,16 @@ main#top { scroll-margin-top: 400px; }
   html.nav-open { overflow: hidden; }
   html.nav-open .site-hdr { z-index: 80; }
   html.nav-open .mig-cc, html.nav-open .mig-ccbtn { visibility: hidden !important; }
+  /* as on madeinuaegate (commit 7cd45ee, «ال scroll down مش شغال»): the open menu ends with room below its last item (a phone's bottom bar
+     and home indicator), and every floating button, figure and teaser that sits over the bottom of the screen (back to top, WhatsApp, the
+     chat bot, Janna and Bassem with their stands and bubbles, the ask button, the plan pill, captions, the hologram) hides while it is
+     open, so nothing covers the last items */
+  .site-nav.open { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.nav-open .totop, html.nav-open .wa-float, html.nav-open .sanad-btn, html.nav-open .sanad-tip, html.nav-open .ask-btn, html.nav-open .planpv,
+  html.nav-open .jn-mini, html.nav-open .jn-fig, html.nav-open .jn-bub, html.nav-open .jn-beam, html.nav-open .jnl-btn,
+  html.nav-open .jw-st, html.nav-open .jw-hint, html.nav-open .jw-sb, html.nav-open .mig-wb-bar,
+  html.nav-open .bs-mini, html.nav-open .bs-fig, html.nav-open .bs-bub, html.nav-open .bst-st, html.nav-open .bst-hint, html.nav-open .bst-sb, html.nav-open .bst-tail,
+  html.nav-open .mgh { visibility: hidden !important; }
   /* an accordion: every section starts closed and opens from its title (the section's own page is the first link inside it).
      Rows of at least 44px with a divider, the chevron at the row's end (it turns over when the section is open), the open
      section's links on a soft panel; the page you are on is marked. The generated pages' header has the same menu (NAV, seo_build nav_links()). */
@@ -224,6 +236,15 @@ html[dir=ltr] .scroll-prog { transform-origin: left; }
    box is open (it spans the width above them) — audit 2026-11-27 */
 html.jw-on .wa-float, html.jw-on .totop { inset-inline-start: auto; left: auto; right: calc(18px + env(safe-area-inset-right, 0px)); }
 @media (max-width: 640px), (max-height: 520px) { html.jw-on body:has(> .jw-sb:not(.jw-aw)) .wa-float, html.jw-on body:has(> .jw-sb:not(.jw-aw)) .totop { visibility: hidden; } }
+/* phones and small tablets (≤ 760 px, visitor audit 2026-12-13): the floating buttons and figures (WhatsApp, back to top, Janna's round
+   button of data/janna-welcome.js, Bassem's, the chat corner buttons) step away while the visitor types in a field (html.mig-typing,
+   SHARED_JS), and the footer ends with room for them (≤ 640 px already: 150px below), so the last link or button is never under one */
+@media (max-width: 760px) {
+  html.mig-typing .wa-float, html.mig-typing .totop, html.mig-typing .sanad-btn, html.mig-typing .sanad-tip, html.mig-typing .ask-btn,
+  html.mig-typing .jn-mini, html.mig-typing .jn-fig, html.mig-typing .bs-mini, html.mig-typing .bs-fig, html.mig-typing .bst-st, html.mig-typing .bst-hint,
+  html.mig-typing .jw-st, html.mig-typing .jw-sb, html.mig-typing .jw-hint { visibility: hidden !important; pointer-events: none !important; }
+}
+@media (min-width: 641px) and (max-width: 760px) { .site-ftr { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)); } }
 .ftr-refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 22px; }
 .ftr-refs a { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 12px 16px; color: #fff; transition: background .2s ease, transform .2s ease; }
 .ftr-refs a:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
@@ -337,13 +358,14 @@ html.jw-on .site-ftr .ftr-end { --pl: 254px; --fh: 206px; }
 # the main menu of EVERY page: header() below (the app pages) and seo_build.part.py nav_links() (the generated pages: the same items,
 # sub-menus and clean URLs, English from the dictionary). Edit it here only; seo_build reads it from this file in standalone runs, so it
 # stays a plain list from «NAV = [» to the closing «]» on its own line.
-# «طلبات الأسعار» (owner 2026-11-25): every item but «تتبع حالة الطلب» opens for an active paid plan only — the menu points at the
+# «طلبات الأسعار» (owner 2026-11-25): every item but «تتبع حالة الطلب» and «التصنيف الموحد للقطاعات» (master-taxonomy.html, a public
+# read-only reference, as on the UAE platform; not in GATES) opens for an active paid plan only — the menu points at the
 # interactive pages (/rfq/search/, /tenders/search/, /awards/search/, agencies, market-opportunities, deal), which GATES below locks
 # (feature «paid»); the generated hubs /rfq/, /tenders/, /awards/ stay public for search engines and already lock every detail.
 NAV = [
  ('home', 'الرئيسية', 'home.html', [('الصفحة الرئيسية', 'home.html'), ('من نحن', 'about.html'), ('الرؤية والرسالة', 'about.html#vision'), ('الباقات والتسجيل', 'register.html#plans'), ('المنصات الدولية', 'intl.html'), ('البورصة الصناعية', 'bourse.html'), ('المركز القانوني', 'legal.html'), ('المراجع الرسمية ومواقع تهمك', 'useful-links.html')]),
  ('market', 'المنتجات', 'market.html', []),
- ('rfq', 'طلبات الأسعار', '/rfq/search/', [('سوق طلبات الأسعار (RFQs)', '/rfq/search/'), ('المناقصات الحكومية', '/tenders/search/'), ('الشركات الفائزة', '/awards/search/'), ('الجهات الحكومية', 'agencies.html'), ('كل الفرص المفتوحة', '/tenders/search/'), ('فرص السوق', 'market-opportunities.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('تتبع حالة الطلب', 'track.html')]),
+ ('rfq', 'طلبات الأسعار', '/rfq/search/', [('سوق طلبات الأسعار (RFQs)', '/rfq/search/'), ('المناقصات الحكومية', '/tenders/search/'), ('الشركات الفائزة', '/awards/search/'), ('الجهات الحكومية', 'agencies.html'), ('كل الفرص المفتوحة', '/tenders/search/'), ('فرص السوق', 'market-opportunities.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('التصنيف الموحد للقطاعات', 'master-taxonomy.html'), ('تتبع حالة الطلب', 'track.html')]),
  ('projects', 'المشاريع', 'projects.html', [('مشاريع مصر', 'projects.html'), ('طلبات المواد من المقاولين', 'contractor-leads.html'), ('طلبات الاستشاريين', 'consultant-leads.html'), ('دليل المقاولين والموردين', 'contractors.html'), ('أخبار المشاريع', 'project-news.html')]),
  ('factories', 'المصانع', 'factories.html', []),
  ('cities', 'المحافظات', 'region.html', [('🗺️ كل المحافظات (27 محافظة)', 'region.html'), ('📍 خريطة الفرص في المدن', 'map.html')] + [(n, 'region.html#' + c) for c, n in [('CAI', 'القاهرة'), ('GIZ', 'الجيزة'), ('ALX', 'الإسكندرية'), ('QLB', 'القليوبية'), ('SHR', 'الشرقية'), ('MNF', 'المنوفية'), ('GHR', 'الغربية'), ('DKH', 'الدقهلية'), ('DMT', 'دمياط'), ('PTS', 'بورسعيد'), ('ISM', 'الإسماعيلية'), ('SUZ', 'السويس'), ('BNS', 'بني سويف'), ('AST', 'أسيوط'), ('SHG', 'سوهاج')]] + [('🏭 المناطق الصناعية والحرة والمدن الجديدة', 'cities.html')]),
@@ -376,6 +398,10 @@ FOOTER_FLOAT = '''<a class="wa-float" href="https://wa.me/201279188996" aria-lab
 
 SHARED_JS = '''<script>
 (function () {
+  /* ≤ 760 px: the floating buttons step away while a field has the focus (html.mig-typing, the CSS beside .wa-float) */
+  (function () { var R = document.documentElement; function typing(t) { return !!t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName || "") && !/^(button|submit|reset|image|hidden|checkbox|radio|range|color|file)$/i.test(t.type || "") || !!t.isContentEditable); }
+    document.addEventListener("focusin", function (e) { if (typing(e.target)) R.classList.add("mig-typing"); });
+    document.addEventListener("focusout", function (e) { if (typing(e.target)) R.classList.remove("mig-typing"); }); })();
   try { if (sessionStorage.getItem("mig-bye")) { sessionStorage.removeItem("mig-bye"); document.addEventListener("DOMContentLoaded", function () { var t = document.getElementById("toast"); if (t) { t.textContent = "تم تسجيل الخروج بنجاح 👋"; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3000); } }); } } catch (e) {}
   /* SEO for detail pages: keep the title, description and social titles in sync with the item shown (hash routes). The canonical and
      og:url stay as the build wrote them (SEO spec: «must not touch canonical»): a fragment in a canonical is ignored by search engines
@@ -737,7 +763,7 @@ for k, (feat, ttl) in GATES.items():
     pre = ' && window.MIGPAGE !== "advisor"' if k == 'advisor' else ''
     if k not in pages:
         continue
-    t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>(function(){ var P = window.MIGPLAN; if (P%s && (P.gate ? P.gate("%s") : !P.can("%s"))%s) { try { sessionStorage.setItem("mig-gate", "%s"); } catch (e) {} location.replace(P.gateUrl ? P.gateUrl("%s") : "register.html#plans"); } })();</script>' % (pre, feat, feat, skip, ttl, feat) + t[3], t[4])
+    t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>(function(){ var P = window.MIGPLAN; if (P%s && (P.gate ? P.gate("%s") : !P.can("%s"))%s) { try { sessionStorage.setItem("mig-gate", "%s"); sessionStorage.setItem("mig-gate-f", JSON.stringify({ t: "%s", f: "%s" })); } catch (e) {} location.replace(P.gateUrl ? P.gateUrl("%s") : "register.html#plans"); } })();</script>' % (pre, feat, feat, skip, ttl, ttl, feat, feat) + t[3], t[4])
 import hashlib as _hl, re as _re
 def _ver(m):
     f = OUT + 'data/' + m.group(1) + '.js'   # the PUBLISHED copy (members-only split: the redacted files differ from the repository's)
@@ -754,6 +780,7 @@ def _bust(h):
 for _k in ('panel', 'login'):
     pages.pop(_k, None)                        # legacy routes: /panel.html and /login.html stay on the owner's old system (deploy 2 keeps them)
 seo_prepare(OUT)                       # SEO: hash maps for seo_rewrite_links (company.html#N → /factories/<slug>/ …)
+build_tax_records(OUT)  # after seo_prepare: its links are the clean URLs (records-index.part.py)
 if globals().get('PPROF'): pages['market'] = PPROF['market'](pages['market'])   # PPROF hook (seo_pprof.part.py): product-view CSS + quick-view data for /market/
 _SC = SEO_STATE['cfg']
 # English for the footer (site_footer: hub links, partners, quick links …): the generator renders both languages from the same data and

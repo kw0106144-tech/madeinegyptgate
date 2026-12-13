@@ -197,7 +197,7 @@ html[dir=ltr] #train text { transform-box: fill-box; transform-origin: center; t
 ''', '''
 var D = 27, ZN = (window.MIGZONES || []).length;
 if (ZN && $("#stZ")) $("#stZ").dataset.n = ZN;
-function count(el, n, s) { var red = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now(); if (red) { el.textContent = n.toLocaleString("en-US") + (s || ""); return; } (function f(t) { var k = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(n * e).toLocaleString("en-US") + (k === 1 ? (s || "") : ""); if (k < 1) requestAnimationFrame(f); })(t0); }
+function count(el, n, s) { var red = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now(); if (red) { el.textContent = n.toLocaleString("en-US") + (s || ""); return; } (function f(t) { var k = Math.max(0, Math.min(1, (t - t0) / 1600)), e = 1 - Math.pow(1 - k, 3); /* never below 0: the first frame can come before t0 */ el.textContent = Math.max(0, Math.round(n * e)).toLocaleString("en-US") + (k === 1 ? (s || "") : ""); if (k < 1) requestAnimationFrame(f); })(t0); }
 count($("#days"), D);
 var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); if (e.target.id === "astats") $$("#astats b").forEach(function (b) { count(b, +b.dataset.n, b.dataset.s); }); }); }, { threshold: .3 });
 /* structure */
