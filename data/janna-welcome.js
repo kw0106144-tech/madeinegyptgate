@@ -132,6 +132,11 @@
   };
   var DIR = EN ? "ltr" : "rtl";
   var PHONE_MQ = "(max-width:640px),(max-height:520px)";
+  /* phones and small tablets (≤ 760 px, visitor audit 2026-12-13): she never covers the page — her figure folds into a 56 px round button
+     with her face (a tap opens her box as before), her box and hint never open by themselves there, her idle clip does not load (the still
+     cut-out), and while the visitor types in a field she steps away (html.mig-typing) */
+  var SMALL_MQ = "(max-width:760px)";
+  function small() { try { return W.matchMedia ? W.matchMedia(SMALL_MQ).matches : W.innerWidth <= 760; } catch (e) { return W.innerWidth <= 760; } }
   var css = ""
     /* the standing cut-out: no box, no background; she stands at the page's bottom-left edge (cut by the screen bottom) */
     + "html{--jw-w:325px}@supports (width:clamp(1px,1vw,2px)){html{--jw-w:clamp(280px,23.8vw,440px)}}"
@@ -205,7 +210,16 @@
     /* narrow phones: 💬 and 📝 keep one row (📝 wraps its own words instead of dropping below 💬); a two-line call label is balanced */
     + ".jw-sb .jw-acts .jw-chat{flex:0 1 auto}.jw-sb .jw-acts .jw-reg{flex:1 1 0;min-width:0}"
     + ".jw-sb .jw-acts .jw-call{min-height:44px;padding:8px 10px;font-size:14px;text-wrap:balance}.jw-sb:before{bottom:14px}}"
-    + "@media (prefers-reduced-motion:reduce){.jw-st{transition:none;transform:none}.jw-sb,.jw-hint,.jw-sb .jw-acts .jw-call.jw-pu{animation:none}}";
+    + "@media (prefers-reduced-motion:reduce){.jw-st{transition:none;transform:none}.jw-sb,.jw-hint,.jw-sb .jw-acts .jw-call.jw-pu{animation:none}}"
+    /* ≤ 760 px (see SMALL_MQ): her round button in the corner, her box above it across the screen, nothing while a field has the focus */
+    + "@media " + SMALL_MQ + "{.jw-st,html .jw-st{width:56px;height:56px;left:12px;bottom:calc(var(--jw-b,0px) + 12px + env(safe-area-inset-bottom,0px));border-radius:50%;overflow:hidden;"
+    + "background:#fdecef;border:3px solid #fff;box-sizing:border-box;box-shadow:0 8px 20px -6px rgba(2,6,23,.45)}"
+    + ".jw-st canvas,.jw-st .jw-pos,.jw-st video{width:140%;height:121%;left:-24%;top:2%}"
+    + ".jw-st .jw-gr,.jw-st .jw-nt,.jw-st .jw-cl,.jw-hint{display:none!important}"
+    + ".jw-hit{left:0;right:0;top:0;bottom:0;border-radius:50%}"
+    + ".jw-sb{left:12px;right:auto;bottom:calc(var(--jw-b,0px) + 78px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 24px))}.jw-sb:before{display:none}"
+    + "html.jw-on.jw-has .site-ftr .ftr-end{--pl:0px;--fh:0px}"
+    + "html.mig-typing .jw-st,html.mig-typing .jw-sb,html.mig-typing .jw-hint{visibility:hidden!important;pointer-events:none!important}}";
   var st0 = D.createElement("style"); st0.textContent = css; (D.head || DE).appendChild(st0);
   function el(tag, cls, txt) { var x = D.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
   function lsGet(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }
@@ -226,7 +240,7 @@
   try { REDUCED = !!(W.matchMedia && W.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
   try { var cn = navigator.connection || navigator.mozConnection || navigator.webkitConnection; SAVE = !!(cn && cn.saveData); } catch (e) {}
   try { if (!SAVE && W.matchMedia) SAVE = W.matchMedia("(prefers-reduced-data: reduce)").matches; } catch (e) {}
-  var STILL = REDUCED || SAVE;   /* the still cut-out, no idle video (a tap still plays her voice clip) */
+  var STILL = REDUCED || SAVE || small();   /* the still cut-out, no idle video (a tap still plays her voice clip); ≤ 760 px: her round button */
 
   /* ---------------- the standing cut-out ---------------- */
   var CW = 480, CH = 416, AY = 432;            /* packed frame: colour 480x416 on top, 16px gutter, alpha 480x416 from y=432 */
@@ -377,6 +391,7 @@
   function autoTalk() {
     if (autoDone || !stand) return;
     if (flagOff("janna_welcome")) { autoDone = true; return; }   /* «🛠️ المطوّر»: her invitation box is switched off — nothing opens by itself */
+    if (small()) { autoDone = true; return; }   /* ≤ 760 px: her box opens only on a tap (audit 2026-12-13: it covered the page) */
     var first = STORE ? ssGet(INV) !== "1" : !fromSite();
     var fresh = voice() && (STORE ? saidList().indexOf(sayKey()) < 0 : first);
     /* closed by the visitor in this tab; or a later page with no new line of hers to say (English: never) → nothing by itself */
@@ -851,7 +866,7 @@
   /* the visitor is in one of the page's fields (typing, choosing): no hint pops up */
   function fieldBusy() { var a = D.activeElement; return !!(a && a !== D.body && a.matches && a.matches(SEL) && !mine(a)); }
   function showHint() {
-    if (D.hidden || hintN >= 3 || !stand || bubble || awayOn || handed || held || !stand.classList.contains("in") || fieldBusy()) return;
+    if (D.hidden || hintN >= 3 || !stand || bubble || awayOn || handed || held || !stand.classList.contains("in") || fieldBusy() || small()) return;
     hintN++; hideHint();
     hint = el("div", "jw-hint", S.hint); hint.setAttribute("translate", "no"); hint.setAttribute("dir", DIR); hint.setAttribute("lang", EN ? "en" : "ar");
     hint.onclick = function () { hideHint(); talk(); }; D.body.appendChild(hint);
@@ -911,6 +926,11 @@
       var now = dialogOpen() ? 1 : 0; if (now === why.d) return; why.d = now; reAway();
     }, 500);
   }
+  /* any field of the page (input, select, textarea, contenteditable) has the focus → html.mig-typing: ≤ 760 px the floating buttons and
+     she step away (the CSS above; site.py does the same for its own pages) */
+  function typingField(t) { return !!t && !!t.matches && t.matches(SEL) && !(t.matches("input") && /^(button|submit|reset|image|checkbox|radio|range|color|file)$/i.test(t.type || "")); }
+  D.addEventListener("focusin", function (ev) { if (typingField(ev.target)) DE.classList.add("mig-typing"); }, true);
+  D.addEventListener("focusout", function (ev) { if (typingField(ev.target)) DE.classList.remove("mig-typing"); }, true);
   function watchControls() {
     D.addEventListener("focusin", function (ev) {
       var t = ev.target; if (!stand || !t || !t.matches || mine(t)) return;

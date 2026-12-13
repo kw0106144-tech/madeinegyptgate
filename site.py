@@ -236,6 +236,15 @@ html[dir=ltr] .scroll-prog { transform-origin: left; }
    box is open (it spans the width above them) — audit 2026-11-27 */
 html.jw-on .wa-float, html.jw-on .totop { inset-inline-start: auto; left: auto; right: calc(18px + env(safe-area-inset-right, 0px)); }
 @media (max-width: 640px), (max-height: 520px) { html.jw-on body:has(> .jw-sb:not(.jw-aw)) .wa-float, html.jw-on body:has(> .jw-sb:not(.jw-aw)) .totop { visibility: hidden; } }
+/* phones and small tablets (≤ 760 px, visitor audit 2026-12-13): the floating buttons and figures (WhatsApp, back to top, Janna's round
+   button of data/janna-welcome.js, Bassem's, the chat corner buttons) step away while the visitor types in a field (html.mig-typing,
+   SHARED_JS), and the footer ends with room for them (≤ 640 px already: 150px below), so the last link or button is never under one */
+@media (max-width: 760px) {
+  html.mig-typing .wa-float, html.mig-typing .totop, html.mig-typing .sanad-btn, html.mig-typing .sanad-tip, html.mig-typing .ask-btn,
+  html.mig-typing .jn-mini, html.mig-typing .jn-fig, html.mig-typing .bs-mini, html.mig-typing .bs-fig, html.mig-typing .bst-st, html.mig-typing .bst-hint,
+  html.mig-typing .jw-st, html.mig-typing .jw-sb, html.mig-typing .jw-hint { visibility: hidden !important; pointer-events: none !important; }
+}
+@media (min-width: 641px) and (max-width: 760px) { .site-ftr { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)); } }
 .ftr-refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 22px; }
 .ftr-refs a { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 12px 16px; color: #fff; transition: background .2s ease, transform .2s ease; }
 .ftr-refs a:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
@@ -389,6 +398,10 @@ FOOTER_FLOAT = '''<a class="wa-float" href="https://wa.me/201279188996" aria-lab
 
 SHARED_JS = '''<script>
 (function () {
+  /* ≤ 760 px: the floating buttons step away while a field has the focus (html.mig-typing, the CSS beside .wa-float) */
+  (function () { var R = document.documentElement; function typing(t) { return !!t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName || "") && !/^(button|submit|reset|image|hidden|checkbox|radio|range|color|file)$/i.test(t.type || "") || !!t.isContentEditable); }
+    document.addEventListener("focusin", function (e) { if (typing(e.target)) R.classList.add("mig-typing"); });
+    document.addEventListener("focusout", function (e) { if (typing(e.target)) R.classList.remove("mig-typing"); }); })();
   try { if (sessionStorage.getItem("mig-bye")) { sessionStorage.removeItem("mig-bye"); document.addEventListener("DOMContentLoaded", function () { var t = document.getElementById("toast"); if (t) { t.textContent = "تم تسجيل الخروج بنجاح 👋"; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3000); } }); } } catch (e) {}
   /* SEO for detail pages: keep the title, description and social titles in sync with the item shown (hash routes). The canonical and
      og:url stay as the build wrote them (SEO spec: «must not touch canonical»): a fragment in a canonical is ignored by search engines
