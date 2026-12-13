@@ -46,8 +46,13 @@
     if (it.status === "unknown") return T("ميعادها مش معروف", "Deadline not known");
     return "";
   }
+  /* a market abroad: a country other than Egypt, or the Gulf / Asia / Europe («africa» and «arab» may hold Egyptian rows: not marked).
+     Its place reads «دولية · <market>» (owner 2026-12-13 «بدل محلية اكتب دولية»); an Egyptian row is unchanged */
+  var NOT_INTL = { eg: 1, africa: 1, arab: 1 };
+  function isIntl(it) { var k = String((it && it.market) || ""); return !!k && own(MK, k) && !own(NOT_INTL, k); }
   function placeOf(it) {
     var m = L2(MK, String(it.market || "")), g = EN() ? (it.governorate_en || "") : (it.governorate || "");
+    if (m && isIntl(it)) m = T("دولية", "International") + " · " + m;
     return [m, g].filter(function (x) { return !!x; }).join(" — ");
   }
   /* one opportunity → its card (every server string escaped; no link but the platform's own call button) */
@@ -72,7 +77,7 @@
 
   /* ---------- the page ---------- */
   var $L = D.getElementById("moL"), $C = D.getElementById("moC"), $T = D.getElementById("moT"), $M = D.getElementById("moM"), $Q = D.getElementById("moQ"), $F = D.getElementById("moF"), $P = D.getElementById("moP");
-  W.MIG_OPPS = { _t: { card: card, countText: countText, stText: stText, placeOf: placeOf, esc: esc, arN: arN } };
+  W.MIG_OPPS = { _t: { card: card, countText: countText, stText: stText, placeOf: placeOf, isIntl: isIntl, esc: esc, arN: arN } };
   if (!$L) return;
   var S = { type: "", market: "", q: "", page: 1, items: [], busy: false, seq: 0, last: null };
   function api(path) {

@@ -62,8 +62,26 @@
   /* One id per tender for every opportunity link (opportunity.html#<id>): ASCII, unique, stable across data refreshes.
      Local tenders: "ET" + the number of their record id (eg-tnd-003 → ET003); otherwise "MD" + position. */
   window.MIGOID = function (t, i) { var m = t && /(\d+)$/.exec(String(t.id || "")); return m ? "ET" + m[1] : "MD" + ((i || 0) + 1); };
+  /* International records (owner 2026-12-13 «بدل محلية اكتب دولية»): a record is international only when its own fields say so —
+     no Egyptian governorate (region_code) and a country (country_ar / country_en) that is not Egypt, or, without a country, a market of
+     its own that cannot be Egypt (gulf, asia, europe; «africa» and «arab» may hold Egyptian rows and are not marked). Never guessed
+     from a title. intl(r) gives {ar, en} (the country's names, "" when the record has none) or null; intlLabel(r, lang) the label shown
+     where a local record shows its governorate: «دولية · إثيوبيا» / "International · Ethiopia" ("" for a local record; lang defaults to
+     the page's language). */
+  var EG = /^\s*(?:جمهورية\s+)?مصر(?:\s+العربية)?\s*$|^\s*(?:arab\s+republic\s+of\s+)?egypt\s*$|^\s*eg\s*$/i, MKX = { gulf: 1, asia: 1, europe: 1 };
+  function intl(r) {
+    if (!r || typeof r !== "object" || BY[r.region_code]) return null;
+    var ca = String(r.country_ar || "").replace(/^\s+|\s+$/g, ""), ce = String(r.country_en || "").replace(/^\s+|\s+$/g, ""), mk = String(r.market || "").replace(/^\s+|\s+$/g, "").toLowerCase();
+    if (ca || ce) return EG.test(ca) || EG.test(ce) ? null : { ar: ca, en: ce };
+    return MKX[mk] === 1 ? { ar: "", en: "" } : null;
+  }
+  function intlLabel(r, lang) {
+    var x = intl(r); if (!x) return "";
+    if ((lang || window.MIGLANG) === "en") return "International" + (x.en || x.ar ? " · " + (x.en || x.ar) : "");
+    return "دولية" + (x.ar || x.en ? " · " + (x.ar || x.en) : "");
+  }
   window.MIGREG = {
-    list: L, by: BY, of: of, pin: pin, seller: seller, opts: opts,
+    list: L, by: BY, of: of, pin: pin, seller: seller, opts: opts, intl: intl, intlLabel: intlLabel,
     img: function (c) { return (IMG[c] || ["img/hero.jpg", ""])[0]; }, credit: function (c) { return (IMG[c] || ["", ""])[1]; },
     name: function (c) { return BY[c] ? BY[c][1] : "غير محددة"; },
     url: function (c) { return "region.html#" + c; },

@@ -15,7 +15,7 @@ REG.awSector = function (t) { var R = [[/صرف|تحلي[ةه]|مياه|تنقي
 
 /* Real contract awards (researched, each with its source) are listed first. One record per company / awarding entity (same name = same record);
    no record for an undisclosed awarding entity (w[2] = ""); private developers and contractors that award sub-contracts are typed "القطاع الخاص"
-   (shown on their entity page, not in the government agencies list). w[4] = value in EGP; w[6] = sector from the title; w[9] = value in USD million when only a USD value is published.
+   (shown on their entity page, not in the government agencies list). w[4] = value in EGP; w[6] = sector from the title; w[9] = value in USD million when only a USD value is published; w[10] = «دولية · <country>» for an award abroad, "" otherwise.
    Agency record: [id, name, sector, governorate (MIGREG.name form), type, role]. */
 if (window.REAL && REAL.awards && REAL.awards.length) {
   (function () {
@@ -23,12 +23,14 @@ if (window.REAL && REAL.awards && REAL.awards.length) {
     var PRIV = /تحالف|حسن علام|السويدي|مدن |الديار|جروفا|أفريكسيم|رينرجي/, cId = {}, aId = {}, cs = [], as = [], ws = [];
     REG.agencies.forEach(function (x) { aId[NN(x[1])] = x[0]; });
     REAL.awards.forEach(function (a, k) {
-      var i = k + 1, rg = window.MIGREG ? MIGREG.name(a.region_code) : "", cn = NN(a.winner_ar), an = NN(a.awarding_entity_ar);
+      /* an award abroad (data/regions.js MIGREG.intl: no Egyptian governorate and a country that is not Egypt) is labelled «دولية · <country>»
+         where a local award shows its governorate (owner 2026-12-13 «بدل محلية اكتب دولية»); the label is also kept as the award's column 10 */
+      var i = k + 1, il = window.MIGREG && MIGREG.intlLabel ? MIGREG.intlLabel(a) : "", rg = il || (window.MIGREG ? MIGREG.name(a.region_code) : ""), cn = NN(a.winner_ar), an = NN(a.awarding_entity_ar);
       /* members-only (owner 2026-11-28, tools/opp_split.js): the public copy of REAL.awards has no winner, awarding entity, value or source —
          no company / agency record is made from an empty name; a member's page gets them back from data/opp-full.js before this runs */
       if (cn && !cId[cn]) { cId[cn] = "rc" + i; cs.push(["rc" + i, a.winner_ar, "مقاولات", rg, "—", "", a.source_url || ""]); }
       if (an && !aId[an]) { aId[an] = "ra" + i; as.push(["ra" + i, a.awarding_entity_ar, REG.agSector(a.awarding_entity_ar), rg, PRIV.test(a.awarding_entity_ar) ? "القطاع الخاص" : REG.agType(a.awarding_entity_ar), "جهة مُرسية"]); }
-      ws.push(["RW-" + i, a.title_ar, an ? aId[an] : "", cn ? cId[cn] : "", (a.value_egp_million || 0) * 1e6, a.date, REG.awSector(a.title_ar), "—", a.source_url || "", a.value_egp_million ? 0 : (a.value_usd_million || 0)]);
+      ws.push(["RW-" + i, a.title_ar, an ? aId[an] : "", cn ? cId[cn] : "", (a.value_egp_million || 0) * 1e6, a.date, REG.awSector(a.title_ar), "—", a.source_url || "", a.value_egp_million ? 0 : (a.value_usd_million || 0), il]);
     });
     REG.companies = cs.concat(REG.companies); REG.agencies = as.concat(REG.agencies); REG.awards = ws.concat(REG.awards);
   })();
