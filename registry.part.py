@@ -27,6 +27,23 @@ RCSS = COMMON_CSS + '''
 .cc .av { width: 46px; height: 46px; border-radius: 12px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; flex: none; }
 @media (max-width: 900px) { .rk, .cgrid2 { grid-template-columns: 1fr 1fr; } .ent { grid-template-columns: 1fr; } .ent-side { position: static; } }
 @media (max-width: 520px) { .rk, .cgrid2 { grid-template-columns: 1fr; } .bars3 div { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .bars3 .t { grid-column: 1 / -1; grid-row: 2; } }
+/* phones (visitor audit 2026-12-13: the winners table was cut at the side): a table wider than the screen shows a shadow on the side that
+   scrolls; under 640 px the winners table (.wst) becomes one card per award, every column kept with its name (data-l, set by the page) */
+@media (max-width: 900px) { .tw2 { -webkit-overflow-scrolling: touch; background: linear-gradient(to right, var(--surface) 30%, rgba(255,255,255,0)) left center / 40px 100% no-repeat local, linear-gradient(to left, var(--surface) 30%, rgba(255,255,255,0)) right center / 40px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.2), rgba(0,0,0,0)) left center / 14px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.2), rgba(0,0,0,0)) right center / 14px 100% no-repeat scroll, var(--surface); } }
+@media (max-width: 640px) {
+  .tw2.wst { overflow: visible; background: var(--surface); }
+  .wst table { display: block; width: 100%; min-width: 0; }
+  .wst thead { display: none; }
+  .wst tbody, .wst tr { display: block; width: 100%; }
+  .wst tr { padding: 10px 12px; }
+  .wst tr + tr { border-top: 1px solid var(--line); }
+  .wst td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; padding: 4px 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
+  .wst td::before { content: attr(data-l); flex: none; color: var(--muted); font-size: .78rem; font-weight: 700; text-align: start; }
+  .wst td:first-child { display: block; text-align: start; padding-bottom: 6px; }
+  .wst td:first-child::before, .wst td[colspan]::before { content: none; }
+  .wst td[colspan] { display: block; }
+  .wst tr:hover td { background: none; }
+}
 '''
 HELP = '''
 function cTotals() { var t = {}; REG.awards.forEach(function (w) { var x = t[w[3]] || (t[w[3]] = { n: 0, v: 0, u: 0 }); x.n++; x.v += w[4]; x.u += w[9] || 0; }); return t; }
@@ -55,7 +72,7 @@ PAGES['winners'] = ('الشركات الفائزة – صنع في مصر', 'rfq
   <div class="card2"><h2>🏆 الأعلى ترسيةً</h2><div class="rk" id="rk"></div></div>
   <div class="tools2"><input type="search" id="q" placeholder="ابحث بالشركة أو المنافسة أو الجهة…" aria-label="بحث"><select id="ag" aria-label="الجهة"><option value="">كل الجهات</option></select><select id="sc" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="rg" aria-label="المحافظة"></select></div>
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">ترسيات معلنة من مصادرها الرسمية (رابط المصدر مع كل ترسية).</span></div>
-  <div class="tw2"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tw2 wst"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 ''', HELP + '''
 /* members-only (owner 2026-11-28): the public copy of the awards carries no winner, awarding entity or value. A viewer whose plan has no
@@ -92,7 +109,13 @@ function render() {
   /* the total only when the values are in this viewer's copy (a teaser row has none: «إجمالي غير معلنة» was wrong for it) */
   $("#cnt").innerHTML = '<span>' + l.length + ' ترسية</span>' + (l.some(function (w) { return !!CO(w[3]) || w[4] || w[9]; }) || !l.length ? ' · <span>إجمالي</span> ' + amt(l.reduce(function (s, w) { return s + w[4]; }, 0), l.reduce(function (s, w) { return s + (w[9] || 0); }, 0)) : '');
   $("#tb").innerHTML = l.map(function (w) { var c = CO(w[3]), a = AG(w[2]), lk = !c && !a[0] && !w[4] && !w[9]; /* lk: a teaser row (see above) */ return '<tr><td><b>' + w[1] + '</b>' + intlTag(w) + '<br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td>' + (c ? '<a href="entity.html#' + c[0] + '">' + c[1] + '</a>' : LOCKED) + '</td><td>' + (a[0] ? '<a href="entity.html#' + a[0] + '">' + a[1] + '</a>' : lk ? LOCKED : a[1]) + '</td>' + (SEC ? '<td>' + LB(w[6]) + '</td>' : '') + '<td class="num">' + (lk ? LOCKED : '<b>' + amt(w[4], w[9]) + '</b>') + '</td>' + (BID ? '<td class="num">' + w[7] + '</td>' : '') + '<td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
+  wlab();
 }
+/* every cell carries its column's name (data-l): an award's card on a phone (CSS .wst) shows it before the value; the sector and bidders
+   names only while the table shows those columns (SEC / BID above) */
+var WCOL = (window.MIGLANG === "en" ? [["Tender", 1], ["Winning company", 1], ["Awarding entity", 1], ["Sector", SEC], ["Value", 1], ["Bidders", BID], ["Date", 1]]
+  : [["المنافسة", 1], ["الشركة الفائزة", 1], ["الجهة", 1], ["القطاع", SEC], ["القيمة", 1], ["المتقدمون", BID], ["التاريخ", 1]]).filter(function (c) { return c[1]; }).map(function (c) { return c[0]; });
+function wlab() { $$("#tb tr").forEach(function (tr) { for (var i = 0; i < tr.children.length; i++) if (!tr.children[i].hasAttribute("colspan")) tr.children[i].setAttribute("data-l", WCOL[i] || ""); }); }
 $("#q").addEventListener("input", render); ["#ag", "#sc", "#rg"].forEach(function (id) { $(id).addEventListener("change", render); });
 render();
 window.addEventListener("hashchange", function () { if (hq()) { render(); var t = document.querySelector(".tw2"); if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" }); } });
