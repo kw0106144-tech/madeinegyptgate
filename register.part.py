@@ -211,7 +211,26 @@ function drawClaim() {
 }
 /* deploy 2: the gateway is live (Control Center) → the step-5 note no longer says it is being set up */
 if (window.MIGPAYREADY && $("#payNote2")) $("#payNote2").innerHTML = (window.MIGLANG === "en" ? "🔒 Online payment happens on the secure payment gateway's own page (bank cards and e-wallets); our platform <b>never asks for or stores card details</b>. After you send the application, the secure payment link reaches the company e-mail within minutes, the account is activated automatically after payment, and the e-invoice (including VAT) reaches the same e-mail." : "🔒 الدفع الإلكتروني بيتم في صفحة بوابة الدفع الآمنة نفسها (البطاقات البنكية والمحافظ الإلكترونية)، ومنصتنا <b>مش بتطلب ولا بتحفظ بيانات أي كارت</b>. بعد ما تبعت الطلب، رابط الدفع الآمن بيوصلك على بريد الشركة خلال دقايق، والحساب بيتفعّل تلقائياً بعد الدفع، والفاتورة الإلكترونية (شاملة ضريبة القيمة المضافة) بتوصلك على نفس البريد.");
-try { var gt = sessionStorage.getItem("mig-gate"); if (gt) { sessionStorage.removeItem("mig-gate"); /* fixed text and the gated item («label: item») go in separate spans so each part is translated in English */ var EN = window.MIGLANG === "en", gi = gt.indexOf(": "), gw = document.createElement("div"); gw.className = "warn2"; gw.setAttribute("style", "background:var(--gold-soft);border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700"); [EN ? "🔒 To view" : "🔒 لعرض", " "].concat(gi > 0 ? [gt.slice(0, gi), ": ", gt.slice(gi + 2)] : [gt], [EN ? ". " : " ", "سجّل منشأتك واختر الباقة المناسبة. القوائم متاحة للتصفح، والتفاصيل والتقديم للمشتركين."]).forEach(function (t) { var sp = document.createElement("span"); sp.textContent = t; gw.appendChild(sp); }); $("#plans").insertAdjacentElement("afterbegin", gw); } } catch (x) {}
+/* a visitor sent here by a subscribers-only page (site.py GATES, data/plan.js MIGPLAN.gate): «mig-gate» = the page's name, «mig-gate-f» = its
+   feature ({t: name, f: feature}). The line that says so goes at the very top of the page and is scrolled into view (audit 2026-12-13: the visitor landed further
+   down without knowing why): the page they opened is for subscribers only, and the plan it needs (data/plan.js MIGPLAN.needName). The gate
+   itself is unchanged. Fixed text and the page's name go in separate spans, so each part is translated in English. */
+var GN = null;
+try { var gt = sessionStorage.getItem("mig-gate"), gf = null; try { gf = JSON.parse(sessionStorage.getItem("mig-gate-f") || "null"); } catch (x2) {} sessionStorage.removeItem("mig-gate"); sessionStorage.removeItem("mig-gate-f"); if (gt) {
+  /* the plan it needs: the gate's feature (only when it was stored with this very page name), else the plan of the link (#basic …, the
+     opportunity and project gates), «… أو أعلى» except the top plan */
+  var GEN = window.MIGLANG === "en", gh = (location.hash || "").slice(1), P0 = window.MIGPLAN, gnd = "";
+  if (P0 && P0.needName && gf && gf.t === gt && gf.f) gnd = String(P0.needName(gf.f) || "");
+  else if (P0 && P0.PL && P0.name && gh !== "profile" && P0.PL.hasOwnProperty(gh) && P0.PL[gh].lv > 0) gnd = P0.name(gh) + (gh !== "strategic" ? (GEN ? " or a higher one" : " أو باقة أعلى") : "");
+  var gi = gt.indexOf(": ");
+  GN = document.createElement("div"); GN.id = "gateNote"; GN.className = "warn2"; GN.setAttribute("role", "status");
+  GN.setAttribute("style", "background:var(--gold-soft);border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700;line-height:1.9;scroll-margin-top:90px");
+  [GEN ? "🔒 The page you opened, «" : "🔒 الصفحة التي فتحتها «"].concat(gi > 0 ? [gt.slice(0, gi), ": ", gt.slice(gi + 2)] : [gt], [GEN ? "», is for subscribers only" : "» متاحة للمشتركين فقط"]).forEach(function (t) { var sp = document.createElement("span"); sp.textContent = t; GN.appendChild(sp); });
+  if (gnd) { var gs = document.createElement("span"); gs.textContent = GEN ? ": it needs " : "، وتحتاج "; GN.appendChild(gs); var gb = document.createElement("b"); gb.textContent = gnd; GN.appendChild(gb); }
+  var ge = document.createElement("span"); ge.textContent = GEN ? ". Register your company and choose your plan below. " : ". سجّل منشأتك واختر باقتك أدناه. "; GN.appendChild(ge);
+  var ga = document.createElement("a"); ga.href = "#plans"; ga.style.color = "var(--green)"; ga.style.textDecoration = "underline"; ga.textContent = GEN ? "The plans ↓" : "الباقات ↓"; GN.appendChild(ga);
+  $("#top").insertAdjacentElement("afterbegin", GN);
+} } catch (x) {}
 /* «عربي · English» labels: the Arabic half is hidden in English (html[lang=en] .bi-ar) so the English is not duplicated */
 var EN = window.MIGLANG === "en";
 function bi(t) { var i = t.indexOf(" · "); return i < 0 ? t : '<span><span class="bi-ar">' + t.slice(0, i + 3) + "</span>" + t.slice(i + 3) + "</span>"; }
@@ -320,9 +339,10 @@ $("#next").onclick = function () {
 $("#prev").onclick = function () { if (st > 1) go(st - 1); };
 document.addEventListener("click", function (e) { var b = e.target.closest("[data-plan]"); if (!b) return; plan = b.dataset.plan; drawPick(); drawGcc(); prodHint(); go(1); });
 var h = (location.hash || "").slice(1);
-if (LIM.hasOwnProperty(h)) { plan = h; drawPick(); prodHint(); setTimeout(function () { $("#form").scrollIntoView({ block: "start" }); }, 200); }
-else if (h === "form") setTimeout(function () { $("#form").scrollIntoView({ block: "start" }); }, 200);
-drawGcc(); drawClaim(); appOnly(); go(1); window.scrollTo(0, 0); if (h) setTimeout(function () { var t = document.getElementById(h === "plans" ? "plans" : "form"); if (t) t.scrollIntoView({ block: "start" }); }, 250);
+if (LIM.hasOwnProperty(h)) { plan = h; drawPick(); prodHint(); setTimeout(function () { (GN || $("#form")).scrollIntoView({ block: "start" }); }, 200); }
+else if (h === "form") setTimeout(function () { (GN || $("#form")).scrollIntoView({ block: "start" }); }, 200);
+/* a visitor sent by a subscribers-only page lands on the gate's line at the top (GN above), the plan of the link still preselected */
+drawGcc(); drawClaim(); appOnly(); go(1); window.scrollTo(0, 0); if (h || GN) setTimeout(function () { var t = GN || document.getElementById(h === "plans" ? "plans" : "form"); if (t) t.scrollIntoView({ block: "start" }); }, 250);
 ''')
 HEROS['register'] = ('hero-poster.jpg', 'التسجيل', 'سجّل منشأتك في منصة صنع في مصر', 'اختر باقتك واملأ استمارة التسجيل وابعت طلبك؛ رابط الدفع الإلكتروني الآمن بيوصلك تلقائياً، وحسابك على المنصة بيتفتح بعد الدفع بصلاحيات باقتك بالظبط.', '<a class="btn btn-gold" href="#form">ابدأ التسجيل</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="#plans">الباقات</a>')
 

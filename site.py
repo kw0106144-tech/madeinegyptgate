@@ -763,7 +763,7 @@ for k, (feat, ttl) in GATES.items():
     pre = ' && window.MIGPAGE !== "advisor"' if k == 'advisor' else ''
     if k not in pages:
         continue
-    t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>(function(){ var P = window.MIGPLAN; if (P%s && (P.gate ? P.gate("%s") : !P.can("%s"))%s) { try { sessionStorage.setItem("mig-gate", "%s"); } catch (e) {} location.replace(P.gateUrl ? P.gateUrl("%s") : "register.html#plans"); } })();</script>' % (pre, feat, feat, skip, ttl, feat) + t[3], t[4])
+    t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>(function(){ var P = window.MIGPLAN; if (P%s && (P.gate ? P.gate("%s") : !P.can("%s"))%s) { try { sessionStorage.setItem("mig-gate", "%s"); sessionStorage.setItem("mig-gate-f", JSON.stringify({ t: "%s", f: "%s" })); } catch (e) {} location.replace(P.gateUrl ? P.gateUrl("%s") : "register.html#plans"); } })();</script>' % (pre, feat, feat, skip, ttl, ttl, feat, feat) + t[3], t[4])
 import hashlib as _hl, re as _re
 def _ver(m):
     f = OUT + 'data/' + m.group(1) + '.js'   # the PUBLISHED copy (members-only split: the redacted files differ from the repository's)
