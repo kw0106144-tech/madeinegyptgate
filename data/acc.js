@@ -717,12 +717,13 @@
       { n: "plan_until", l: ["الاشتراك حتى (YYYY-MM-DD) — اتركه فارغاً لبدون تاريخ", "Subscription until (YYYY-MM-DD) — leave empty for no date"], t: "date", ro: !plan },
       { n: "reason", l: ["سبب منح الباقة من غير فاتورة", "Why this plan is given without an invoice"], max: 200, ro: !plan, w: 1, hint: ["مطلوب لما تختار باقة أو تغيّر التاريخ (5 حروف على الأقل) — بيتسجّل في «سجل العمليات». الباقة المدفوعة بتتفعّل لوحدها من الفاتورة.", "Required when you choose a plan or change the date (5 characters at least) — kept in the audit log. A paid plan is activated by its invoice on its own."] },
       { n: "status", l: ["الحالة", "Status"], t: "sel", opts: MST, ro: !plan },
-      { n: "_pw", t: "html", html: '<div class="note" style="margin:0">' + h(T("الدخول بكود على الإيميل — مفيش باسورد. الحسابات القديمة تقدر تدخل بباسوردها القديم من صفحة الدخول.", "Sign-in is by an e-mail code — there is no password. Old accounts can still sign in with their old password on the sign-in page.")) + "</div>" },
+      { n: "_pw", t: "html", html: '<div class="note" style="margin:0">' + h(T("الدخول: بكود من 6 أرقام على الإيميل دايماً. ولو كتبت باسورد هنا، العضو يقدر يدخل كمان بالإيميل + الباسورد ده. الباسورد مش بيتعرض تاني بعد الحفظ — ابعته للعميل بنفسك. (الحسابات القديمة لسه تقدر تدخل بباسوردها القديم من صفحة الدخول.)", "Sign-in: always with a 6-digit code by e-mail. If you set a password here, the member can also sign in with the e-mail + this password. It is never shown again after saving — send it to the client yourself. (Old accounts can still use their old password on the sign-in page.)")) + "</div>" },
+      { n: "password", l: isNew ? ["باسورد الدخول (اختياري — 8 حروف على الأقل)", "Sign-in password (optional — at least 8 characters)"] : ["باسورد جديد (اختياري — سيبه فاضي عشان مايتغيّرش)", "New password (optional — leave empty to keep it)"], t: "pw", max: 128, ro: !wr },
       { n: "title", l: ["اللقب", "Title"], max: 40, ro: !(wr || ct) }, { n: "sector", l: ["القطاع", "Sector"], t: "sector", ro: !wr }, { n: "governorate", l: ["المحافظة", "Governorate"], t: "gov", ro: !wr },
       { n: "products", l: ["المنتجات / الكلمات (للمطابقة)", "Products / keywords (matching)"], t: "ta", max: 1000, rows: 3, ro: !wr },
       { n: "factory_ref", l: ["ربط بملف في الدليل", "Link to a directory listing"], t: "pick", ro: !can("directory.link") },
       { n: "inbox_paused", l: ["إيقاف الطلبات الواردة", "Pause incoming requests"], t: "chk", ro: !wr }, { n: "notes", l: ["ملاحظات (للإدارة)", "Notes (admins only)"], t: "ta", max: 2000, rows: 3, ro: !wr }
-    ].concat(isNew ? [{ n: "invite", l: ["ابعت دعوة دخول على الإيميل", "Send a sign-in invitation by e-mail"], t: "chk", w: 1 }] : []);
+    ].concat(isNew ? [{ n: "invite", l: ["ابعت دعوة دخول على الإيميل", "Send a sign-in invitation by e-mail"], t: "chk", w: 1 }] : wr ? [{ n: "password_clear", l: ["امسح الباسورد (الدخول بكود على الإيميل بس)", "Remove the password (e-mail code sign-in only)"], t: "chk", w: 1 }] : []);
   }
   /* directory picker (factory_ref): the site's directory (oldfac.js + facx.js) + Control Center adds; value = "12" | "x3" | "c-…" */
   var DIRX = null;
@@ -766,7 +767,7 @@
     var plan = can("members.plan");
     return [
       ["الشركة", "Company", function (r) { return '<b dir="auto">' + h(r.company || "—") + '</b><br><small dir="auto">' + h(r.name || r.manager || "") + "</small>"; }],
-      ["البريد", "E-mail", function (r) { return '<span dir="ltr">' + h(r.email || "") + "</span>"; }],
+      ["البريد", "E-mail", function (r) { return '<span dir="ltr">' + h(r.email || "") + "</span>" + (r.has_password ? ' <small title="' + h(T("ليه باسورد دخول", "Has a sign-in password")) + '">🔑</small>' : ""); }],
       ["الجوال", "Mobile", function (r) { return '<span dir="ltr" class="nw">' + h(r.phone || r.tel || "") + "</span>"; }],
       ["الباقة", "Plan", function (r) { var g = gccState(r), sub = g.chosen && g.chosen.length ? '<br><small class="nw" title="' + h(gccNames(g.chosen)) + '" aria-label="' + h(T("دول الخليج: ", "Gulf states: ") + gccNames(g.chosen)) + '">' + gccFlags(g.chosen) + "</small>" : g.pending ? "<br>" + tag(T("⚠ لسه مااختارش دول الخليج", "⚠ Gulf states not chosen"), "p") : "";
         return (plan ? '<select class="pl" data-c="pl" data-id="' + h(r.id) + '" aria-label="' + h(T("الباقة", "Plan")) + '">' + planOpts(r.plan, true) + "</select>" : h(planName(r.plan) || T("بدون باقة", "No plan"))) + sub; }],
@@ -853,6 +854,7 @@
             var body = {}; Object.keys(v).forEach(function (k) { if (k.charAt(0) !== "_") body[k] = v[k]; }); body.inbox_paused = v.inbox_paused ? 1 : 0; body.invite = !!v.invite;
             if (!ccPick(v.plan)) delete body.gcc;
             if (!can("directory.link")) delete body.factory_ref;
+            if (!body.password) delete body.password; /* 0018: optional — empty = e-mail code only */
             POST("/admin/cc/members", body).then(function (j) { closeModal(); toast(T("تم الحفظ ✓", "Saved ✓") + (body.invite ? T(" — والدعوة اتبعتت", " — invitation sent") : "")); done(); badges(); }, fail);
             return;
           }
@@ -861,6 +863,9 @@
           if (!can("members.write")) keys = ["company", "name", "phone", "title"];
           keys.forEach(function (k) { var a = k === "inbox_paused" ? (v[k] ? 1 : 0) : v[k], o0 = k === "inbox_paused" ? (vals[k] ? 1 : 0) : (vals[k] == null ? "" : vals[k]); if (String(a) !== String(o0)) prof[k] = a; });
           var steps = [];
+          /* 0018 «الدخول بالباسورد»: a new password, or remove it (never both; the password is sent once and never shown again) */
+          if (can("members.write") && v.password) steps.push(function () { return PATCH("/admin/cc/members/" + enc(r.id), { password: v.password }); });
+          else if (can("members.write") && v.password_clear && r.has_password) steps.push(function () { return PATCH("/admin/cc/members/" + enc(r.id), { password_clear: true }); });
           if (Object.keys(prof).length) steps.push(function () { return PATCH("/admin/cc/members/" + enc(r.id), prof); });
           var pk = ccPick(v.plan), gNow = (v.gcc || []).slice().sort().join(), gWas = (vals.gcc || []).slice().sort().join();
           if (can("members.plan") && (v.plan !== vals.plan || v.plan_until !== vals.plan_until)) steps.push(function () { return POST("/admin/cc/members/" + enc(r.id) + "/plan", pk ? { plan: v.plan || "", plan_until: v.plan_until || "", gcc: v.gcc || [], reason: v.reason || "" } : { plan: v.plan || "", plan_until: v.plan_until || "", reason: v.reason || "" }); });

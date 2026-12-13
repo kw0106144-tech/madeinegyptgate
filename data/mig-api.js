@@ -1,7 +1,7 @@
 /* MIGAPI — the platform's shared client (Phase A: real accounts, inquiries, follows, notifications, honest metrics).
    No dependencies, ES5. Loaded on every page (site.py, right after data/plan.js); safe to load twice.
    Contract (base = window.MIG_API_BASE || "/api"; auth = "Authorization: Bearer <localStorage mig-tok>"; JSON; errors {error, code}):
-     POST /auth/request {email, lang} · POST /auth/verify {email, code} → {token, user} · GET /me → {user, unread} · PATCH /me · POST /auth/logout
+     POST /auth/request {email, lang} · POST /auth/verify {email, code} → {token, user} · POST /auth/password {email, password} → {token, user} · GET /me → {user, unread} · PATCH /me · POST /auth/logout
      POST /inquiries → {ok, ref} · GET /inquiries/:ref?last4= · GET /me/inquiries · GET|POST|DELETE /me/follows · GET /me/notifications
      POST /me/notifications/read · POST /me/prefs · GET /me/stats · POST /ev · POST /advisor/notify
      GET /me/incoming · POST /me/incoming/:ref/quote · POST /me/incoming/:ref/decline
@@ -394,9 +394,11 @@
       host.innerHTML = '<form class="mig-sf" novalidate data-step="email">' + lbl("em", "البريد الإلكتروني", "E-mail")
         + '<input class="mig-fld" id="' + P + 'em" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" dir="ltr" required aria-describedby="' + P + 'h ' + P + 'er" value="' + esc(email) + '">'
         + status()
-        + '<p class="mig-hint" id="' + P + 'h">' + esc(T("هنبعتلك كود من 6 أرقام على بريدك. مفيش كلمة سر.", "We'll e-mail you a 6-digit code. No password needed.")) + "</p>"
-        + '<button class="mig-go" type="submit">' + esc(T("ابعتلي كود الدخول", "Send me a sign-in code")) + "</button>" + fine() + "</form>";
+        + '<p class="mig-hint" id="' + P + 'h">' + esc(T("هنبعتلك كود من 6 أرقام على بريدك.", "We'll e-mail you a 6-digit code.")) + "</p>"
+        + '<button class="mig-go" type="submit">' + esc(T("ابعتلي كود الدخول", "Send me a sign-in code")) + "</button>"
+        + '<div class="mig-row"><button type="button" class="mig-lnk" data-k="pw">' + esc(T("عندك باسورد من فريق المنصة؟ ادخل بالباسورد", "Have a password from the platform team? Sign in with it")) + "</button></div>" + fine() + "</form>";
       var f = host.querySelector("form"), inp = el("em");
+      f.querySelector('[data-k="pw"]').onclick = function () { var v = inp.value.trim(); if (v) email = v; stepPw(); };
       if (note) say(note, true);
       inp.addEventListener("input", function () { inp.removeAttribute("aria-invalid"); });
       f.addEventListener("submit", function (e) {
@@ -411,6 +413,48 @@
         }).catch(function (x) { if (gone) return; busy(f, false); bad(errText(x), inp); });
       });
       if (focus !== false) focusLater(inp, !!email);
+    }
+    /* «الدخول بالباسورد» (owner 2026-12-13): a member the platform team gave a password signs in with e-mail + password
+       (POST /auth/password); everybody can still use the e-mail code («ادخل بكود على الإيميل بدل كده») */
+    function pwErr(x) {
+      var c = String((x && x.code) || "");
+      if (c === "invalid_login" || (x && x.status === 401)) return T("الإيميل أو الباسورد غلط. لو مالكش باسورد ادخل بكود على الإيميل.", "Wrong e-mail or password. No password? Sign in with an e-mail code.");
+      if (c === "locked") return T("محاولات غلط كتير النهارده — ادخل بكود على الإيميل.", "Too many wrong passwords today — sign in with an e-mail code.");
+      if (c === "use_email_code") return T("الحساب ده بيدخل بكود على الإيميل بس.", "This account signs in with an e-mail code only.");
+      if (c === "password_off") return T("الدخول بالباسورد مش متاح دلوقتي — ادخل بكود على الإيميل.", "Password sign-in is not available right now — sign in with an e-mail code.");
+      return errText(x);
+    }
+    function stepPw(focus) {
+      clearInterval(cdT); step = "pw";
+      host.innerHTML = '<form class="mig-sf" novalidate data-step="pw">' + lbl("em", "البريد الإلكتروني", "E-mail")
+        + '<input class="mig-fld" id="' + P + 'em" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" dir="ltr" required value="' + esc(email) + '">'
+        + lbl("pw", "الباسورد", "Password")
+        + '<input class="mig-fld mig-pw" id="' + P + 'pw" type="password" name="password" autocomplete="current-password" dir="ltr" maxlength="128" required aria-describedby="' + P + 'er">'
+        + status()
+        + '<button class="mig-go" type="submit">' + esc(T("دخول", "Sign in")) + "</button>"
+        + '<div class="mig-row"><button type="button" class="mig-lnk" data-k="code">' + esc(T("ادخل بكود على الإيميل بدل كده", "Sign in with an e-mail code instead")) + "</button></div>" + fine() + "</form>";
+      var f = host.querySelector("form"), ie = el("em"), ip = el("pw");
+      ie.addEventListener("input", function () { ie.removeAttribute("aria-invalid"); });
+      ip.addEventListener("input", function () { ip.removeAttribute("aria-invalid"); });
+      f.querySelector('[data-k="code"]').onclick = function () { var v = ie.value.trim(); if (v) email = v; stepEmail(); };
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); if (f.getAttribute("aria-busy") === "true") return;
+        var v = ie.value.trim(), pw = ip.value; say("");
+        if (!RXM.test(v)) { bad(T("اكتب بريد إلكتروني صحيح.", "Enter a valid e-mail address."), ie); return; }
+        if (!pw) { bad(T("اكتب الباسورد.", "Enter the password."), ip); return; }
+        email = v; busy(f, true, T("جاري الدخول…", "Signing in…"));
+        human().then(function (tk) { var b = { email: v, password: pw }; if (tk) b.turnstile = tk; return request("/auth/password", { method: "POST", body: b, auth: false }); }).then(function (j) {
+          if (!j || !j.token || !j.user) throw err("bad_response", T("الخادم مارجّعش جلسة دخول.", "The server did not return a session."));
+          pend(null); session(j, o.after); if (gone) return;
+          step = "done"; busy(f, true, T("دخلت بنجاح ✓", "Signed in ✓"));
+          if (o.onDone) o.onDone(j.user, j);
+        }, function (x) {
+          if (gone) return; busy(f, false);
+          if (x && x.code === "not_registered" && o.onNotRegistered) { o.onNotRegistered(email); return; }
+          bad(pwErr(x), x && (x.code === "invalid_email") ? ie : ip); try { ip.select(); } catch (e2) {}
+        });
+      });
+      if (focus !== false) focusLater(email ? ip : ie);
     }
     /* the resend button counts down from 60 s (less when step 2 comes back after a reload) */
     function tick(n) {
@@ -480,7 +524,7 @@
     else stepEmail(o.note, o.autofocus);
     return {
       step: function () { return step; },
-      focus: function () { var i = host.querySelector(step === "code" ? ".mig-code" : ".mig-fld"); if (i) try { i.focus(); } catch (e) {} },
+      focus: function () { var i = host.querySelector(step === "code" ? ".mig-code" : step === "pw" ? ".mig-pw" : ".mig-fld"); if (i) try { i.focus(); } catch (e) {} },
       reset: function (note, em) { if (em != null) email = String(em); pend(null); stepEmail(note); },
       destroy: function () { gone = true; clearInterval(cdT); }
     };

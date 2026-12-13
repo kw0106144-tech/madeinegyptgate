@@ -1369,3 +1369,11 @@ CREATE TABLE IF NOT EXISTS order_ratings (
 );
 CREATE INDEX IF NOT EXISTS order_ratings_supplier ON order_ratings(supplier_id, created_at);
 CREATE INDEX IF NOT EXISTS order_ratings_day ON order_ratings(created_at);
+
+-- 0018_member_password.sql (see migrations/): «الدخول بالباسورد»
+CREATE TABLE IF NOT EXISTS member_passwords (
+  member_id TEXT PRIMARY KEY,
+  hash      TEXT NOT NULL,
+  set_by    TEXT NOT NULL DEFAULT '',
+  set_at    TEXT NOT NULL
+);
