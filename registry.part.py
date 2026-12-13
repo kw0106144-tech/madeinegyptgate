@@ -115,7 +115,7 @@ function render() {
    names only while the table shows those columns (SEC / BID above) */
 var WCOL = (window.MIGLANG === "en" ? [["Tender", 1], ["Winning company", 1], ["Awarding entity", 1], ["Sector", SEC], ["Value", 1], ["Bidders", BID], ["Date", 1]]
   : [["المنافسة", 1], ["الشركة الفائزة", 1], ["الجهة", 1], ["القطاع", SEC], ["القيمة", 1], ["المتقدمون", BID], ["التاريخ", 1]]).filter(function (c) { return c[1]; }).map(function (c) { return c[0]; });
-function wlab() { $$("#tb tr").forEach(function (tr) { for (var i = 0; i < tr.children.length; i++) if (!tr.children[i].hasAttribute("colspan")) tr.children[i].setAttribute("data-l", WCOL[i] || ""); }); }
+function wlab() { $$("#tb tr").forEach(function (tr) { for (var i = 0; tr.children && i < tr.children.length; i++) if (!tr.children[i].hasAttribute("colspan")) tr.children[i].setAttribute("data-l", WCOL[i] || ""); }); }
 $("#q").addEventListener("input", render); ["#ag", "#sc", "#rg"].forEach(function (id) { $(id).addEventListener("change", render); });
 render();
 window.addEventListener("hashchange", function () { if (hq()) { render(); var t = document.querySelector(".tw2"); if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" }); } });
