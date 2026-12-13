@@ -1,5 +1,5 @@
 /* Ported unchanged (except imports) from madeinuaegate functions/_lib/sector-terms.js (commit fe7009d) for the Egypt Worker: the same unified taxonomy
-   v0.3-r6, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0018_unified_taxonomy.sql. */
+   v0.3-r6, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0019_unified_taxonomy.sql. */
 /* The words the rule-based classification engine (functions/_lib/rfq-engine.js) looks for, per sector of the master taxonomy v0.3
    (schema-taxonomy/master-taxonomy.sql, tax_nodes level 1). Owner review 2026-12-12 22:07 (Cairo): «يجب أن تكون هناك معايير ثابتة، وأن
    يوضح النظام ما الذي جعله يختار S023 تحديداً». A sector is chosen only by words that NAME a product or a material of that sector; a

@@ -1,6 +1,6 @@
 /* Ported from madeinuaegate functions/_lib/product-rules.js (commit fe7009d) for the Egypt Worker, unchanged except the imports and
    without the two writers (below): the same unified taxonomy
-   v0.3-r6, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0018_unified_taxonomy.sql. */
+   v0.3-r6, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0019_unified_taxonomy.sql. */
 /* The permanent classification rule (owner 2026-12-12 22:31 Cairo), tables in schema-taxonomy/rules-product-roles.sql:
      1. a PRODUCT has exactly one primary sector, the sector that manufactures it (tax_assignments entity_type 'product', is_primary 1);
      2. a SUPPLIER / FACTORY may have several verified activities (tax_assignments entity_type 'member');

@@ -2,7 +2,7 @@
 # where the old categories of the six Made in platforms map to it. Ported from madeinuaegate master-taxonomy.part.py (commit fe7009d,
 # where it is live): the same tree, search, rules and change log, in the Egypt platform's colours (var(--green) etc.) and shell (HERO,
 # the site menu under «طلبات الأسعار»). data/master-taxonomy.js (ES5) reads GET /api/taxonomy/* through window.MIGAPI (the Worker
-# janna-lookup, worker/src/taxonomy.js) and writes nothing; until migration 0018_unified_taxonomy.sql runs on migate-db the API answers
+# janna-lookup, worker/src/taxonomy.js) and writes nothing; until migration 0019_unified_taxonomy.sql runs on migate-db the API answers
 # 503 taxonomy_off and the page says so. Not paid-gated (not in GATES). noindex (seo/config.json noindex_static), as on the UAE platform:
 # a working reference, never in a sitemap. #txVer and #txBox are written by the script in the page language (translate="no").
 # A visitor sees the level tiles, the tree and search only; #txVer (the version line) is removed for a visitor and shown to staff only.

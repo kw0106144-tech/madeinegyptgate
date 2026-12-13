@@ -1,5 +1,5 @@
 /* Ported unchanged (except imports) from madeinuaegate functions/_lib/rfq-engine.js (commit fe7009d) for the Egypt Worker: the same unified taxonomy
-   v0.3-r6, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0018_unified_taxonomy.sql. */
+   v0.3-r6, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0019_unified_taxonomy.sql. */
 /* The rule-based classification engine of the master taxonomy (staging only). Owner review 2026-12-12 22:07 (Cairo), points 2 and 4 of
    the end-to-end test: fixed confidence criteria and thresholds, the evidence behind every proposed sector, one primary sector, related
    sectors only where the request's own words support them, and never a sector from a vague title.

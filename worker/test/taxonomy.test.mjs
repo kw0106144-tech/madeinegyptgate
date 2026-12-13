@@ -1,4 +1,4 @@
-// «التصنيف الموحد لمنصات Made in» v0.3-r8 on the Egypt Worker (src/taxonomy.js, GET /api/taxonomy/*, migration 0018_unified_taxonomy.sql).
+// «التصنيف الموحد لمنصات Made in» v0.3-r8 on the Egypt Worker (src/taxonomy.js, GET /api/taxonomy/*, migration 0019_unified_taxonomy.sql).
 // Ported from madeinuaegate functions/_tests/master-taxonomy.test.mjs (commit fe7009d) where the Egypt port serves the same endpoint, plus
 // what the Egypt port adds: 503 taxonomy_off before the migration, read only (no proposals, no legacy / review endpoints), the staff
 // technical view through auth.js staffRow, and the migration being additive. D1 = node:sqlite with the real schema.sql (which carries the
@@ -16,9 +16,9 @@ import { classify, CRITERIA, BANDS } from "../src/taxonomy-engine.js";
 import { canonicalOf, primaryViolations } from "../src/taxonomy-rules.js";
 
 const ORIGIN = "https://madeinegyptgate.com";
-const MIG = readFileSync(new URL("../migrations/0018_unified_taxonomy.sql", import.meta.url), "utf8");
+const MIG = readFileSync(new URL("../migrations/0019_unified_taxonomy.sql", import.meta.url), "utf8");
 const SCHEMA = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
-const MARK = "-- ---- 0018_unified_taxonomy.sql";
+const MARK = "-- ---- 0019_unified_taxonomy.sql";
 const ENVX = { ADVISOR_SECRET: "adv-secret-for-tests", ADMIN_EMAILS: "owner@mig.test", MAIL_FROM: "منصة صنع في مصر <noreply@madeinegyptgate.com>" };
 
 let DB = null;
@@ -64,7 +64,7 @@ describe("before migration 0018: fail soft", () => {
   });
 });
 
-describe("migration 0018_unified_taxonomy.sql", () => {
+describe("migration 0019_unified_taxonomy.sql", () => {
   test("additive and idempotent: CREATE … IF NOT EXISTS and INSERT OR IGNORE only, into its own tables; schema.sql carries its CREATEs", () => {
     const body = MIG.replace(/\/\*[\s\S]*?\*\//g, " ").split("\n").map(l => l.split("--")[0]).join("\n");
     assert.doesNotMatch(body, /\bDROP\s+(TABLE|INDEX|VIEW|TRIGGER)\b|\bDELETE\s+FROM\b|\bUPDATE\s+[\w"`[\]]+\s+SET\b|\bALTER\s+TABLE\b|\bINSERT\s+OR\s+REPLACE\b|\bREPLACE\s+INTO\b/i);

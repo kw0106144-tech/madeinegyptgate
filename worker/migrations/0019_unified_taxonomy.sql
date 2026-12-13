@@ -1,4 +1,4 @@
--- 0018_unified_taxonomy.sql — «التصنيف الموحد لمنصات Made in» (the Made in master taxonomy, version 0.3-r8), the same taxonomy that is
+-- 0019_unified_taxonomy.sql — «التصنيف الموحد لمنصات Made in» (the Made in master taxonomy, version 0.3-r8), the same taxonomy that is
 -- live on the sister platform madeinuaegate.com, brought to the Egypt platform. The SQL below is the UAE repository's schema-taxonomy/*.sql
 -- at commit fe7009d (tree-decisions-r7.sql: commit 7cd45ee), every file unchanged and in the same (alphabetical) order the UAE deploy applies them:
 --   master-taxonomy.sql      the tables (tax_groups, tax_nodes, tax_names, tax_related, tax_assignments, tax_legacy_map, tax_awarding_*,
@@ -24,7 +24,7 @@
 -- no DROP / DELETE / UPDATE / REPLACE): a re-run adds nothing and changes nothing. Largest single statement about 60 KB (D1 limit 100 KB).
 -- worker/schema.sql carries the CREATE statements of this file only (not the ~2.7 MB of seed rows), so every Worker test does not load
 -- the seed; a new database gets the seed by running this file after schema.sql (safe: every CREATE here is IF NOT EXISTS).
--- Apply ONLY with the manual workflow: GitHub → Actions → d1-migrate → migration = 0018_unified_taxonomy.sql, confirm = migate-db (backup first).
+-- Apply ONLY with the manual workflow: GitHub → Actions → d1-migrate → migration = 0019_unified_taxonomy.sql, confirm = migate-db (backup first).
 
 -- ======== master-taxonomy.sql (madeinuaegate schema-taxonomy/master-taxonomy.sql, commit fe7009d, unchanged) ========
 -- Made in master taxonomy (owner 2026-12-12, Command 4), schema v0.3. deploy/ci-deploy.sh applies schema-taxonomy/*.sql on the staging copy

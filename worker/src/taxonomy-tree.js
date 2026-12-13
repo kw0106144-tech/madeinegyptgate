@@ -1,6 +1,6 @@
 /* Ported from madeinuaegate functions/_lib/taxonomy-tree.js (commit fe7009d) for the Egypt Worker, unchanged except the imports and
    without the change-request writes (below), with the own-country RFQ filter of commit 7cd45ee (HERE below): the same unified taxonomy
-   v0.3-r8, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0018_unified_taxonomy.sql. */
+   v0.3-r8, read by src/taxonomy.js (GET /api/taxonomy/*). Tables: worker/migrations/0019_unified_taxonomy.sql. */
 /* The tree view of the Made in master taxonomy (owner 2026-12-12 22:45: redesign of the sector tree), STAGING ONLY.
    Reads the existing taxonomy tables (tax_nodes, tax_names, tax_groups, tax_assignments, …); it creates no second taxonomy and changes
    no node, id, name, parent or assignment.

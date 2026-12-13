@@ -4,7 +4,7 @@
    tree with search and a details panel, a bottom sheet on a phone; groups -> sectors -> ... -> items), search, the classification rules
    (one primary sector per product, supplier activities, end uses, product families; the two disputed records; the review of the names in
    several sectors) and the change log. The UAE page's legacy-category browser and RFQ review tabs are not part of the Egypt page. Until
-   migration 0018_unified_taxonomy.sql is applied the API answers 503 taxonomy_off and the page says so. Every value is escaped.
+   migration 0019_unified_taxonomy.sql is applied the API answers 503 taxonomy_off and the page says so. Every value is escaped.
    Visitors (the API's /stats says public, not admin; as on madeinuaegate commit 7cd45ee) get the five level tiles, the tree and search
    only: no version line (the element is removed), no status, review, pending or decision wording, no legacy codes, and no empty notes;
    the rules and change-log tabs and the technical view are for this platform's signed-in staff (the API answers 403 to anyone else). */

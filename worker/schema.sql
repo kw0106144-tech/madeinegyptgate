@@ -1369,7 +1369,15 @@ CREATE TABLE IF NOT EXISTS order_ratings (
 );
 CREATE INDEX IF NOT EXISTS order_ratings_supplier ON order_ratings(supplier_id, created_at);
 CREATE INDEX IF NOT EXISTS order_ratings_day ON order_ratings(created_at);
--- ---- 0018_unified_taxonomy.sql: «التصنيف الموحد لمنصات Made in» v0.3-r8 (src/taxonomy.js, GET /api/taxonomy/*) — the CREATE statements
+-- 0018_member_password.sql (see migrations/): «الدخول بالباسورد»
+CREATE TABLE IF NOT EXISTS member_passwords (
+  member_id TEXT PRIMARY KEY,
+  hash      TEXT NOT NULL,
+  set_by    TEXT NOT NULL DEFAULT '',
+  set_at    TEXT NOT NULL
+);
+
+-- ---- 0019_unified_taxonomy.sql: «التصنيف الموحد لمنصات Made in» v0.3-r8 (src/taxonomy.js, GET /api/taxonomy/*) — the CREATE statements
 -- only, in the migration's order. The ~2.7 MB of seed rows (6,852 nodes, names, legacy mappings, the owner's decisions) stay in the migration
 -- file, so the Worker tests do not load them for every database; run the migration after this schema to get them (see its notes) ----
 -- from master-taxonomy.sql

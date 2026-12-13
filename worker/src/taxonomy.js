@@ -18,7 +18,7 @@
    and the legacy browser are not part of the Egypt page), and /proposals (an admin's change request: a WRITE; the Egypt Worker writes
    nothing to the taxonomy). The technical view the UAE gives its admins (the internal file a value came from, linked records, history)
    is given here to a signed-in staff account of this platform (auth.js staffRow, full sign-in only, never an e-mailed link session).
-   Tables: migrations/0018_unified_taxonomy.sql. Until it is applied every path answers 503 taxonomy_off (the Worker deploys first).
+   Tables: migrations/0019_unified_taxonomy.sql. Until it is applied every path answers 503 taxonomy_off (the Worker deploys first).
    Nothing here touches the platform's own 13 categories, its members, products or requests. */
 import { json, err, preflight, ipHash, rateOk } from "./common.js";
 import { authUser, bearer, staffRow, isLinkSession } from "./auth.js";

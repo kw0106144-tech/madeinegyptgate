@@ -23,8 +23,8 @@ REC_LISTS = {'c_old': 'data/oldfac.js:MIGOLDFAC[i][1] (sector)', 'c_x': 'data/fa
 def _rec_map():
     """(list, category) → node id, from the legacy map; a deprecated node goes to its replacement, an unknown one is dropped"""
     db = _rsql.connect(':memory:')
-    # Egypt keeps the whole unified taxonomy (tables, seed, r5-r7) in one migration, worker/migrations/0018_unified_taxonomy.sql
-    for f in [B + 'worker/migrations/0018_unified_taxonomy.sql']:
+    # Egypt keeps the whole unified taxonomy (tables, seed, r5-r7) in one migration, worker/migrations/0019_unified_taxonomy.sql
+    for f in [B + 'worker/migrations/0019_unified_taxonomy.sql']:
         db.executescript(open(f, encoding='utf-8').read())
     nodes = {i: (st, rb) for i, st, rb in db.execute('SELECT id, status, replaced_by FROM tax_nodes')}
     def live(n):
