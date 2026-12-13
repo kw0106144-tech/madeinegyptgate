@@ -943,7 +943,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   $$('[data-k="prod"]').forEach(function (el) { if (window.MIGOLDP && MIGOLDP.length) { var pn = window.MIGOVL ? MIGOVL.count("prod") : MIGOLDP.length; el.dataset.count = pn; el.textContent = pn; } });
 
   /* Count-up */
-  function countUp(el) { var to = +el.dataset.count; if (reduced) { el.textContent = fmt.format(to); return; } var t0 = performance.now(), dur = 1400; (function f(t) { var k = Math.min(1, (t - t0) / dur); el.textContent = fmt.format(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); })(t0); }
+  function countUp(el) { var to = +el.dataset.count; if (reduced) { el.textContent = fmt.format(to); return; } var t0 = performance.now(), dur = 1400; (function f(t) { var k = Math.max(0, Math.min(1, (t - t0) / dur)); /* the first frame's time can come before t0: never below 0 (audit 2026-12-13) */ el.textContent = fmt.format(Math.max(0, Math.round(to * (1 - Math.pow(1 - k, 3))))); if (k < 1) requestAnimationFrame(f); })(t0); }
   var cio = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { countUp(e.target); cio.unobserve(e.target); } }); }, { threshold: .4 }) : null;
   $$("[data-count]").forEach(function (el) { cio ? cio.observe(el) : countUp(el); });
 
