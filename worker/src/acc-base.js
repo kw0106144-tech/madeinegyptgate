@@ -152,11 +152,14 @@ export const dayAfterIso = d => dayStartIso(new Date(Date.parse(d + "T12:00:00Z"
 export const maskEmail = e => { const s = String(e || ""), at = s.lastIndexOf("@"); return at < 1 ? "" : s[0] + "•••@" + s.slice(at + 1); };
 
 /* ---------- roles & permissions (§0.5) ---------- */
-export const ROLES = ["owner", "admin", "editor", "support", "seo", "data"];
+export const ROLES = ["owner", "admin", "editor", "support", "seo", "data", "profiles"];
 /* §12.1 team roles: seo = the SEO team page only (seo-team.html, /api/seo/*); data = the front desk only (data-desk.html, /api/team/desk/*).
    Neither has any Control Center (/api/admin/cc/*) access; owner/admin can do everything both can. */
 /* clean URLs of the deploy-2 build (seo-team.html / data-desk.html 301 there); the Control Center itself is /admin/ (FRONTEND.md) */
-export const TEAM_ROLES = { seo: "seo-team/", data: "data-desk/" };
+/* profiles = «لوحة بروفايلات الشركات» only (profiles-desk.html → /profiles-desk/, /api/team/profiles*, owner 2026-12-15): adds company
+   profiles to the directory (live at once) and edits only its own — no Control Center, no front desk */
+export const TEAM_ROLES = { seo: "seo-team/", data: "data-desk/", profiles: "profiles-desk/" };
+export const PROFILE_PERMS = ["profiles.add"];
 export const CC_PAGE = "admin/";
 export const DESK_PERMS = ["desk.inquiry", "desk.member", "desk.content", "desk.mine"];
 export const PERMS = ["stats.read", "members.read", "members.write", "members.contact", "members.plan", "members.delete", "customers.read", "customers.write",
@@ -165,7 +168,7 @@ export const PERMS = ["stats.read", "members.read", "members.write", "members.co
   "media.upload", "media.delete", "plans.read", "plans.write", "plans.sync", "pay.read", "pay.invoice", "pay.mark_paid", "pay.config",
   "email.read", "email.templates", "email.test", "email.config", "settings.read", "settings.write", "seo", "staff.read", "staff.write",
   "audit.read", "audit.export", "reports.read", "reports.export", "wa.read", "bassem.read", "import.run", "keys.manage", "dev.manage",
-  "meetings.bassem", "meetings.cap", ...DESK_PERMS];
+  "meetings.bassem", "meetings.cap", ...DESK_PERMS, ...PROFILE_PERMS];
 /* keys.manage = «مفاتيح الخدمات» (respond.io token, Anam key, the WhatsApp live switch — owner decision 2026-11-18): owner only
    dev.manage = «🛠️ المطوّر» (feature switches, deploys + rollback, health, its audit — owner request 2026-11-19, acc-dev.js): owner only
    meetings.bassem = «📞 اجتماعات باسم» (send Bassem into a Meet / Zoom / Teams call of the team, list, cancel — bassem-meetings.js; every
@@ -176,7 +179,7 @@ export const PERMS = ["stats.read", "members.read", "members.write", "members.co
    decides); a comp still states its reason, audited (acc-members.js compReason). Paid plans come from payments.js */
 export const OWNER_ONLY = new Set(["members.delete", "content.toggle", "pay.config", "email.config", "audit.export", "import.run", "keys.manage", "dev.manage", "meetings.cap"]);
 const ADMIN_P = PERMS.filter(p => !OWNER_ONLY.has(p));
-const PERSON_ONLY = ["meetings.bassem", "members.plan"]; // never through X-Platform-Key (a comp plan needs a person)
+const PERSON_ONLY = ["meetings.bassem", "members.plan", ...PROFILE_PERMS]; // never through X-Platform-Key (a comp plan needs a person)
 /* «مدير محدود» (owner request 2026-11-23): an admin listed here gets every admin permission except the general settings, the team and
    the plans/prices — for the shared rfqs@ team mailbox. The row in cc_staff stays role "admin"; roleOf() answers "manager". */
 export const LIMITED_ADMINS = ["rfqs@madeinegyptgate.com"];
@@ -190,12 +193,13 @@ export const ROLE_PERMS = {
     "content.read", "plans.read", "pay.read", "settings.read", "wa.read", "bassem.read"],
   seo: ["seo"],
   data: DESK_PERMS,
+  profiles: PROFILE_PERMS,
   platform: ADMIN_P.filter(p => !DESK_PERMS.includes(p) && !PERSON_ONLY.includes(p)), // X-Platform-Key = admin permissions minus every owner-only one (and the desk + Bassem's meeting invites: they need a person)
 };
 /* the roles an admin (not an owner) may grant or change */
-export const ADMIN_GRANTS = ["editor", "support", "seo", "data"];
+export const ADMIN_GRANTS = ["editor", "support", "seo", "data", "profiles"];
 /* members.role written when a Control Center role is granted, so the existing /api/admin/* console and /api/seo/* keep working */
-export const MEMBER_ROLE = { owner: "admin", admin: "admin", editor: "seo", support: "user", seo: "seo", data: "user" };
+export const MEMBER_ROLE = { owner: "admin", admin: "admin", editor: "seo", support: "user", seo: "seo", data: "user", profiles: "user" };
 export const adminList = env => String((env && env.ADMIN_EMAILS) || "").toLowerCase().split(/[\s,;]+/).filter(isEmail);
 export const isBootstrap = (env, m) => !!(m && m.email && m.email_verified_at && adminList(env).includes(String(m.email).toLowerCase()));
 /* the role of a signed-in member (normative order §0.5); via = "legacy" (old-password bridge session) → none */

@@ -83,7 +83,7 @@
   var PATH = location.pathname || "/";
   /* members' tools and Janna's own pages stay quiet; /advisor/ is Bassem's (he stands there); deploy 2: the invoice payment page /pay/
      (no figure over the invoice and «ادفع الآن») and the Control Center /admin/ */
-  var QUIET = /^\/(dashboard|inbox|advisor|meeting|seo-admin|seo-team|data-desk|panel|login|janna|track|pay|admin)(\/|\.html|$)/;
+  var QUIET = /^\/(dashboard|inbox|advisor|meeting|seo-admin|seo-team|data-desk|profiles-desk|panel|login|janna|track|pay|admin)(\/|\.html|$)/;
   if (QUIET.test(PATH)) return;
   var ME = D.currentScript, PKIND = ME && ME.getAttribute ? ME.getAttribute("data-jw") || "" : "";
   var EN = String(W.MIGLANG || DE.getAttribute("lang") || "ar").slice(0, 2).toLowerCase() === "en";

@@ -1876,6 +1876,63 @@ export async function deskMine(env, by, o = {}) {
   } catch (e) { if (noTable(e)) return { items: [], total: 0, page, limit }; throw e; }
 }
 
+/* ============================================ «لوحة بروفايلات الشركات» (owner 2026-12-15) ============================================
+   Role "profiles" (acc-base.js) adds company profiles to the directory (collection fac) from /profiles-desk/ (acc-team.js
+   /api/team/profiles*). Owner decisions: a new profile goes LIVE at once (no admin approval) and the team member edits ONLY the
+   profiles he added himself (owner / admin edit any of this board's). Never «verified» (directory.verify stays the admins'), never a
+   phone, WhatsApp or e-mail (C.contacts: the same refusal as the Control Center). Stored with source "profiles" + created_by. */
+const PROFILE_KEYS = COLLS.fac.fields.map(F => F.n).filter(n => n !== "verified");
+function profileFields(item) { const o = {}, it = obj(item); for (const k of PROFILE_KEYS) if (own(it, k)) o[k] = it[k]; return o; }
+function profileOut(env, r) {
+  const d = jl(r.draft_json, {}), live = jl(r.live_json, null) || {}, st = r.deleted ? "deleted" : r.hidden ? "hidden" : r.state;
+  const o = { id: r.id, state: st, live: !!r.live_json, created_by: r.created_by, created_at: r.created_at, updated_at: r.updated_at, published_at: r.published_at || "", url: live.url || "" };
+  for (const k of PROFILE_KEYS) o[k] = d[k] == null ? "" : d[k];
+  return o;
+}
+/* profileSave(env, item, {id?, by, any?, audit, CC}) → {ok, id, item, state, published_v, publish_error, warnings}
+   id empty → a new profile (create) · id given → an edit of that profile: 404 unless it is a «profiles» row of this board, 403 unless
+   created_by = by (any = owner / admin). Saved, then published at once (the overlay; generated pages at the next site build). */
+export async function profileSave(env, item, opts = {}) {
+  if (!env || !env.DB) fail(503, "store_off", "store not configured");
+  const by = line(opts.by, 254).toLowerCase();
+  if (!isEmail(by)) fail(400, "required", "by: the team member's e-mail is required");
+  if (item == null || typeof item !== "object" || Array.isArray(item)) fail(422, "invalid_value", "item must be an object", { errors: [{ field: "item", code: "invalid_value", msg: "object" }] });
+  const fields = profileFields(item), id = line(opts.id || "", 40);
+  if (id) {
+    const row = await env.DB.prepare("SELECT * FROM cc_content WHERE id = ?").bind(id).first();
+    if (!row || row.coll !== "fac" || row.source !== "profiles" || row.deleted) fail(404, "not_found", "البروفايل ده مش موجود في لوحتك / this profile is not on your board");
+    if (!opts.any && String(row.created_by || "").toLowerCase() !== by) fail(403, "not_yours", "تقدر تعدّل البروفايلات اللي إنت ضفتها بس / you can edit only the profiles you added");
+  }
+  const preCommit = async (rid_, before, after, summary) => {
+    if (typeof opts.audit !== "function") fail(500, "audit_failed", "audit callback required");
+    try { await opts.audit(id ? "profiles.edit" : "profiles.add", "content", rid_, id ? before : null, after, "لوحة البروفايلات — " + summary); }
+    catch (e) { fail(500, "audit_failed", "التسجيل ماتحفظش: سجل العمليات مش متاح / not saved: the audit log is unavailable"); }
+  };
+  const res = id ? await saveContent(env, { coll: "fac", mode: "patch", id, fields, by, preCommit })
+    : await saveContent(env, { coll: "fac", mode: "create", kind: "add", fields, by, source: "profiles", preCommit });
+  let state = "draft", published_v = null, publish_error = null;
+  try { published_v = (await publishOverlay(env, { by, ids: [res.row.id], CC: opts.CC, reason: "profiles" })).v; state = "published"; }
+  catch (e) { publish_error = (e && e.code) || "publish_failed"; }
+  const row = await env.DB.prepare("SELECT * FROM cc_content WHERE id = ?").bind(res.row.id).first();
+  return { ok: true, id: row.id, state, published_v, publish_error, warnings: res.warnings, item: profileOut(env, row) };
+}
+/* profileMine(env, by, {any?, q?, page?, limit?}) → {items, total, page, limit} — the profiles of this board (the caller's own; any = all of the board's) */
+export async function profileMine(env, by, o = {}) {
+  const who = line(by, 254).toLowerCase(), page = Math.max(0, int(o.page, 0)), limit = Math.min(100, Math.max(1, int(o.limit, 50)));
+  if (!o.any && !isEmail(who)) fail(400, "required", "by: the team member's e-mail is required");
+  if (!env || !env.DB) return { items: [], total: 0, page, limit };
+  const where = ["coll = 'fac'", "source = 'profiles'", "deleted = 0"], args = [];
+  if (!o.any) { where.push("created_by = ?"); args.push(who); }
+  const q = line(o.q || "", 100);
+  if (q) { where.push("draft_json LIKE ? ESCAPE '\\'"); args.push("%" + q.replace(/[\\%_]/g, c => "\\" + c) + "%"); }
+  try {
+    const w = where.join(" AND ");
+    const total = (await env.DB.prepare("SELECT COUNT(*) AS n FROM cc_content WHERE " + w).bind(...args).first("n")) || 0;
+    const rows = (await env.DB.prepare("SELECT * FROM cc_content WHERE " + w + " ORDER BY updated_at DESC, id LIMIT ? OFFSET ?").bind(...args, limit, page * limit).all()).results || [];
+    return { items: rows.map(r => profileOut(env, r)), total, page, limit };
+  } catch (e) { if (noTable(e)) return { items: [], total: 0, page, limit }; throw e; }
+}
+
 /* ============================================ admin content API /api/admin/cc/content/* (§3.2) ============================================ */
 async function publishAndEdge(env, adm, req, o) {
   const p = await publishOverlay(env, { by: actorOf(adm), ids: o.ids, all: o.all, note: o.note, CC: adm.CC || null, reason: o.reason || "",

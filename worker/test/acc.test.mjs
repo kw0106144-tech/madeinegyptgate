@@ -1213,3 +1213,27 @@ describe("old-password bridge: enabled only when every prerequisite is met", () 
     assert.equal(await h(bare), false, "migration 0006 not applied yet");
   });
 });
+
+/* ===================================================================== «لوحة بروفايلات الشركات» (owner 2026-12-15) */
+describe("team role profiles: only /api/team/profiles*", () => {
+  test("profiles reaches the profiles board only; data / seo / support do not; owner does", async () => {
+    const env = mkEnv(), { CC } = fakeCC(env), calls = [];
+    const M20 = readFileSync(new URL("../migrations/0020_staff_role_profiles.sql", import.meta.url), "utf8"); env.DB.db.exec(M20); env.DB.db.exec(M20); // safe to re-run
+    CC.content.profileSave = async (e, item, o) => { calls.push(["save", item, { id: o.id || "", by: o.by, any: !!o.any }]); return { ok: true, id: o.id || "c-abcdefgh", state: "published", item: {} }; };
+    CC.content.profileMine = async (e, by, o) => { calls.push(["mine", by, !!o.any]); return { items: [], total: 0, page: 0, limit: 50 }; };
+    const pr = await staffTok(env, "profiles"), data = await staffTok(env, "data"), seo = await staffTok(env, "seo"), sup = await staffTok(env, "support"), own = await ownerTok(env);
+    const w = await api(env, CC, "GET", "/api/team/whoami", { token: pr.token });
+    assert.deepEqual([w.data.role, w.data.team_page, w.data.desk, w.data.profiles], ["profiles", "profiles-desk/", false, true]);
+    for (const p of ["/api/team/desk/mine", "/api/admin/cc/whoami", "/api/admin/cc/members", "/api/admin/cc/content/fac"]) assert.equal((await api(env, CC, "GET", p, { token: pr.token })).status, 403, p);
+    for (const t of [data, seo, sup]) assert.equal((await api(env, CC, "GET", "/api/team/profiles", { token: t.token })).status, 403);
+    assert.equal((await api(env, CC, "GET", "/api/team/profiles")).status, 401);
+    let r = await api(env, CC, "POST", "/api/team/profiles", { token: pr.token, body: { item: { name: "مصنع" } } });
+    assert.equal(r.status, 201); assert.equal(r.data.state, "published");
+    r = await api(env, CC, "PUT", "/api/team/profiles/c-abcdefgh", { token: pr.token, body: { item: { description: "x" } } }); assert.equal(r.status, 200);
+    r = await api(env, CC, "PUT", "/api/team/profiles/c-abcdefgh", { token: own.token, body: { item: { description: "y" } } }); assert.equal(r.status, 200);
+    await api(env, CC, "GET", "/api/team/profiles?all=1", { token: pr.token }); await api(env, CC, "GET", "/api/team/profiles?all=1", { token: own.token });
+    assert.deepEqual(calls.map(c => c[0] === "save" ? [c[0], c[2].id, c[2].any] : c), [["save", "", false], ["save", "c-abcdefgh", false], ["save", "c-abcdefgh", true], ["mine", pr.m ? pr.m.email : calls[3][1], false], ["mine", calls[4][1], true]]);
+    assert.equal((await api(env, CC, "GET", "/api/team/profiles", { headers: { "X-Platform-Key": "pk-test-123" } })).status, 403);
+    assert.ok(!BASE.ROLE_PERMS.platform.includes("profiles.add")); assert.ok(BASE.ADMIN_GRANTS.includes("profiles"));
+  });
+});

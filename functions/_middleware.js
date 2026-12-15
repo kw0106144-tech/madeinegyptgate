@@ -89,7 +89,7 @@ async function builtPage(env, req, rawPath) {
 }
 
 /* the members' and the team's pages: never stored by a browser or a cache, never indexed (also as /en/…, bare and .html) */
-const PRIVATE = /^\/(?:en\/)?(?:admin|login|dashboard|inbox|seo-admin|seo-team|data-desk|pay|meeting|advisor|delete-account)(?:\/|\.html)?$/;
+const PRIVATE = /^\/(?:en\/)?(?:admin|login|dashboard|inbox|seo-admin|seo-team|data-desk|profiles-desk|pay|meeting|advisor|delete-account)(?:\/|\.html)?$/;
 function privatePage(res) {
   if (!res || res.status !== 200) return res;
   try { const out = new Response(res.body, res); out.headers.set("Cache-Control", "no-store"); out.headers.set("X-Robots-Tag", "noindex, nofollow"); return out; } catch (e) { return res; }
