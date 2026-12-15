@@ -406,7 +406,7 @@ CREATE TABLE IF NOT EXISTS cron_runs (
 -- ============================================ staff, sessions, audit ============================================
 CREATE TABLE IF NOT EXISTS cc_staff (
   member_id   TEXT PRIMARY KEY,                       -- members.id (bootstrap owners from ADMIN_EMAILS are never stored here)
-  role        TEXT NOT NULL CHECK (role IN ('owner', 'admin', 'editor', 'support', 'seo', 'data')), -- seo / data = the team dashboards (ACC-CONTRACT §12.1)
+  role        TEXT NOT NULL CHECK (role IN ('owner', 'admin', 'editor', 'support', 'seo', 'data', 'profiles')), -- seo / data / profiles = the team dashboards (ACC-CONTRACT §12.1; profiles: 0020)
   note        TEXT NOT NULL DEFAULT '',
   added_by    TEXT NOT NULL DEFAULT '',
   added_at    TEXT NOT NULL,
@@ -1492,3 +1492,5 @@ CREATE TABLE IF NOT EXISTS tax_change_requests (id INTEGER PRIMARY KEY AUTOINCRE
   status TEXT NOT NULL DEFAULT 'PENDING_APPROVAL' CHECK(status IN ('PENDING_APPROVAL','APPROVED','REJECTED','WITHDRAWN')),
   requested_by TEXT NOT NULL, requested_at TEXT NOT NULL, decided_by TEXT, decided_at TEXT, decision_note TEXT);
 CREATE INDEX IF NOT EXISTS ix_tax_change_requests_node ON tax_change_requests(node_id, status);
+
+-- 0020_staff_role_profiles.sql: cc_staff.role also allows 'profiles' (the CHECK above; existing databases: the table is rebuilt by the migration)

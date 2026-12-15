@@ -32,8 +32,9 @@ import { listLeads, reviewLead, linkLead } from "./web-leads.js";
 import * as RESEARCH from "./research.js"; // 0014: «🔎 أبحاث جنة وباسم» on the data desk // 0012: «🌐 فرص من الإنترنت» on the data desk
 
 const DESK_ROLES = new Set(["data", "admin", "manager", "owner"]);
+const PROFILE_ROLES = new Set(["profiles", "admin", "manager", "owner"]); // «لوحة بروفايلات الشركات» (owner 2026-12-15)
 const COLL = { tenders: "tend", projects: "proj", rfqs: "rfq" };
-const LIMITS = { inquiry: [60, 3600], member: [30, 3600], content: [60, 3600], mine: [600, 3600], leads: [300, 3600] };
+const LIMITS = { inquiry: [60, 3600], member: [30, 3600], content: [60, 3600], mine: [600, 3600], leads: [300, 3600], profile: [300, 3600], logo: [200, 3600] };
 
 async function teamAuth(req, env) {
   const m = await authUser(req, env);
@@ -172,6 +173,45 @@ async function deskMine(env, url, a, CC) {
   return { items, total, page, limit: lim };
 }
 
+/* ---------- «لوحة بروفايلات الشركات» (owner 2026-12-15): role profiles / admin / owner ----------
+   GET  /api/team/profiles?q=&page=&all=1         → {items, total, page, limit}   the caller's own profiles (all=1: every profile of the board, owner / admin)
+   POST /api/team/profiles {item}                 → 201 {ok, id, state, item}       a new company profile, LIVE at once (content.js profileSave)
+   PUT  /api/team/profiles/:id {item}             → {ok, id, state, item}           an edit — only the profiles the caller added (owner / admin: any of the board's)
+   POST /api/team/profiles/logo?name=  (image body) → 201 {media}                   the company logo (JPEG / PNG / WebP ≤ 5 MB, public at once)
+   Every write: rate limit per team member + one cc_audit row with the team member's e-mail. No phone / WhatsApp / e-mail in any field. */
+async function profilesRoute(req, env, ctx, a, CC, url, path, M, send) {
+  if (!a.role || !PROFILE_ROLES.has(a.role)) fail(403, "forbidden", "لوحة البروفايلات لفريقها والإدارة بس / the profiles board is for its team and the admins", { need: "profiles", role: a.role || "" });
+  const C = CC && CC.content;
+  if (!C || typeof C.profileSave !== "function") fail(503, "content_off", "the content module is not available");
+  const any = a.role !== "profiles", ih = await ipHash(req, env);
+  const auditFn = (action, type, id, before, after, summary) => audit(env, { ...a.actor, action, target_type: type, target_id: id, before, after, summary, ip_hash: ih });
+  if (path === "/profiles") {
+    if (M === "GET") { await limit(env, a, "mine"); return ccJson(req, env, await C.profileMine(env, a.m.email, { any: any && url.searchParams.get("all") === "1", q: url.searchParams.get("q") || "", page: url.searchParams.get("page"), limit: url.searchParams.get("limit") })); }
+    if (M !== "POST") return ccErr(req, env, 405, "method", "method not allowed");
+    await needTables(env, "cc_audit"); await limit(env, a, "profile");
+    const b = await body(req, 65536);
+    const r = await C.profileSave(env, b && b.item, { by: a.m.email, audit: auditFn, CC });
+    return send({ status: 201, body: r });
+  }
+  if (path === "/profiles/logo") {
+    if (M !== "POST") return ccErr(req, env, 405, "method", "method not allowed");
+    await limit(env, a, "logo");
+    const len = +req.headers.get("Content-Length") || 0;
+    if (len > 5 * 1048576) fail(413, "too_large", "الصورة أكبر من 5 ميجا / larger than 5 MB", { limit: 5 * 1048576 });
+    const r = await C.uploadMedia(env, { owner_type: "admin", owner_id: a.m.id, purpose: "logo", body: await req.arrayBuffer(), type: req.headers.get("Content-Type"), name: url.searchParams.get("name") || "" });
+    if (!r.duplicate) await audit(env, { ...a.actor, action: "media.upload", target_type: "media", target_id: r.media.id, after: { purpose: "logo", bytes: r.media.bytes }, summary: "لوحة البروفايلات — لوجو", ip_hash: ih });
+    return ccJson(req, env, r, r.duplicate ? 200 : 201);
+  }
+  const pm = /^\/profiles\/([a-z0-9-]{3,40})$/.exec(path);
+  if (pm) {
+    if (M !== "PUT") return ccErr(req, env, 405, "method", "method not allowed");
+    await needTables(env, "cc_audit"); await limit(env, a, "profile");
+    const b = await body(req, 65536);
+    return ccJson(req, env, await C.profileSave(env, b && b.item, { id: pm[1], by: a.m.email, any, audit: auditFn, CC }));
+  }
+  return ccErr(req, env, 404, "not_found", "not found");
+}
+
 export async function handleTeam(req, env, ctx, CC) {
   env = env || {}; if (!ctx || typeof ctx.waitUntil !== "function") ctx = { waitUntil() {} };
   if (req.method === "OPTIONS") return ccPreflight(req, env);
@@ -184,8 +224,9 @@ export async function handleTeam(req, env, ctx, CC) {
     if (path === "/whoami") {
       if (M !== "GET") return ccErr(req, env, 405, "method", "method not allowed");
       if (!a.role) return ccErr(req, env, 403, "forbidden", "غير مصرّح لك / not a team member");
-      return ccJson(req, env, { user: { id: a.m.id, email: a.m.email, name: a.m.name || "" }, role: a.role, team_page: TEAM_ROLES[a.role] || CC_PAGE, perms: ROLE_PERMS[a.role] || [], desk: DESK_ROLES.has(a.role), seo: ["seo", "editor", "admin", "manager", "owner"].includes(a.role) });
+      return ccJson(req, env, { user: { id: a.m.id, email: a.m.email, name: a.m.name || "" }, role: a.role, team_page: TEAM_ROLES[a.role] || CC_PAGE, perms: ROLE_PERMS[a.role] || [], desk: DESK_ROLES.has(a.role), profiles: PROFILE_ROLES.has(a.role), seo: ["seo", "editor", "admin", "manager", "owner"].includes(a.role) });
     }
+    if (path === "/profiles" || /^\/profiles\//.test(path)) return await profilesRoute(req, env, ctx, a, CC, url, path, M, send);
     if (!/^\/desk\//.test(path)) return ccErr(req, env, 404, "not_found", "not found");
     needDesk(a);
     if (path === "/desk/inquiry") return M === "POST" ? send(await deskInquiry(req, env, ctx, a)) : ccErr(req, env, 405, "method", "method not allowed");

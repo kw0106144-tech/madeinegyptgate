@@ -1040,3 +1040,31 @@ describe("company listing («ملف الشركة»): claim / create / edit reque
     assert.equal((await me(env, tv, "POST", "/company", { kind: "create", fields: {} })).data.code, "plan");
   });
 });
+
+/* ======================================================================= «لوحة بروفايلات الشركات» (owner 2026-12-15: profileSave / profileMine) */
+describe("profiles board (team «profiles»): add a company profile live at once, edit only your own", () => {
+  const P1 = "prof1@mig.test", P2 = "prof2@mig.test";
+  const auditLog = [];
+  const au = by => async (action, type, id, before, after, summary) => { auditLog.push({ by, action, id }); };
+  test("a new profile is published at once (source profiles, created_by); verified ignored; contacts refused; only its author edits it", async () => {
+    const env = mkEnv();
+    const a = await C.profileSave(env, { name: "مصنع النيل للبلاستيك", sector: "بلاستيك", type: "مصنع", gov: "CAI", verified: 1, description: "تصنيع عبوات بلاستيك", products: ["عبوات", "أكياس"] }, { by: P1, audit: au(P1) });
+    assert.equal(a.ok, true); assert.equal(a.state, "published"); assert.ok(a.published_v > 0); assert.match(a.id, /^c-/);
+    assert.equal(a.item.name, "مصنع النيل للبلاستيك"); assert.equal(a.item.verified, undefined); assert.match(a.item.url, /\/factories\//);
+    const row = await env.DB.prepare("SELECT * FROM cc_content WHERE id = ?").bind(a.id).first();
+    assert.equal(row.source, "profiles"); assert.equal(row.created_by, P1); assert.equal(JSON.parse(row.draft_json).verified || 0, 0);
+    assert.ok((await latestJs(env)).includes("مصنع النيل للبلاستيك"));
+    assert.deepEqual(auditLog.map(x => x.action), ["profiles.add"]);
+    await assert.rejects(C.profileSave(env, { name: "مصنع ب", sector: "معادن", type: "مصنع", gov: "GIZ", description: "اتصل 01001234567" }, { by: P1, audit: au(P1) }), e => e.status === 422);
+    await assert.rejects(C.profileSave(env, { name: "مصنع ج" }, { by: P1, audit: au(P1) }), e => e.status === 422); // sector, type, gov required
+    await assert.rejects(C.profileSave(env, { description: "تعديل" }, { id: a.id, by: P2, audit: au(P2) }), e => e.status === 403 && e.code === "not_yours");
+    const e1 = await C.profileSave(env, { description: "تصنيع عبوات وأكياس بلاستيك" }, { id: a.id, by: P1, audit: au(P1) });
+    assert.equal(e1.state, "published"); assert.equal(e1.item.description, "تصنيع عبوات وأكياس بلاستيك"); assert.equal(e1.item.name, "مصنع النيل للبلاستيك");
+    const e2 = await C.profileSave(env, { location: "العاشر من رمضان" }, { id: a.id, by: P2, any: true, audit: au(P2) }); // owner / admin
+    assert.equal(e2.item.location, "العاشر من رمضان");
+    await assert.rejects(C.profileSave(env, { description: "x" }, { id: "c-nothere1", by: P1, audit: au(P1) }), e => e.status === 404);
+    const m1 = await C.profileMine(env, P1), m2 = await C.profileMine(env, P2), all = await C.profileMine(env, "", { any: true });
+    assert.deepEqual([m1.total, m2.total, all.total], [1, 0, 1]); assert.equal(m1.items[0].id, a.id);
+    assert.equal((await C.profileMine(env, P1, { q: "النيل" })).total, 1); assert.equal((await C.profileMine(env, P1, { q: "zzz" })).total, 0);
+  });
+});

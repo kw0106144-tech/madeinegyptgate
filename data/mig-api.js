@@ -781,6 +781,7 @@
     if (r === "owner" || r === "admin" || r === "editor" || r === "support") out.push(["/admin/", "🛠️", "لوحة التحكم", "Control Center"]);
     else if (r === "seo") out.push(["/seo-team/", "🔎", "لوحة فريق الـ SEO", "SEO team board"]);
     else if (r === "data") out.push(["/data-desk/", "🗂️", "لوحة فريق الداتا", "Data team desk"]);
+    else if (r === "profiles") out.push(["/profiles-desk/", "🏭", "لوحة بروفايلات الشركات", "Company profiles board"]);
     if (ME.role === "admin") out.push(["inbox.html", "🛰️", "متابعة الطلبات (إدارة)", "Requests console (admin)"], ["seo-admin.html", "🔎", "مساحة SEO (إدارة)", "SEO workspace (admin)"], ["panel.html", "🗂️", "لوحة الإدارة (النظام القديم)", "Old admin panel (previous system)"]);
     return out;
   }
@@ -924,7 +925,7 @@
      a browser tab. Only links between the boards and the sign-in page, in the app's top window (never the live call's shared screen);
      every other new-tab link is left to the app (a page over the current one, like a tab). Browsers: nothing changes. */
   if (INAPP) {
-    var BOARDS = /^\/(?:en\/)?(?:admin|seo-admin|seo-team|data-desk|inbox|dashboard|login)(?:\/|\.html|$)/i, topWin = false;
+    var BOARDS = /^\/(?:en\/)?(?:admin|seo-admin|seo-team|data-desk|profiles-desk|inbox|dashboard|login)(?:\/|\.html|$)/i, topWin = false;
     try { topWin = window.top === window; } catch (e0) { topWin = false; }
     if (topWin) document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest ? e.target.closest("a[href][target]") : null; if (!a || e.defaultPrevented) return;

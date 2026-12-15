@@ -78,7 +78,7 @@ def _acc_cfg():
     """window.MIGACC_CFG — computed when the page is written (the clean URLs need seo_prepare(), the banners site.py's STRAT / PARTNER)"""
     return {
         'v': {k: _acc_ver('data/%s.js' % k) for k in _ACC_DATA_FILES},
-        'urls': {k: _acc_url(k) for k in ('home', 'admin', 'dashboard', 'inbox', 'seo-admin', 'register', 'track', 'rfqs', 'tenders', 'market', 'factories', 'legal', 'pay', 'login', 'company', 'article', 'event', 'offer', 'project', 'winner', 'opportunity', 'seo-team', 'data-desk')},
+        'urls': {k: _acc_url(k) for k in ('home', 'admin', 'dashboard', 'inbox', 'seo-admin', 'register', 'track', 'rfqs', 'tenders', 'market', 'factories', 'legal', 'pay', 'login', 'company', 'article', 'event', 'offer', 'project', 'winner', 'opportunity', 'seo-team', 'data-desk', 'profiles-desk')},
         'cats': _acc_cats(),
         'banners': _acc_banners(),
         'site': 'https://madeinegyptgate.com/',

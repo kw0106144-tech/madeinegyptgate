@@ -47,7 +47,7 @@
     dashboard: "/dashboard/", deal: "/deal/", intl: "/intl/", leads: "/leads/", legal: "/legal/", map: "/map/", market: "/market/",
     "media-center": "/media-center/", meeting: "/meeting/", outlets: "/outlets/", "project-news": "/project-news/", radar: "/radar/",
     register: "/register/", suppliers: "/suppliers/", track: "/track/", "useful-links": "/useful-links/", videos: "/videos/",
-    admin: "/admin/", inbox: "/inbox/", "seo-admin": "/seo-admin/", "seo-team": "/seo-team/", "data-desk": "/data-desk/",
+    admin: "/admin/", inbox: "/inbox/", "seo-admin": "/seo-admin/", "seo-team": "/seo-team/", "data-desk": "/data-desk/", "profiles-desk": "/profiles-desk/",
     signin: "/login/", pay: "/pay/", factory: "/factories/" };
   var GEN = { factories: ["/factories/", "/factories/search/"], tenders: ["/tenders/", "/tenders/search/"], rfqs: ["/rfq/", "/rfq/search/"],
     winners: ["/awards/", "/awards/search/"], news: ["/news/", "/news/search/"], events: ["/events/", "/events/calendar/"],

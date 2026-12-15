@@ -5814,7 +5814,7 @@ x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j
         # answer crawlers that send visitors are named in the same group as «*», so each of them follows exactly the same rules (a crawler
         # named in a group of its own would ignore the «*» rules). None of them matches the edge's COPIER list (functions/_middleware.js).
         agents = ''.join('User-agent: %s\n' % a for a in ROBOTS_AGENTS)
-        txt = (agents + 'Allow: /\nDisallow: /api/\nDisallow: /_seo/\nDisallow: /admin/\nDisallow: /seo-admin/\nDisallow: /seo-team/\nDisallow: /data-desk/\nDisallow: /inbox/\nDisallow: /dashboard/\n%s\nSitemap: %s/sitemap.xml\n' % (live, SITE))
+        txt = (agents + 'Allow: /\nDisallow: /api/\nDisallow: /_seo/\nDisallow: /admin/\nDisallow: /seo-admin/\nDisallow: /seo-team/\nDisallow: /data-desk/\nDisallow: /profiles-desk/\nDisallow: /inbox/\nDisallow: /dashboard/\n%s\nSitemap: %s/sitemap.xml\n' % (live, SITE))
         open(OUT + 'robots.txt', 'w', encoding='utf-8').write(txt)
         return txt
 
@@ -6008,7 +6008,7 @@ x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j
     # (or MIG_PWA_KILL=1 at build time) → a sw.js that deletes the app's caches and unregisters itself, and pages that unregister it.
     PWA_DEF = {'kill': False, 'theme_color': '#8E0B20', 'background_color': '#FFFFFF',
                # downloads: the CSV lists and the Android APKs (seo_app.part.py) — a download goes to the network as it is, never through the worker
-               'never': ['api', 'admin', 'login', 'dashboard', 'advisor', 'meeting', 'inbox', 'seo-admin', 'seo-team', 'data-desk', 'pay', 'panel', 'downloads', 'research'],
+               'never': ['api', 'admin', 'login', 'dashboard', 'advisor', 'meeting', 'inbox', 'seo-admin', 'seo-team', 'data-desk', 'profiles-desk', 'pay', 'panel', 'downloads', 'research'],
                'never_files': ['/data/overlay.js', '/app/android.apk'], 'cache_max': {'code': 80, 'img': 250}, 'max_bytes': 12 * 1048576}
     PWA_ICONS = ('icon-192.png', 'icon-512.png', 'maskable-192.png', 'maskable-512.png', 'monochrome-512.png', 'apple-touch-icon.png', 'favicon-32.png',
                  'favicon.ico', 'sc-factories.png', 'sc-tenders.png', 'sc-rfq.png', 'sc-janna.png')

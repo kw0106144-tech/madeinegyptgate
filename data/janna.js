@@ -483,7 +483,7 @@
   };
   var ALIAS = { entity: "agencies", winner: "winners", "contractor-leads": "leads", lead: "leads" };
   /* pages where she stays in the corner (no welcome stage, no arrivals): members' tools and live meetings */
-  var QUIET = { dashboard: 1, advisor: 1, meeting: 1, admin: 1, inbox: 1, pay: 1, "seo-team": 1, "data-desk": 1 };
+  var QUIET = { dashboard: 1, advisor: 1, meeting: 1, admin: 1, inbox: 1, pay: 1, "seo-team": 1, "data-desk": 1, "profiles-desk": 1 };
   function pkey(p) { p = p || PAGE; return LINES["intro." + p] ? p : ALIAS[p] && LINES["intro." + ALIAS[p]] ? ALIAS[p] : "home"; }
 
   /* ---------- styles ---------- */

@@ -95,8 +95,8 @@
   afterLoad(register, 1200);
 
   /* ---------- 2. the install invitation ---------- */
-  var QUIET_RX = /^\/(?:en\/)?(?:admin|login|dashboard|advisor|meeting|inbox|seo-admin|seo-team|data-desk|pay|panel|janna)(?:[\/.?#]|$)/;
-  var QUIET_KEYS = { admin: 1, signin: 1, dashboard: 1, advisor: 1, meeting: 1, inbox: 1, "seo-admin": 1, "seo-team": 1, "data-desk": 1, pay: 1, janna: 1 };
+  var QUIET_RX = /^\/(?:en\/)?(?:admin|login|dashboard|advisor|meeting|inbox|seo-admin|seo-team|data-desk|profiles-desk|pay|panel|janna)(?:[\/.?#]|$)/;
+  var QUIET_KEYS = { admin: 1, signin: 1, dashboard: 1, advisor: 1, meeting: 1, inbox: 1, "seo-admin": 1, "seo-team": 1, "data-desk": 1, "profiles-desk": 1, pay: 1, janna: 1 };
   var MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || (/Macintosh/.test(UA) && N.maxTouchPoints > 1);
   var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && N.maxTouchPoints > 1);
   var IOS_SAFARI = IOS && /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|YaBrowser|DuckDuckGo|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|Twitter|TikTok|musical_ly|Pinterest|LinkedInApp|MicroMessenger/.test(UA);

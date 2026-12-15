@@ -157,9 +157,10 @@ _SG_JS = r'''(function () {
     if (r === "owner" || r === "admin" || r === "editor" || r === "support") return U.admin || "/admin/";
     if (r === "seo") return U.seoteam || "/seo-team/";
     if (r === "data") return U.datadesk || "/data-desk/";
+    if (r === "profiles") return U.profilesdesk || "/profiles-desk/";
     return "";
   }
-  function staffName(u) { var d = staffDest(u); return !d ? "" : d === (U.seoteam || "/seo-team/") ? T("لوحة فريق الـ SEO", "SEO team board") : d === (U.datadesk || "/data-desk/") ? T("لوحة فريق الداتا", "Data team desk") : T("لوحة التحكم", "Control Center"); }
+  function staffName(u) { var d = staffDest(u); return !d ? "" : d === (U.seoteam || "/seo-team/") ? T("لوحة فريق الـ SEO", "SEO team board") : d === (U.datadesk || "/data-desk/") ? T("لوحة فريق الداتا", "Data team desk") : d === (U.profilesdesk || "/profiles-desk/") ? T("لوحة بروفايلات الشركات", "Company profiles board") : T("لوحة التحكم", "Control Center"); }
   var coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
   function stop() { if (F) { F.destroy(); F = null; } }
   /* the privacy consent is the line under the card here (fine: false), not a paragraph inside it */
@@ -290,7 +291,7 @@ def _sg_page(L, path, sp):
     en = L == 'en'
     X = lambda k: _SG[k][1] if en else _SG[k][0]
     urls = {'dash': sp.get('dashboard', '/dashboard/'), 'register': sp.get('register', '/register/'), 'home': '/en/' if en else '/',
-            'admin': sp.get('admin', '/admin/'), 'seoteam': sp.get('seo-team', '/seo-team/'), 'datadesk': sp.get('data-desk', '/data-desk/')}
+            'admin': sp.get('admin', '/admin/'), 'seoteam': sp.get('seo-team', '/seo-team/'), 'datadesk': sp.get('data-desk', '/data-desk/'), 'profilesdesk': sp.get('profiles-desk', '/profiles-desk/')}
     head = seo_static_head('signin', X('title'), lang=L, h1=X('h1'))
     if en:
         # the English meta description (seo_static_head translates the Arabic one with the site dictionary, which does not have it)

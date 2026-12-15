@@ -109,6 +109,7 @@ exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-tax
 exec(open(B + 'records-index.part.py', encoding='utf-8').read())  # /tax-records.js: the published records by master-taxonomy node (build_tax_records below)
 exec(open(B + 'team-seo.part.py', encoding='utf-8').read())  # seo-team.html → /seo-team/: «لوحة فريق الـ SEO» (roles seo/editor/admin/owner; noindex, not in sitemaps)
 exec(open(B + 'team-data.part.py', encoding='utf-8').read())  # data-desk.html → /data-desk/: «لوحة فريق الداتا — مكتب الاستقبال» (roles data/admin/owner; noindex)
+exec(open(B + 'team-profiles.part.py', encoding='utf-8').read())  # profiles-desk.html → /profiles-desk/: «لوحة بروفايلات الشركات» (roles profiles/admin/owner; noindex; owner 2026-12-15)
 exec(open(B + 'panel.part.py', encoding='utf-8').read())  # key «admin» → /admin/: «لوحة التحكم» Admin Control Center (ACC-CONTRACT §1; standalone PAGE_WRITERS page, noindex,nofollow)
 # deploy 2: the new Control Center lives at /admin/ (panel.part.py, written by PAGE_WRITERS['admin'] from the page loop) and the sign-in
 # page is /login/ (signin.part.py). /panel.html and /login.html stay the owner's old system (deploy/legacy-live.txt, served by mis-egypt):

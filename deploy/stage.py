@@ -843,7 +843,7 @@ def check_robots(site, rep):
 # rule, and the Worker's live overlay + the old system's /data/ files must be in NEVER_FILES (else an ERROR).
 PWA_NEVER_SAMPLES = ["/api/janna/session", "/api/seo/health", "/api/index.php", "/admin/", "/admin.html", "/login/", "/en/login/",
                      "/login.html", "/panel.html", "/dashboard/", "/advisor/", "/meeting/", "/inbox/", "/seo-admin/",
-                     "/seo-team/", "/data-desk/", "/pay/"]
+                     "/seo-team/", "/data-desk/", "/profiles-desk/", "/pay/"]
 PWA_PUBLIC_SAMPLES = ["/", "/en/", "/factories/", "/tenders/", "/contact/", "/offline/", "/payments/", "/advisory/"]
 
 
