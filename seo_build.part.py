@@ -711,7 +711,8 @@ def _seo_build_module(HOST):
                  'type': x[3] or '', 'verified': bool(x[4]), 'logo': (x[5], x[6]) if isinstance(x[5], int) and x[5] >= 0 else None,
                  'legacy': ls, 'loc': x[2] or '', 'gov': x[10] or '', 'flags': x[11] or 0, 'desc': d, 'desc_raw': (facd[i] if i < len(facd) else '') if d else '',
                  'dup_desc': bool(d) and desc_count.get(d, 0) > 1, 'names': list(x[9] or []),
-                 'pfx': (D.get('facd_pfx') or {}).get(str(i), '')}
+                 'pfx': (D.get('facd_pfx') or {}).get(str(i), ''),
+                 'cid': x[16] if len(x) > 16 and isinstance(x[16], str) and re.match(r'^c-[a-z0-9]{8}$', x[16]) else ''}
             if not c['gov'] or c['gov'] not in S['gov_by_code']:
                 c['gov'] = ''
             if cfg.get('slug_mode') == 'hash':
@@ -3318,6 +3319,15 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         return os.path.exists(S['OUT'] + path.lstrip('/') + 'index.html')
 
     # ------------------------------------------------------------------ renderers (each returns (body_html, meta) for language L)
+    def pf_box(c, L):
+        if 'pfbox_src' not in S:
+            f = B + 'data/pf-box.js'
+            S['pfbox_src'] = ('/data/pf-box.js?v=%s' % hashlib.md5(open(f, 'rb').read()).hexdigest()[:8]) if os.path.exists(f) else ''
+        if not S['pfbox_src']:
+            return ''
+        return ('<div class="wrap"><div id="pfBox" class="pf-box" data-cid="%s" data-lang="%s" hidden></div></div><script src="%s" defer></script>'
+                % (esc(c['cid']), L, S['pfbox_src']))
+
     def render_company(c, L):
         P = '/en' if L == 'en' else ''
         url = abs_url(P + c['path'])
@@ -3444,6 +3454,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
                 'kw': name, 'about_id': url + '#org'}
         if FPROF:   # FPROF hook: the rich profile layout replaces the body; title, meta, JSON-LD and the EN-gate decision stay those of this classic page
             body = FPROF['render'](c, L, body, meta)
+        if c.get('cid'):   # a profile of «لوحة بروفايلات الشركات» (owner 2026-12-16): its media, social links, phones and e-mails are drawn at runtime
+            body += pf_box(c, L)   # by data/pf-box.js from the published overlay — never in the static HTML / JSON-LD of the page
         return body, meta
 
     def rfq_link(target, L, kind='company'):

@@ -154,7 +154,12 @@ export const COLLS = {
       f("type", "e", { enum: TYPES_FAC, req: 1 }), f("verified", "b01", { perm: "directory.verify" }), f("logo", "img", { purpose: "logo" }),
       f("description", "m", { max: 2000, en: "description_en" }), f("description_en", "m", { max: 2000, tr: 1 }),
       f("products", "list", { items: 30, max: 80, en: "products_en" }), f("products_en", "list", { items: 30, max: 80, tr: 1 }),
-      f("gov", "gov", { req: 1 }), f("website", "url"), f("video", "yt"), f("social", "social")] },
+      f("gov", "gov", { req: 1 }), f("website", "url"), f("video", "yt"), f("social", "social"),
+      /* owner 2026-12-16 («لوحة بروفايلات الشركات»: أزرار ميديا / سوشيال / أرقام / إيميل): the company's own phones, WhatsApp numbers and
+         e-mails (shown on its profile page at runtime from the overlay, never in the static HTML / JSON-LD), a photo gallery, YouTube videos and
+         product cards. Written by the profiles board only (members' self-service keeps its own whitelist, acc-orders / companyAllowed). */
+      f("phones", "tels", { items: 5 }), f("whatsapp", "tels", { items: 3 }), f("emails", "mails", { items: 5 }),
+      f("gallery", "imgs", { items: 20, purpose: "product" }), f("videos", "yts", { items: 10 }), f("pmedia", "pitems", { items: 30 })] },
   facx: { ar: "شركات من مصادر عامة", en: "Public-source companies", global: "window.MIGFACX.list (+ .fp)", key: "row[0] (name)", hide: "hole", adds: false, contacts: true, hub: "/factories/", perm: "directory.write", seo_prefix: "",
     derived: [], fields: [
       f("name_en", "t", { max: 160, tr: 1 }), f("sector", "t", { max: 80 }), f("location", "t", { max: 160 }), f("type", "e", { enum: TYPES_FACX }),
@@ -338,6 +343,49 @@ async function normValue(env, coll, F, raw, o, contactsOn, allow) {
       return { v };
     }
     case "pages": { const a = Array.isArray(raw) ? raw : String(raw || "").split(/[\s,]+/); const v = [...new Set(a.map(x => String(x).trim().toLowerCase()).filter(Boolean))]; if (v.length > F.items || v.some(x => !PAGE_RX.test(x))) return bad("invalid_value", "pages: page keys (home, market …)"); return { v }; }
+    case "tels": {
+      const a = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/\n|[,،]\s*/) : null; if (!a) return bad("invalid_list");
+      const v = [];
+      for (const x of a) {
+        const t0 = neutral1(typeof x === "string" || typeof x === "number" ? String(x) : ""); if (!t0) continue;
+        const d = t0.replace(/[\s().\-]/g, "");
+        if (!/^\+?\d{7,15}$/.test(d)) return bad("invalid_phone", `${F.n}: رقم غير صحيح «${t0.slice(0, 30)}» — أرقام بس، ممكن يبدأ بـ + / not a valid phone number`);
+        if (!v.includes(d)) v.push(d);
+      }
+      if (v.length > F.items) return bad("invalid_list", `${F.n}: الحد الأقصى ${F.items} / at most ${F.items}`);
+      return { v };
+    }
+    case "mails": {
+      const a = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/\n|[,،;\s]\s*/) : null; if (!a) return bad("invalid_list");
+      const v = [];
+      for (const x of a) {
+        const e = String(x == null ? "" : x).trim().toLowerCase(); if (!e) continue;
+        if (e.length > 254 || !isEmail(e)) return bad("invalid_email", `${F.n}: إيميل غير صحيح «${e.slice(0, 40)}» / not a valid e-mail`);
+        if (!v.includes(e)) v.push(e);
+      }
+      if (v.length > F.items) return bad("invalid_list", `${F.n}: الحد الأقصى ${F.items} / at most ${F.items}`);
+      return { v };
+    }
+    case "yts": {
+      const a = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/\s+/) : null; if (!a) return bad("invalid_list");
+      const v = [];
+      for (const x of a) { const t0 = String(x == null ? "" : x).trim(); if (!t0) continue; const id = ytId(t0); if (!id) return bad("invalid_youtube", `${F.n}: رابط يوتيوب غير صحيح / not a YouTube video URL`); const u = ytUrl(id); if (!v.includes(u)) v.push(u); }
+      if (v.length > F.items) return bad("invalid_list", `${F.n}: الحد الأقصى ${F.items} / at most ${F.items}`);
+      return { v };
+    }
+    case "pitems": {
+      if (!Array.isArray(raw) || raw.length > F.items) return bad("invalid_list", `${F.n}: الحد الأقصى ${F.items} منتج / at most ${F.items} products`);
+      const v = [];
+      for (const it of raw) {
+        const o2 = obj(it), name = neutral1(String(o2.name == null ? "" : o2.name)), desc = neutralM(String(o2.desc == null ? "" : o2.desc));
+        if (!name) return bad("required", `${F.n}: اسم المنتج مطلوب / every product needs a name`);
+        let e = textCheck(name, { n: F.n, max: 120 }, contactsOn, allow) || textCheck(desc, { n: F.n, max: 600 }, contactsOn, allow); if (e) return e;
+        const imgs = [];
+        for (const x of Array.isArray(o2.images) ? o2.images.slice(0, 6) : o2.image ? [o2.image] : []) { const p = imgPath(x); if (!p) return bad("invalid_url", `${F.n}: ارفع الصورة من الزرار / upload the image with the button`); const r = await mediaRef(env, p, { n: F.n, purpose: "product" }, o); if (r.err) return r; imgs.push(p); }
+        v.push({ name, desc, images: imgs });
+      }
+      return { v };
+    }
     case "social": {
       const o2 = obj(raw), v = {};
       for (const [k, x] of Object.entries(o2)) { if (!SOCIAL_KEYS.includes(k)) return bad("invalid_value", "social: " + SOCIAL_KEYS.join(", ")); const u = httpsUrl(x); if (u === null) return bad("invalid_url"); if (u) v[k] = u; }
@@ -421,7 +469,7 @@ function defVal(F) {
     case "b": return false; case "b01": return 0;
     case "n": case "i": return F.nul !== undefined ? F.nul : null;
     case "gov": return F.nul === null ? null : "";
-    case "list": case "govs": case "imgs": case "upd": case "pages": return [];
+    case "list": case "govs": case "imgs": case "upd": case "pages": case "tels": case "mails": case "yts": case "pitems": return [];
     case "social": return {};
     default: return "";
   }
@@ -1894,18 +1942,21 @@ function profileOut(env, r) {
    created_by = by (any = owner / admin). Saved, then published at once (the overlay; generated pages at the next site build). */
 export async function profileSave(env, item, opts = {}) {
   if (!env || !env.DB) fail(503, "store_off", "store not configured");
-  const by = line(opts.by, 254).toLowerCase();
-  if (!isEmail(by)) fail(400, "required", "by: the team member's e-mail is required");
+  /* opts.client = {username, profile_id}: the company's own account (profile-clients.js, owner 2026-12-16) — it edits its one profile only */
+  const cl = opts.client && typeof opts.client === "object" ? opts.client : null;
+  const by = cl ? "client:" + line(cl.username, 80).toLowerCase() : line(opts.by, 254).toLowerCase();
+  if (!cl && !isEmail(by)) fail(400, "required", "by: the team member's e-mail is required");
   if (item == null || typeof item !== "object" || Array.isArray(item)) fail(422, "invalid_value", "item must be an object", { errors: [{ field: "item", code: "invalid_value", msg: "object" }] });
   const fields = profileFields(item), id = line(opts.id || "", 40);
+  if (cl && (!id || id !== cl.profile_id)) fail(403, "not_yours", "تقدر تعدّل بروفايل شركتك بس / you can edit only your company's profile");
   if (id) {
     const row = await env.DB.prepare("SELECT * FROM cc_content WHERE id = ?").bind(id).first();
     if (!row || row.coll !== "fac" || row.source !== "profiles" || row.deleted) fail(404, "not_found", "البروفايل ده مش موجود في لوحتك / this profile is not on your board");
-    if (!opts.any && String(row.created_by || "").toLowerCase() !== by) fail(403, "not_yours", "تقدر تعدّل البروفايلات اللي إنت ضفتها بس / you can edit only the profiles you added");
+    if (!cl && !opts.any && String(row.created_by || "").toLowerCase() !== by) fail(403, "not_yours", "تقدر تعدّل البروفايلات اللي إنت ضفتها بس / you can edit only the profiles you added");
   }
   const preCommit = async (rid_, before, after, summary) => {
     if (typeof opts.audit !== "function") fail(500, "audit_failed", "audit callback required");
-    try { await opts.audit(id ? "profiles.edit" : "profiles.add", "content", rid_, id ? before : null, after, "لوحة البروفايلات — " + summary); }
+    try { await opts.audit(cl ? "profiles.client_edit" : id ? "profiles.edit" : "profiles.add", "content", rid_, id ? before : null, after, (cl ? "حساب الشركة " + cl.username + " — " : "لوحة البروفايلات — ") + summary); }
     catch (e) { fail(500, "audit_failed", "التسجيل ماتحفظش: سجل العمليات مش متاح / not saved: the audit log is unavailable"); }
   };
   const res = id ? await saveContent(env, { coll: "fac", mode: "patch", id, fields, by, preCommit })
@@ -1915,6 +1966,12 @@ export async function profileSave(env, item, opts = {}) {
   catch (e) { publish_error = (e && e.code) || "publish_failed"; }
   const row = await env.DB.prepare("SELECT * FROM cc_content WHERE id = ?").bind(res.row.id).first();
   return { ok: true, id: row.id, state, published_v, publish_error, warnings: res.warnings, item: profileOut(env, row) };
+}
+/* profileGet(env, id) → the profile as the board shows it, or null (a «profiles» row of the directory that is not deleted) */
+export async function profileGet(env, id) {
+  if (!env || !env.DB || !id) return null;
+  let r = null; try { r = await env.DB.prepare("SELECT * FROM cc_content WHERE id = ?").bind(line(id, 40)).first(); } catch (e) { if (noTable(e)) return null; throw e; }
+  return r && r.coll === "fac" && r.source === "profiles" && !r.deleted ? profileOut(env, r) : null;
 }
 /* profileMine(env, by, {any?, q?, page?, limit?}) → {items, total, page, limit} — the profiles of this board (the caller's own; any = all of the board's) */
 export async function profileMine(env, by, o = {}) {

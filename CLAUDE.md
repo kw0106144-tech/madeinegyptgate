@@ -25,7 +25,8 @@ The owner's own guide is `OWNER-GUIDE-AR.md`.
 5. **Migrations never run automatically.** Only through the manual `d1-migrate` workflow, backup first (2.4, 5.6).
 6. **Privacy.** No factory phone, WhatsApp number or e-mail in public output, except the official company contacts (switchboard phone,
    generic company e-mail on the company's own domain, website) of directory profiles on their profile pages and JSON-LD (owner decision
-   2026-11-28); personal names, mobiles and employee e-mails never. Janna's visitor memory is linked to a member only
+   2026-11-28); personal names, mobiles and employee e-mails never — except the profiles of «لوحة بروفايلات الشركات» (owner 2026-12-16, 2.5),
+   whose own phones / WhatsApp / e-mails are drawn at runtime by `data/pf-box.js`, never in static HTML or JSON-LD. Janna's visitor memory is linked to a member only
    by that member's own full sign-in. The knowledge bank reaches the personas only when the team approved the entry (2.5).
 7. **Data honesty.** No invented numbers, rows, prices, ratings, sources or "sample" content. Counts are computed from the data (2.6).
 8. **The owner's legal text** (owner/operator lines, registration numbers, legal center) changes only on the owner's explicit
@@ -373,7 +374,7 @@ conversational UI (Janna, Bassem, dashboards, the Control Center) is Egyptian Ar
   (it calls `db`). No `wrangler d1 migrations apply`, ever. Data changes go through the Control Center (audited).
 - For experiments use a local D1: tests run the real `worker/schema.sql` on `node:sqlite`; `wrangler d1 execute migate-db --local`
   writes only under `.wrangler/` on your machine.
-- A schema change is a new file `worker/migrations/00NN_<name>.sql` (next free number; 0011 is the last today) that is purely
+- A schema change is a new file `worker/migrations/00NN_<name>.sql` (next free number; 0021 is the last today) that is purely
   additive and idempotent: `CREATE TABLE/INDEX … IF NOT EXISTS`, `INSERT OR IGNORE` seeds. No `DROP`, no `DELETE`, no
   `UPDATE` of member data (the `d1-migrate` workflow refuses those unless a person ticks `allow_destructive`). Append the same SQL to
   `worker/schema.sql`. `ALTER TABLE … ADD COLUMN` cannot be made idempotent in SQLite (it fails once the column exists): put it alone
@@ -400,6 +401,12 @@ conversational UI (Janna, Bassem, dashboards, the Control Center) is Egyptian Ar
   and its Organization JSON-LD. `deploy/stage.py` builds its allow-list from that field (`load_official`, error `official_contacts`):
   exactly those values, inside that company's block and JSON-LD only; every other phone or e-mail is still refused. The same e-mails
   reach the Worker as `data.json` `oe` (`worker/build-index.js`) for the request teasers (`teasers.js`, `officialEmail()` rules).
+- **Profiles of «لوحة بروفايلات الشركات» (owner decision 2026-12-16).** A profile made on `/profiles-desk/` (cc_content coll `fac`, source
+  `profiles`) may carry the company's own phones, WhatsApp numbers and e-mails (fields `phones`, `whatsapp`, `emails` — the owner chose
+  «موبايل وواتساب كمان»), plus social links, product cards (`pmedia`), a gallery and videos. They live in the published overlay only and are
+  drawn on the profile page at runtime by `data/pf-box.js` (`seo_build.part.py` `pf_box`): never in the generated HTML, JSON-LD, sitemaps,
+  `_seo/` files or CSV, so the stage privacy gate is unchanged. The texts (about, products, product cards) still refuse contacts. The company
+  edits its own profile with a user name + password the team sets (`worker/src/profile-clients.js`, table `cc_profile_clients`, 0021).
 - **Visitor ↔ member link only by a signed-in session.** `worker/src/visitor.js`: Janna's random visitor id (`mig-vid`) is linked to a
   member only by a request that carries that member's own full sign-in (Bearer v2, not an e-mailed link session), with
   `link_via = 'session'`. A visitor id linked to one member is never moved to another. An e-mail or phone a visitor tells Janna is

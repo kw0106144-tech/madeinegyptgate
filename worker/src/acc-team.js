@@ -26,6 +26,7 @@ import { ccJson, ccErr, ccPreflight, fail, body, all, first, allIn, needTables, 
   txt, txt1, isHttps, urlOk, hasContact, CONTACT_MSG, validator, dateOk, DIR_REF_RX, refExists, factoryNames, sendTpl, loginUrl, maskEmail, paging } from "./acc-base.js";
 import { metaUpsert, metaOf } from "./acc-members.js";
 import { internalInquiry } from "./acc-orders.js";
+import * as PCL from "./profile-clients.js"; // 0021: the company's own account on the profiles board (owner 2026-12-16)
 import { plansData } from "./acc-plans.js";
 import { listKnowledge, answerKnowledge } from "./knowledge.js"; // 0009: «بنك المعلومات» on the data desk
 import { listLeads, reviewLead, linkLead } from "./web-leads.js";
@@ -34,7 +35,7 @@ import * as RESEARCH from "./research.js"; // 0014: «🔎 أبحاث جنة و�
 const DESK_ROLES = new Set(["data", "admin", "manager", "owner"]);
 const PROFILE_ROLES = new Set(["profiles", "admin", "manager", "owner"]); // «لوحة بروفايلات الشركات» (owner 2026-12-15)
 const COLL = { tenders: "tend", projects: "proj", rfqs: "rfq" };
-const LIMITS = { inquiry: [60, 3600], member: [30, 3600], content: [60, 3600], mine: [600, 3600], leads: [300, 3600], profile: [300, 3600], logo: [200, 3600] };
+const LIMITS = { inquiry: [60, 3600], member: [30, 3600], content: [60, 3600], mine: [600, 3600], leads: [300, 3600], profile: [300, 3600], logo: [400, 3600], client: [60, 3600] };
 
 async function teamAuth(req, env) {
   const m = await authUser(req, env);
@@ -193,21 +194,72 @@ async function profilesRoute(req, env, ctx, a, CC, url, path, M, send) {
     const r = await C.profileSave(env, b && b.item, { by: a.m.email, audit: auditFn, CC });
     return send({ status: 201, body: r });
   }
-  if (path === "/profiles/logo") {
+  if (path === "/profiles/logo" || path === "/profiles/media") {
     if (M !== "POST") return ccErr(req, env, 405, "method", "method not allowed");
     await limit(env, a, "logo");
-    const len = +req.headers.get("Content-Length") || 0;
-    if (len > 5 * 1048576) fail(413, "too_large", "الصورة أكبر من 5 ميجا / larger than 5 MB", { limit: 5 * 1048576 });
-    const r = await C.uploadMedia(env, { owner_type: "admin", owner_id: a.m.id, purpose: "logo", body: await req.arrayBuffer(), type: req.headers.get("Content-Type"), name: url.searchParams.get("name") || "" });
-    if (!r.duplicate) await audit(env, { ...a.actor, action: "media.upload", target_type: "media", target_id: r.media.id, after: { purpose: "logo", bytes: r.media.bytes }, summary: "لوحة البروفايلات — لوجو", ip_hash: ih });
-    return ccJson(req, env, r, r.duplicate ? 200 : 201);
+    return await profileUpload(req, env, C, url, path === "/profiles/logo" ? "logo" : "product", { owner_id: a.m.id, actor: a.actor, ih });
+  }
+  const pc = /^\/profiles\/([a-z0-9-]{3,40})\/client$/.exec(path);
+  if (pc) {   // the company's account of one profile: GET info · PUT {username, password} · DELETE = stop it
+    const it = await C.profileGet(env, pc[1]);
+    if (!it) fail(404, "not_found", "البروفايل ده مش موجود في لوحتك / this profile is not on your board");
+    if (!any && String(it.created_by || "").toLowerCase() !== String(a.m.email || "").toLowerCase()) fail(403, "not_yours", "تقدر تدير حسابات البروفايلات اللي إنت ضفتها بس / only for the profiles you added");
+    if (M === "GET") return ccJson(req, env, { client: await PCL.clientInfo(env, pc[1]) });
+    await needTables(env, "cc_audit"); await limit(env, a, "client");
+    if (M === "PUT") {
+      const b = await body(req, 4096), r = await PCL.clientSet(env, { profileId: pc[1], username: b && b.username, password: b && b.password, by: a.m.email });
+      await auditFn(r.created ? "profiles.client_add" : "profiles.client_edit", "content", pc[1], null, { username: r.username, password_changed: !!(b && b.password) }, "لوحة البروفايلات — حساب الشركة " + r.username);
+      return ccJson(req, env, { ok: true, client: await PCL.clientInfo(env, pc[1]) });
+    }
+    if (M === "DELETE") { await PCL.clientOff(env, pc[1]); await auditFn("profiles.client_off", "content", pc[1], null, { disabled: true }, "لوحة البروفايلات — إيقاف حساب الشركة"); return ccJson(req, env, { ok: true, client: await PCL.clientInfo(env, pc[1]) }); }
+    return ccErr(req, env, 405, "method", "method not allowed");
   }
   const pm = /^\/profiles\/([a-z0-9-]{3,40})$/.exec(path);
   if (pm) {
     if (M !== "PUT") return ccErr(req, env, 405, "method", "method not allowed");
     await needTables(env, "cc_audit"); await limit(env, a, "profile");
-    const b = await body(req, 65536);
+    const b = await body(req, 131072);
     return ccJson(req, env, await C.profileSave(env, b && b.item, { id: pm[1], by: a.m.email, any, audit: auditFn, CC }));
+  }
+  return ccErr(req, env, 404, "not_found", "not found");
+}
+/* an image of a profile (logo, a product photo, the gallery) — JPEG / PNG / WebP ≤ 5 MB, public at once (admin-owned upload) */
+async function profileUpload(req, env, C, url, purpose, o) {
+  const len = +req.headers.get("Content-Length") || 0;
+  if (len > 5 * 1048576) fail(413, "too_large", "الصورة أكبر من 5 ميجا / larger than 5 MB", { limit: 5 * 1048576 });
+  const r = await C.uploadMedia(env, { owner_type: "admin", owner_id: o.owner_id, purpose, body: await req.arrayBuffer(), type: req.headers.get("Content-Type"), name: url.searchParams.get("name") || "" });
+  if (!r.duplicate) await audit(env, { ...o.actor, action: "media.upload", target_type: "media", target_id: r.media.id, after: { purpose, bytes: r.media.bytes }, summary: "لوحة البروفايلات — " + (purpose === "logo" ? "لوجو" : "صورة"), ip_hash: o.ih });
+  return ccJson(req, env, r, r.duplicate ? 200 : 201);
+}
+
+/* ---------- the company's own account (profile-clients.js, owner 2026-12-16) — no team session, a «pc1» token ----------
+   POST /api/team/client/login {username, password} → {token, exp, profile_id, username}
+   GET  /api/team/client/profile                     → {item, username}
+   PUT  /api/team/client/profile {item}              → {ok, state, item}   its one profile, live at once, audited «حساب الشركة»
+   POST /api/team/client/media?name= | /client/logo  (image body) → {media} */
+async function clientRoute(req, env, CC, url, path, M) {
+  const C = CC && CC.content;
+  if (!C || typeof C.profileSave !== "function") fail(503, "content_off", "the content module is not available");
+  if (path === "/client/login") {
+    if (M !== "POST") return ccErr(req, env, 405, "method", "method not allowed");
+    const b = await body(req, 2048);
+    return ccJson(req, env, await PCL.clientLogin(req, env, b || {}));
+  }
+  const cl = await PCL.clientAuth(req, env);
+  if (!cl) fail(401, "unauthorized", "ادخل باسم المستخدم والباسورد تاني / sign in again");
+  const ih = await ipHash(req, env), actor = { actor_id: "client:" + cl.username, actor_email: "client:" + cl.username, actor_role: "client" };
+  if (!(await rateOk(env, "pc|" + cl.username + "|" + (M === "GET" ? "r" : "w"), M === "GET" ? 120 : 30, 600))) fail(429, "rate_limited", "محاولات كتير — استنى شوية / too many requests, wait a little");
+  if (path === "/client/profile") {
+    if (M === "GET") { const it = await C.profileGet(env, cl.profile_id); if (!it) fail(404, "not_found", "البروفايل مش موجود / the profile is gone"); return ccJson(req, env, { item: it, username: cl.username }); }
+    if (M !== "PUT") return ccErr(req, env, 405, "method", "method not allowed");
+    await needTables(env, "cc_audit");
+    const b = await body(req, 131072);
+    const auditFn = (action, type, id, before, after, summary) => audit(env, { ...actor, action, target_type: type, target_id: id, before, after, summary, ip_hash: ih });
+    return ccJson(req, env, await C.profileSave(env, b && b.item, { id: cl.profile_id, client: cl, audit: auditFn, CC }));
+  }
+  if (path === "/client/media" || path === "/client/logo") {
+    if (M !== "POST") return ccErr(req, env, 405, "method", "method not allowed");
+    return await profileUpload(req, env, C, url, path === "/client/logo" ? "logo" : "product", { owner_id: "client:" + cl.username, actor, ih });
   }
   return ccErr(req, env, 404, "not_found", "not found");
 }
@@ -219,6 +271,7 @@ export async function handleTeam(req, env, ctx, CC) {
   try {
     if (!env.DB) return ccErr(req, env, 503, "store_off", "store not configured");
     if (req.headers.get("X-Platform-Key") && env.PLATFORM_KEY && safeEq(req.headers.get("X-Platform-Key"), env.PLATFORM_KEY)) return ccErr(req, env, 403, "forbidden", "the team pages need a person, not the platform key");
+    if (/^\/client\//.test(path)) return await clientRoute(req, env, CC, url, path, M);
     const a = await teamAuth(req, env);
     const send = r => ccJson(req, env, r.body, r.status || 200);
     if (path === "/whoami") {
