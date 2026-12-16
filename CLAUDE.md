@@ -407,6 +407,11 @@ conversational UI (Janna, Bassem, dashboards, the Control Center) is Egyptian Ar
   drawn on the profile page at runtime by `data/pf-box.js` (`seo_build.part.py` `pf_box`): never in the generated HTML, JSON-LD, sitemaps,
   `_seo/` files or CSV, so the stage privacy gate is unchanged. The texts (about, products, product cards) still refuse contacts. The company
   edits its own profile with a user name + password the team sets (`worker/src/profile-clients.js`, table `cc_profile_clients`, 0021).
+  **Tender contacts (owner decision 2026-12-16).** A local tender (`data/real.js` `REAL.tenders[]`) may carry `contacts`
+  (`[{tel: [], email: [], address_ar, source_url}]`, as given in the published notice): `tools/opp_split.js` locks them out of the public
+  copy, `GET /api/me/opps?sets=rt` serves them to a subscribed member, and the tender page shows only the lock box «بيانات التواصل مع
+  الجهة الطارحة» (`seo_build.part.py` `tender_contacts_box`, filled at runtime). `deploy/stage.py` `tender_contacts_public` refuses any of
+  them in the upload.
   The team's «🏅 موثّق وعضو في الجمعية المصرية» button sets `eafid_member` (owner 2026-12-16; never settable by the company's own account):
   `data/pf-box.js` shows it as a badge under the company name and on top of the box. Press it only for real members.
 - **Visitor ↔ member link only by a signed-in session.** `worker/src/visitor.js`: Janna's random visitor id (`mig-vid`) is linked to a
