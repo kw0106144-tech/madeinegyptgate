@@ -475,7 +475,7 @@
     projects: [["srch", "projects"], ["nav", "طلبات المواد", "Material requests", "leads.html"]], project: [["nav", "كل المشاريع", "All projects", "projects.html"]],
     winners: [["nav", "الجهات الحكومية", "Government entities", "agencies.html"]], region: [["nav", "خريطة الفرص", "Opportunity map", "map.html"]],
     cities: [["nav", "الخريطة", "Map", "map.html"]], city: [["reg"]], map: [["nav", "المدن الصناعية", "Industrial cities", "cities.html"]],
-    register: [["reg"], ["regfill"]], about: [["reg"]], contact: [["rfq"], ["msg"], ["nav", "واتساب", "WhatsApp", "https://wa.me/201279188996"]],
+    register: [["reg"], ["regfill"]], about: [["reg"]], contact: [["rfq"], ["msg"], ["nav", "واتساب", "WhatsApp", "https://wa.me/201552207793"]],
     "export-market": [["reg"]], intl: [], news: [["nav", "المعارض", "Exhibitions", "events.html"]], article: [["nav", "كل الأخبار", "All news", "news.html"]],
     events: [], event: [["nav", "كل المعارض", "All exhibitions", "events.html"]], "media-center": [], suppliers: [["srch", "suppliers"], ["reg"]], outlets: [], radar: [["reg"]], legal: [], dashboard: [], track: [["rfq"]],
     "useful-links": [["nav", "المركز القانوني", "Legal centre", "legal.html"]], bourse: [["nav", "الأخبار", "News", "news.html"]], agencies: [["nav", "الترسيات", "Contract awards", "winners.html"]],

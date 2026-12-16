@@ -103,7 +103,7 @@
   /* sessionStorage: the Worker said "not configured" (no key / no endpoint) → this tab opens the widget directly for 30 minutes */
   var MODE_KEY = "mig-jnl-mode";
   var API = String(window.MEETINGS_API || "/api/meetings").replace(/\/+$/, "");
-  var WA_TEAM = "201279188996", TEAM_MAIL = "info@madeinegyptgate.com", SITE = "https://madeinegyptgate.com/";
+  var WA_TEAM = "201552207793", TEAM_MAIL = "info@madeinegyptgate.com", SITE = "https://madeinegyptgate.com/";
   /* optional Cloudflare Turnstile site key (only when the Worker has TURNSTILE_SECRET): window.MEETINGS_TURNSTILE_SITEKEY */
   var TS_KEY = String(window.MEETINGS_TURNSTILE_SITEKEY || "");
   var CAP_MIN = 120, WARN_SEC = 118 * 60; /* owner 2026-11-18: Anam Growth plan — no plan cap; the Worker allows 2 h per call (max_session_sec) */

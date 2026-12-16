@@ -15,7 +15,7 @@
   /* today's values in the build (ACC-CONTRACT §2 seeds) — the text that a new value replaces */
   var SEED = {
     contact_email: "info@madeinegyptgate.com", support_email: "support@madeinegyptgate.com", billing_email: "",
-    hotline_display: "02 38346757", hotline_tel: "+20238346757", whatsapp_display: "01279188996", whatsapp_number: "201279188996",
+    hotline_display: "02 38346757", hotline_tel: "+20238346757", whatsapp_display: "01552207793", whatsapp_number: "201552207793",
     address_ar: "عمارة 56 (الدور الثالث)، وجه الثقافة والعلوم، الحي 11، السادس من أكتوبر، الجيزة", address_en: "Building 56 (third floor), Culture and Science Area, 11th District, 6th of October City, Giza, Egypt",
     operator_ar: "الجمعية المصرية للتنمية الصناعية", operator_en: "", operator_reg_ar: "جمعية غير هادفة للربح مشهرة برقم 6189 لسنة 2017 (وزارة التضامن الاجتماعي)", operator_reg_en: ""
   };

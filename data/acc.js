@@ -2365,7 +2365,7 @@
           + (w.reason === "feature_off" || w.feature_off ? ' <a href="#dev">' + h(T("افتح «🛠️ المطوّر» ←", "Open «🛠️ Developer» →")) + "</a>" : "") + "</div>";
       var sentNote = sp.test_message ? '<p class="sm">' + h(T("رسالة التجربة اتبعتت ", "The test message was sent ") + fd(w.test_sent_at, true) + T(" على رقم المنصة ", " to the platform's number ") + (w.own_display || "")) + "</p>" : "";
       return cardH(T("تشغيل إرسال واتساب الحقيقي", "Turn on real WhatsApp sending"), stateH
-        + '<ol class="sm" style="line-height:2;margin:8px 0">' + step(sp.token, T("توكن respond.io متضاف", "The respond.io token is added")) + step(sp.token_test, T("اختبار التوكن نجح والقناة موجودة", "The token test passed and the channel exists")) + step(sp.test_message, T("رسالة تجربة اتبعتت لرقم المنصة ", "A test message was sent to the platform's number ") + (w.own_display || "01279188996")) + step(sp["switch"], T("تأكيد إنها وصلت وتشغيل الإرسال", "Confirm it arrived and switch sending on")) + "</ol>"
+        + '<ol class="sm" style="line-height:2;margin:8px 0">' + step(sp.token, T("توكن respond.io متضاف", "The respond.io token is added")) + step(sp.token_test, T("اختبار التوكن نجح والقناة موجودة", "The token test passed and the channel exists")) + step(sp.test_message, T("رسالة تجربة اتبعتت لرقم المنصة ", "A test message was sent to the platform's number ") + (w.own_display || "01552207793")) + step(sp["switch"], T("تأكيد إنها وصلت وتشغيل الإرسال", "Confirm it arrived and switch sending on")) + "</ol>"
         + (w.dry_run_env ? '<div class="note">' + h(L2(REASON.env_dry_run)) + "</div>" : "")
         + '<div class="acts2"><select id="k_wmode" aria-label="' + h(T("نوع رسالة التجربة", "Test message type")) + '"><option value="text">' + h(T("رسالة نصية", "Text message")) + '</option><option value="template">' + h(T("قالب واتساب (بعد موافقة Meta)", "WhatsApp template (after Meta approval)")) + "</option></select>"
         + btn("wtest", h(T("📤 ابعت رسالة تجربة لرقم المنصة", "📤 Send a test message to the platform's number")), "l", w.can_send_test ? "" : " disabled") + "</div>"
@@ -2584,7 +2584,7 @@
     c.on.cdel = function (b) { b.disabled = true; DEL("/admin/cc/keys/respondio.channel").then(function () { say("respondio.channel", true, T("رجعت للقيمة الافتراضية ✓", "Back to the default ✓")); reload(); }, function (e) { b.disabled = false; say("respondio.channel", false, errText(e), e); paint(); }); };
     c.on.wtest = function (b) {
       var w = (c.st.j || {}).wa || {}, md = ($("#k_wmode") || {}).value === "template" ? "template" : "text";
-      if (!sure(T("نبعت رسالة واتساب تجربة واحدة لرقم المنصة " + (w.own_display || "01279188996") + "؟", "Send ONE test WhatsApp message to the platform's number " + (w.own_display || "01279188996") + "?"))) return;
+      if (!sure(T("نبعت رسالة واتساب تجربة واحدة لرقم المنصة " + (w.own_display || "01552207793") + "؟", "Send ONE test WhatsApp message to the platform's number " + (w.own_display || "01552207793") + "?"))) return;
       b.disabled = true;
       POST("/admin/cc/keys/wa-test", { mode: md }, { timeout: 30000 }).then(function (r) {
         if (r && r.sent) say("wa", true, T("اتبعتت ✓ على ", "Sent ✓ to ") + (r.to || "") + T(" — لما توصل على الموبايل علّم «الرسالة وصلت» وشغّل الإرسال.", " — when it arrives on the phone, tick «it arrived» and switch sending on."));

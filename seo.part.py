@@ -27,7 +27,7 @@ ORG = {
     "description": IDENTITY_AR,
     "email": "info@madeinegyptgate.com", "telephone": "+20238346757",
     "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "telephone": "+20238346757", "email": "info@madeinegyptgate.com", "areaServed": "EG", "availableLanguage": ["ar", "en"], "hoursAvailable": _HOURS_LD},
-                     {"@type": "ContactPoint", "contactType": "customer support", "telephone": "+201279188996", "email": "support@madeinegyptgate.com", "areaServed": "EG", "availableLanguage": ["ar", "en"]}],
+                     {"@type": "ContactPoint", "contactType": "customer support", "telephone": "+201552207793", "email": "support@madeinegyptgate.com", "areaServed": "EG", "availableLanguage": ["ar", "en"]}],
     "address": _POSTAL_AR,
     "areaServed": {"@type": "Country", "name": "EG"}
 }
@@ -81,7 +81,7 @@ SEO = {
  'deal': ('رحلة الصفقة: من طلب السعر إلى العرض والاتفاق، ودليل جهات التمويل والشحن والتأمين للمصانع (للمعلومات فقط).', 'تمويل صناعي, شحن, تأمين, صفقة توريد', 'WebPage', [], 'monthly', '0.5'),
  'tender-request': ('اطلب مناقصة معيّنة مش لاقيها على المنصة، وفريق المنصة يدوّر عليها ويبعتلك تفاصيلها وكراستها.', 'طلب مناقصة, مناقصات مصر', 'ContactPage', [], 'monthly', '0.4'),
  'track': ('تتبع حالة طلب عرض السعر برقم الطلب.', 'تتبع الطلب, طلب عرض سعر', 'WebPage', [], 'monthly', '0.3'),
- 'contact': ('اتصل بمنصة صنع في مصر: الخط الساخن 02 38346757، والموبايل وواتساب 01279188996، والبريد، والعنوان في مدينة السادس من أكتوبر بالجيزة. أرسل استفسارك أو طلب عرض سعر.', 'اتصل بنا, تواصل, السادس من أكتوبر, الجيزة', 'ContactPage', [], 'yearly', '0.5'),
+ 'contact': ('اتصل بمنصة صنع في مصر: الخط الساخن 02 38346757، والموبايل وواتساب 01552207793، والبريد، والعنوان في مدينة السادس من أكتوبر بالجيزة. أرسل استفسارك أو طلب عرض سعر.', 'اتصل بنا, تواصل, السادس من أكتوبر, الجيزة', 'ContactPage', [], 'yearly', '0.5'),
  'news': ('أخبار الصناعة المصرية والاستثمار والتصدير بمصادرها الأصلية، محدّثة باستمرار.', 'أخبار الصناعة, أخبار المصانع, الاستثمار الصناعي, الصناعة المصرية', 'CollectionPage', [('المركز الإعلامي', 'media-center.html')], 'daily', '0.7'),
  'videos': ('المرئيات واللقاءات الصناعية: مؤتمرات ولقاءات وجولات مرئية في القطاع الصناعي المصري.', 'فيديو صناعي, لقاءات, مؤتمرات', 'CollectionPage', [('المركز الإعلامي', 'media-center.html')], 'weekly', '0.6'),
  'events': ('رزنامة المعارض والفعاليات الصناعية في مصر: التواريخ والأماكن والمنظّمون ومواقع التسجيل.', 'معارض مصر, معارض القاهرة, فعاليات صناعية, رزنامة المعارض', 'CollectionPage', [('المركز الإعلامي', 'media-center.html')], 'weekly', '0.7'),

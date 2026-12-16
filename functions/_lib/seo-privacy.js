@@ -8,7 +8,7 @@
    الخط الساخن، واتساب، phone, tel, fax, hotline, WhatsApp …); wa.me / WhatsApp send links, tel: / sms: links; e-mail
    addresses including «name [at] domain [dot] com» spellings. Arabic-Indic digits count as digits. */
 
-export const PLATFORM_PHONES = ["+20238346757", "+201279188996"];
+export const PLATFORM_PHONES = ["+20238346757", "+201552207793"];
 export const PLATFORM_EMAIL_DOMAINS = ["madeinegyptgate.com"];
 
 const asciiDigits = s => String(s == null ? "" : s).replace(/[٠-٩۰-۹]/g, d => String(d.charCodeAt(0) & 0xf));

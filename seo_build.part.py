@@ -2505,7 +2505,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     # the platform's own accounts, in the order of the footer icons: (href, label AR, label EN, icon key). The icons and their brand
     # colours are site.py SHARED_CSS .soc-ic .s-<key> (CSS masks: drawn from the cached stylesheet, not repeated in every page)
     FTR_SOCIAL = [
-        ('https://wa.me/201279188996', 'واتساب', 'WhatsApp', 'wa'),
+        ('https://wa.me/201552207793', 'واتساب', 'WhatsApp', 'wa'),
         ('https://x.com/egy_business_eg', 'إكس (تويتر)', 'X (Twitter)', 'x'),
         ('https://www.instagram.com/mnstmsrllmnaqsat/', 'إنستغرام', 'Instagram', 'ig'),
         ('https://www.linkedin.com/in/%D9%85%D9%86%D8%B5%D8%A9-%D9%85%D8%B5%D8%B1-%D9%84%D9%84%D9%85%D9%86%D8%A7%D9%82%D8%B5%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%B1%D8%AF%D9%8A%D9%86-egyptbusinessgate-8a6346450/',
@@ -2623,7 +2623,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         # column 4: contact + social (the icon is the link's ::before, so its name is the aria-label)
         soc = ''.join('<a href="%s" target="_blank" rel="noopener" aria-label="%s" class="s-%s"></a>' % (esc(u), T(a, e), k) for u, a, e, k in FTR_SOCIAL)
         c4 = ('<div><h4>%s</h4><ul>%s<li><a href="mailto:info@madeinegyptgate.com">info@madeinegyptgate.com</a></li><li><a href="mailto:support@madeinegyptgate.com">support@madeinegyptgate.com</a></li>'
-              '<li><a href="tel:+20238346757">%s <span dir="ltr">02 38346757</span></a></li><li><a href="https://wa.me/201279188996" target="_blank" rel="noopener">%s <span dir="ltr">01279188996</span></a></li>%s%s</ul>'
+              '<li><a href="tel:+20238346757">%s <span dir="ltr">02 38346757</span></a></li><li><a href="https://wa.me/201552207793" target="_blank" rel="noopener">%s <span dir="ltr">01552207793</span></a></li>%s%s</ul>'
               '<div class="soc-ic"><b>%s</b><div>%s</div></div></div>'
               % (T('تواصل معنا', 'Contact us'),
                  '<li><a href="%s"%s>%s</a></li>' % (stat('contact'), mk('address_ar'), esc(X(L, HOST.get('ADDRESS_AR') or 'عمارة 56 (الدور الثالث)، وجه الثقافة والعلوم، الحي 11، السادس من أكتوبر، الجيزة',
