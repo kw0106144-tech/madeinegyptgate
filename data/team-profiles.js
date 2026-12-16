@@ -36,7 +36,7 @@
   var SECTORS = (window.MIGSECTORS || []).map(function (s) { return [s[0], s[1] || s[0]]; });
   var PCK = "mig-pc";
   var S = { role: "", user: null, client: null, view: "add", edit: null, mine: null, q: "", all: false, busy: false, res: null, err: null,
-    logo: "", up: "", panel: "", draft: null, pm: null, gallery: null, acct: null, acctBusy: false, acctMsg: null, clientForm: false };
+    logo: "", up: "", panel: "", draft: null, pm: null, gallery: null, acct: null, acctBusy: false, acctMsg: null, clientForm: false, eafid: null };
 
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function line(s) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -124,6 +124,16 @@
     return '<button class="btn ' + (on ? "btn-green" : "btn-line") + '" type="button" data-act="panel" data-k="' + k + '" aria-expanded="' + (on ? "true" : "false") + '">' + icon + " " + esc(T(ar, en)) + (n ? ' <span class="n">' + n + "</span>" : "") + "</button>";
   }
   function panelBox(k, inner) { return '<div class="tm-f wide tp-panel" data-panel="' + k + '"' + (S.panel === k ? "" : ' hidden') + ' style="border:2px dashed var(--line);border-radius:14px;padding:14px">' + inner + "</div>"; }
+  var BADGE_AR = "موثّق وعضو في الجمعية المصرية للتنمية الصناعية", BADGE_EN = "Verified member of the Egypt Industrial Development Association";
+  function eafidOn(it) { return S.eafid != null ? S.eafid : !!(it && +it.eafid_member); }
+  /* «🏅 موثّق وعضو في الجمعية المصرية» (owner 2026-12-16): the team's button; the company's own account only sees it */
+  function eafidRow(it) {
+    var on = eafidOn(it);
+    if (S.client) return on ? '<div class="tm-f wide"><span class="tm-res" style="display:inline-block">🏅 ' + esc(T(BADGE_AR, BADGE_EN)) + "</span></div>" : "";
+    return '<div class="tm-f wide"><button class="btn ' + (on ? "btn-green" : "btn-line") + ' tm-big" type="button" data-act="eafid" aria-pressed="' + (on ? "true" : "false") + '">'
+      + (on ? "✅ 🏅 " : "⬜ 🏅 ") + esc(T("موثّق وعضو في الجمعية المصرية", "Verified · member of the Egyptian association")) + "</button>"
+      + '<small class="tm-lead" style="margin:4px 0 0">' + esc(T("دوس عليه لو الشركة عضو فعلاً في الجمعية المصرية للتنمية الصناعية — بيظهر علامة 🏅 واضحة على صفحة الشركة.", "Press it only if the company really is a member of the association — a clear 🏅 badge shows on its page.")) + "</small></div>";
+  }
   function mediaPanel(it) {
     var pm = S.pm || [], g = S.gallery || [];
     var h = "<h3 style=\"margin:0 0 6px\">🖼️ " + esc(T("ميديا المنتجات", "Product media")) + "</h3>"
@@ -168,6 +178,7 @@
       + fld(T("نبذة (إنجليزي)", "About (English)"), '<textarea name="description_en" maxlength="2000" dir="ltr">' + esc(val(it, "description_en")) + "</textarea>", false, true)
       + fld(T("المنتجات (كل منتج في سطر)", "Products (one per line)"), '<textarea name="products" class="sm" dir="auto">' + esc(val(it, "products")) + "</textarea>", false)
       + fld(T("المنتجات بالإنجليزي (كل منتج في سطر)", "Products in English (one per line)"), '<textarea name="products_en" class="sm" dir="ltr">' + esc(val(it, "products_en")) + "</textarea>", false)
+      + eafidRow(it)
       + '<div class="tm-f wide"><div class="tm-acts">'
       + panelBtn("media", "🖼️", "ميديا", "Media", (S.pm.length + S.gallery.length) || "")
       + panelBtn("social", "🔗", "السوشيال", "Social links", nSoc || "")
@@ -218,7 +229,7 @@
     h += '<div class="tbl-s"><table class="tm-t" style="width:100%"><thead><tr><th>' + esc(T("الشركة", "Company")) + "</th><th>" + esc(T("القطاع", "Sector")) + "</th><th>" + esc(T("الحالة", "Status")) + "</th><th></th></tr></thead><tbody>";
     m.items.forEach(function (it) {
       var st = it.state === "published" ? T("منشور", "Live") : it.state === "hidden" ? T("مخفي", "Hidden") : T("في انتظار النشر", "Waiting to go live");
-      h += "<tr><td><b dir=\"auto\">" + esc(it.name) + "</b>" + (it.url ? '<br><a href="' + esc(it.url) + '" target="_blank" rel="noopener"><small>' + esc(T("الصفحة ↗", "Page ↗")) + "</small></a>" : "") + "</td><td>" + esc(it.sector) + "</td><td>" + esc(st) + "</td><td>"
+      h += "<tr><td><b dir=\"auto\">" + esc(it.name) + "</b>" + (+it.eafid_member ? ' <span title="' + esc(T(BADGE_AR, BADGE_EN)) + '">🏅</span>' : "") + (it.url ? '<br><a href="' + esc(it.url) + '" target="_blank" rel="noopener"><small>' + esc(T("الصفحة ↗", "Page ↗")) + "</small></a>" : "") + "</td><td>" + esc(it.sector) + "</td><td>" + esc(st) + "</td><td>"
         + ((S.role !== "profiles" || it.created_by === String((S.user && S.user.email) || "").toLowerCase()) ? '<button class="btn btn-sm btn-line" type="button" data-act="edit" data-id="' + esc(it.id) + '">✏️ ' + esc(T("تعديل", "Edit")) + "</button>" : "") + "</td></tr>";
     });
     return h + "</tbody></table></div>";
@@ -237,7 +248,7 @@
     snap(); paintWho();
     app.innerHTML = tabs() + '<div class="tm-card">' + (S.view === "add" ? form() : list()) + "</div>";
   }
-  function freshForm() { S.noSnap = true; S.draft = null; S.pm = null; S.gallery = null; S.logo = ""; S.panel = ""; S.acct = null; S.acctMsg = null; }
+  function freshForm() { S.noSnap = true; S.eafid = null; S.draft = null; S.pm = null; S.gallery = null; S.logo = ""; S.panel = ""; S.acct = null; S.acctMsg = null; }
   function loadMine() {
     if (S.client) return;
     var p = "/team/profiles?limit=100" + (S.q ? "&q=" + encodeURIComponent(S.q) : "") + (S.all ? "&all=1" : "");
@@ -257,16 +268,19 @@
     var it = { name: line(g("name")), name_en: line(g("name_en")), type: g("type"), sector: g("sector"), gov: g("gov"), location: line(g("location")), website: line(g("website")),
       description: String(g("description") || "").trim(), description_en: String(g("description_en") || "").trim(), products: lines(g("products")), products_en: lines(g("products_en")),
       social: social, phones: lines(g("phones"), 5), whatsapp: lines(g("whatsapp"), 3), emails: lines(g("emails"), 5), videos: String(g("videos") || "").split(/\s+/).filter(function (x) { return x; }).slice(0, 10),
-      gallery: (S.gallery || []).slice(), pmedia: (S.pm || []).filter(function (p) { return line(p.name) || (p.images || []).length; }).map(function (p) { return { name: line(p.name), desc: line(p.desc), images: (p.images || []).slice() }; }) };
+      eafid_member: eafidOn(S.edit) ? 1 : 0, gallery: (S.gallery || []).slice(), pmedia: (S.pm || []).filter(function (p) { return line(p.name) || (p.images || []).length; }).map(function (p) { return { name: line(p.name), desc: line(p.desc), images: (p.images || []).slice() }; }) };
     if (S.logo) it.logo = S.logo;
+    if (S.client) delete it.eafid_member;
     if (S.edit) {
       var o = {}, k;
       for (k in it) if (Object.prototype.hasOwnProperty.call(it, k)) {
-        var a = it[k], b = S.edit[k], empty = isArr(a) ? [] : typeof a === "object" ? {} : "";
+        var a = it[k], b = S.edit[k], empty = isArr(a) ? [] : typeof a === "object" ? {} : typeof a === "number" ? 0 : "";
+        if (typeof a === "number") b = +b || 0;
         if (JSON.stringify(a) !== JSON.stringify(b == null || b === "" ? empty : b)) o[k] = a;
       }
       return o;
     }
+    if (!it.eafid_member) delete it.eafid_member;
     for (var k2 in it) if (Object.prototype.hasOwnProperty.call(it, k2)) { var v = it[k2]; if (v === "" || (isArr(v) && !v.length) || (v && typeof v === "object" && !isArr(v) && !Object.keys(v).length)) delete it[k2]; }
     return it;
   }
@@ -347,6 +361,7 @@
       var ps = app.querySelectorAll(".tp-panel"); for (i = 0; i < ps.length; i++) { if (ps[i].getAttribute("data-panel") === S.panel) ps[i].removeAttribute("hidden"); else ps[i].setAttribute("hidden", ""); }
       var bs = app.querySelectorAll('[data-act="panel"]'); for (i = 0; i < bs.length; i++) { var on = bs[i].getAttribute("data-k") === S.panel; bs[i].className = "btn " + (on ? "btn-green" : "btn-line"); bs[i].setAttribute("aria-expanded", on ? "true" : "false"); }
     }
+    else if (act === "eafid") { snap(); S.eafid = !eafidOn(S.edit); paint(); }
     else if (act === "pm-add") { snap(); S.pm = (S.pm || []).concat([{ name: "", desc: "", images: [] }]).slice(0, 30); paint(); }
     else if (act === "pm-x") { snap(); i = +b.getAttribute("data-i"); S.pm.splice(i, 1); paint(); }
     else if (act === "pm-img-x") { snap(); i = +b.getAttribute("data-i"); j = +b.getAttribute("data-j"); if (S.pm[i]) S.pm[i].images.splice(j, 1); paint(); }

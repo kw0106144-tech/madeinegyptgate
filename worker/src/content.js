@@ -159,7 +159,10 @@ export const COLLS = {
          e-mails (shown on its profile page at runtime from the overlay, never in the static HTML / JSON-LD), a photo gallery, YouTube videos and
          product cards. Written by the profiles board only (members' self-service keeps its own whitelist, acc-orders / companyAllowed). */
       f("phones", "tels", { items: 5 }), f("whatsapp", "tels", { items: 3 }), f("emails", "mails", { items: 5 }),
-      f("gallery", "imgs", { items: 20, purpose: "product" }), f("videos", "yts", { items: 10 }), f("pmedia", "pitems", { items: 30 })] },
+      f("gallery", "imgs", { items: 20, purpose: "product" }), f("videos", "yts", { items: 10 }), f("pmedia", "pitems", { items: 30 }),
+      /* owner 2026-12-16: «موثّق وعضو في الجمعية المصرية» — set by the profiles team (never by the company's own account), shown as a badge
+         on the profile page at runtime (data/pf-box.js) */
+      f("eafid_member", "b01")] },
   facx: { ar: "شركات من مصادر عامة", en: "Public-source companies", global: "window.MIGFACX.list (+ .fp)", key: "row[0] (name)", hide: "hole", adds: false, contacts: true, hub: "/factories/", perm: "directory.write", seo_prefix: "",
     derived: [], fields: [
       f("name_en", "t", { max: 160, tr: 1 }), f("sector", "t", { max: 80 }), f("location", "t", { max: 160 }), f("type", "e", { enum: TYPES_FACX }),
@@ -1948,6 +1951,7 @@ export async function profileSave(env, item, opts = {}) {
   if (!cl && !isEmail(by)) fail(400, "required", "by: the team member's e-mail is required");
   if (item == null || typeof item !== "object" || Array.isArray(item)) fail(422, "invalid_value", "item must be an object", { errors: [{ field: "item", code: "invalid_value", msg: "object" }] });
   const fields = profileFields(item), id = line(opts.id || "", 40);
+  if (cl) delete fields.eafid_member;   // the badge is the team's word, never the company's own
   if (cl && (!id || id !== cl.profile_id)) fail(403, "not_yours", "تقدر تعدّل بروفايل شركتك بس / you can edit only your company's profile");
   if (id) {
     const row = await env.DB.prepare("SELECT * FROM cc_content WHERE id = ?").bind(id).first();
