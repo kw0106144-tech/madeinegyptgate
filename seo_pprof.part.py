@@ -21,7 +21,7 @@ No unit is preselected for the quantity (the visitor picks one, or none). No fac
 platform's own number (as on the contact page).
 """
 
-PPROF_WA = 'https://wa.me/201279188996'
+PPROF_WA = 'https://wa.me/201552207793'
 
 # market categories (market.part.html CATS; «cosm» is listed there under «other»)
 PPROF_CATS = {

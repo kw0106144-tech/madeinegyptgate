@@ -63,7 +63,7 @@ export const isHttps = u => { const s = scalar(u); return !!s && /^https:\/\//i.
 /* contact data in public text — the SAME rule as functions/_lib/seo-privacy.js (copied: builders may not import functions/**):
    Egyptian mobiles/landlines in any spelling, numbers after a phone word, wa.me / tel: links, e-mail addresses incl. «[at] [dot]».
    The platform's own published contacts (and env SEO_PUBLIC_CONTACTS) are allowed. */
-const PLATFORM_PHONES = ["+20238346757", "+201279188996"], PLATFORM_EMAIL_DOMAINS = ["madeinegyptgate.com"];
+const PLATFORM_PHONES = ["+20238346757", "+201552207793"], PLATFORM_EMAIL_DOMAINS = ["madeinegyptgate.com"];
 const asciiDigits = s => String(s == null ? "" : s).replace(/[٠-٩۰-۹]/g, d => String(d.charCodeAt(0) & 0xf));
 export function phoneKey(v) { let d = asciiDigits(v).replace(/\D/g, "").replace(/^00/, ""); if (/^20\d{9,10}$/.test(d)) d = d.slice(2); return d.replace(/^0+/, ""); }
 function allowList(env) {

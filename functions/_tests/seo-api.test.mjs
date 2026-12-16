@@ -285,7 +285,7 @@ test("privacy: phones, WhatsApp numbers and e-mails are refused in every public 
   const ld2 = await put({ jsonld: { "@context": "https://schema.org", "@type": "Organization", name: "x", sameAs: ["https://wa.me/201001234567"] } });
   assert.equal(ld2.status, 400);
   assert.equal(kv.json("seo:bundle"), null, "nothing saved");
-  const own = await call("/page", { method: "PUT", body: { path: "/", description: "منصة صنع في مصر: دليل المصانع المصرية والمناقصات – الخط الساخن 02 38346757 و info@madeinegyptgate.com", jsonld: { "@context": "https://schema.org", "@type": "Organization", name: "منصة صنع في مصر", telephone: "+20238346757", email: "info@madeinegyptgate.com", contactPoint: [{ "@type": "ContactPoint", telephone: "+201279188996", email: "support@madeinegyptgate.com" }] } } });
+  const own = await call("/page", { method: "PUT", body: { path: "/", description: "منصة صنع في مصر: دليل المصانع المصرية والمناقصات – الخط الساخن 02 38346757 و info@madeinegyptgate.com", jsonld: { "@context": "https://schema.org", "@type": "Organization", name: "منصة صنع في مصر", telephone: "+20238346757", email: "info@madeinegyptgate.com", contactPoint: [{ "@type": "ContactPoint", telephone: "+201552207793", email: "support@madeinegyptgate.com" }] } } });
   assert.equal(own.status, 200, "the platform's own published contacts are allowed: " + own.text);
   const ok = await put({ description: "دليل المصانع المصرية: 3,014 منشأة في 38 قطاعاً و27 محافظة منذ 2004 – ISO 9001:2015، واطلب عرض سعر مجاناً." });
   assert.equal(ok.status, 200, "numbers that are not phones pass: " + ok.text);

@@ -103,7 +103,7 @@ const MEDIA_RX = new RegExp(`^/media/u/(\\d{4})/(${RID_RX}{16})\\.(jpg|png|webp)
 const linkOk = v => { const s = String(v == null ? "" : v).trim(); if (!s) return ""; if (/^\/(?!\/)/.test(s)) return s.length <= 500 && !/[\s"'<>`\\\u0000-\u001f]/.test(s) ? s : null; return httpsUrl(s); };
 
 /* ---------- contact data in public text (port of functions/_lib/seo-privacy.js — same rule, the Worker cannot import it) ---------- */
-const PLATFORM_PHONES = ["+20238346757", "+201279188996"], PLATFORM_EMAIL_DOMAINS = ["madeinegyptgate.com"];
+const PLATFORM_PHONES = ["+20238346757", "+201552207793"], PLATFORM_EMAIL_DOMAINS = ["madeinegyptgate.com"];
 const asciiDigits = s => String(s == null ? "" : s).replace(/[٠-٩۰-۹]/g, d => String(d.charCodeAt(0) & 0xf));
 function phoneKey(v) { let d = asciiDigits(v).replace(/\D/g, "").replace(/^00/, ""); if (/^20\d{9,10}$/.test(d)) d = d.slice(2); return d.replace(/^0+/, ""); }
 function allowList(env) {

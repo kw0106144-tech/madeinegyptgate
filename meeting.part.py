@@ -48,7 +48,7 @@ html.mig-off-janna_live #mtgCd, html.mig-off-janna_live .mtgok, html.mig-off-jan
 ''', r'''
 var EN = window.MIGLANG === "en", T = function (ar, en) { return EN ? en : ar; };
 var API = String(window.MEETINGS_API || "/api/meetings").replace(/\/+$/, "");
-var WA = "201279188996", MAIL = "info@madeinegyptgate.com";
+var WA = "201552207793", MAIL = "info@madeinegyptgate.com";
 var EARLY = 10 * 60000, LATE = 60 * 60000, M = null, TMR = 0, entered = false;
 function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function z2(n) { return (n < 10 ? "0" : "") + n; }

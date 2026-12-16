@@ -1021,7 +1021,7 @@ SWK_JS = r'''
   }
   /* ---------- contact data in public text: ES5 port of functions/_lib/seo-privacy.js (owner rule, spec §0) ----------
      Only a live warning here: the API is the final judge (it also knows SEO_PUBLIC_CONTACTS) and refuses with 400. */
-  var PLATFORM_PHONES = ["+20238346757", "+201279188996"], PLATFORM_DOMAINS = ["madeinegyptgate.com"];
+  var PLATFORM_PHONES = ["+20238346757", "+201552207793"], PLATFORM_DOMAINS = ["madeinegyptgate.com"];
   function asciiDigits(s) { return String(s == null ? "" : s).replace(/[٠-٩۰-۹]/g, function (d) { return String(d.charCodeAt(0) & 0xf); }); }
   function phoneKey(v) { var d = asciiDigits(v).replace(/\D/g, "").replace(/^00/, ""); if (/^20\d{9,10}$/.test(d)) d = d.slice(2); return d.replace(/^0+/, ""); }
   function phoneOk(v) { var k = phoneKey(v), i; for (i = 0; i < PLATFORM_PHONES.length; i++) if (phoneKey(PLATFORM_PHONES[i]) === k) return true; return false; }

@@ -55,7 +55,7 @@ def fprof_module(H):
     AR_RX = H['AR_RX']
     scrub = H.get('scrub') or (lambda t: t)       # the generator's privacy scrubber (phones, e-mails, raw URLs, street addresses)
     official_tel_fmt = H.get('official_tel_fmt')
-    WA_NUMBER = '201279188996'          # the platform's own WhatsApp (never a company's)
+    WA_NUMBER = '201552207793'          # the platform's own WhatsApp (never a company's)
     VARIANT_BUDGET_S = float(os.environ.get('MIG_FPROF_IMG_BUDGET') or 20)   # seconds of Pillow work per build for smaller photo copies
     LOCAL_RX = re.compile(r'^/(?![/\\])[^\s"<>\\]+$')
     YT_RX = re.compile(r'^[A-Za-z0-9_-]{11}$')

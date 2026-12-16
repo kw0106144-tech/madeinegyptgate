@@ -91,7 +91,7 @@ SECRET_VAR_RX = re.compile(r"(SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|(^|_)KEY$|API
 # after a phone word (هاتف، تليفاكس، الخط الساخن، phone, fax, hotline …), tel: / wa.me links, e-mails incl. «x [at] y [dot] com».
 # Allowed: the platform's own published numbers / domain and obvious form placeholders; deploy/privacy-allow.txt adds
 # reviewed false positives (one literal per line).
-PLATFORM_PHONE_KEYS = {"1279188996",        # 01279188996 / +20 127 918 8996 — platform WhatsApp (footer, contact page)
+PLATFORM_PHONE_KEYS = {"1552207793",        # 01552207793 / +20 155 220 7793 — platform WhatsApp (footer, contact page)
                        "238346757",         # +20 2 3834 6757 — platform landline (Organization JSON-LD, contact page)
                        "1012345678"}        # 01012345678 — example number used as an input placeholder
 ALLOWED_EMAIL_DOMAINS = {SITE_HOST, "example.com", "example.org", "example.net",
