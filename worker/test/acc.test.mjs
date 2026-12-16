@@ -104,7 +104,7 @@ describe("migration 0006", () => {
   test("applies twice on schema.sql: every cc_* table, the seeds, no ALTER TABLE, team roles allowed", async () => {
     const env = mkEnv();
     const t = (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'cc_%'").all()).results.map(r => r.name);
-    assert.equal(t.length, 32); // + cc_delete_requests (0010, appended to schema.sql)
+    assert.equal(t.length, 33); // + cc_delete_requests (0010), + cc_profile_clients (0021)
     for (const n of ["cc_staff", "cc_session_meta", "cc_audit", "cc_member_meta", "cc_plans", "cc_plan_keys", "cc_settings", "cc_secrets", "cc_content", "cc_overlay", "cc_media", "cc_invoices", "cc_pv_day", "cc_persona_sync", "cc_import_runs", "cc_legacy_companies"]) assert.ok(t.includes(n), n);
     assert.ok(!MIG.split("\n").some(l => /^\s*ALTER TABLE/i.test(l)));
     const plans = (await env.DB.prepare("SELECT * FROM cc_plans ORDER BY sort").all()).results;
@@ -1235,5 +1235,45 @@ describe("team role profiles: only /api/team/profiles*", () => {
     assert.deepEqual(calls.map(c => c[0] === "save" ? [c[0], c[2].id, c[2].any] : c), [["save", "", false], ["save", "c-abcdefgh", false], ["save", "c-abcdefgh", true], ["mine", pr.m ? pr.m.email : calls[3][1], false], ["mine", calls[4][1], true]]);
     assert.equal((await api(env, CC, "GET", "/api/team/profiles", { headers: { "X-Platform-Key": "pk-test-123" } })).status, 403);
     assert.ok(!BASE.ROLE_PERMS.platform.includes("profiles.add")); assert.ok(BASE.ADMIN_GRANTS.includes("profiles"));
+  });
+  test("owner 2026-12-16: the team sets a company account (user name + password); the company signs in and edits its one profile", async () => {
+    const env = mkEnv(), { CC } = fakeCC(env), saves = [];
+    const M20 = readFileSync(new URL("../migrations/0020_staff_role_profiles.sql", import.meta.url), "utf8"); env.DB.db.exec(M20);
+    const pr = await staffTok(env, "profiles"), pr2 = await staffTok(env, "profiles", "prof2@mig.test"), own = await ownerTok(env);
+    const mine = { id: "c-abcdefgh", created_by: String(pr.m ? pr.m.email : "").toLowerCase(), name: "مصنع" };
+    CC.content.profileGet = async (e, id) => (id === "c-abcdefgh" ? { ...mine, created_by: mine.created_by || "x" } : null);
+    CC.content.profileSave = async (e, item, o) => { saves.push({ id: o.id, client: o.client || null, by: o.by }); return { ok: true, id: o.id, state: "published", item }; };
+    // before 0021 (a database without the table): 503 clients_off, nothing else changes
+    env.DB.db.exec("DROP TABLE IF EXISTS cc_profile_clients");
+    let r = await api(env, CC, "PUT", "/api/team/profiles/c-abcdefgh/client", { token: own.token, body: { username: "delta", password: "Delta-2026!" } });
+    assert.equal(r.status, 503); assert.equal(r.data.code, "clients_off");
+    const M21 = readFileSync(new URL("../migrations/0021_profile_clients.sql", import.meta.url), "utf8"); env.DB.db.exec(M21); env.DB.db.exec(M21); // safe to re-run
+    r = await api(env, CC, "PUT", "/api/team/profiles/c-nothere1/client", { token: own.token, body: { username: "x1y", password: "12345678" } }); assert.equal(r.status, 404);
+    r = await api(env, CC, "PUT", "/api/team/profiles/c-abcdefgh/client", { token: own.token, body: { username: "Bad Name", password: "short" } }); assert.equal(r.status, 422);
+    r = await api(env, CC, "PUT", "/api/team/profiles/c-abcdefgh/client", { token: own.token, body: { username: "delta", password: "Delta-2026!" } });
+    assert.equal(r.status, 200, r.text); assert.equal(r.data.client.username, "delta"); assert.equal(r.data.client.pw, undefined);
+    const row = env.DB.db.prepare("SELECT pw FROM cc_profile_clients WHERE username = 'delta'").get(); assert.match(row.pw, /^pbkdf2\$/); assert.ok(!row.pw.includes("Delta-2026!"));
+    // login
+    r = await api(env, CC, "POST", "/api/team/client/login", { body: { username: "delta", password: "wrong-pass" } }); assert.equal(r.status, 401);
+    r = await api(env, CC, "POST", "/api/team/client/login", { body: { username: "DELTA", password: "Delta-2026!" } }); assert.equal(r.status, 200, r.text);
+    const tok = r.data.token; assert.match(tok, /^pc1\./); assert.equal(r.data.profile_id, "c-abcdefgh");
+    r = await api(env, CC, "GET", "/api/team/client/profile", { token: tok }); assert.equal(r.status, 200); assert.equal(r.data.item.id, "c-abcdefgh");
+    r = await api(env, CC, "PUT", "/api/team/client/profile", { token: tok, body: { item: { location: "أكتوبر" } } }); assert.equal(r.status, 200, r.text);
+    assert.deepEqual(saves[0], { id: "c-abcdefgh", client: { username: "delta", profile_id: "c-abcdefgh" }, by: undefined });
+    // a client token is not a team token, and a team page answers 401 for it
+    assert.equal((await api(env, CC, "GET", "/api/team/profiles", { token: tok })).status, 401);
+    assert.equal((await api(env, CC, "GET", "/api/team/client/profile")).status, 401);
+    // a new password ends the old sessions; stopping the account too
+    r = await api(env, CC, "PUT", "/api/team/profiles/c-abcdefgh/client", { token: own.token, body: { username: "delta", password: "Another-2026!" } }); assert.equal(r.status, 200);
+    assert.equal((await api(env, CC, "GET", "/api/team/client/profile", { token: tok })).status, 401);
+    r = await api(env, CC, "POST", "/api/team/client/login", { body: { username: "delta", password: "Another-2026!" } }); assert.equal(r.status, 200);
+    const tok2 = r.data.token;
+    r = await api(env, CC, "DELETE", "/api/team/profiles/c-abcdefgh/client", { token: own.token }); assert.equal(r.status, 200); assert.equal(r.data.client.disabled, true);
+    assert.equal((await api(env, CC, "GET", "/api/team/client/profile", { token: tok2 })).status, 401);
+    // another «profiles» member cannot manage the account of a profile he did not add
+    if (pr2.m && pr2.m.email !== mine.created_by) assert.equal((await api(env, CC, "GET", "/api/team/profiles/c-abcdefgh/client", { token: pr2.token })).status, 403);
+    // a user name belongs to one profile
+    CC.content.profileGet = async (e, id) => ({ id, created_by: "x" });
+    r = await api(env, CC, "PUT", "/api/team/profiles/c-bbbbbbbb/client", { token: own.token, body: { username: "delta", password: "Third-2026!!" } }); assert.equal(r.status, 409);
   });
 });

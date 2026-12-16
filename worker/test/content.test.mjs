@@ -1067,4 +1067,26 @@ describe("profiles board (team «profiles»): add a company profile live at once
     assert.deepEqual([m1.total, m2.total, all.total], [1, 0, 1]); assert.equal(m1.items[0].id, a.id);
     assert.equal((await C.profileMine(env, P1, { q: "النيل" })).total, 1); assert.equal((await C.profileMine(env, P1, { q: "zzz" })).total, 0);
   });
+  test("owner 2026-12-16: phones / WhatsApp / e-mails / videos / product cards on a profile; the company's own account edits only its profile", async () => {
+    const env = mkEnv();
+    const a = await C.profileSave(env, { name: "مصنع الدلتا", sector: "أغذية", type: "مصنع", gov: "GIZ",
+      phones: ["0233456789", "+20 100 123 4567"], whatsapp: "01001234567", emails: ["info@delta.test", "Sales@Delta.test"],
+      videos: ["https://youtu.be/dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"], social: { facebook: "https://facebook.com/delta" },
+      pmedia: [{ name: "عصير مانجو", desc: "عبوات 250 مل" }] }, { by: P1, audit: au(P1) });
+    assert.deepEqual(a.item.phones, ["0233456789", "+201001234567"]); assert.deepEqual(a.item.whatsapp, ["01001234567"]);
+    assert.deepEqual(a.item.emails, ["info@delta.test", "sales@delta.test"]); assert.deepEqual(a.item.videos, ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"]);
+    assert.deepEqual(a.item.pmedia, [{ name: "عصير مانجو", desc: "عبوات 250 مل", images: [] }]);
+    assert.ok((await latestJs(env)).includes("0233456789")); // in the overlay record (shown at runtime on the profile page)
+    await assert.rejects(C.profileSave(env, { phones: ["call me"] }, { id: a.id, by: P1, audit: au(P1) }), e => e.status === 422);
+    await assert.rejects(C.profileSave(env, { emails: ["not-an-email"] }, { id: a.id, by: P1, audit: au(P1) }), e => e.status === 422);
+    await assert.rejects(C.profileSave(env, { pmedia: [{ name: "منتج", desc: "كلمنا 01001234567" }] }, { id: a.id, by: P1, audit: au(P1) }), e => e.status === 422); // texts still refuse contacts
+    await assert.rejects(C.profileSave(env, { pmedia: [{ desc: "بدون اسم" }] }, { id: a.id, by: P1, audit: au(P1) }), e => e.status === 422);
+    const b = await C.profileSave(env, { name: "شركة أخرى", sector: "معادن", type: "مصنع", gov: "CAI" }, { by: P2, audit: au(P2) });
+    const cl = { username: "delta", profile_id: a.id };
+    const c1 = await C.profileSave(env, { location: "6 أكتوبر" }, { id: a.id, client: cl, audit: au("client") });
+    assert.equal(c1.item.location, "6 أكتوبر"); assert.equal(auditLog[auditLog.length - 1].action, "profiles.client_edit");
+    await assert.rejects(C.profileSave(env, { location: "x" }, { id: b.id, client: cl, audit: au("client") }), e => e.status === 403 && e.code === "not_yours");
+    await assert.rejects(C.profileSave(env, { name: "جديد", sector: "معادن", type: "مصنع", gov: "CAI" }, { client: cl, audit: au("client") }), e => e.status === 403);
+    assert.equal((await C.profileGet(env, a.id)).location, "6 أكتوبر"); assert.equal(await C.profileGet(env, "c-nothere1"), null);
+  });
 });

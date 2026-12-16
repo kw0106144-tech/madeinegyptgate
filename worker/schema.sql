@@ -1494,3 +1494,17 @@ CREATE TABLE IF NOT EXISTS tax_change_requests (id INTEGER PRIMARY KEY AUTOINCRE
 CREATE INDEX IF NOT EXISTS ix_tax_change_requests_node ON tax_change_requests(node_id, status);
 
 -- 0020_staff_role_profiles.sql: cc_staff.role also allows 'profiles' (the CHECK above; existing databases: the table is rebuilt by the migration)
+
+-- 0021_profile_clients.sql: the company's own account on the profiles board (profile-clients.js)
+CREATE TABLE IF NOT EXISTS cc_profile_clients (
+  username    TEXT PRIMARY KEY,
+  profile_id  TEXT NOT NULL UNIQUE,
+  pw          TEXT NOT NULL,
+  created_by  TEXT NOT NULL DEFAULT '',
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL,
+  last_login  TEXT NOT NULL DEFAULT '',
+  fails       INTEGER NOT NULL DEFAULT 0,
+  fail_day    TEXT NOT NULL DEFAULT '',
+  disabled_at TEXT NOT NULL DEFAULT ''
+);
