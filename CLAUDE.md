@@ -407,6 +407,8 @@ conversational UI (Janna, Bassem, dashboards, the Control Center) is Egyptian Ar
   drawn on the profile page at runtime by `data/pf-box.js` (`seo_build.part.py` `pf_box`): never in the generated HTML, JSON-LD, sitemaps,
   `_seo/` files or CSV, so the stage privacy gate is unchanged. The texts (about, products, product cards) still refuse contacts. The company
   edits its own profile with a user name + password the team sets (`worker/src/profile-clients.js`, table `cc_profile_clients`, 0021).
+  The team's «🏅 موثّق وعضو في الجمعية المصرية» button sets `eafid_member` (owner 2026-12-16; never settable by the company's own account):
+  `data/pf-box.js` shows it as a badge under the company name and on top of the box. Press it only for real members.
 - **Visitor ↔ member link only by a signed-in session.** `worker/src/visitor.js`: Janna's random visitor id (`mig-vid`) is linked to a
   member only by a request that carries that member's own full sign-in (Bearer v2, not an e-mailed link session), with
   `link_via = 'session'`. A visitor id linked to one member is never moved to another. An e-mail or phone a visitor tells Janna is

@@ -1088,5 +1088,11 @@ describe("profiles board (team «profiles»): add a company profile live at once
     await assert.rejects(C.profileSave(env, { location: "x" }, { id: b.id, client: cl, audit: au("client") }), e => e.status === 403 && e.code === "not_yours");
     await assert.rejects(C.profileSave(env, { name: "جديد", sector: "معادن", type: "مصنع", gov: "CAI" }, { client: cl, audit: au("client") }), e => e.status === 403);
     assert.equal((await C.profileGet(env, a.id)).location, "6 أكتوبر"); assert.equal(await C.profileGet(env, "c-nothere1"), null);
+    // «موثّق وعضو في الجمعية المصرية»: the team sets it; the company's own account cannot
+    const t1 = await C.profileSave(env, { eafid_member: 1 }, { id: a.id, by: P1, audit: au(P1) }); assert.equal(t1.item.eafid_member, 1);
+    assert.ok((await latestJs(env)).includes('"eafid_member":1'));
+    const c2 = await C.profileSave(env, { eafid_member: 0, location: "العبور" }, { id: a.id, client: cl, audit: au("client") });
+    assert.equal(c2.item.eafid_member, 1); assert.equal(c2.item.location, "العبور");
+    const t2 = await C.profileSave(env, { eafid_member: 0 }, { id: a.id, by: P1, audit: au(P1) }); assert.equal(t2.item.eafid_member, 0);
   });
 });

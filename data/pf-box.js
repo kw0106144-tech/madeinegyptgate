@@ -32,8 +32,24 @@
   var SOC = { facebook: ["فيسبوك", "Facebook"], instagram: ["إنستجرام", "Instagram"], linkedin: ["لينكدإن", "LinkedIn"], x: ["X", "X"], youtube: ["يوتيوب", "YouTube"], tiktok: ["تيك توك", "TikTok"] };
   var CARD = "card2", GRID = "display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px";
   var IMG = "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--line,#e5e7eb);background:#fff;display:block";
+  /* «موثّق وعضو في الجمعية المصرية» (owner 2026-12-16): a clear badge right under the company's name, and on top of the box */
+  function badge(r) {
+    if (!(+r.eafid_member)) return "";
+    var txt = T("موثّق وعضو في الجمعية المصرية للتنمية الصناعية", "Verified member of the Egypt Industrial Development Association");
+    try {
+      var h1 = document.querySelector("h1");
+      if (h1 && !document.getElementById("pfBadge")) {
+        var b = document.createElement("div");
+        b.id = "pfBadge";
+        b.setAttribute("style", "display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 14px;border-radius:999px;background:#E7F6EC;color:#15803D;border:2px solid #15803D;font-weight:800;font-size:1rem;line-height:1.4");
+        b.innerHTML = '<span aria-hidden="true" style="font-size:1.35rem">🏅</span><span>' + esc(txt) + "</span>";
+        h1.parentNode.insertBefore(b, h1.nextSibling);
+      }
+    } catch (e) { /* the box below still shows it */ }
+    return '<div class="' + CARD + '" style="display:flex;align-items:center;gap:12px;border:2px solid #15803D;background:#E7F6EC;color:#15803D"><span aria-hidden="true" style="font-size:2rem">🏅</span><b style="font-size:1.1rem">' + esc(txt) + "</b></div>";
+  }
   function draw(r) {
-    var h = "", k, i;
+    var h = badge(r), k, i;
     var tel = arr(r.phones), wap = arr(r.whatsapp), em = arr(r.emails), so = r.social && typeof r.social === "object" ? r.social : {};
     var acts = [];
     for (i = 0; i < tel.length; i++) { var t = digits(tel[i]); if (t.length >= 7) acts.push('<a class="btn btn-line" href="tel:' + esc(t) + '" dir="ltr">📞 ' + esc(tel[i]) + "</a>"); }
