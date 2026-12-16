@@ -67,6 +67,12 @@ export async function resolveCaller(req, env, opt = {}) {
   env = env || {};
   const pk = req.headers.get("X-Platform-Key") || "";
   if (pk && [env.SEO_PLATFORM_KEY, env.PLATFORM_KEY].some(k => typeof k === "string" && k !== "" && safeEq(pk, k))) return { ok: true, platform: true, id: "platform", email: "", role: "platform", via: "platform_key" };
+  /* [2026-12-16] SEO hub key: one long-lived key for the team's own SEO panel, which has no session of its own.
+     Role "seo", so admin-only changes (verification tokens, site-wide robots rules, rollbacks) stay refused, and
+     seo-api.js limits it to reading and writing a page's override. Unset (the default) = the key does not exist. */
+  const hk = req.headers.get("X-Hub-Key") || "";
+  if (hk && typeof env.SEO_HUB_KEY === "string" && env.SEO_HUB_KEY !== "" && safeEq(hk, env.SEO_HUB_KEY))
+    return { ok: true, hub: true, id: "seo-hub", email: "", role: "seo", via: "hub_key" };
   const token = bearer(req);
   if (!token) return deny(401, "unauthorized", "sign in required");
   const secret = secretOf(env);

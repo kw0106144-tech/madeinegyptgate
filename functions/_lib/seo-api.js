@@ -1,7 +1,8 @@
 /* /api/seo/* — admin API of the edge SEO layer (docs/janna/SEO-SPEC.md §2.4–2.5), served by the Pages Function
    functions/api/seo/[[path]].js. Same-origin JSON (no CORS header), errors {error, code} like the Worker.
    Auth (seo-auth.js): platform login token (Bearer, v2 HMAC) + role admin (or "seo"); X-Platform-Key only for
-   GET /health, GET /export.csv, GET /export.json and POST /indexnow.
+   GET /health, GET /export.csv, GET /export.json and POST /indexnow. X-Hub-Key (Pages secret SEO_HUB_KEY, unset by
+   default) is the team's own SEO panel: role "seo", and only GET /pages, GET /page, PUT /page and PATCH /page.
    Admin-only (403 admin_only for the seo role): search-engine verification tokens (they make the holder an owner in
    Search Console), robots lines that shut any crawler out of the whole site, and rollbacks that would change either.
    Override text and JSON-LD are public page text: phones / WhatsApp numbers / e-mails are refused (seo-privacy.js).
@@ -1024,6 +1025,8 @@ const ROUTES = {
 };
 const PATHS = new Set(Object.keys(ROUTES).map(k => k.slice(k.indexOf(" ") + 1)));
 const PLATFORM_ROUTES = new Set(["GET /", "GET /health", "GET /export.csv", "GET /export.json", "POST /indexnow"]);
+/* [2026-12-16] the SEO hub key reads pages and writes a page's override — nothing else. */
+const HUB_ROUTES = new Set(["GET /", "GET /health", "GET /pages", "GET /page", "PUT /page", "PATCH /page"]);
 
 /* Preview deployments (<hash>.<project>.pages.dev, <branch>.<project>.pages.dev) run with the PRODUCTION KV, D1 and
    secrets unless the Pages project gives [env.preview] its own bindings. They answer reads but refuse every change
@@ -1046,6 +1049,7 @@ export async function handleSeoApi(ctx) {
     const who = await resolveCaller(req, env);
     if (!who.ok) return err(who.status, who.code, who.error);
     if (who.platform && !PLATFORM_ROUTES.has(key)) return err(403, "forbidden", "the platform key may only call GET /health, GET /export.csv, GET /export.json and POST /indexnow");
+    if (who.hub && !HUB_ROUTES.has(key)) return err(403, "forbidden", "the SEO hub key may only read pages and save a page's title, description and keywords");
     if (M !== "GET" && !(await rateOk(env, "seo|" + who.id, 120, 60))) return err(429, "rate_limited", "too many changes — wait a minute");
     return await fn({ ...ctx, env, request: req }, who, url);
   } catch (e) {
