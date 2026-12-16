@@ -1313,6 +1313,52 @@ def _project_rows(text):
     return None
 
 
+def check_tender_contacts(site, rep):
+    """the issuing entity's contacts of the local tenders (owner decision 2026-12-16: data/real.js REAL.tenders[].contacts, FOR
+    SUBSCRIBED MEMBERS ONLY): the public data/real.js must not carry them (tools/opp_split.js locks the field) and no phone number or
+    e-mail of them may appear in any page, JSON-LD, sitemap, _seo/ file or data file of the upload (GET /api/me/opps serves them)"""
+    root = os.path.dirname(HERE)
+    src = os.path.join(root, "data", "real.js")
+    if not os.path.isfile(src):
+        return
+    try:
+        line = [l for l in read_text(src).split("\n") if l.startswith("window.REAL=")][0]
+        tenders = json.loads(line[len("window.REAL="):].rstrip().rstrip(";")).get("tenders") or []
+    except Exception as e:  # noqa: BLE001
+        rep.error("tender_contacts", "data/real.js: REAL.tenders does not parse: %s" % e)
+        return
+    needles, n = set(), 0
+    for t in tenders:
+        for c in (t or {}).get("contacts") or []:
+            n += 1
+            for v in list((c or {}).get("tel") or []) + list((c or {}).get("email") or []):
+                v = str(v or "").strip()
+                if len(v) >= 6:
+                    needles.add(v)
+    rep.stats["tender_contacts"] = {"tenders": sum(1 for t in tenders if (t or {}).get("contacts")), "contacts": n}
+    load_official(site)
+    pub_mail = set().union(*[v["emails"] for v in OFFICIAL.values()]) if OFFICIAL else set()
+    pub_tel = set().union(*[v["keys"] for v in OFFICIAL.values()]) if OFFICIAL else set()
+    needles = sorted((x for x in needles if x.lower() not in pub_mail and ("@" in x or phone_key(x) not in pub_tel)), key=len, reverse=True)
+    leaks = []
+    pub = os.path.join(site, "data", "real.js")
+    if os.path.isfile(pub) and '"contacts":' in (read_text(pub) or ""):
+        leaks.append("data/real.js: the public copy still carries the tenders' members-only contacts")
+    if needles:
+        rx = re.compile("|".join(re.escape(x) for x in needles), re.I)
+        for d, dirs, files in os.walk(site):
+            for fn in files:
+                if fn.rsplit(".", 1)[-1].lower() not in ("html", "htm", "js", "json", "xml", "txt", "csv", "webmanifest", "css"):
+                    continue
+                path = os.path.join(d, fn)
+                m = rx.search(read_text(path) or "")
+                if m:
+                    leaks.append("%s: %s" % (os.path.relpath(path, site).replace(os.sep, "/"), m.group(0)))
+    if leaks:
+        rep.error("tender_contacts_public", "members-only tender contacts in the public upload (they reach a subscribed member only "
+                  "through the Worker)", leaks[:50])
+
+
 def check_project_contacts(site, rep):
     """the official contacts of the projects' owners (owner decision 2026-12-05: data/projects.js element 17, FOR PAYING MEMBERS
     ONLY): the repository's values must follow tools/project_contacts.py (a landline / hotline / 0800 number, never a mobile; a
@@ -1742,6 +1788,7 @@ def run_checks(out, a, rep):
     check_pwa(site, rep)
     check_app(site, rep)
     check_project_contacts(site, rep)
+    check_tender_contacts(site, rep)
 
     # --- the build manifest: which pages this build wrote ---------------------------------------------------------------
     man = load_json_file(os.path.join(site, "_seo", "pages.json"), {}) or {}

@@ -833,7 +833,10 @@ def _seo_build_module(HOST):
                     t.update({'src': 'real', 'rid': r.get('id') or '', 'title_en': r.get('title_en') or '', 'entity_en': r.get('entity_en') or '',
                               'publish': r.get('publish_date') or '', 'city': r.get('city') or '', 'ref': r.get('ref') or t['ref'].replace('OFF:', ''),
                               'booklet': r.get('booklet_price_egp') or t['booklet'], 'bond': r.get('bid_bond_egp') or t['bond'],
-                              'ptype': r.get('procurement_type') or t['ptype'], 'via': r.get('via') or ''})
+                              'ptype': r.get('procurement_type') or t['ptype'], 'via': r.get('via') or '',
+                              # the issuing entity's contacts (REAL.tenders[].contacts, owner 2026-12-16: for subscribed members only):
+                              # only THAT they exist reaches a generated page; the values come from the Worker (tender_contacts_box)
+                              'has_contacts': bool(r.get('contacts'))})
                     if j < len(oid):
                         t['hid'].append(oid[j].lower())
                     base = slug_ascii(r.get('id') or '') or 'tender-%d' % i
@@ -4403,7 +4406,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         intro = tender_summary(t, L, with_ent=False)   # the line under the title is read by everyone: no issuing body (owner 2026-11-25)
         hp = cat_photo(cat) if cat else VIS_HUB_IMG['tenders']
         body = hero(L, ch, title, intro, img=hp, alt=photo_alt(hp, L, X(L, cat['ar'], cat['en']) if cat else ''), small=True) + '<div class="wrap sx-main">%s<div class="sx-grid"><div><div class="card2"><h2>%s</h2>%s</div>%s%s</div><aside>%s</aside></div></div>' % (
-            banner, X(L, 'بيانات المناقصة', 'Tender details'), facts_html, sim_html, fac_links,
+            banner, X(L, 'بيانات المناقصة', 'Tender details'), facts_html, tender_contacts_box(t, L) + sim_html, fac_links,
             cta_box(L, X(L, 'تصلك المناقصات المناسبة لنشاطك', 'Get matching tenders for your business'),
                     X(L, 'سجّل منشأتك في المنصة لتصلك المناقصات وطلبات الشراء المطابقة لقطاعك ومحافظتك تلقائياً.', 'Register your company to receive tenders and purchase requests that match your sector and governorate automatically.'),
                     static_url('register', L, '#plans'), X(L, 'سجّل منشأتك', 'Register your company')))
@@ -4917,6 +4920,38 @@ try{var x=new XMLHttpRequest();x.open("GET","/api/me/opps?sets=p",true);x.setReq
 x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j=null;try{j=JSON.parse(x.responseText);}catch(e){}var cs=pick(j&&j.sets);if(cs)show(cs);};x.send(null);}catch(e){}})();"""
     # the Arabic labels as \u escapes: the English page carries no Arabic text node for en_gate (the script runs the same)
     PJ_CONTACTS_JS = re.sub(r'[\u0600-\u06ff]', lambda m: '\\u%04x' % ord(m.group(0)), PJ_CONTACTS_JS)
+
+    # the issuing entity's contacts of a local tender (data/real.js REAL.tenders[].contacts; owner decision 2026-12-16: FOR SUBSCRIBED
+    # MEMBERS ONLY). The page carries the lock box only; this script, for a signed-in member (localStorage mig-tok), reads them from the
+    # Worker (GET /api/me/opps?sets=rt: worker/src/opp-lock.js serves the set rt to a plan in force that covers the Egyptian tenders)
+    # or from data/opp-full.js's session copy of the same answer. ES5, no contact inside (deploy/stage.py tender_contacts_public).
+    TD_CONTACTS_JS = r"""(function(){var b=document.getElementById("td-contacts");if(!b)return;var id=b.getAttribute("data-td"),en=(document.documentElement.lang||"").slice(0,2)==="en",t="";
+try{t=localStorage.getItem("mig-tok")||"";}catch(e){}
+if(!t||!id||!window.XMLHttpRequest)return;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function L(a,e){return en?e:a;}
+function arr(v){return v&&v.length!==undefined&&typeof v!=="string"?v:(v?[v]:[]);}
+function show(cs){var h="",i,j,c,tl,em;for(i=0;i<cs.length;i++){c=cs[i];if(!c)continue;tl=arr(c.tel);em=arr(c.email);if(!tl.length&&!em.length)continue;h+='<dl class="sx-facts">';
+for(j=0;j<tl.length;j++)h+='<dt>'+L("الهاتف","Phone")+'</dt><dd><a dir="ltr" href="tel:'+esc(String(tl[j]).replace(/[^0-9+]/g,""))+'">'+esc(tl[j])+'</a></dd>';
+for(j=0;j<em.length;j++)h+='<dt>'+L("البريد","E-mail")+'</dt><dd><a dir="ltr" href="mailto:'+esc(em[j])+'">'+esc(em[j])+'</a></dd>';
+if(c.address_ar&&!en)h+='<dt>'+L("العنوان","Address")+'</dt><dd>'+esc(c.address_ar)+'</dd>';
+if(c.source_url)h+='<dt>'+L("المصدر","Source")+'</dt><dd><a href="'+esc(c.source_url)+'" target="_blank" rel="noopener nofollow">'+L("إعلان المناقصة ↗","The tender notice ↗")+'</a></dd>';h+='</dl>';}
+if(!h)return;var d=b.querySelector(".tdc-body");if(d)d.innerHTML=h+'<p class="note">'+L("كما وردت في إعلان المناقصة المنشور، للأعضاء المشتركين.","As given in the published tender notice, for subscribed members.")+'</p>';}
+function pick(sets){var v=sets&&sets.rt&&sets.rt[id];return v&&v.contacts&&v.contacts.length?v.contacts:null;}
+try{var k=JSON.parse(sessionStorage.getItem("mig-opp-v1")||"null");if(k&&!k.neg&&k.k===t.slice(-16)&&k.at+3600000>Date.now()&&pick(k.sets)){show(pick(k.sets));return;}}catch(e){}
+try{var x=new XMLHttpRequest();x.open("GET","/api/me/opps?sets=rt",true);x.setRequestHeader("Authorization","Bearer "+t);x.setRequestHeader("Accept","application/json");
+x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j=null;try{j=JSON.parse(x.responseText);}catch(e){}var cs=pick(j&&j.sets);if(cs)show(cs);};x.send(null);}catch(e){}})();"""
+    TD_CONTACTS_JS = re.sub(r'[؀-ۿ]', lambda m: '\\u%04x' % ord(m.group(0)), TD_CONTACTS_JS)
+
+    def tender_contacts_box(t, L):
+        """the members-only box of the issuing entity's contacts: the lock for everyone in the HTML, the values for a member (script)"""
+        if not (t.get('has_contacts') and t.get('rid')):
+            return ''
+        return ('<section class="card2" id="td-contacts" data-td="%s" translate="no"><h2>📞 %s</h2><div class="tdc-body"><p>🔒 %s <a href="%s" data-opp-free rel="nofollow">%s</a></p></div></section><script>%s</script>'
+                % (esc(t['rid']), X(L, 'بيانات التواصل مع الجهة الطارحة', 'Contact details of the issuing entity'),
+                   X(L, 'أرقام الهاتف والبريد الإلكتروني وعنوان الجهة الطارحة متاحة للأعضاء المشتركين.',
+                     'The issuing entity\'s phone numbers, e-mail and address are for subscribed members.'),
+                   esc(static_url('register', L, '#basic')), X(L, 'اشترك الآن', 'Subscribe now'), TD_CONTACTS_JS))
 
     def project_contacts_box(p, L):
         """the members-only box of the owner's official contacts: the lock for everyone in the HTML, the values for a member (script)"""
