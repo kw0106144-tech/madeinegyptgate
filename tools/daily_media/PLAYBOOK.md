@@ -22,6 +22,9 @@ it covers ONLY this daily data update, after the checks below). `deploy-site` pu
 1. **Only real, verified items** (CLAUDE.md 2.6). Open every article / page yourself (curl or WebFetch) and take the date and every
    number from it. Never invent, never "sample", never guess a date. Can't verify → drop it.
 2. Every item keeps its **source URL**. Never a phone number, WhatsApp number or e-mail in any text (CLAUDE.md 2.5).
+   Tender sources are locked (owner 2026-12-17): `merge.py` seals every tender's `source_url` / `detail_url` / `via` /
+   `source_name` (and `contacts[].source_url`) into `data/sources-vault.jsonl` (encrypted, never published) and keeps only
+   `source_key` for dedup. RFQs keep their source. Never write a tender source into `data/` any other way.
 3. **No duplicates**: the merge script drops a URL or title already in the data; also do not add a second article about a story
    already covered (read the latest items first).
 4. Arabic is Modern Standard Arabic; every Arabic text gets a faithful English twin (`*_en` fields), which the script writes into

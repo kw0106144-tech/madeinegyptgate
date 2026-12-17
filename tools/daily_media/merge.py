@@ -4,6 +4,9 @@ With market.json it also updates the last closes of REAL.market (EGX stocks and 
 Every input item must be real and verified (see tools/daily_media/PLAYBOOK.md); this script only validates, de-duplicates
 and writes. Usage (repo root): python3 -I tools/daily_media/merge.py . <dir with new-*.json and / or market.json>"""
 import json, re, sys, os, datetime, urllib.request
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources'))
+import sealing  # tools/sources/sealing.py: a tender's / award's source is locked, never written readable (owner 2026-12-17)
+SKEY = lambda u: sealing.page_key({}, u, ())   # the hashed «same source page» key: a locked row keeps only these (source_key)
 REPO, M = sys.argv[1], sys.argv[2]
 TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)).strftime('%Y-%m-%d')  # Cairo date
 if re.match(r'^\d{4}-\d{2}-\d{2}$', os.environ.get('MIG_TODAY', '')): TODAY = os.environ['MIG_TODAY']  # the tests pin the day (worker/test/daily-offers.test.mjs)
@@ -314,7 +317,8 @@ for x in MT:
 for t in R['tenders']:
     if t:
         seen_t.update([dk(t.get('ref'), t.get('entity_ar')), dk(t.get('title_ar'), t.get('entity_ar'))])
-        if t.get('detail_url'): seen_t.add(clean(t['detail_url']))
+        if t.get('detail_url'): seen_t.add(SKEY(t['detail_url']))
+        seen_t.update(t.get('source_key') or [])
 nxt_t = max([int(m.group(1)) for m in (re.search(r'(\d+)$', str((t or {}).get('id') or '')) for t in R['tenders']) if m] + [0]) + 1
 new_mt = []
 for t in read('new-tenders.json'):
@@ -327,14 +331,15 @@ for t in read('new-tenders.json'):
     elif not why and t.get('region_code') not in GOV: why = 'region_code (a governorate code of data/regions.js)'
     elif not why and t.get('sector_ar') not in SECTORS: why = 'sector_ar must be one of MIGSECTORS (data/regions.js): ' + str(t.get('sector_ar'))
     elif not why and not (clean(t.get('procurement_type')) and AR.search(clean(t['procurement_type'])) and clean(t.get('procurement_type_en'))): why = 'procurement_type (Arabic, as published) / procurement_type_en'
-    elif not why and (dk(t.get('ref'), ent) in seen_t or dk(t.get('title_ar'), ent) in seen_t or (t.get('detail_url') and clean(t['detail_url']) in seen_t)): why = 'duplicate'
+    elif not why and (dk(t.get('ref'), ent) in seen_t or dk(t.get('title_ar'), ent) in seen_t or (t.get('detail_url') and SKEY(t['detail_url']) in seen_t)): why = 'duplicate'
     if why: drop.append(('tender', clean(t.get('title_ar') if isinstance(t, dict) else '')[:60], why)); continue
-    seen_t.update([dk(t.get('ref'), ent), dk(t.get('title_ar'), ent)]); t.get('detail_url') and seen_t.add(clean(t['detail_url']))
-    ta, cd, src = clean(t['title_ar']), clean(t['closing_date']), clean(t.get('detail_url')) or clean(t['source_url'])
+    seen_t.update([dk(t.get('ref'), ent), dk(t.get('title_ar'), ent)]); t.get('detail_url') and seen_t.add(SKEY(t['detail_url']))
+    ta, cd = clean(t['title_ar']), clean(t['closing_date'])
     soon = (datetime.date.fromisoformat(cd) - datetime.date.fromisoformat(TODAY)).days <= 7
     # field 2 is what every page recomputes from the deadline (field 9) on each visit; the merge writes the same rule, never a typed status
     row = [clean(t['ref']), clean(t['procurement_type']), 'تنتهي قريباً' if soon else 'سارية', ta, ent, GOV[t['region_code']], t['sector_ar'],
-           '', '', cd, t['region_code'], src, 0, '']
+           '', '', cd, t['region_code'], clean(t['source_url']) if t['category'] == 'rfq' else '', 0, '']
+    # field 11 is the source: an RFQ keeps it; a tender's stays empty, its source is locked (owner 2026-12-17)
     if clean(t.get('description_ar')): row += [clean(t['description_ar']), '']
     new_mt.append(row)
     rec = {'id': 'eg-tnd-%03d' % nxt_t, 'ref': clean(t['ref']), 'kind': KIND_LOCAL[t['kind']], 'title_ar': ta, 'title_en': clean(t['title_en']), 'entity_ar': ent,
@@ -357,7 +362,7 @@ if new_mt:
 KIND_INTL = {'gov': 'gov', 'semi-gov': 'gov', 'private': 'pvt'}   # the labels the pages know for a tender abroad
 seen_ti = set()
 for t in R.get('tenders_intl', []):
-    if t: seen_ti.update([dk(t.get('ref'), t.get('entity_ar')), dk(t.get('title_ar'), t.get('entity_ar')), clean(t.get('source_url'))])
+    if t: seen_ti.update([dk(t.get('ref'), t.get('entity_ar')), dk(t.get('title_ar'), t.get('entity_ar')), SKEY(t.get('source_url'))] + (t.get('source_key') or []))
 for t in read('new-tenders-intl.json'):
     why = proc_common(t)
     mk = None
@@ -366,9 +371,9 @@ for t in read('new-tenders-intl.json'):
         if not why and mk == 'local': why = 'a tender in Egypt goes into new-tenders.json'
     ent = clean(t.get('entity_ar')) if isinstance(t, dict) else ''
     if not why and not (ent and clean(t.get('entity_en'))): why = 'entity_ar / entity_en'
-    if not why and (dk(t.get('ref'), ent) in seen_ti or dk(t.get('title_ar'), ent) in seen_ti or clean(t.get('source_url')) in seen_ti): why = 'duplicate'
+    if not why and (dk(t.get('ref'), ent) in seen_ti or dk(t.get('title_ar'), ent) in seen_ti or SKEY(t.get('source_url')) in seen_ti): why = 'duplicate'
     if why: drop.append(('tender-intl', clean(t.get('title_ar') if isinstance(t, dict) else '')[:60], why)); continue
-    seen_ti.update([dk(t.get('ref'), ent), dk(t.get('title_ar'), ent), clean(t['source_url'])])
+    seen_ti.update([dk(t.get('ref'), ent), dk(t.get('title_ar'), ent), SKEY(t['source_url'])])
     v = money(t.get('estimated_value'))
     R.setdefault('tenders_intl', []).append({'ref': clean(t['ref']), 'market': mk, 'country_ar': clean(t['country_ar']), 'country_en': clean(t['country_en']),
         'city': clean(t.get('city')), 'kind': KIND_INTL[t['kind']], 'title_ar': clean(t['title_ar']), 'title_en': clean(t['title_en']), 'entity_ar': ent,
@@ -383,7 +388,7 @@ for t in read('new-tenders-intl.json'):
 seen_aw = set()
 for a in R['awards']:
     if a:
-        seen_aw.update([clean(a.get('source_url')), dk(a.get('title_ar')), dk(a.get('title_ar'), a.get('awarding_entity_ar'))])
+        seen_aw.update([SKEY(a.get('source_url')), dk(a.get('title_ar')), dk(a.get('title_ar'), a.get('awarding_entity_ar'))] + (a.get('source_key') or []))
         if a.get('ref'): seen_aw.add(dk(a['ref'], a.get('awarding_entity_ar')))
 for a in read('new-awards.json'):
     why = proc_common(a, closing=False)
@@ -395,9 +400,9 @@ for a in read('new-awards.json'):
     elif not why and not DAY.match(date): why = 'date (the day the award was published) not YYYY-MM-DD'
     elif not why and date > TODAY: why = 'future date'
     elif not why and mk == 'local' and a.get('region_code') not in REGS: why = 'region_code (one of %s)' % ' '.join(REGS)
-    elif not why and (url in seen_aw or dk(t) in seen_aw or dk(t, ent) in seen_aw or (a.get('ref') and dk(a['ref'], ent) in seen_aw)): why = 'duplicate'
+    elif not why and (SKEY(url) in seen_aw or dk(t) in seen_aw or dk(t, ent) in seen_aw or (a.get('ref') and dk(a['ref'], ent) in seen_aw)): why = 'duplicate'
     if why: drop.append(('award', t[:60], why)); continue
-    seen_aw.update([url, dk(t), dk(t, ent)]); a.get('ref') and seen_aw.add(dk(a['ref'], ent))
+    seen_aw.update([SKEY(url), dk(t), dk(t, ent)]); a.get('ref') and seen_aw.add(dk(a['ref'], ent))
     vm, cur = money(a.get('value_million')), clean(a.get('currency'))
     v = vm if cur == CUR_CODE else money(a.get(AWARD_KEY))
     row = {'title_ar': t, 'winner_ar': w, 'awarding_entity_ar': ent, AWARD_KEY: v, 'region_code': a.get('region_code') if mk == 'local' else None,
@@ -671,6 +676,9 @@ if OFF is not None:
         dump_js(OFFERS_JS, ohead, 'MIGOFFERS', OFF)
     print('outlets: %d stores on the outlets page (%s)' % (len(OUTLETS), ', '.join(x['store_en'] for x in OUTLETS)))
 
+# the sources of the tenders / awards (not RFQs) go into data/sources-vault.jsonl, locked; data/real.js keeps none readable.
+# Raises (and writes nothing) when they could not be locked.
+added['sources_locked'] = sealing.seal_real(R, REPO, ())
 dump_js(REPO + '/data/real.js', rhead, 'REAL', R)
 open(PJ, 'w', encoding='utf-8').write('\n'.join(pj_lines))
 dump_js(REPO + '/data/videos.js', vhead, 'MIGVIDS', V)

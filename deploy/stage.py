@@ -1342,6 +1342,26 @@ def check_tender_sources(site, rep):
             os.remove(tmp)
         except OSError:
             pass
+    # the repository itself keeps none readable either (owner 2026-12-17 «شيل المصادر من الملفات»): tools/daily_media/merge.py locks them
+    # into data/sources-vault.jsonl (tools/sources/sealing.py), and that file never reaches the upload (deploy/stage-exclude.txt)
+    try:
+        sys.path.insert(0, os.path.join(root, "tools", "sources"))
+        import sealing
+        real = {}
+        for line in (read_text(os.path.join(root, "data", "real.js")) or "").split("\n"):
+            if line.startswith("window.REAL="):
+                real = json.loads(line[len("window.REAL="):].rstrip().rstrip(";"))
+        mt = []
+        for line in (read_text(os.path.join(root, "data", "oldtend.js")) or "").split("\n"):
+            if line.startswith("window.MIGTEND="):
+                mt = json.loads(line[len("window.MIGTEND="):].rstrip().rstrip(";"))
+        rfq = set(str(t.get("ref")) for t in (real.get("tenders") or []) if isinstance(t, dict) and t.get("category") == "rfq")   # an RFQ keeps its source
+        plain = sealing.readable(real) + [("oldtend", r[0], "column 11") for r in mt if isinstance(r, list) and len(r) > 11 and r[11] and str(r[0]) not in rfq]
+    except Exception as e:  # noqa: BLE001
+        plain = [("check", "", "could not read the data: %s" % e)]
+    if plain:
+        rep.error("tender_sources_repo", "a tender's / an award's source is readable in the repository's data (lock it: python3 -I tools/sources/sealing.py .)",
+                  ["%s %s %s" % x for x in plain[:50]])
     urls = [u for u in (src.get("urls") or []) if isinstance(u, str) and len(u) >= 12]
     rep.stats["tender_sources"] = {"links": len(urls), "rfq_links_kept": len(src.get("rfq") or []), "shared_with_projects_news": src.get("shared", 0)}
     if not urls:
