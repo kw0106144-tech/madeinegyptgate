@@ -321,7 +321,7 @@ for t in R['tenders']:
         seen_t.update(t.get('source_key') or [])
 nxt_t = max([int(m.group(1)) for m in (re.search(r'(\d+)$', str((t or {}).get('id') or '')) for t in R['tenders']) if m] + [0]) + 1
 new_mt = []
-for t in read('new-tenders.json'):
+for t in sealing.unlabel_all(read('new-tenders.json')):
     if isinstance(t, dict) and t.get('sector_ar') in SECTORS and not t.get('sector_en'): t = dict(t, sector_en=SECTORS[t['sector_ar']])
     why = proc_common(t)
     if not why:
@@ -363,7 +363,7 @@ KIND_INTL = {'gov': 'gov', 'semi-gov': 'gov', 'private': 'pvt'}   # the labels t
 seen_ti = set()
 for t in R.get('tenders_intl', []):
     if t: seen_ti.update([dk(t.get('ref'), t.get('entity_ar')), dk(t.get('title_ar'), t.get('entity_ar')), SKEY(t.get('source_url'))] + (t.get('source_key') or []))
-for t in read('new-tenders-intl.json'):
+for t in sealing.unlabel_all(read('new-tenders-intl.json')):
     why = proc_common(t)
     mk = None
     if not why:
@@ -390,7 +390,7 @@ for a in R['awards']:
     if a:
         seen_aw.update([SKEY(a.get('source_url')), dk(a.get('title_ar')), dk(a.get('title_ar'), a.get('awarding_entity_ar'))] + (a.get('source_key') or []))
         if a.get('ref'): seen_aw.add(dk(a['ref'], a.get('awarding_entity_ar')))
-for a in read('new-awards.json'):
+for a in sealing.unlabel_all(read('new-awards.json')):
     why = proc_common(a, closing=False)
     mk = None
     if not why:
@@ -678,6 +678,7 @@ if OFF is not None:
 
 # the sources of the tenders / awards (not RFQs) go into data/sources-vault.jsonl, locked; data/real.js keeps none readable.
 # Raises (and writes nothing) when they could not be locked.
+sealing.unlabel_real(R)  # no portal / publisher name in a tender's entity or reference (owner 2026-12-17)
 added['sources_locked'] = sealing.seal_real(R, REPO, ())
 dump_js(REPO + '/data/real.js', rhead, 'REAL', R)
 open(PJ, 'w', encoding='utf-8').write('\n'.join(pj_lines))

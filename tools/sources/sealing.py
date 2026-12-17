@@ -92,6 +92,60 @@ def seal_real(R, repo, undated_hosts, extra=None):
                         for kk in [kk for kk in d if SOURCE_FIELD.search(kk)]: d.pop(kk)
     return len(todo)
 
+# «شيلهم» (owner khaled 2026-12-17): a tender's / award's entity or reference never names the portal or the publisher it was read on
+# (e.g. «… (بوابة K-Tendering)», «GTC/1313/2026 (Monaqasat 2026/5972)», «… – MEED notice 2026-11-23»). unlabel() takes the label
+# out and keeps the original text in `source_labels`, which seal_real() locks with the row's other source fields. RFQs keep theirs.
+PORTAL_NAMES = r'K-?Tendering|Monaqasat|Etimad|Esnad|e-?Tendering|Tender Board|MEED|Zawya(?:\s+Projects)?'
+LABEL_FIELDS = ('entity_ar', 'entity_en', 'awarding_entity_ar', 'awarding_entity_en', 'ref')
+LABELS = [
+    (re.compile(r'\s*[(\uff08]\s*(?:بوابة\s+)?(?:%s)(?:\s+(?:portal|بوابة))?\s*[)\uff09]' % PORTAL_NAMES, re.I), ''),
+    (re.compile(r'\s*\(\s*(?:%s)\s+[^()]*\)' % PORTAL_NAMES, re.I), ''),
+    (re.compile(r'^\s*(?:%s)\s+(?:event|notice|tender)\s+' % PORTAL_NAMES, re.I), ''),
+    (re.compile(r'([\u2013-])\s*(?:%s)\s+(?:published\s+)?notice\b' % PORTAL_NAMES, re.I), r'\1 notice'),
+]
+
+def unlabel_text(v):
+    if not isinstance(v, str): return v
+    w = v
+    for rx, to in LABELS: w = rx.sub(to, w)
+    return v if w == v else re.sub(r'\s+', ' ', w).strip()
+
+def unlabel(x):
+    """take the portal / publisher label out of a tender / award row (not an RFQ); the original goes to x['source_labels']"""
+    if not isinstance(x, dict) or is_rfq(x): return x
+    orig = {}
+    for k in LABEL_FIELDS:
+        v = x.get(k)
+        if isinstance(v, str) and v:
+            w = unlabel_text(v)
+            if w != v and w: orig[k] = v; x[k] = w
+    if orig: x['source_labels'] = dict(x.get('source_labels') or {}, **orig)
+    return x
+
+def unlabel_all(items):
+    for x in items or []: unlabel(x)
+    return items
+
+def unlabel_real(R):
+    n = 0
+    for kind in KINDS:
+        for x in R.get(kind) or []:
+            if isinstance(x, dict) and not is_rfq(x) and any(isinstance(x.get(k), str) and unlabel_text(x[k]) != x[k] for k in LABEL_FIELDS):
+                unlabel(x); n += 1
+    return n
+
+def labelled(R):
+    """the tender / award rows (not RFQs) whose entity or reference still names a portal / publisher: [(list, ref or title, field)]"""
+    out = []
+    for kind in KINDS:
+        for x in R.get(kind) or []:
+            if not isinstance(x, dict) or is_rfq(x): continue
+            for k in LABEL_FIELDS:
+                v = x.get(k)
+                if isinstance(v, str) and v and unlabel_text(v) != v:
+                    out.append((kind, x.get('ref') or (x.get('title_ar') or '')[:40], k + ' (portal label)'))
+    return out
+
 def readable(R):
     """the tender / award rows (not RFQs) that still show a source in plain text: [(list, ref or title, field)]"""
     out = []
@@ -101,6 +155,7 @@ def readable(R):
             for k in source_fields(x):
                 if x.get(k) not in (None, '', [], {}): out.append((kind, x.get('ref') or (x.get('title_ar') or '')[:40], k))
             for k in nested_sources(x): out.append((kind, x.get('ref') or (x.get('title_ar') or '')[:40], k))
+    out += labelled(R)
     return out
 
 def _load(path, var):
@@ -123,6 +178,7 @@ if __name__ == '__main__':
     repo = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..'))
     path = os.path.join(repo, 'data', 'real.js')
     lines, i, R = _load(path, 'REAL')
+    unlabel_real(R)
     n = seal_real(R, repo, undated_of(repo))
     if n: _dump(path, lines, i, 'REAL', R)
     print('sealing: %d tender / award row(s) of data/real.js locked into data/sources-vault.jsonl' % n)
