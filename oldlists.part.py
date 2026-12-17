@@ -112,8 +112,9 @@ function render() {
 }
 var CTX0 = window.MIG_CTX || null;
 /* a tender's description (MIGTEND[14]) and the issuer's details (MIGTEND[15], one «label: value» per line) — owner 2026-11-25:
-   this part of detail() is reached by subscribers only (the locked branch below replaces the body). data/oldtend.js is a public file,
-   so [15] holds no e-mail, phone or person's name (CLAUDE.md 2.5, audit 2026-11-27): the issuer's address at most */
+   this part of detail() is reached by subscribers only (the locked branch below replaces the body). [14] and [15] are locked out of the
+   public copy (tools/opp_split.js TEND_LOCK); since 2026-12-17 [15] may carry the issuing entity's official phone / fax / generic
+   procurement e-mail (never a person's name or mobile) for a row with no REAL.tenders record */
 /* the row's record in REAL.tenders (same title, and the same entity when both have one): its locked fields (number, booklet, bond,
    description, the issuing entity's contacts) come back for a subscribed member through data/opp-full.js — owner 2026-12-17:
    «فين بيانات المناقصة كامله وأرقام التواصل». A visitor's copy of REAL carries none of them, so nothing extra shows to a visitor. */
