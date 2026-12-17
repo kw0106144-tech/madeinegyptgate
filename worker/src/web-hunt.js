@@ -136,7 +136,8 @@ export function scoreOf(r, c, q, need, inds, nowMs) {
 }
 /* the Information Center's own items (their stored links): never said twice — once as the platform's, once from this hunt (nit 12) */
 let OWN = null;
-const ownLinks = () => { if (!OWN) { OWN = new Set(); for (const x of DATA.i || []) if (x && typeof x[10] === "string" && /^https?:/i.test(x[10])) OWN.add(canonUrl(x[10])); } return OWN; };
+/* + DATA.own: the tenders' / awards' links, kept apart since 2026-12-17 (their rows carry none: build-index.js) — for this check only */
+const ownLinks = () => { if (!OWN) { OWN = new Set(); for (const x of DATA.i || []) if (x && typeof x[10] === "string" && /^https?:/i.test(x[10])) OWN.add(canonUrl(x[10])); for (const u of DATA.own || []) if (typeof u === "string" && /^https?:/i.test(u)) OWN.add(canonUrl(u)); } return OWN; };
 /* de-duplicate (the same canonical link; the same site + title; the same long title on another site = syndication), then pick ≤ max:
    ≤ 2 per site, per-type caps, round robin by type (tender, rfq, buyer, buyer_list, project), news only fills what is left */
 export function pickResults(cands, max = HUNT_RESULTS) {

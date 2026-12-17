@@ -244,7 +244,7 @@ describe("GET|POST /api/me/opportunities — his own rows only", () => {
     await OM.oppCron(env, NOW);
     return { env, a, b, basic };
   }
-  test("401 without a sign-in, 403 plan without Bassem; the list: score order, both languages, reasons, the official notice of a tender only, never src", async () => {
+  test("401 without a sign-in, 403 plan without Bassem; the list: score order, both languages, reasons, no official notice of a tender (owner 2026-12-17), never src", async () => {
     const { env, a, basic } = await seeded();
     assert.equal((await api(env, "GET")).status, 401);
     assert.deepEqual([(await api(env, "GET", { token: basic })).status, (await api(env, "GET", { token: basic })).data.code], [403, "plan"]);
@@ -252,7 +252,9 @@ describe("GET|POST /api/me/opportunities — his own rows only", () => {
     assert.equal(r.status, 200); assert.equal(r.data.alert_min, 70);
     const [t, p] = r.data.items;
     assert.ok(t.score >= p.score); assert.equal(t.kind, "tender"); assert.equal(t.kind_label, "مناقصة");
-    assert.equal(t.notice_link, "https://etenders.gov.eg/notice/cccc0000001"); assert.equal(p.notice_link, undefined, "a project has no notice link");
+    /* a tender's source is for nobody (owner decision 2026-12-17): no notice link; a project has none either */
+    assert.equal(t.notice_link, undefined); assert.equal(p.notice_link, undefined, "a project has no notice link");
+    assert.ok(!/etenders\.gov\.eg/.test(JSON.stringify(r.data)), "no tender source in the answer");
     assert.equal(t.link, "https://madeinegyptgate.com/intel/tender/x-cccc0000001/");
     assert.ok(t.reasons.length && t.reasons.every(x => x.text && /[؀-ۿ]/.test(x.text)));
     assert.ok(!("src" in t) && !JSON.stringify(r.data).includes('"src"'));
@@ -303,7 +305,7 @@ describe("the daily alert «فرص جديدة مناسبة لمصنعك» and Ba
     assert.equal(mails.length, 1);
     const m = mails[0], txt = m.text || "";
     assert.match(m.subject, /فرص جديدة مناسبة لمصنعك \(5\)/); assert.equal(m.to[0] || m.to, "pa@mig.test");
-    assert.match(txt, /درجة المطابقة \d+\/100/); assert.match(txt, /match \d+\/100/); assert.match(txt, /الإعلان الرسمي: https:\/\/etenders\.gov\.eg/);
+    assert.match(txt, /درجة المطابقة \d+\/100/); assert.match(txt, /match \d+\/100/); assert.ok(!/etenders\.gov\.eg|الإعلان الرسمي|Official notice/.test(txt + (m.html || "")), "no tender source in the e-mail (owner 2026-12-17)");
     assert.ok(!/dddd0000006/.test(txt), "under the threshold");
     const n = await env.DB.prepare("SELECT * FROM notifications WHERE user_id = 'pa' AND kind = 'opp_match'").all();
     assert.equal(n.results.length, 1); assert.ok(n.results[0].title && n.results[0].title_en);

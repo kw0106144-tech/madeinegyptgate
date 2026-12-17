@@ -175,9 +175,12 @@ function toHtml(text, foot) {
 const htmlToText = h => String(h || "").replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr|li|h\d)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim();
 
 /* ---------- serialisers ---------- */
+/* a deal's stored link goes back to the member only when it is an RFQ's (kind «rfq») or a page of the platform itself: a tender's source
+   is for nobody (owner decision 2026-12-17) — the row keeps it (the de-duplication reads it), the answer does not */
+const dealLink = (d, env) => { const u = String((d && d.source_url) || ""); return u && (d.kind === "rfq" || ownUrl(env, u)) ? u : ""; };
 function dealOut(d, env) {
   if (!d) return null;
-  const opportunity = { ref: d.ref, title: d.title, entity: d.entity, market: d.market, country: d.country, source_url: d.source_url, closing_date: d.closing_date, kind: d.kind };
+  const opportunity = { ref: d.ref, title: d.title, entity: d.entity, market: d.market, country: d.country, source_url: dealLink(d, env), closing_date: d.closing_date, kind: d.kind };
   return { id: d.id, ...opportunity, opportunity, stage: d.stage, notes: d.notes, next_action: d.next_action, due_date: d.due_date, contact_email: d.contact_email, contact_name: d.contact_name, value: d.value, reply_to: inboundOn(env) ? replyAddress(env, d.id) : "", messages_count: d.messages_count ?? undefined, last_message_at: d.last_message_at ?? undefined, last_in_at: d.last_in_at ?? undefined, created_at: d.created_at, updated_at: d.updated_at };
 }
 const msgOut = m => ({ id: m.id, direction: m.direction, status: m.status, from: m.from_addr, to: m.to_addr, cc: m.cc || "", subject: m.subject, body: m.body, at: m.at, ...(m.error ? { error: m.error } : {}),

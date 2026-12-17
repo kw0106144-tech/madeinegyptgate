@@ -1313,6 +1313,65 @@ def _project_rows(text):
     return None
 
 
+def check_tender_sources(site, rep):
+    """THE SOURCE OF A TENDER IS FOR NOBODY (owner decision 2026-12-17): no source / notice / detail link of a tender or of a contract
+    award (data/oldtend.js column 11, data/real.js REAL.tenders / tenders_intl / awards source_url / detail_url and the contacts'
+    source_url) may appear in any page, JSON-LD, sitemap, _seo/ file or data file of the upload — members included (the Worker's
+    store leaves them out too: worker/build-items.js). The list comes from tools/opp_split.js tenderSources: an RFQ's own links (MIGRFQ,
+    a REAL row of category «rfq») and a link that is also a project's, a news item's or an event's source are not in it. The general
+    reference pages that list the official portals (useful-links, legal) are not checked."""
+    root = os.path.dirname(HERE)
+    tool = os.path.join(root, "tools", "opp_split.js")
+    if not os.path.isfile(tool) or not os.path.isdir(os.path.join(root, "data")):
+        return
+    import subprocess
+    import tempfile
+    fd, tmp = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    try:
+        r = subprocess.run(["node", tool, "--data", os.path.join(root, "data"), "--sources", tmp], capture_output=True, text=True, timeout=180)
+        if r.returncode != 0:
+            rep.error("tender_sources", "tools/opp_split.js --sources failed: %s" % ((r.stderr or r.stdout or "").strip()[:300]))
+            return
+        src = load_json_file(tmp, {}) or {}
+    except (OSError, subprocess.SubprocessError) as e:
+        rep.error("tender_sources", "tools/opp_split.js --sources could not run: %s" % e)
+        return
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+    urls = [u for u in (src.get("urls") or []) if isinstance(u, str) and len(u) >= 12]
+    rep.stats["tender_sources"] = {"links": len(urls), "rfq_links_kept": len(src.get("rfq") or []), "shared_with_projects_news": src.get("shared", 0)}
+    if not urls:
+        return
+    needles = set()
+    for u in urls:
+        needles.add(u)
+        needles.add(u.replace("&", "&amp;"))
+        needles.add(u.replace("/", "\\/"))
+        d = unquote(u)
+        if d != u:
+            needles.add(d)
+    rx = re.compile("|".join(re.escape(x) for x in sorted(needles, key=len, reverse=True)))
+    leaks = []
+    for d, dirs, files in os.walk(site):
+        for fn in files:
+            if fn.rsplit(".", 1)[-1].lower() not in ("html", "htm", "js", "json", "xml", "txt", "csv", "webmanifest", "css"):
+                continue
+            path = os.path.join(d, fn)
+            rel = os.path.relpath(path, site).replace(os.sep, "/")
+            if re.search(r"(^|/)(useful-links|legal)(\.html$|/)", rel):
+                continue
+            m = rx.search(read_text(path) or "")
+            if m:
+                leaks.append("%s: %s" % (rel, m.group(0)[:160]))
+    if leaks:
+        rep.error("tender_sources_public", "a tender's / an award's source link in the upload (owner decision 2026-12-17: a tender's source "
+                  "is for nobody; an RFQ keeps its own)", leaks[:50])
+
+
 def check_tender_contacts(site, rep):
     """the issuing entity's contacts of the local tenders (owner decision 2026-12-16: data/real.js REAL.tenders[].contacts, FOR
     SUBSCRIBED MEMBERS ONLY): the public data/real.js must not carry them (tools/opp_split.js locks the field) and no phone number or
@@ -1789,6 +1848,7 @@ def run_checks(out, a, rep):
     check_app(site, rep)
     check_project_contacts(site, rep)
     check_tender_contacts(site, rep)
+    check_tender_sources(site, rep)
 
     # --- the build manifest: which pages this build wrote ---------------------------------------------------------------
     man = load_json_file(os.path.join(site, "_seo", "pages.json"), {}) or {}

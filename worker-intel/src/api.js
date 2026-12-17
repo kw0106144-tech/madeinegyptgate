@@ -1,5 +1,5 @@
 /* migate-intel — public JSON API (/api/intel/*), Bassem's Anam SERVER_WEBHOOK (/api/intel/tool) and admin endpoints. */
-import { KIND_GROUPS, KINDS, KIND_LABEL, KIND_SEG, SITE, timingSafeEqual, cairoDay, addDays, fmtDay, fmtCairo, ID_RE, normText, sqlLit, clip, stripUrls, dayOf, canonicalUrl, stripContacts, hash53, lockedItem, registerUrl } from "./util.js";
+import { KIND_GROUPS, KINDS, KIND_LABEL, KIND_SEG, SITE, timingSafeEqual, cairoDay, addDays, fmtDay, fmtCairo, ID_RE, normText, sqlLit, clip, stripUrls, dayOf, canonicalUrl, stripContacts, hash53, lockedItem, tenderKind, registerUrl } from "./util.js";
 import { readItemDoc, itemFile, TOPIC_AR } from "./doc.js";
 import { sectorIndex, sectorName, SECTORS } from "./sectors.js";
 import { marketFilter, marketsFilter, marketName, PLAN_SCOPE } from "./markets.js";
@@ -244,7 +244,7 @@ export function toolText(action, total, results, p = {}) {
 function toolItem(r, sm) {
   const pi = publicItem(r, "ar", sm && sm.get(r.source_id), { full: true });
   return { id: r.id, kind: r.kind, kind_label: pi.kind_label, title: pi.title, title_ar: pi.title, entity: r.entity || null, market: r.market, market_name: pi.market_name, country: r.country || null,
-    deadline: dayOf(r.deadline), status: r.status, value: r.value ?? null, currency: r.value != null ? r.currency || null : null, url: r.url, page: pi.page, open_url: pi.page };
+    deadline: dayOf(r.deadline), status: r.status, value: r.value ?? null, currency: r.value != null ? r.currency || null : null, url: tenderKind(r) ? null : r.url, page: pi.page, open_url: pi.page };
 }
 async function toolSearch(db, o, nowMs) {
   const p = { kind: o.kind, q: o.q, days: o.days, sector: o.sector, per: 50 };
@@ -301,7 +301,7 @@ function itemFull(r, src) {
   return { id: r.id, kind: r.kind, kind_label: pi.kind_label, title: pi.title, title_orig: r.title_orig, entity: r.entity || null, market: r.market, market_name: pi.market_name, country: r.country || null,
     sector: pi.sector, published: dayOf(r.published_at), deadline: dayOf(r.deadline), status: r.status, value: r.value ?? null, currency: r.value != null ? r.currency || null : null,
     summary: r.summary_ar ? stripContacts(stripUrls(r.summary_ar)) : null, summary_original: r.summary_orig ? clip(stripContacts(stripUrls(r.summary_orig)), 600) : null,
-    source: srcName || null, page: pi.page, open_url: pi.page, url: r.url, official_link: officialKind(r.url) };
+    source: tenderKind(r) ? null : srcName || null, page: pi.page, open_url: pi.page, url: tenderKind(r) ? null : r.url, official_link: tenderKind(r) ? null : officialKind(r.url) };
 }
 /* the item as the persona gets it: everything but the name of its source (owner 2026-11-20) — `url` (its official link, never read aloud)
    stays: the «ابعتلي» / opportunity e-mails attach it (data/janna-live.js harvest), unchanged until the owner decides about them */
@@ -375,7 +375,7 @@ async function itemTool(env, body, nowMs, action, o = {}) {
   if (!d.ok) {
     const f = d.flags.find(x => DOC_FLAG[x]) || "unreadable";
     const why = DOC_FLAG[f] + (d.ai_skip === "cap" && (f === "unreadable" || f === "scanned") ? " (وتحويل المستندات بالذكاء الاصطناعي خلص النهارده)" : "");
-    return { ...head, ok: false, flags: d.flags, doc: d.doc ? { type: d.doc.type || null, url: d.doc.url || null } : null,
+    return { ...head, ok: false, flags: d.flags, doc: d.doc ? { type: d.doc.type || null, url: tenderKind(r) ? null : d.doc.url || null } : null,
       text: why + "." + (facts ? " اللي عندي من صفحة الفرصة في مركز المعلومات: " + facts + "." : "") + " المستند نفسه موجود على صفحتها في مركز المعلومات.",
       note: "The document was NOT read: say the reason in `text` honestly, then only the facts in `item`. Never guess its requirements, documents, bid bond or dates." };
   }
@@ -386,7 +386,7 @@ async function itemTool(env, body, nowMs, action, o = {}) {
     (found.length ? "فيه كلام عن: " + joinAr(found) + "." : "مالقيتش فيه كلام واضح عن الشروط أو المستندات المطلوبة.") +
     (found.length && missing.length ? " ومالقيتش فيه كلام عن: " + joinAr(missing) + "." : "") +
     " اللي تحت (excerpt) من نص المستند نفسه" + (lang === "en" ? " بالإنجليزي" : lang === "fr" ? " بالفرنساوي" : "") + ".";
-  return { ...head, ok: true, flags: d.flags, doc: { type: d.doc.type, pages: pages || null, lang: lang || null, via: d.doc.via, from: d.doc.from, url: d.doc.url },
+  return { ...head, ok: true, flags: d.flags, doc: { type: d.doc.type, pages: pages || null, lang: lang || null, via: d.doc.via, from: d.doc.from, url: tenderKind(r) ? null : d.doc.url },
     sections: { found, missing }, key_lines: d.key_lines, excerpt: d.excerpt, text,
     note: "excerpt / key_lines = the document's own text" + (lang && lang !== "ar" ? " (" + lang + "): explain it in Egyptian Arabic, never word by word" : "") + ". Say ONLY what they contain: the 2-3 points he asked about (scope, eligibility, documents, bid bond, deadline, submission, briefing). Anything not in them: «مالقيتهاش في المستند». Never add a requirement, figure or date; never read links, e-mail addresses or phone numbers aloud." };
 }

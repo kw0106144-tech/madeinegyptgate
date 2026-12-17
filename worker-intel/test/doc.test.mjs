@@ -119,7 +119,9 @@ test("item: by id, by its Information Center page, by its official link — the 
   /* missing facts are said as missing, never made up */
   const g = await tool(env, { action: "details", id: GH.id }, NOW);
   assert.match(g.text, /القيمة مش منشورة/); assert.match(g.text, /في غانا/); assert.match(g.text, /مفيش وصف منشور أكتر من العنوان/);
-  assert.equal(g.item.official_link, "page");
+  /* GH is a tender: its source is for nobody (owner decision 2026-12-17) — no official link, no link kind, no source name; RW (an RFQ) keeps it */
+  assert.equal(g.item.official_link, null); assert.equal(g.item.url, null); assert.equal(g.item.source, undefined); assert.equal(g.results[0].url, null);
+  assert.equal(r.results[0].url, DOC_URL, "an RFQ keeps its official link");
   /* no source (owner 2026-11-20 «ميكتبش مصدر اي معلومه»): the spoken text and the item name no portal, site or «المصدر»; the buyer stays */
   for (const x of [r, g]) {
     assert.doesNotMatch(x.text, /المصدر|مصدر|المصادر|GHANEPS|منظومة|بوابة|etenders|الرابط الرسمي/i, x.text);
@@ -243,7 +245,9 @@ test("doc: a thin notice page → its ONE document on the same official site; a 
   const env = await envWith([GH]);
   const n = net({ [GH.url]: () => new Response(thin, { headers: { "content-type": "text/html" } }), [pdfUrl]: pdfRes(makePdf()) });
   const r = await tool(env, { action: "doc", id: GH.id }, NOW, { fetch: n.fn });
-  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.doc.from, "linked"); assert.equal(r.doc.type, "pdf"); assert.equal(r.doc.url, pdfUrl);
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.doc.from, "linked"); assert.equal(r.doc.type, "pdf");
+  /* a tender: the document is read for the member, its link never given (owner decision 2026-12-17) */
+  assert.equal(r.doc.url, null); assert.equal(r.item.url, null); assert.ok(!JSON.stringify(r).includes("ghaneps.gov.gh"), "no link to the tender's source");
   assert.equal(n.hits(/other-site/).length, 0, "another site's link is never fetched");
   assert.match(r.text, /من صفحة الإعلان الرسمية/);
   assert.deepEqual(docLinks(thin, GH.url).map(l => l.url), [pdfUrl]);

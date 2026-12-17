@@ -60,7 +60,8 @@ describe("the build split (tools/opp_split.js)", () => {
       const p = pub[i], k = SPLIT.tendKey(t, seen);
       for (const j of SPLIT.TEND_LOCK) assert.equal(p[j] || "", "", "row " + i + " field " + j + " is public");
       for (const j of [0, 1, 2, 3, 5, 6, 9, 10]) assert.deepEqual(p[j], t[j], "teaser field " + j + " kept");
-      if (SPLIT.TEND_LOCK.some(j => t[j])) assert.deepEqual(r.locked.t[k], SPLIT.TEND_LOCK.map(j => (t[j] == null ? "" : t[j])));
+      /* the tender's source (column 11) is for nobody, members included (owner 2026-12-17): its place in L.t stays, empty */
+      if (SPLIT.TEND_LOCK.some(j => t[j] && j !== SPLIT.TEND_SRC_COL)) assert.deepEqual(r.locked.t[k], SPLIT.TEND_LOCK.map(j => (t[j] == null || j === SPLIT.TEND_SRC_COL ? "" : t[j])));
     });
   });
   test("RFQs, REAL tenders / awards / international tenders and the projects: no detail field is public", () => {
@@ -139,7 +140,9 @@ describe("GET /api/me/opps", () => {
     const live = { ref: "TEN-2026-C900", id: "TEN-2026-C900", type: "مناقصة عامة", title: "توريد محولات", entity: "شركة توزيع الكهرباء", source_url: "https://etenders.gov.eg/Tender/9", gov: "CAI" };
     await env.DB.prepare("INSERT INTO cc_content (id, coll, kind, base_key, state, draft_json, live_json, created_at, updated_at) VALUES ('TEN-2026-C900', 'tend', 'add', '', 'published', '{}', ?, ?, ?)").bind(JSON.stringify(live), NOW, NOW).run();
     const r = await get(env, "/api/me/opps?sets=ov", { token: await tokenFor(env, m) });
-    assert.deepEqual(r.data.sets.ov.tend.a["TEN-2026-C900"], { entity: "شركة توزيع الكهرباء", source_url: "https://etenders.gov.eg/Tender/9" });
+    /* the entity comes back for a member; the tender's source does not, for anybody (owner 2026-12-17) */
+    assert.deepEqual(r.data.sets.ov.tend.a["TEN-2026-C900"], { entity: "شركة توزيع الكهرباء" });
+    assert.ok(!JSON.stringify(r.data).includes("etenders.gov.eg/Tender/9"));
     const v = await member(env, { id: "m-ov2", email: "ov2@co.test", plan: "visitor" });
     assert.equal((await get(env, "/api/me/opps?sets=ov", { token: await tokenFor(env, v) })).status, 403);
   });
@@ -147,6 +150,82 @@ describe("GET /api/me/opps", () => {
     const env = env0(), m = await member(env, { id: "m-rl", email: "rl@co.test", plan: "basic" }), tk = await tokenFor(env, m);
     for (let i = 0; i < OPPS_PER_HOUR; i++) assert.equal((await get(env, "/api/me/opps?sets=q", { token: tk })).status, 200);
     assert.equal((await get(env, "/api/me/opps?sets=q", { token: tk })).status, 429);
+  });
+});
+
+describe("the tender's source is for nobody (owner decision 2026-12-17); an RFQ keeps its source", () => {
+  const r = SPLIT.splitDir(DATA_DIR), src = SPLIT.tenderSourcesDir(DATA_DIR);
+  const leaks = text => src.urls.filter(u => text.includes(u) || text.includes(JSON.stringify(u).slice(1, -1)));
+  const R = SPLIT.readJson(readFileSync(DATA_DIR + "real.js", "utf8"), "window.REAL=");
+  test("the list of tender / award sources is real and leaves the RFQs out", () => {
+    assert.ok(src.urls.length > 100, "tender + award sources: " + src.urls.length);
+    for (const u of src.rfq) assert.ok(!src.urls.includes(u), u);
+  });
+  test("no tender or award source in the members' locked data (L) nor in any public data file", () => {
+    assert.deepEqual(leaks(JSON.stringify(r.locked)), []);
+    for (const [f, t] of Object.entries(r.files)) assert.deepEqual(leaks(t), [], f);
+    for (const v of Object.values(r.locked.t)) assert.equal(v[SPLIT.TEND_LOCK.indexOf(SPLIT.TEND_SRC_COL)], "");
+    for (const [k, v] of Object.entries(r.locked.rt).concat(Object.entries(r.locked.ri))) {
+      if (v._rfq) continue;
+      for (const f of SPLIT.RT_SRC.concat(SPLIT.RI_SRC)) assert.equal(v[f], undefined, k + " " + f);
+      for (const c of v.contacts || []) assert.equal(c.source_url, undefined, k + " contact source");
+    }
+    for (const [k, v] of Object.entries(r.locked.ra)) for (const f of Object.keys(v)) assert.ok(!SPLIT.RA_SRC_RX.test(f), k + " " + f);
+  });
+  test("the RFQs keep their source: MIGRFQ's own page and every REAL row of category «rfq»", () => {
+    const q = SPLIT.readJson(r.files["oldrfq.js"], "window.MIGRFQ="), full = SPLIT.readJson(readFileSync(DATA_DIR + "oldrfq.js", "utf8"), "window.MIGRFQ=");
+    full.forEach((x, i) => assert.equal(q[i][8], x[8], "MIGRFQ row " + i + " link"));
+    const rfqs = [].concat(R.tenders.map(t => ["rt", t]), R.tenders_intl.map(t => ["ri", t])).filter(([, t]) => SPLIT.isRfq(t) && (t.source_url || t.source_name));
+    const all = JSON.stringify(r.locked.rt) + JSON.stringify(r.locked.ri);
+    for (const [, t] of rfqs) {
+      if (t.source_url) assert.ok(all.includes(JSON.stringify(t.source_url)), "RFQ source kept: " + t.source_url);
+      if (t.source_name) assert.ok(all.includes(JSON.stringify(t.source_name)), "RFQ source name kept: " + t.source_name);
+    }
+  });
+  test("the Worker's store (items.json) and the directory index (data.json) carry no tender or award source", () => {
+    assert.deepEqual(leaks(readFileSync(new URL("../src/items.json", import.meta.url), "utf8")), []);
+    const D = JSON.parse(readFileSync(new URL("../src/data.json", import.meta.url), "utf8"));
+    assert.deepEqual(leaks(JSON.stringify(D.i)), []);
+  });
+  test("GET /api/me/opps (staff: every set) answers no tender or award source, the RFQs' sources stay", async () => {
+    const env = env0(), a = await member(env, { id: "m-src", email: "boss@mig.test", plan: "visitor" });
+    const res = await get(env, "/api/me/opps", { token: await tokenFor(env, a) });
+    assert.equal(res.status, 200);
+    const text = JSON.stringify(res.data);
+    assert.deepEqual(leaks(text), []);
+    assert.ok(!/"_rfq"/.test(text), "the internal RFQ mark is not served");
+    /* the RFQs the Worker's store marks (category «rfq») come back with their source */
+    for (const v of [].concat(Object.values(ITEMS.L.rt || {}), Object.values(ITEMS.L.ri || {})).filter(v => v._rfq && v.source_url)) assert.ok(text.includes(JSON.stringify(v.source_url)), "RFQ " + v.source_url);
+    /* and the same answer built from today's split (the committed items.json is a test copy; deploy-worker rebuilds it) */
+    const { noTenderSource } = await import("../src/opp-lock.js");
+    const fresh = JSON.stringify(noTenderSource(JSON.parse(JSON.stringify({ t: r.locked.t, rt: r.locked.rt, ri: r.locked.ri, ra: r.locked.ra }))));
+    assert.deepEqual(leaks(fresh), []); assert.ok(!/"_rfq"/.test(fresh));
+    for (const t of R.tenders_intl.concat(R.tenders).filter(t => SPLIT.isRfq(t) && t.source_url)) assert.ok(fresh.includes(JSON.stringify(t.source_url)), "RFQ " + t.source_url);
+  });
+  test("splitRec: a tender / award edit loses its source in the public part AND the locked part; an RFQ keeps it; an award's public key has no link", async () => {
+    const { splitRec, pubKey } = await import("../src/opp-fields.js");
+    const [p1, l1] = splitRec("tend", { title: "x", entity: "E", source_url: "https://etenders.gov.eg/T/1", contacts: [{ phone: "1", source_url: "https://etenders.gov.eg/T/1" }] });
+    assert.ok(!JSON.stringify([p1, l1]).includes("etenders.gov.eg")); assert.deepEqual(l1.contacts, [{ phone: "1" }]); assert.equal(l1.entity, "E");
+    const [p2, l2] = splitRec("intl", { title: "y", source_name: "Portal", source_url: "https://p.example/1", detail_url: "https://p.example/1d" });
+    assert.ok(!/p\.example|Portal/.test(JSON.stringify([p2, l2])));
+    const [, l3] = splitRec("opp", { title: "z", category: "rfq", source_url: "https://rfq.example/1", via: "RFQ site" });
+    assert.equal(l3.source_url, "https://rfq.example/1"); assert.equal(l3._rfq, 1);
+    const [p4, l4] = splitRec("award", { title_ar: "عقد", winner_ar: "W", source_url: "https://news.example/a" });
+    assert.ok(!JSON.stringify([p4, l4]).includes("news.example")); assert.equal(l4.winner_ar, "W");
+    assert.equal(pubKey("award", "عقد|2026-01-01|https://news.example/a"), "عقد|2026-01-01|"); assert.equal(pubKey("tend", "a|b|c"), "a|b|c");
+  });
+  test("a published Control Center tender / award edit: no source in the public overlay nor in the members' answer; an RFQ keeps it", async () => {
+    const env = env0(), m = await member(env, { id: "m-ov3", email: "ov3@co.test", plan: "basic" });
+    const rows = [
+      ["CC-T1", "tend", "add", "", { ref: "CC-T1", title: "توريد كابلات", entity: "جهة", source_url: "https://etenders.gov.eg/Tender/77", gov: "CAI" }],
+      ["CC-O1", "opp", "add", "", { id: "CC-O1", title: "طلب عرض أسعار", category: "rfq", entity_ar: "شركة", source_url: "https://rfq.example.com/77" }],
+    ];
+    for (const [id, coll, kind, base, live] of rows) await env.DB.prepare("INSERT INTO cc_content (id, coll, kind, base_key, state, draft_json, live_json, created_at, updated_at) VALUES (?, ?, ?, ?, 'published', '{}', ?, ?, ?)").bind(id, coll, kind, base, JSON.stringify(live), NOW, NOW).run();
+    const res = await get(env, "/api/me/opps?sets=ov", { token: await tokenFor(env, m) });
+    const text = JSON.stringify(res.data);
+    assert.ok(!text.includes("etenders.gov.eg/Tender/77"), "tender source never served");
+    assert.ok(text.includes("rfq.example.com/77"), "the RFQ keeps its source");
+    assert.ok(!/"_rfq"/.test(text), "the internal RFQ mark is not served");
   });
 });
 

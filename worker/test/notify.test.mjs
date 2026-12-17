@@ -270,15 +270,19 @@ describe("degradation, said honestly", () => {
 });
 
 describe("platform tenders, provider refusal", () => {
-  test("item:eg-tnd-003 (the real items.json): the record's card, its /tender-item/ page checked on the Pages URL, the official notice link, «platform_listing»", async () => {
+  test("item:eg-tnd-003 (the real items.json): the record's card, its /tender-item/ page checked on the Pages URL, no source: the platform team instead of the official notice link (2026-12-17), «platform_listing»", async () => {
     const env = env0({ INTEL: intelStub().binding }), t = await partner(env);
     const r = await notify(env, t, { message: "x", channel: "email", items: ["item:eg-tnd-003"] });
     assert.deepEqual(pages, [{ url: "https://madeinegyptgate.pages.dev/tender-item/eg-tnd-003/", method: "HEAD" }]);
     const text = lastMail().text;
     for (const s of ["1) تصنيع وتوريد وتركيب منشآت معدنية لصوامع (شون) قمح مغطاة", "رقم المناقصة: 6/2026/2027", "الجهة: شركة مطاحن مصر العليا", "المكان: الأقصر (طيبة الجديدة)", "آخر ميعاد للتقديم: 8 ديسمبر 2026",
-      "التأمين الابتدائي: 1,000,000 جنيه · ثمن الكراسة: 7,000 جنيه", "صفحتها على المنصة: https://madeinegyptgate.com/tender-item/eg-tnd-003/", "رابط الإعلان الرسمي (meobserver.news): https://meobserver.news/tenders/2026/11/16/tender-no-2147-upper-egypt-flour-mills/",
+      "التأمين الابتدائي: 1,000,000 جنيه · ثمن الكراسة: 7,000 جنيه", "صفحتها على المنصة: https://madeinegyptgate.com/tender-item/eg-tnd-003/", "كل تفاصيل الطرح والمستندات ومواعيده على صفحتها في المنصة. فريق المنصة يساعدك في تجهيز عرضك وتقديمه: https://madeinegyptgate.com/contact/",
+      "All the tender's details, documents and dates are on its page on the platform. The platform team helps you prepare and submit your offer: https://madeinegyptgate.com/contact/?lang=en",
       "الملف الرسمي مش مرفق: ده إعلان من بيانات المنصة نفسها", "Buyer: Upper Egypt Flour Mills", "Its page on the platform: https://madeinegyptgate.com/tender-item/eg-tnd-003/?lang=en"]) assert.ok(text.includes(s), s);
     assert.deepEqual([r.data.items[0].file.reason, r.data.attached], ["platform_listing", 0]);
+    /* a tender's source is for nobody (owner decision 2026-12-17): no notice link, no source name, in the e-mail or the answer */
+    assert.ok(!/meobserver|رابط الإعلان الرسمي|Official notice link/.test(text + lastMail().html + JSON.stringify(r.data)), "no tender source");
+    assert.equal(r.data.items[0].official, null);
   });
   test("review F2: an international tender whose id has spaces («intl-558/2026/BTB (BE2630001388)») gets its card and its /tender-item/ page", async () => {
     const env = env0({ INTEL: intelStub().binding }), t = await partner(env);

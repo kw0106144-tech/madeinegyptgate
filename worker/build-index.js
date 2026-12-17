@@ -57,7 +57,7 @@ const tst = dl => { const d = (/^(\d{4}-\d{2}-\d{2})/.exec(c(dl)) || [])[1]; ret
 (ctx.MIGOFFERS || []).forEach(o => out.o.push([c(o.product_ar), c(o.brand), c(o.store_ar), o.price_egp, o.old_price_egp, c(o.category_ar), c(o.valid_to), 'offer.html#' + o.id, c(o.source_checked)])); // [8] source_checked: an offer without an end date is current 14 days after it (src/open.js offerCurrent)
 (ctx.MIGZONES || []).forEach(z => out.z.push([c(z.name_ar), c(z.name_en), z.type, GN(z.region_code), c(z.city), [].concat(z.focus_sectors_ar || []).join('، '), 'city.html#' + z.id]));
 // i = dated, verified items for follow digests / deadline reminders / Bassem's morning count (src/digest.js):
-// [kind, id, date, sector, governorate, title, site url, deadline, market, entity, source url, aliases]
+// [kind, id, date, sector, governorate, title, site url, deadline, market, entity, source url ('' for a tender / an award: 2026-12-17), aliases]
 // aliases = the ids the PAGES use for the same item, so a ☆ follow made on a page resolves to it (deadline reminders) and the
 // alert links open the item itself: opportunity.html#<et003|in4> (data/regions.js MIGOID / pages.part.py realIntl), and the interactive
 // lists at their clean URLs /tenders/search/#<ref> and /rfq/search/#<ref> (the /tenders/ and /rfq/ hubs do not open items).
@@ -67,20 +67,28 @@ const crypto = require('crypto'); const hid = s => crypto.createHash('sha1').upd
 const day = s => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : ''; };
 const I = (k, id, d, sec, gov, title, url, dl, mk, ent, src, al) => { if (!id || !c(title)) return; out.i.push([k, String(id).slice(0, 120), day(d), c(sec), c(gov), c(title).slice(0, 220), url || '', day(dl), mk || 'local', c(ent).slice(0, 120), src || '', (al || []).filter(Boolean).map(x => String(x).slice(0, 120))]); };
 const RL = ctx.REAL || {};
+/* THE SOURCE OF A TENDER IS FOR NOBODY (owner decision 2026-12-17, tools/opp_split.js): a tender's and an award's row keeps NO source link
+   (element 10 = ''), so the digests / reminders / matches never say it (src/digest.js «المصدر / Source»); an RFQ's own link stays (MIGRFQ,
+   and a REAL row of category «rfq»). out.own keeps those links for ONE use: the web hunt's de-duplication (src/web-hunt.js ownLinks — a
+   result that IS a tender the platform has is not said twice); it is never returned, e-mailed or put in a persona's block. */
+const isRfq = t => !!t && String(t.category || '').trim().toLowerCase() === 'rfq';
+out.own = [];
+const own = u => { u = c(u); if (/^https?:\/\//i.test(u) && !/^https?:\/\/(www\.)?madeinegyptgate\.com/i.test(u)) out.own.push(u); return ''; };
 const OID = (t, i) => (typeof ctx.MIGOID === 'function' ? ctx.MIGOID(t, i) : (/(\d+)$/.exec(String(t.id || '')) ? 'ET' + /(\d+)$/.exec(String(t.id || ''))[1] : 'MD' + (i + 1)));
-(RL.tenders || []).forEach((t, i) => { const a = OID(t, i); I('tender', t.id || t.ref, t.publish_date, t.sector_ar, GN(t.region_code), t.title_ar, 'opportunity.html#' + a.toLowerCase(), t.closing_date, 'local', t.entity_ar, t.source_url, [a]); });
-(RL.tenders_intl || []).forEach((t, i) => I('tender', t.ref || hid(t.title_ar), t.publish_date, t.sector_ar, c(t.country_ar), t.title_ar, 'opportunity.html#in' + (i + 1), t.closing_date, ['gulf', 'africa', 'asia', 'europe'].includes(t.market) ? t.market : 'local', t.entity_ar, t.source_url, ['IN' + (i + 1)]));
+(RL.tenders || []).forEach((t, i) => { const a = OID(t, i); I('tender', t.id || t.ref, t.publish_date, t.sector_ar, GN(t.region_code), t.title_ar, 'opportunity.html#' + a.toLowerCase(), t.closing_date, 'local', t.entity_ar, isRfq(t) ? t.source_url : own(t.source_url), [a]); });
+(RL.tenders_intl || []).forEach((t, i) => I('tender', t.ref || hid(t.title_ar), t.publish_date, t.sector_ar, c(t.country_ar), t.title_ar, 'opportunity.html#in' + (i + 1), t.closing_date, ['gulf', 'africa', 'asia', 'europe'].includes(t.market) ? t.market : 'local', t.entity_ar, isRfq(t) ? t.source_url : own(t.source_url), ['IN' + (i + 1)]));
 const seenT = new Set(out.i.map(x => x[1]));
-(ctx.MIGTEND || []).forEach(t => { if (seenT.has(c(t[0]))) return; seenT.add(c(t[0])); I('tender', c(t[0]), '', t[6], c(t[5]) || GN(t[10]), t[3], 'tenders/search/#' + encodeURIComponent(c(t[0])), t[9], 'local', t[4], t[11], ['OT-' + c(t[0])]); });
+(ctx.MIGTEND || []).forEach(t => { if (seenT.has(c(t[0]))) return; seenT.add(c(t[0])); I('tender', c(t[0]), '', t[6], c(t[5]) || GN(t[10]), t[3], 'tenders/search/#' + encodeURIComponent(c(t[0])), t[9], 'local', t[4], own(t[11]), ['OT-' + c(t[0])]); });
 (ctx.MIGRFQ || []).forEach(q => I('rfq', c(q[0]), q[1], q[9], GN(q[7]), q[2], 'rfq/search/#' + encodeURIComponent(c(q[0])), q[6], 'local', '', q[8], ['OR-' + c(q[0])]));
 (RL.news || []).forEach(n => I('news', hid(n.url || n.title_ar), n.date, n.category_ar, GN(n.region_code), n.title_ar, 'news.html', '', 'local', n.source_name, n.url));
 (RL.events || []).forEach(e => I('event', e.id || hid(e.name_ar), e.start_date, e.sector_ar, GN(e.region_code) || c(e.city), e.name_ar, 'event.html#' + encodeURIComponent(e.id || ''), e.start_date, 'local', e.organizer || e.venue, e.source_url || e.url));
-(RL.awards || []).forEach(a => I('award', hid(a.title_ar + a.date), a.date, '', GN(a.region_code) || c(a.city), a.title_ar + (a.winner_ar ? ' — ' + a.winner_ar : ''), 'winners.html', '', 'local', a.awarding_entity_ar, a.source_url));
+(RL.awards || []).forEach(a => I('award', hid(a.title_ar + a.date), a.date, '', GN(a.region_code) || c(a.city), a.title_ar + (a.winner_ar ? ' — ' + a.winner_ar : ''), 'winners.html', '', 'local', a.awarding_entity_ar, own(a.source_url)));
 (ctx.MIGOFFERS || []).forEach(o => I('offer', o.id, o.valid_from || o.checked_at || '', o.category_ar, (o.cities_ar || []).join('، '), o.product_ar + (o.store_ar ? ' — ' + o.store_ar : ''), 'offer.html#' + o.id, o.valid_to, 'local', o.store_ar, o.source_url || o.url));
 // videos and interviews (data/videos.js MIGVIDS, each verified on YouTube oEmbed): the members' daily report lists the new ones that match
 // (src/daily-mail.js); a kind first seen after the digest's baseline is a baseline of its own (src/digest.js syncSeen), never a pile of «new»
 (ctx.MIGVIDS || []).forEach(v => I('video', v.id, v.date, v.category_ar, GN(v.governorate), v.title_ar, 'videos.html', '', 'local', v.channel, v.source_url || v.url));
 // visible counts for the Control Center statistics (acc §3.1.2 contentCounts; hidden rows of hole collections are skipped)
+out.own = [...new Set(out.own)];
 const vis = a => (a || []).filter(Boolean).length;
 out.n = { news: vis(RL.news), events: vis(RL.events), awards: vis(RL.awards), videos: vis(ctx.MIGVIDS), products: vis(ctx.MIGOLDP) };
 fs.writeFileSync(path.join(__dirname, 'src', 'data.json'), JSON.stringify(out));

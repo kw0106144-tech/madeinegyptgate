@@ -449,8 +449,27 @@ export async function resolveNotifyItems(env, refs, o = {}) {
     if (release) { if (o.gate && typeof o.gate === "object") o.gate.release = release; else release(); }
   }
   for (const it of out) { delete it.want; if (it.found && it.file && it.file.reason === "pending") it.file = { attached: false, reason: "other" }; }
+  for (const it of out) noTenderSource(it);
   return out;
 }
+/* THE SOURCE OF A TENDER IS FOR NOBODY (owner decision 2026-12-17): a tender's card — an Information Center tender (government, semi-
+   government, private) or a platform tender — carries no official / notice link, no link of its file on the buyer's site and no source
+   name; the e-mail says instead that every detail is on its page on the platform and that the platform team helps the member bid. Its
+   file, when attached, stays (the tender's own documents). An RFQ (an Information Center rfq; a platform record with its link: only an
+   RFQ's keeps one, worker/build-items.js), a project and a news item keep their link. */
+const TENDER_KINDS = new Set(["tender_gov", "tender_semi", "tender_private"]);
+export function noTenderSource(it) {
+  if (!it || !it.found || !it.card || !it.links) return it;
+  const tender = it.type === "intel" ? TENDER_KINDS.has(String(it.card.kind || "")) : it.type === "item" && !httpUrl(it.links.official);
+  if (!tender) return it;
+  it.links.official = null; it.links.doc = null; it.card.source_name = ""; it.card.source_name_en = ""; it.noSource = true;
+  if (it.file && !it.file.attached && it.file.reason === "no_document") it.file = { attached: false, reason: "platform_listing" };
+  if (it.file && it.file.skipped && typeof it.file.skipped === "object") it.file.skipped = { ...it.file.skipped, url: null }; // its link is the buyer's site
+  return it;
+}
+/* what the card says in place of the official link (a tender, 2026-12-17) */
+const HELP = (env, en) => en ? "All the tender's details, documents and dates are on its page on the platform. The platform team helps you prepare and submit your offer: " + site(env) + "contact/?lang=en"
+  : "كل تفاصيل الطرح والمستندات ومواعيده على صفحتها في المنصة. فريق المنصة يساعدك في تجهيز عرضك وتقديمه: " + site(env) + "contact/";
 /* every attached file becomes «not attached» with that reason (the e-mail went without them, or did not go) */
 export function dropFiles(items, reason) {
   for (const it of items || []) if (it && it.found && it.file && it.file.attached) it.file = { attached: false, reason };
@@ -550,7 +569,8 @@ function textCard(it, n, L, env, now) {
   if (page) out.push((en ? "Its page on the platform: " : "صفحتها على المنصة: ") + page);
   else if (it.pageNote) out.push(whyOf(it.pageNote)[en ? "en" : "ar"]);
   const off = httpUrl(it.links.official), dead = offDead(it) ? DEAD[en ? 1 : 0] : "";
-  if (it.type === "intel") out.push((en ? "Official link: " : "الرابط الرسمي: ") + (off ? off + dead : en ? "no official link is stored for this opportunity" : "مفيش رابط رسمي محفوظ للفرصة دي"));
+  if (it.noSource) out.push(HELP(env, en));
+  else if (it.type === "intel") out.push((en ? "Official link: " : "الرابط الرسمي: ") + (off ? off + dead : en ? "no official link is stored for this opportunity" : "مفيش رابط رسمي محفوظ للفرصة دي"));
   else out.push(off ? (en ? "Official notice link" : "رابط الإعلان الرسمي") + (c.source_name ? " (" + c.source_name + ")" : "") + ": " + off : en ? "No notice link is stored for this tender in the platform's data" : "مفيش رابط إعلان محفوظ للمناقصة دي في بيانات المنصة");
   for (const l of fileLines(it, L)) out.push(l.t + (l.url || ""));
   if (aiShown(it, L)) out.push(AI_NOTE[en ? 1 : 0]);
@@ -580,7 +600,8 @@ function htmlCard(it, n, L, env, now) {
     (off ? `<a href="${esc(off)}" style="${btn};border:1px solid #8E0B20;color:#8E0B20">${en ? "Official link ↗" : "الرابط الرسمي ↗"}${esc(dead)}</a>` : "");
   if (btns) h += `<div style="margin:10px 0 4px">${btns}</div>`;
   if (!page && it.pageNote) h += `<div style="font-size:13px;color:#8a5a00">${esc(whyOf(it.pageNote)[en ? "en" : "ar"])}</div>`;
-  if (!off) h += `<div style="font-size:13px;color:#666">${esc(it.type === "intel" ? (en ? "No official link is stored for this opportunity." : "مفيش رابط رسمي محفوظ للفرصة دي.") : en ? "No notice link is stored for this tender in the platform's data." : "مفيش رابط إعلان محفوظ للمناقصة دي في بيانات المنصة.")}</div>`;
+  if (it.noSource) { const hu = site(env) + "contact/" + (en ? "?lang=en" : ""), ht = HELP(env, en); h += `<div style="font-size:13px;color:#666">${esc(ht.slice(0, ht.lastIndexOf(":")))}: <a href="${esc(hu)}" style="color:#8E0B20">${en ? "contact the platform team" : "تواصل مع فريق المنصة"}</a></div>`; }
+  else if (!off) h += `<div style="font-size:13px;color:#666">${esc(it.type === "intel" ? (en ? "No official link is stored for this opportunity." : "مفيش رابط رسمي محفوظ للفرصة دي.") : en ? "No notice link is stored for this tender in the platform's data." : "مفيش رابط إعلان محفوظ للمناقصة دي في بيانات المنصة.")}</div>`;
   for (const l of fileLines(it, L)) {
     const line = l.name ? esc(l.t).replace(esc(l.name), `<span dir="ltr">${esc(l.name)}</span>`) : esc(l.t), u = httpUrl(l.url);
     h += `<div style="font-size:14px;margin-top:6px">${line}${u ? `<a href="${esc(u)}" dir="ltr" style="color:#8E0B20;word-break:break-all">${esc(u)}</a>` : ""}</div>`;

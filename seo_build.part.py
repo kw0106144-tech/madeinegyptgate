@@ -4383,10 +4383,10 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
             # shown by the browser from the day AFTER the closing day (open through its last day, owner 2026-12-04), when that day comes after this build
             banner = '<p class="banner-end" data-show-after="%s" hidden>%s</p>' % (full_date(t['deadline']), X(L, 'هذه المناقصة مغلقة: موعد الإغلاق %s.', 'This tender is closed: closing date %s.') % fmt_date(t['deadline'], L))
         elif t['status'] == 'undated':
-            banner = '<p class="banner-info">%s</p>' % (X(L, 'موعد الإغلاق غير معلن في البيانات المتاحة. تحقق من الإعلان الرسمي قبل التقديم.',
-                                                          'No closing date in the available data. Check the official notice before bidding.') if t.get('locked') else
-                                                        X(L, 'موعد الإغلاق غير معلن في البيانات المتاحة، والجهة غير مسمّاة. تحقق من المصدر الرسمي قبل التقديم.',
-                                                          'No closing date and no named entity in the available data. Check the official source before bidding.'))
+            banner = '<p class="banner-info">%s</p>' % (X(L, 'موعد الإغلاق غير معلن في البيانات المتاحة. فريق المنصة يتابعه ويساعدك في تجهيز عرضك وتقديمه.',
+                                                          'No closing date in the available data. The platform team follows it and helps you prepare and submit your offer.') if t.get('locked') else
+                                                        X(L, 'موعد الإغلاق غير معلن في البيانات المتاحة، والجهة غير مسمّاة. فريق المنصة يساعدك في تجهيز عرضك وتقديمه.',
+                                                          'No closing date and no named entity in the available data. The platform team helps you prepare and submit your offer.'))
         sim = [x for x in S['tenders_by_cat'].get(t['cat'], []) if x is not t and x['status'] in ('open', 'soon') and x.get('page')][:5]
         sim_html = ''
         if sim:
@@ -4429,8 +4429,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         today = fmt_date(S['today'], L)
         newest = fmt_date(S['tenders_newest'], L) if S.get('tenders_newest') else ''
         h1 = X(L, 'المناقصات الحكومية في مصر – السارية حتى %s', 'Government Tenders in Egypt – Open as of %s') % today
-        intro = X(L, 'في بيانات المنصة %s سارية حتى %s من الجهات الحكومية والهيئات وشركات قطاع الأعمال، مع آخر موعد وقيمة الكراسة والتأمين ورابط المصدر الرسمي. ويضم الأرشيف %s، منها %s بلا موعد إغلاق معلن في البيانات المتاحة.',
-                  'The platform data holds %s open as of %s from government bodies, authorities and public companies, with closing date, document price, bid bond and the official source. The archive holds %s, %s of them without a published closing date.') % (
+        intro = X(L, 'في بيانات المنصة %s سارية حتى %s من الجهات الحكومية والهيئات وشركات قطاع الأعمال، مع آخر موعد وقيمة الكراسة والتأمين، وفريق المنصة يساعدك في تجهيز عرضك وتقديمه. ويضم الأرشيف %s، منها %s بلا موعد إغلاق معلن في البيانات المتاحة.',
+                  'The platform data holds %s open as of %s from government bodies, authorities and public companies, with closing date, document price and bid bond; the platform team helps you prepare and submit your offer. The archive holds %s, %s of them without a published closing date.') % (
             X(L, ar_n(len(opn), 'مناقصة وممارسة', 'مناقصات وممارسات'), '%d tenders' % len(opn)), today, X(L, ar_n(len(loc), 'مناقصة', 'مناقصات'), '%s tenders' % fmt_n(len(loc))),
             fmt_n(sum(1 for t in loc if t['status'] == 'undated')))
         if newest:
@@ -4466,7 +4466,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
                                                                                     (X(L, '🔍 بحث تفاعلي', '🔍 Interactive search'), app, 'glass')])) + '<div class="wrap sx-main">%s%s</div>' % (main, aw)
         meta = {'title': mk_title([X(L, 'مناقصات مصر السارية %s: %s', 'Egypt Government Tenders Open as of %s: %d') % ((today, ar_n(len(opn), 'مناقصة', 'مناقصات')) if L == 'ar' else (today, len(opn))),
                                    X(L, 'مناقصات مصر السارية: %s', 'Egypt Government Tenders: %d Open') % (ar_n(len(opn), 'مناقصة', 'مناقصات') if L == 'ar' else len(opn))], L),
-                'desc': mk_desc([X(L, '%s سارية حتى %s من الجهات الحكومية والهيئات وشركات قطاع الأعمال، مع آخر موعد والكراسة والتأمين ورابط المصدر.', '%d tenders open as of %s from government bodies and public companies, with closing date, documents and source.') % (
+                'desc': mk_desc([X(L, '%s سارية حتى %s من الجهات الحكومية والهيئات وشركات قطاع الأعمال، مع آخر موعد والكراسة والتأمين.', '%d tenders open as of %s from government bodies and public companies, with closing date and documents.') % (
                     (ar_n(len(opn), 'مناقصة وممارسة', 'مناقصات وممارسات'), today) if L == 'ar' else (len(opn), today))], L,
                                 (X(L, 'أحدث مناقصة في البيانات: %s.', 'Newest tender in the data: %s.') % newest) if newest else ''),
                 'h1': h1, 'og_type': 'website', 'page_type': 'CollectionPage', 'jsonld_crumbs': crumb_ld,
@@ -4495,12 +4495,12 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
             if ents:
                 intro += ' من الجهات الطارحة: %s.' % '، '.join('%s (%d)' % e for e in ents)
             if cat.get('intl'):
-                intro += ' هذه مناقصات منشورة في أسواق خارج مصر، مفيدة للمصدّرين المصريين، ولكل منها رابط المصدر الرسمي.'
+                intro += ' هذه مناقصات منشورة في أسواق خارج مصر، مفيدة للمصدّرين المصريين، وكل تفاصيلها ومواعيدها هنا على المنصة.'
         else:
             st_ = [x for x in (('%s open' % fmt_n(n_open)) if n_open else '', ('%s closed' % fmt_n(n_closed)) if n_closed else '', ('%s without a published closing date' % fmt_n(n_und)) if n_und else '') if x]
             intro = 'The platform holds %s in the «%s» category%s.' % (en_qty(len(lst), 'tender', 'tenders'), cat['en'], (': ' + (', '.join(st_[:-1]) + ' and ' + st_[-1] if len(st_) > 1 else st_[0])) if st_ else '')
             if cat.get('intl'):
-                intro += ' These are tenders published outside Egypt, useful for Egyptian exporters, each with its official source.'
+                intro += ' These are tenders published outside Egypt, useful for Egyptian exporters, with all their details and dates here on the platform.'
         hubs = [S['hub_sector_by_slug'].get(s) for s in cat.get('factory_hubs', [])]
         hubs = [x for x in hubs if x and x['indexable'] and (L == 'ar' or x.get('en'))]
         top = ''
@@ -4524,7 +4524,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         cnt_ = X(L, ar_qty(len(lst), N_TND_NOM) + ((' (%s)' % ar_qty(n_open, N_OPEN_NOM)) if n_open else ''), fmt_n(len(lst)) + ((' (%d open)' % n_open) if n_open else ''))
         cands = [X(L, 'مناقصات %s في مصر: %s' % (cn, cnt_), '%s Tenders in Egypt: %s' % (cn, cnt_)) if not cat.get('intl') else
                  X(L, 'مناقصات دولية للمصدرين المصريين: %s' % cnt_, 'International Tenders for Egyptian Exporters: %s' % cnt_), h1]
-        meta = {'title': mk_title(cands, L, page=page_n), 'desc': mk_desc([intro], L, X(L, 'مع رابط المصدر الرسمي لكل مناقصة.', 'Each with its official source.')), 'h1': h1, 'og_type': 'website',
+        meta = {'title': mk_title(cands, L, page=page_n), 'desc': mk_desc([intro], L, X(L, 'كل تفاصيل الطرح والمستندات ومواعيده هنا على المنصة.', "All the tender's details, documents and dates are here on the platform.")), 'h1': h1, 'og_type': 'website',
                 'page_type': 'CollectionPage', 'jsonld_crumbs': crumb_ld,
                 'jsonld_page': jsonld_collection([(T(L, t['title'], t.get('title_en')), ('/en' if L == 'en' and t.get('en_ok') else '') + t['path']) for t in chunk], url, h1),
                 'kw': kw_for('G', L, cat=cn if L == 'ar' else cn.lower()), 'keywords': kw_for('G', L, cat=cn if L == 'ar' else cn.lower())}
@@ -4656,7 +4656,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
             facts.append((X(L, 'المدينة', 'City'), esc(T(L, a['city']))))
         if a.get('date'):
             facts.append((X(L, 'تاريخ الإعلان', 'Announced'), esc(fmt_date(a['date'], L))))
-        if a.get('source_url'):
+        if False and a.get('source_url'):   # an award's source is for nobody (owner decision 2026-12-17), members included
             facts.append((X(L, 'المصدر', 'Source'), '<a href="%s" rel="nofollow noopener" target="_blank">%s</a>' % (esc(a['source_url']), esc(urlparse(a['source_url']).netloc.replace('www.', '')))))
         facts_html = '<dl class="sx-facts">%s</dl>' % ''.join('<dt>%s</dt><dd>%s</dd>' % (k, v) for k, v in facts)
         intro = (X(L, 'ترسية معلنة: %s%s. الشركة الفائزة والجهة المسندة وقيمة العقد للأعضاء.', 'Published award: %s%s. The winner, the awarding entity and the value are for members.') % (title, (X(L, ' بتاريخ ', ' dated ') + fmt_date(a['date'], L)) if a.get('date') else '') if lkd else
@@ -4699,8 +4699,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         h1 = X(L, 'ترسيات المناقصات والشركات الفائزة في مصر', 'Contract Awards and Winning Companies in Egypt')
         LC = S.get('lock_counts') or {}   # members-only (owner 2026-11-28): the counts of the full records, the details for members
         n_val = LC.get('aw_val', sum(1 for a in A if any(a.get(k) for k in ('value_egp_million', 'value_usd_million', 'value_eur_million'))))
-        intro = X(L, 'نتائج ترسية معلنة لـ%d عقداً في مصر؛ الشركة الفائزة والجهة المسندة ورابط المصدر لكل ترسية للأعضاء المشتركين. قيمة العقد معلنة في %d منها فقط.',
-                  'Published contract awards for %d contracts in Egypt; the winner, the awarding entity and the source of each award are for members. The contract value is published for %d of them only.') % (len(A), n_val)
+        intro = X(L, 'نتائج ترسية معلنة لـ%d عقداً في مصر؛ الشركة الفائزة والجهة المسندة لكل ترسية للأعضاء المشتركين. قيمة العقد معلنة في %d منها فقط.',
+                  'Published contract awards for %d contracts in Egypt; the winner and the awarding entity of each award are for members. The contract value is published for %d of them only.') % (len(A), n_val)
         n_w = LC.get('aw_win', len(set(a.get('winner_ar') for a in A if a.get('winner_ar'))))
         n_e = LC.get('aw_ent', len(set(a.get('awarding_entity_ar') for a in A if a.get('awarding_entity_ar'))))
         top = stats_html([(str(len(A)), X(L, ar_noun(len(A), 'ترسية معلنة', 'ترسيتان معلنتان', 'ترسيات معلنة', 'ترسية معلنة'), 'published awards'), ''),
@@ -4935,7 +4935,7 @@ function show(cs){var h="",i,j,c,tl,em;for(i=0;i<cs.length;i++){c=cs[i];if(!c)co
 for(j=0;j<tl.length;j++)h+='<dt>'+L("الهاتف","Phone")+'</dt><dd><a dir="ltr" href="tel:'+esc(String(tl[j]).replace(/[^0-9+]/g,""))+'">'+esc(tl[j])+'</a></dd>';
 for(j=0;j<em.length;j++)h+='<dt>'+L("البريد","E-mail")+'</dt><dd><a dir="ltr" href="mailto:'+esc(em[j])+'">'+esc(em[j])+'</a></dd>';
 if(c.address_ar&&!en)h+='<dt>'+L("العنوان","Address")+'</dt><dd>'+esc(c.address_ar)+'</dd>';
-if(c.source_url)h+='<dt>'+L("المصدر","Source")+'</dt><dd><a href="'+esc(c.source_url)+'" target="_blank" rel="noopener nofollow">'+L("إعلان المناقصة ↗","The tender notice ↗")+'</a></dd>';h+='</dl>';}
+h+='</dl>';}
 if(!h)return;var d=b.querySelector(".tdc-body");if(d)d.innerHTML=h+'<p class="note">'+L("كما وردت في إعلان المناقصة المنشور، للأعضاء المشتركين.","As given in the published tender notice, for subscribed members.")+'</p>';}
 function pick(sets){var v=sets&&sets.rt&&sets.rt[id];return v&&v.contacts&&v.contacts.length?v.contacts:null;}
 try{var k=JSON.parse(sessionStorage.getItem("mig-opp-v1")||"null");if(k&&!k.neg&&k.k===t.slice(-16)&&k.at+3600000>Date.now()&&pick(k.sets)){show(pick(k.sets));return;}}catch(e){}
@@ -5476,10 +5476,10 @@ x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j
 
     def members_box(L, kind, href=None, need='basic'):
         """the box that replaces the details on a generated page: «التفاصيل للأعضاء — سجّل الآن» (owner 2026-11-28)"""
-        what = {'t': X(L, 'الجهة الطارحة وثمن الكراسة والتأمين والقيمة والوصف وجهات التواصل ورابط الإعلان الرسمي',
-                       'the issuing entity, the document price, the bid bond, the value, the description, the contacts and the official notice'),
+        what = {'t': X(L, 'الجهة الطارحة وثمن الكراسة والتأمين والقيمة والوصف وجهات التواصل',
+                       'the issuing entity, the document price, the bid bond, the value, the description and the contacts'),
                 'r': X(L, 'وصف الطلب الكامل والكمية ومكان التسليم وتسجيل عرض سعرك', 'the full description, the quantity, the delivery place and recording your quote'),
-                'a': X(L, 'الشركة الفائزة والجهة المسندة وقيمة العقد ورابط المصدر', 'the winning company, the awarding entity, the contract value and the source'),
+                'a': X(L, 'الشركة الفائزة والجهة المسندة وقيمة العقد', 'the winning company, the awarding entity and the contract value'),
                 'p': X(L, 'المالك والمقاول والاستشاري والقيمة وأخبار المشروع ورابط المصدر', 'the owner, the contractor, the consultant, the value, the project news and the source')}.get(kind, '')
         plan = {'basic': X(L, 'الباقة الأساسية', 'the Basic plan'), 'premium': X(L, 'الباقة المميزة', 'the Premium plan'), 'partner': X(L, 'باقة الشريك الأساسي', 'the Core Partner plan'),
                 'strategic': X(L, 'باقة الشريك الاستراتيجي', 'the Strategic Partner plan')}.get(need) or X(L, 'الباقة الأساسية', 'the Basic plan')

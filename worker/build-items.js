@@ -28,6 +28,10 @@ const legacySlug = u => { try { const seg = new URL(String(u || '')).pathname.sp
 const enc = p => { p = String(p || ''); if (p.charAt(0) !== '/') return p; try { return nfc(decodeURI(p)); } catch (e) { return p; } };
 const OID = (t, i) => (typeof ctx.MIGOID === 'function' ? ctx.MIGOID(t, i) : (/(\d+)$/.exec(String(t.id || '')) ? 'ET' + /(\d+)$/.exec(String(t.id || ''))[1] : 'MD' + (i + 1)));
 const out = { v: new Date().toISOString().slice(0, 10), t: [], q: [], f: {}, p: [], o: [], z: [], a: [], j: [] };
+/* THE SOURCE OF A TENDER IS FOR NOBODY (owner decision 2026-12-17, tools/opp_split.js): a tender's record (docs = its notice link, via =
+   the site that carried it) and an award's (docs) keep NO source; an RFQ keeps its own (a REAL.tenders / tenders_intl row of category
+   «rfq», marked rfq: 1). The check at the end refuses to write a store that still holds one. */
+const rfqRow = r => !!r && String(r.category || '').trim().toLowerCase() === 'rfq';
 const RL = ctx.REAL || {};
 
 /* ---- tenders: every MIGTEND row (same key as data.json t: ref + title) merged with its REAL.tenders record, then the international ones */
@@ -44,7 +48,7 @@ const seenId = new Set(), uid = b => { let id = b || 'tender', k = 2; while (see
     entity: c(t[4]) === 'جهة حكومية' && !r ? '' : c(r && r.entity_ar) || c(t[4]), entity_en: c(r && r.entity_en), gov: c(t[5]) || GN(t[10]), city: c(r && r.city), sector: c(t[6]),
     kind: r ? (r.kind === 'public-company' ? 'شركة عامة' : 'جهة حكومية') : '', publish: c(r && r.publish_date), deadline: c(t[9]) || c(r && r.closing_date),
     bond_egp: r ? num(r.bid_bond_egp) : num(t[8]), bond_note: c(r && r.bid_bond_note), booklet_egp: r ? num(r.booklet_price_egp) : num(t[7]),
-    docs: r ? c(r.source_url) : (/madeinegyptgate\.com/.test(src) ? '' : src), via: r ? c(r.via).split(' (')[0] : '', market: 'local', country: 'مصر',
+    docs: rfqRow(r) ? c(r.source_url) : '', via: rfqRow(r) ? c(r.via).split(' (')[0] : '', ...(rfqRow(r) ? { rfq: 1 } : {}), market: 'local', country: 'مصر',
     flags: +t[12] || 0, path: p ? enc(p) : '', list: r ? '' : 'tenders/search/#' + encodeURIComponent(c(t[0])) }); /* REAL rows' list refs «OFF:…» are not unique (OFF:1, OFF:) */
 });
 (RL.tenders_intl || []).forEach((r, j) => {
@@ -52,7 +56,7 @@ const seenId = new Set(), uid = b => { let id = b || 'tender', k = 2; while (see
   const h = 'in' + (j + 1), p = HO[h] || 'opportunity.html#' + h;
   out.t.push({ key: 'intl|' + c(r.ref), id: uid('intl-' + (c(r.ref) || h)), ref: c(r.ref), ptype: r.kind === 'pvt' ? 'جهة خاصة' : 'جهة حكومية', title: c(r.title_ar), title_en: c(r.title_en),
     entity: c(r.entity_ar), entity_en: c(r.entity_en), gov: '', city: c(r.city), sector: c(r.sector_ar), kind: '', publish: c(r.publish_date), deadline: c(r.closing_date),
-    est_value: num(r.estimated_value), currency: c(r.currency), docs: c(r.source_url), via: c(r.source_name), market: ['gulf', 'africa', 'asia', 'europe'].includes(r.market) ? r.market : 'intl',
+    est_value: num(r.estimated_value), currency: c(r.currency), docs: rfqRow(r) ? c(r.source_url) : '', via: rfqRow(r) ? c(r.source_name) : '', ...(rfqRow(r) ? { rfq: 1 } : {}), market: ['gulf', 'africa', 'asia', 'europe'].includes(r.market) ? r.market : 'intl',
     country: c(r.country_ar), country_en: c(r.country_en), flags: 0, path: enc(p), list: '' });
 });
 /* ---- RFQs: full details (contacts removed), quantity / delivery / deadline when given */
@@ -85,7 +89,7 @@ FX.forEach((f, i) => { if (!f) return; const k = 'x' + i; out.f[k] = [clean(f[4]
 (ctx.MIGZONES || []).forEach(z => { if (!z) return; out.z.push({ id: c(z.id), name: c(z.name_ar), name_en: c(z.name_en), type: c(z.type), gov: GN(z.region_code), city: c(z.city), area: c(z.area_text), sectors: [].concat(z.focus_sectors_ar || []).map(c).join('، '), docs: c(z.coord_source), path: enc(HZ[z.id] || 'city.html#' + z.id) }); });
 /* ---- contract awards: winner, awarding entity, the published value(s) in millions with their currency */
 (RL.awards || []).forEach((a, i) => { if (!a || !c(a.title_ar)) return; const vals = [['egp', 'جنيه'], ['usd', 'دولار'], ['eur', 'يورو'], ['sar', 'ريال سعودي'], ['aed', 'درهم إماراتي']].map(([k, n]) => [k.toUpperCase(), num(a['value_' + k + '_million']), n]).filter(x => x[1] != null);
-  out.a.push({ id: String(i), title: c(a.title_ar), winner: c(a.winner_ar), entity: c(a.awarding_entity_ar), gov: GN(a.region_code), city: c(a.city), date: c(a.date), values_million: vals, docs: c(a.source_url), path: enc(HW[String(i)] || 'winner.html#' + i) }); });
+  out.a.push({ id: String(i), title: c(a.title_ar), winner: c(a.winner_ar), entity: c(a.awarding_entity_ar), gov: GN(a.region_code), city: c(a.city), date: c(a.date), values_million: vals, docs: '', path: enc(HW[String(i)] || 'winner.html#' + i) }); });
 /* ---- projects (MIG.PROJECTS_REAL, each with its source): value in EGP million only where published; NOT the progress % / packages,
    and NOT element 17 (the official contacts of the owner, owner 2026-12-05: for paying members only — they reach the Worker only in
    out.L.p below, which GET /api/me/opps serves to a plan that includes the projects; the assistants' item records never carry them) */
@@ -96,5 +100,13 @@ const M = ctx.MIG || {}, ST = M.STAGES || [], NA = s => (/^(لم يُعلن|لم
 /* ---- members-only opportunities (owner 2026-11-28): the locked fields of the public data files (tools/opp_split.js — the site build
    publishes the redacted copies), served only by GET /api/me/opps to a member whose plan covers them (src/opp-lock.js) */
 try { out.L = require(path.join(__dirname, '..', 'tools', 'opp_split.js')).splitDir(D).locked; } catch (e) { console.error('opp_split', e.message); out.L = {}; }
+/* the check (2026-12-17): no tender's / award's source link anywhere in the Worker's store — neither in the records the assistants and the
+   «ابعتلي» e-mails read nor in the members' locked map L (GET /api/me/opps). An RFQ's own link (and one a project / a news item also
+   uses) is not a tender's source (opp_split.js tenderSources). A leak stops the build: nothing is written. */
+{
+  let src = { urls: [] }; try { src = require(path.join(__dirname, '..', 'tools', 'opp_split.js')).tenderSourcesDir(D); } catch (e) { console.error('tender sources', e.message); process.exit(1); }
+  const blob = JSON.stringify(out), leaks = src.urls.filter(u => blob.includes(JSON.stringify(u).slice(1, -1)));
+  if (leaks.length) { console.error('build-items: tender / award source links in the Worker\'s store (owner 2026-12-17: for nobody):\n  ' + leaks.slice(0, 20).join('\n  ')); process.exit(1); }
+}
 const file = path.join(__dirname, 'src', 'items.json'); fs.writeFileSync(file, JSON.stringify(out));
 console.log('items', Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v === 'object' ? Object.keys(v).length : v])), fs.statSync(file).size, 'bytes', Object.keys(HO).length ? 'clean URLs' : 'shim URLs (site not built)');
