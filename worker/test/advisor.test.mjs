@@ -110,7 +110,10 @@ describe("deals", () => {
     assert.match(deal.id, /^[a-f0-9]{16}$/);
     assert.equal(deal.stage, "discover");
     assert.equal(deal.title, OPP.title);
-    assert.equal(deal.opportunity.source_url, OPP.source_url);
+    assert.equal(deal.opportunity.source_url, "", "a tender's source never goes back to the member (owner decision 2026-12-17)");
+    const rfq = await call(H, env, "/deals", { method: "POST", token: A, body: { opportunity: { ...OPP, ref: "RFQ-SRC-1", kind: "rfq", source_url: "https://example.org/rfq/1" } } });
+    assert.equal(rfq.data.deal.opportunity.source_url, "https://example.org/rfq/1", "an RFQ keeps its source");
+    await call(H, env, "/deals/" + rfq.data.deal.id, { method: "DELETE", token: A });
     assert.equal(deal.reply_to, `deal-${deal.id}@reply.madeinegyptgate.com`);
     // same ref again → existing deal returned, not duplicated
     const again = await call(H, env, "/deals", { method: "POST", token: A, body: { opportunity: OPP } });

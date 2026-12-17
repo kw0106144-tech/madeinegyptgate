@@ -188,10 +188,11 @@ test("result shape, at most 5, text short with no URLs; feed ?q= agrees with the
   const t = await tool(env, { action: "search", query: "steel", plan: "strategic" }, NOW);
   assert.ok(t.results.length <= 5 && t.count >= t.results.length);
   for (const r of t.results) {
-    for (const k of ["id", "title", "market", "market_name", "kind", "url", "page"]) assert.ok(r[k], k);
+    for (const k of ["id", "title", "market", "market_name", "kind", "page"]) assert.ok(r[k], k);
     assert.ok("entity" in r && "deadline" in r);
     assert.match(r.page, /^https:\/\/madeinegyptgate\.com\/intel\/(tenders|rfq|projects|news)\/.+-[0-9a-z]{11}\/$/);
-    assert.match(r.url, /^https:\/\/official\.example\//);
+    /* a tender's source is for nobody (owner decision 2026-12-17); an RFQ, a project, a news item keep their official link */
+    if (/^tender_/.test(r.kind)) assert.equal(r.url, null, r.kind); else assert.match(r.url, /^https:\/\/official\.example\//);
   }
   assert.ok(!/https?:|www\./.test(t.text)); assert.ok((t.text.match(/؛/g) || []).length <= 2, "≤ 3 items spoken");
   assert.ok(!/\d/.test(t.text.replace(/«[^»]*»/g, "")), "digits outside titles are Arabic");

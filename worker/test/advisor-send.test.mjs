@@ -48,7 +48,10 @@ describe("POST /send — an Information Center opportunity", () => {
     assert.equal(r.status, 200, JSON.stringify(r.data));
     assert.deepEqual([r.data.sent, r.data.deal_created, r.data.message.status], [true, true, "sent"]);
     const d = r.data.deal;
-    assert.deepEqual([d.market, d.country, d.kind, d.entity, d.source_url, d.closing_date, d.title], ["africa", "كينيا", "gov", KE.entity, KE.source_url, KE.closing_date, KE.title]);
+    /* a tender's source never goes back to the member (owner decision 2026-12-17); the deal row keeps it for the de-duplication */
+    assert.deepEqual([d.market, d.country, d.kind, d.entity, d.source_url, d.closing_date, d.title], ["africa", "كينيا", "gov", KE.entity, "", KE.closing_date, KE.title]);
+    assert.ok(!JSON.stringify(r.data).includes(KE.source_url), "no tender source in the answer");
+    assert.equal((await dealsOf(env, "m-ke"))[0].source_url, KE.source_url);
     assert.equal(d.stage, "contact", "a sent first e-mail moves the deal to «تواصل»");
     assert.equal(d.contact_email, MAIL.to);
     // the same message the deal room sends: one sender, the member in Cc, Reply-To his own mailbox (Email Routing off), the footer

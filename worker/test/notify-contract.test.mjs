@@ -78,8 +78,13 @@ describe("the mail pack contract: notify-items.js ↔ the real migate-intel", ()
     const items = await resolveNotifyItems({ INTEL: b.INTEL }, ["intel:ke000313416"], O);
     const f = replyItems(items)[0].file;
     assert.deepEqual([f.attached, f.name, f.label, f.skipped && f.skipped.label, f.skipped && f.skipped.reason], [true, "1794975769031-tender-notice.pdf", { ar: "إعلان المناقصة (Tender Notice)", en: "Tender Notice" }, { ar: "كراسة الشروط (Tender Document)", en: "Tender Document" }, "too_large"]);
-    assert.ok(notifyMail({}, "x", items).text.includes("كراسة الشروط (Tender Document) مااترفقتش: الملف كبير (9.4 ميجا) على الإيميل. تقدر تحمّلها من هنا: " + H1));
-    assert.equal(items[0].links.doc, H2);
+    /* a tender: the file stays attached, but no link to the buyer's site, no official link (owner decision 2026-12-17) */
+    const mail = notifyMail({}, "x", items);
+    assert.ok(mail.text.includes("كراسة الشروط (Tender Document) مااترفقتش: الملف كبير (9.4 ميجا) على الإيميل."), mail.text);
+    assert.ok(!mail.text.includes(H1) && !mail.text.includes(H2) && !mail.html.includes(H1) && !mail.html.includes(H2), "no link to the buyer's site");
+    assert.ok(!/tenders\.go\.ke/.test(mail.text + mail.html));
+    assert.match(mail.text, /فريق المنصة يساعدك في تجهيز عرضك وتقديمه/);
+    assert.equal(items[0].links.doc, null); assert.equal(items[0].links.official, null);
   });
   test("an official link that redirects to another host: no file, «off_site» said in both languages, the other host never asked", async () => {
     const ienv = await intelEnv(), b = binding(ienv);

@@ -15,9 +15,15 @@ export const KIND_GROUPS = {
    details (entity, value, summary, the official link, the source) stay for the service binding (mailpack) and Bassem's tool (TOOL_KEY).
    This Worker cannot tell a member (no session check here), so the lock applies to every public caller. */
 export const lockedItem = r => !!r && (/^(tender_|rfq$|project)/.test(String(r.kind || "")) || r.tag === "tender_news");
+/* THE SOURCE OF A TENDER IS FOR NOBODY (owner decision 2026-12-17): a tender (government, semi-government, private) never shows its official
+   link, its document's link or its source's name — not on a page, not in /api/intel/*, not in Bassem's tool (the member included). Its
+   details stay (Bassem still reads its own document for the member). The mail pack (binding-only) keeps its link for janna-lookup, which
+   downloads the file and leaves the link out of the e-mail (worker/src/notify-items.js noTenderSource). An RFQ, a project and a news
+   item keep their source. */
+export const tenderKind = r => !!r && /^tender_/.test(String(r.kind || ""));
 export const MEMBERS_BOX = { title: ["التفاصيل للأعضاء — سجّل الآن", "Details are for members — register"],
-  text: ["الجهة والقيمة والملخص والرابط الرسمي والمصدر متاحين للأعضاء المشتركين في المنصة من الباقة الأساسية، في حدود أسواق الباقة.",
-    "The entity, the value, the summary, the official link and the source are for the platform's members from the Basic plan, within the plan's markets."],
+  text: ["الجهة والقيمة والملخص وباقي التفاصيل متاحين للأعضاء المشتركين في المنصة من الباقة الأساسية، في حدود أسواق الباقة، وفريق المنصة يساعدك في تجهيز عرضك وتقديمه.",
+    "The entity, the value, the summary and the other details are for the platform's members from the Basic plan, within the plan's markets, and the platform team helps you prepare and submit your offer."],
   btn: ["سجّل الآن", "Register now"] };
 export const registerUrl = lang => "/register/" + (lang === "en" ? "?lang=en" : "") + "#basic";
 /* URL segment for each kind (item pages /intel/<seg>/<slug>-<id>/) */

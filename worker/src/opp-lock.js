@@ -33,7 +33,7 @@ import { verifyToken } from "./advisor.js";
 import { effPlan, PLAN_SCOPE, planCan, gulfCovers, gccCode, isAdmin, json, err, rateOk, isBlocked, preflight } from "./common.js";
 import { anamKey } from "./service-keys.js";
 import { hasTable } from "./acc-base.js";
-import { OVL_LOCK, splitRec } from "./opp-fields.js";
+import { OVL_LOCK, splitRec, pubKey, SRC_KEY, contactsNoSource } from "./opp-fields.js";
 
 const LK = ITEMS.L || {};
 export const OPP_SETS = ["t", "q", "rt", "ri", "ra", "rn", "p", "l", "en", "ov"];
@@ -143,7 +143,7 @@ const NAME_AR = { tenders: "المناقصات", rfqs: "طلبات عروض ال
 const PLAN_AR = { basic: "الباقة الأساسية", premium: "الباقة المميزة", partner: "باقة الشريك الأساسي", strategic: "باقة الشريك الاستراتيجي" };
 export function lockHint(section, plan, m) {
   const k = lockedSection(section) || "tenders", p = PLAN_AR[plan] || PLAN_AR.basic;
-  return `تفاصيل ${NAME_AR[k]} (الجهة والكراسة والتأمين والقيمة والوصف ورابط الإعلان) للأعضاء المشتركين بس، فالمتاح هنا العنوان والحالة والمحافظة والقطاع والميعاد. `
+  return `تفاصيل ${NAME_AR[k]} (الجهة والكراسة والتأمين والقيمة والوصف) للأعضاء المشتركين بس، فالمتاح هنا العنوان والحالة والمحافظة والقطاع والميعاد. `
     + (m ? `قول للعميل إن التفاصيل بتفتح لما يسجّل في «${p}» من صفحة التسجيل (register_url)، ومتخمّنش أي تفصيلة مش مكتوبة.`
       : `قولي للعميل إن التفاصيل بتفتح لما يسجّل في «${p}» من صفحة التسجيل (register_url)، ومتخمّنيش أي تفصيلة مش مكتوبة.`);
 }
@@ -209,6 +209,41 @@ function withoutContacts(p) {
   for (const [id, v] of Object.entries(p || {})) { if (v && typeof v === "object" && PROJECT_CONTACTS in v) { const { [PROJECT_CONTACTS]: _c, ...rest } = v; void _c; out[id] = rest; } else out[id] = v; }
   return out;
 }
+/* THE SOURCE OF A TENDER IS FOR NOBODY (owner decision 2026-12-17): the build already leaves the tenders' and awards' source fields out of
+   L (tools/opp_split.js) and out of the Control Center edits' locked part (opp-fields.js splitRec); this is the server's second lock on
+   every answer: t[3] (MIGTEND element 11), the source / notice / detail link, the source's name and «via» of REAL.tenders (rt),
+   tenders_intl (ri) and awards (ra), the notice link of a tender's contacts, and the same in the edits (ov). An RFQ keeps its source:
+   a row of rt / ri marked _rfq (category «rfq», opp_split.js), the set q and the rfq edits are not touched. */
+export const TEND_SRC_POS = 3; // L.t = [entity, booklet, bond, source, description, address] (opp_split.js TEND_LOCK)
+const noSrc = (v, keepRfq) => {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return v;
+  if (keepRfq && v._rfq) return { ...v }; // a copy: the caller drops the mark, never in ITEMS.L itself
+  const o = {};
+  for (const [k, x] of Object.entries(v)) { if (SRC_KEY.test(k)) continue; o[k] = k === "contacts" ? contactsNoSource(x) : x; }
+  return o;
+};
+export function noTenderSource(sets) {
+  if (!sets || typeof sets !== "object") return sets;
+  const out = { ...sets };
+  if (out.t && typeof out.t === "object") { const t = {}; for (const [k, v] of Object.entries(out.t)) t[k] = Array.isArray(v) && v.length > TEND_SRC_POS ? v.map((x, i) => (i === TEND_SRC_POS ? "" : x)) : v; out.t = t; }
+  for (const [k, keepRfq] of [["rt", true], ["ri", true], ["ra", false]]) {
+    if (!out[k] || typeof out[k] !== "object") continue;
+    const m = {}; for (const [key, v] of Object.entries(out[k])) { const x = noSrc(v, keepRfq); if (x && typeof x === "object" && !Array.isArray(x)) delete x._rfq; m[key] = x; } out[k] = m;
+  }
+  if (out.ov && typeof out.ov === "object") {
+    const ov = {};
+    for (const [coll, x] of Object.entries(out.ov)) {
+      if (!x || typeof x !== "object" || !["tend", "opp", "intl", "award"].includes(coll)) { ov[coll] = x; continue; }
+      /* the locked part carries no category: splitRec marks an RFQ's with _rfq (an award / a «tend» row never is one) */
+      const one = r => { const y = noSrc(r, coll === "opp" || coll === "intl"); if (y && typeof y === "object" && !Array.isArray(y)) delete y._rfq; return y; }, e = {}, a = {};
+      for (const [k, r] of Object.entries(x.e || {})) e[pubKey(coll, k)] = one(r);
+      for (const [k, r] of Object.entries(x.a || {})) a[k] = one(r);
+      ov[coll] = { ...x, e, a };
+    }
+    out.ov = ov;
+  }
+  return out;
+}
 export function oppSets(acc, want) {
   const sets = {}, withheld = [];
   const pick = (k, ok) => { if (!want.includes(k)) return; if (ok) sets[k] = LK[k] || {}; else withheld.push(k); };
@@ -241,7 +276,7 @@ async function overlayLocked(env, nowMs = Date.now()) {
         let live = null; try { live = JSON.parse(r.live_json); } catch (e) { live = null; }
         const lock = live && typeof live === "object" ? splitRec(r.coll, live)[1] : null; if (!lock) continue;
         const c = (v[r.coll] = v[r.coll] || { e: {}, a: {} });
-        if (r.kind === "base") c.e[r.base_key] = lock;
+        if (r.kind === "base") c.e[pubKey(r.coll, r.base_key)] = lock;
         else { const id = String(live.id || live.no || live.ref || ""); if (id) c.a[id] = lock; }
       }
     }
@@ -274,6 +309,6 @@ export async function handleOpps(req, env) {
   const want = q ? q.split(",").map(s => s.trim()).filter(s => OPP_SETS.includes(s)) : OPP_SETS;
   const { sets, withheld } = oppSets(acc, want);
   if (!q || want.includes("ov")) sets.ov = overlayFor(acc, await overlayLocked(env));
-  return new Response(JSON.stringify({ ok: true, v: ITEMS.v || "", plan: acc.plan, ...(acc.who === "staff" ? { staff: true } : {}), sets, withheld }),
+  return new Response(JSON.stringify({ ok: true, v: ITEMS.v || "", plan: acc.plan, ...(acc.who === "staff" ? { staff: true } : {}), sets: noTenderSource(sets), withheld }),
     { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, no-store", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization", Vary: "Authorization" } });
 }

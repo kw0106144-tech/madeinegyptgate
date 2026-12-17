@@ -14,7 +14,8 @@
    rt = REAL.tenders id (else title), ri = REAL.tenders_intl «ref|title», ra = REAL.awards «title|date», rn = procurement news
    «title|date», p = MIG.PROJECTS_REAL id, l = MIG.LEADS id; en = the English of the locked texts, removed from the public dictionaries.
    Node, no dependencies. CLI: node tools/opp_split.js --data <dir> --out <dir>  (writes the redacted files, prints a JSON summary)
-                              node tools/opp_split.js --data <dir> --locked <file.json> */
+                              node tools/opp_split.js --data <dir> --locked <file.json>
+                              node tools/opp_split.js --data <dir> --sources <file.json>  (the tenders' / awards' source links: tenderSources) */
 "use strict";
 const fs = require("fs"), path = require("path");
 
@@ -43,6 +44,20 @@ const hasContacts = p => Array.isArray(p[PROJ_CONTACTS]) && p[PROJ_CONTACTS].len
 /* MIG.LEADS: 5 quantity, 6 unit, 8 deadline days, 9 budget, 10 notes, 11 source url (2 the contractor, 4 the title: the list's teaser) */
 const LEAD_LOCK = [5, 6, 8, 9, 10, 11];
 const PROCUREMENT = "أخبار المشتريات";
+/* THE SOURCE OF A TENDER IS FOR NOBODY (owner decision 2026-12-17: «ما فيش مصادر بتتحط لاي حد، لا العملاء ولا الزوار ولا لاي حد»):
+   the source of every tender — government, semi-government, private, local and international — and of every contract award (a tender's
+   result) never reaches a visitor, a member or the team's public pages: no source name, no source / notice / detail link, no «via». The
+   repository keeps them (tools/daily_media/merge.py writes them, the data team reads them here); the split leaves them out of the public
+   copy AND out of the members' locked map L (the Worker re-checks every answer: worker/src/opp-lock.js). Every other detail stays.
+   The ONE exception: an RFQ keeps its source exactly as before — MIGRFQ rows, and a REAL.tenders / tenders_intl row whose category is
+   «rfq» (its source fields stay in L, marked _rfq: 1 for the server's own check). */
+const RT_SRC = ["source_url", "detail_url", "via", "source_name"];
+const RI_SRC = ["source_name", "source_url", "detail_url", "via"];
+const RA_SRC_RX = /^(source_|detail_url$|via$)/;
+const TEND_SRC_COL = 11;
+const isRfq = r => !!r && typeof r === "object" && s(r.category).toLowerCase() === "rfq";
+/* a tender's contacts (owner 2026-12-16, members only) keep their phones / e-mails / address, never the notice they were read from */
+const contactsNoSource = v => (Array.isArray(v) ? v.map(c => { if (!c || typeof c !== "object") return c; const o = {}; for (const k of Object.keys(c)) if (!RA_SRC_RX.test(k)) o[k] = c[k]; return o; }) : v);
 
 const s = v => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
 const tendKey = (t, seen) => { const k = s(t[0]) + "|" + s(t[3]), n = (seen[k] = (seen[k] || 0) + 1); return n > 1 ? k + "#" + n : k; };
@@ -95,7 +110,7 @@ function split(texts) {
     const seen = {};
     tx = editJson(tx, "window.MIGTEND=", rows => rows.map(t => {
       if (!Array.isArray(t)) return t;
-      const k = tendKey(t, seen), v = TEND_LOCK.map(i => (t[i] == null ? "" : t[i]));
+      const k = tendKey(t, seen), v = TEND_LOCK.map(i => (t[i] == null || i === TEND_SRC_COL ? "" : t[i]));   /* the source: for nobody */
       if (v.some(x => x !== "" && x != null)) L.t[k] = v;
       TEND_LOCK.forEach(i => { if (i === 4 || i === 14 || i === 15) keep(t[i]); if (i < t.length) t[i] = ""; });
       return t;
@@ -116,19 +131,23 @@ function split(texts) {
   tx = texts["real.js"];
   if (tx != null) {
     tx = editJson(tx, "window.REAL=", R => {
-      const cut = (list, key, test, bucket) => (list || []).map(r => {
+      /* drop(k, r): a field that goes NOWHERE (neither the public copy nor L): the source of a tender / award (2026-12-17) */
+      const cut = (list, key, test, bucket, drop) => (list || []).map(r => {
         if (!r || typeof r !== "object") return r;
         const o = {}, rest = {};
-        for (const k of Object.keys(r)) { if (test(k)) { o[k] = r[k]; if (typeof r[k] === "string") keep(r[k]); } else rest[k] = r[k]; }
-        if (Object.keys(o).length) bucket[key(r)] = o;
+        for (const k of Object.keys(r)) {
+          if (drop && drop(k, r)) continue;
+          if (test(k)) { o[k] = k === "contacts" ? contactsNoSource(r[k]) : r[k]; if (typeof r[k] === "string") keep(r[k]); } else rest[k] = r[k];
+        }
+        if (Object.keys(o).length) { if (drop && isRfq(r)) o._rfq = 1; bucket[key(r)] = o; }
         return rest;
       });
-      R.tenders = cut(R.tenders, rtKey, k => RT_LOCK.includes(k), L.rt);
-      R.tenders_intl = cut(R.tenders_intl, riKey, k => RI_LOCK.includes(k), L.ri);
+      R.tenders = cut(R.tenders, rtKey, k => RT_LOCK.includes(k), L.rt, (k, r) => RT_SRC.includes(k) && !isRfq(r));
+      R.tenders_intl = cut(R.tenders_intl, riKey, k => RI_LOCK.includes(k), L.ri, (k, r) => RI_SRC.includes(k) && !isRfq(r));
       /* the market / country of each international tender is public (the list shows it): kept beside the locked fields for the server's
          plan check (opp-lock.js) */
       for (const r of R.tenders_intl || []) if (r && L.ri[riKey(r)]) Object.assign(L.ri[riKey(r)], { _m: s(r.market), _c: s(r.country_ar) });
-      R.awards = cut(R.awards, raKey, k => RA_LOCK_RX.test(k), L.ra);
+      R.awards = cut(R.awards, raKey, k => RA_LOCK_RX.test(k), L.ra, k => RA_SRC_RX.test(k));
       R.news = (R.news || []).map(n => (isProc(n) ? cut([n], raKey, k => RN_LOCK.includes(k), L.rn)[0] : n));
       return R;
     }).text;
@@ -165,6 +184,37 @@ function split(texts) {
   return { files, locked: L, counts };
 }
 
+/* the source links of the tenders and awards (2026-12-17) — what must appear NOWHERE a customer can read: the build's own check
+   (deploy/stage.py tender_sources_public), the Worker's store (worker/build-items.js) and the tests read this list.
+   → {urls: [the tenders' / awards' source links], rfq: [the RFQs' own links, which keep their source]} — the platform's own pages
+   (madeinegyptgate.com) are not a source; a link an RFQ, a project, a news item or an event also uses is left out of urls (theirs) */
+const OWN_HOST = /^https?:\/\/(?:www\.)?madeinegyptgate\.com(?:[\/?#]|$)/i;
+function tenderSources(texts) {
+  const urls = new Set(), rfq = new Set(), url = v => { const u = s(v); return /^https?:\/\/\S+$/i.test(u) && !OWN_HOST.test(u) ? u : ""; };
+  const add = (set, v) => { const u = url(v); if (u) set.add(u); };
+  if (texts["oldtend.js"] != null) for (const t of readJson(texts["oldtend.js"], "window.MIGTEND=") || []) if (Array.isArray(t)) add(urls, t[TEND_SRC_COL]);
+  if (texts["oldrfq.js"] != null) for (const q of readJson(texts["oldrfq.js"], "window.MIGRFQ=") || []) if (Array.isArray(q)) add(rfq, q[8]);
+  if (texts["real.js"] != null) {
+    const R = readJson(texts["real.js"], "window.REAL=") || {};
+    for (const r of [].concat(R.tenders || [], R.tenders_intl || [])) {
+      if (!r || typeof r !== "object") continue;
+      const set = isRfq(r) ? rfq : urls;
+      for (const k of ["source_url", "detail_url"]) add(set, r[k]);
+      for (const c of Array.isArray(r.contacts) ? r.contacts : []) if (c && typeof c === "object") add(set, c.source_url);
+    }
+    for (const a of R.awards || []) if (a && typeof a === "object") for (const k of Object.keys(a)) if (/^(source_url|detail_url)$/.test(k)) add(urls, a[k]);
+  }
+  /* a link that is ALSO the source of a project, a news item or an event (an award read in a news article about the project) stays
+     theirs: projects, news and events keep their sources (owner 2026-12-17: unchanged) */
+  const other = new Set();
+  if (texts["projects.js"] != null) for (const p of readJson(texts["projects.js"], "MIG.PROJECTS_REAL =") || []) if (Array.isArray(p)) add(other, p[15]);
+  if (texts["real.js"] != null) { const R = readJson(texts["real.js"], "window.REAL=") || {}; for (const n of [].concat(R.news || [], R.events || [])) if (n && typeof n === "object") { add(other, n.url); add(other, n.source_url); } }
+  for (const u of rfq) urls.delete(u);
+  let shared = 0;
+  for (const u of other) if (urls.delete(u)) shared++;
+  return { urls: [...urls].sort(), rfq: [...rfq].sort(), shared };
+}
+
 function readFiles(dir) {
   const texts = {};
   for (const f of FILES) { const p = path.join(dir, f); if (fs.existsSync(p)) texts[f] = fs.readFileSync(p, "utf8"); }
@@ -172,7 +222,8 @@ function readFiles(dir) {
 }
 const splitDir = dir => split(readFiles(dir));
 
-module.exports = { FILES, PROJ_CONTACTS, TEND_LOCK, RFQ_LOCK, RT_LOCK, RI_LOCK, RN_LOCK, LEAD_LOCK, PROCUREMENT, split, splitDir, editJson, readJson, jsonEnd, tendKey, rtKey, riKey, raKey, nKey };
+module.exports = { FILES, PROJ_CONTACTS, TEND_LOCK, RFQ_LOCK, RT_LOCK, RI_LOCK, RN_LOCK, LEAD_LOCK, PROCUREMENT, RT_SRC, RI_SRC, RA_SRC_RX, TEND_SRC_COL, isRfq,
+  split, splitDir, tenderSources, tenderSourcesDir: dir => tenderSources(readFiles(dir)), readFiles, editJson, readJson, jsonEnd, tendKey, rtKey, riKey, raKey, nKey };
 
 if (require.main === module) {
   const a = process.argv.slice(2), opt = {};
@@ -188,5 +239,6 @@ if (require.main === module) {
     }
   }
   if (opt.locked) fs.writeFileSync(opt.locked, JSON.stringify(r.locked));
+  if (opt.sources) { fs.writeFileSync(opt.sources, JSON.stringify(tenderSources(readFiles(dir)))); }
   console.log(JSON.stringify({ files: Object.keys(r.files), counts: r.counts }));
 }

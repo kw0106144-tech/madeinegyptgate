@@ -110,7 +110,9 @@ describe("/api/janna/item — one item in full + a spoken Egyptian summary", () 
     assert.equal(d.found, true); assert.equal(d.id, "eg-tnd-003"); assert.equal(d.ref, "6/2026/2027");
     assert.equal(d.entity, "شركة مطاحن مصر العليا"); assert.equal(d.governorate, "الأقصر"); assert.equal(d.bid_bond_egp, 1000000); assert.equal(d.booklet_price_egp, 7000);
     assert.equal(d.open_url, S + "/tender-item/eg-tnd-003/"); assert.equal(d.documents_url, undefined, "owner 2026-11-21 «شيله»: no link to the notice's site");
-    assert.match(TAIBA.docs, /^https:\/\/meobserver\.news\//); assert.equal(findItem("tenders", { id: "eg-tnd-003" }, NOW).documents_url, TAIBA.docs, "findItem keeps it for the «ابعتلي» e-mail (notify-items.js, in-process)");
+    /* a tender's source is for nobody, the «ابعتلي» e-mail included (owner decision 2026-12-17): the Worker's store has none */
+    assert.equal(TAIBA.docs, ""); assert.equal(TAIBA.via, ""); assert.equal(findItem("tenders", { id: "eg-tnd-003" }, NOW).documents_url, undefined);
+    assert.match(findItem("tenders", { id: "eg-tnd-003" }, NOW).text, /فريق المنصة/);
     assert.ok(!/meobserver/.test(JSON.stringify(d)), "the notice's site appears nowhere in the answer");
     assert.match(d.text, /^المناقصة دي من شركة مطاحن مصر العليا في الأقصر/);
     assert.match(d.text, /8 ديسمبر/); assert.match(d.text, /التأمين الابتدائي مليون جنيه/); assert.match(d.text, /ثمن الكراسة 7 آلاف جنيه/);

@@ -296,8 +296,8 @@
       "Tender guarantees (bid, performance, advance payment) are issued by your Egyptian bank directly or through a correspondent bank in the buyer's country, per the required wording; review the wording with your bank well before the deadline.")
   ];
   var cautionsCommon = [
-    L("تحقق من الفرصة على المصدر الرسمي (رابط المصدر في بطاقة الفرصة) قبل أي خطوة، ولا تعتمد على رسائل أو مجموعات تعيد نشر المناقصات.",
-      "Verify every opportunity on the official source (the source link on the opportunity card) before acting; do not rely on messages or groups that repost tenders."),
+    L("اعتمد على تفاصيل الفرصة المنشورة على المنصة، وفريق المنصة يساعدك في التحقق منها وفي تجهيز عرضك وتقديمه؛ ولا تعتمد على رسائل أو مجموعات تعيد نشر المناقصات.",
+      "Rely on the opportunity's details published on the platform, and the platform team helps you check them and prepare and submit your offer; do not rely on messages or groups that repost tenders."),
     L("لا تدفع أبدًا «رسوم تسجيل» أو «رسوم ترسية» لوسيط أو شخص. الرسوم الرسمية (ثمن الوثائق مثلًا) تُسدد فقط عبر البوابة الرسمية أو للجهة نفسها.",
       "Never pay 'registration' or 'award' fees to an intermediary or individual. Official fees (e.g. document price) are paid only through the official portal or to the entity itself."),
     L("تحقق من المشتري الخاص: السجل التجاري، النطاق الرسمي للبريد الإلكتروني (لا بريد مجاني)، العنوان والهاتف من مصدر مستقل، وتقارير ائتمانية عند الحاجة.",
@@ -476,7 +476,7 @@
     gov: {
       name_ar: "مناقصة حكومية", name_en: "Government tender",
       ar: [
-        "اقرأ الإعلان على المصدر الرسمي وحدد الجهة ونوع المناقصة (محلية/دولية، مفتوحة/محدودة، تأهيل مسبق).",
+        "اقرأ كل تفاصيل الطرح على المنصة وحدد الجهة ونوع المناقصة (محلية/دولية، مفتوحة/محدودة، تأهيل مسبق).",
         "تأكد من أهليتك (الجنسية، التسجيل في البلد، التصنيف) قبل شراء الوثائق.",
         "سجّل على البوابة المطلوبة واشترِ/حمّل وثائق المناقصة قبل آخر موعد للشراء.",
         "أرسل الأسئلة كتابيًا خلال فترة الاستفسارات واحفظ الردود والملاحق.",
@@ -486,7 +486,7 @@
         "عند الترسية: ضمان حسن التنفيذ في المهلة، توقيع العقد، التوريد والفحص، ثم المطالبة بالمستحقات."
       ],
       en: [
-        "Read the notice on the official source and identify the entity and tender type (local/international, open/limited, prequalification).",
+        "Read all the tender's details on the platform and identify the entity and tender type (local/international, open/limited, prequalification).",
         "Confirm eligibility (nationality, in-country registration, classification) before buying documents.",
         "Register on the required portal and buy/download the documents before the purchase deadline.",
         "Send questions in writing during the clarification period and keep all answers and addenda.",

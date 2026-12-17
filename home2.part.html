@@ -1029,13 +1029,15 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   /* days to the closing date by the ONE rule of site.py EARLY_JS (Cairo date): open = 0 days left or more (open through its last day,
      owner 2026-12-04); no date = -1, never counted as open */
   function dleft(c) { var n = window.MIGLEFT ? MIGLEFT(c) : null; return n === null ? -1 : n; }
+  /* a tender's source is for nobody (owner decision 2026-12-17): only a row of category «rfq» (an RFQ) keeps it */
+  function rfqRow(t) { return !!t && String(t.category || "").toLowerCase() === "rfq"; }
   function realOpps(openOnly) {
     if (!(window.REAL && REAL.tenders && REAL.tenders.length)) return null;
     return REAL.tenders.filter(function (t) { return inEG(t.region_code); }).map(function (t, i) {
       var d = dleft(t.closing_date), v = t.estimated_value_egp != null ? t.estimated_value_egp : t.estimated_value != null ? t.estimated_value : null;
       var vs = v ? (v >= 1e9 ? (v / 1e9).toFixed(1) + " مليار" : (v / 1e6).toFixed(1) + " مليون") : "";
       var j = REAL.tenders.indexOf(t);
-      return [(t.ref ? "ET" + t.ref : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar || "", t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.source_url, t.ref, t.procurement_type, t.publish_date, t.closing_date, window.MIGOID ? MIGOID(t, j) : "MD" + (j + 1)];
+      return [(t.ref ? "ET" + t.ref : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar || "", t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, rfqRow(t) ? t.source_url : "", t.ref, t.procurement_type, t.publish_date, t.closing_date, window.MIGOID ? MIGOID(t, j) : "MD" + (j + 1)];
     }).filter(function (o) { return !openOnly || (o[13] && o[7] >= 0); });
   }
   function realIntl(openOnly) {
@@ -1047,7 +1049,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
     return REAL.tenders_intl.map(function (t, i) {
       var d = dleft(t.closing_date);
       var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
-      return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", intlPlace(t), MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date, "IN" + (i + 1)];
+      return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar || "", intlPlace(t), MK[t.market] || "الخليجي", t.sector_ar, d, vs, rfqRow(t) ? t.source_url : "", t.ref, rfqRow(t) ? t.source_name : "", t.publish_date, t.closing_date, "IN" + (i + 1)];
     }).filter(function (o) { return !openOnly || (o[13] && o[7] >= 0); });
   }
   
@@ -1303,7 +1305,7 @@ html.mig-iosw .stag.pre > .ios-done { opacity: 1; transform: none; }
   function awWhere(a) { var x = window.MIGREG && MIGREG.intl ? MIGREG.intl(a) : null; return x ? "دولية" + (x.ar || x.en ? " · " + (x.ar || x.en) : "") + (a.city ? " – " + a.city : "") : a.market && a.market !== "local" ? (a.country_ar || "") + (a.city ? " – " + a.city : "") : ""; }
   function awFx(a) { var v = a.value_usd_million ? [a.value_usd_million, "USD"] : a.value_million && a.currency && a.currency !== "EGP" ? [a.value_million, a.currency] : null; return v ? fmt.format(Math.round(v[0] * 1e6)) + " " + v[1] : ""; }
   /* members-only (owner 2026-11-28): a visitor's copy of an award has its title, place, country and date — the winner, value and source are for members */
-  if (RAW_.length) AW = RAW_.map(function (a) { var vm = a.value_egp_million, fx = awFx(a); return [awWhere(a) || a.city, a.title_ar + (a.winner_ar ? " — " + a.winner_ar : "") + (vm ? " · " + (vm >= 1000 ? (vm / 1000).toFixed(1) + " مليار" : vm + " مليون") + " جنيه" : fx ? " · " + fx : ""), a.source_url, REAL.awards.indexOf(a)]; });
+  if (RAW_.length) AW = RAW_.map(function (a) { var vm = a.value_egp_million, fx = awFx(a); return [awWhere(a) || a.city, a.title_ar + (a.winner_ar ? " — " + a.winner_ar : "") + (vm ? " · " + (vm >= 1000 ? (vm / 1000).toFixed(1) + " مليار" : vm + " مليون") + " جنيه" : fx ? " · " + fx : ""), "", REAL.awards.indexOf(a)]; }); /* an award's source is for nobody (2026-12-17): its page on the platform */
   var AWL = ["c4", "c11", "c9", "c1", "c5", "c2"];
   var aw = AW.map(function (a, i) { return '<a class="aw" href="' + (a[2] || (a[3] >= 0 ? "winner.html#" + a[3] : "entity.html#" + AWL[i % AWL.length])) + '"' + (a[2] ? ' target="_blank" rel="noopener"' : '') + ' style="color:inherit"><span class="ic">🏆</span><div><b>' + a[1] + '</b><br><small class="muted">' + a[0] + ' · تفاصيل الترسية ←</small></div></a>'; }).join("");
   $("#awrun").innerHTML = AW.length ? aw + aw : '<p class="muted" style="padding:12px">لسه مفيش ترسيات منشورة بمصدرها. <a href="winners.html">الشركات الفائزة ←</a></p>';

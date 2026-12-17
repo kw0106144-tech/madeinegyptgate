@@ -319,7 +319,7 @@ async function recordOnly(env, inq, user) {
   if (inq.kind === "signup") { let pl = ""; try { const o = JSON.parse(inq.payload_json || "{}"); pl = (o && o.plan) || ""; } catch (e) { pl = ""; } noPlan = canonPlan(pl || inq.target_id) === "visitor"; }
   const T = {
     contact: ["رسالتك اتسجّلت. جنة (المساعدة الذكية) بترد فوراً على أغلب الأسئلة من أي صفحة في المنصة، وتقدر تحجز اجتماع تعريفي معاها في أي وقت.", "Your message is recorded. Janna (the AI assistant) answers most questions instantly on any page, and you can book an introductory meeting with her at any time."],
-    opp_offer: ["عرضك اتسجّل على الفرصة. بيانات صاحب الفرصة مش متاحة على المنصة، فالتقديم الرسمي بيكون عند الجهة من الإعلان الرسمي.", "Your offer is recorded on this opportunity. The publisher's contact is not available on the platform, so the official submission is made to the entity through its official notice."],
+    opp_offer: ["عرضك اتسجّل على الفرصة. بيانات صاحب الفرصة مش متاحة على المنصة، وفريق المنصة بيساعدك تجهّز عرضك وتقدّمه.", "Your offer is recorded on this opportunity. The publisher's contact is not available on the platform, and the platform team helps you prepare and submit your offer."],
     lead_interest: ["اهتمامك بالفرصة اتسجّل.", "Your interest in the opportunity is recorded."],
     project_interest: ["اهتمامك بالمشروع اتسجّل.", "Your interest in the project is recorded."],
     entity_contact: ["رسالتك اتسجّلت. المنصة ما بتراسلش الجهات الحكومية نيابةً عن حد؛ تقدر تتواصل معاها من بياناتها الرسمية المنشورة في صفحتها.", "Your message is recorded. The platform does not write to public entities on anyone's behalf; use the official contact details published on its page."],

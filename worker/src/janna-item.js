@@ -8,9 +8,9 @@
    يقولوا المعلومه وخلاص»): no source's name (a tender's `source`, a news item's paper), no source link (documents_url of a news item,
    an award, a project, an offer, a zone, an event — and since 2026-11-21 («شيله») not a tender's official notice either), no «منقول من
    مصدره» line — sayItem() on every answer, and enrichResult() adds no documents_url to the lookup's results. The buyer / the entity / the
-   store / the organiser stay (they are the item itself). The «ابعتلي» e-mail keeps the official notice: notify-items.js reads the record
-   in-process through findItem(), which keeps every field; data/janna-live.js (itemOpp) then falls back to the item's own page (url /
-   open_url) for its source_url.
+   store / the organiser stay (they are the item itself). Since 2026-12-17 (the owner: a tender's source is for nobody) a tender's and an
+   award's record carry no source at all (worker/build-items.js): the «ابعتلي» e-mail (notify-items.js, findItem in-process) has no
+   notice link for them either — only an RFQ's record (rfq: 1) keeps its link.
    Data: src/items.json (worker/build-items.js: the full public records + the clean URL of each item's page) next to src/data.json.
    Also exported for /api/janna/lookup (src/index.js): enrichResult() adds id / ref_no / open_url / the amounts to each result.
    Contacts: the platform never gives private phones / e-mails; contact goes through the platform (contact rules in `contact`). */
@@ -72,7 +72,7 @@ const short = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, 
 const join = parts => parts.filter(Boolean).join(" ").replace(/\s+([،.])/g, "$1").replace(/\s+/g, " ").trim();
 /* the contact rules the persona may say — none of them names a source or says where the data came from (owner 2026-11-20) */
 const CONTACT = {
-  tenders: "التقديم الرسمي عند الجهة نفسها من إعلانها الرسمي (التفاصيل في صفحة المناقصة على المنصة: open_url). مفيش أرقام تليفونات أو إيميلات خاصة.",
+  tenders: "كل تفاصيل الطرح والمستندات ومواعيده في صفحة المناقصة على المنصة (open_url)، وفريق المنصة بيساعد العميل يجهّز عرضه ويقدّمه (صفحة التواصل مع المنصة). مفيش أرقام تليفونات أو إيميلات خاصة.",
   rfqs: "صاحب الطلب بياناته الشخصية مش متاحة؛ العضو يسجّل عرض سعره من صفحة الطلب على المنصة (list_url) والمنصة تبلغه بأي تحديث.",
   factories: "التواصل مع المصنع عن طريق زر «اطلب عرض سعر» في صفحته على المنصة — مفيش أرقام تليفونات أو إيميلات خاصة.",
   products: "السعر عند الطلب: من زر «اطلب عرض سعر» في صفحة المنتج أو المصنع على المنصة.",
@@ -95,7 +95,8 @@ function tenderRecord(t, nowMs) {
     entity_kind: t.kind || undefined, market: t.market, country: t.country || undefined, country_en: t.country_en || undefined, governorate: t.gov || undefined, city: t.city || undefined, activity: t.sector || undefined,
     publish_date: t.publish || undefined, deadline: t.deadline || undefined, status: st, bid_bond_egp: t.bond_egp ?? undefined, bid_bond_note: t.bond_note || undefined,
     booklet_price_egp: t.booklet_egp ?? undefined, estimated_value: t.est_value ?? undefined, currency: t.currency || undefined,
-    documents_url: t.docs || undefined, source: t.via || undefined, open_url: absUrl(t.path), list_url: t.list ? absUrl(t.list) : undefined,
+    /* a tender's source is for nobody (owner 2026-12-17): only an RFQ's record (rfq: 1, worker/build-items.js) keeps its link */
+    documents_url: (t.rfq && t.docs) || undefined, source: (t.rfq && t.via) || undefined, open_url: absUrl(t.path), list_url: t.list ? absUrl(t.list) : undefined,
     list_key: listKey(t) || undefined, contact: CONTACT.tenders };
   const where = intl ? [t.country, t.city].filter(Boolean).join(" – ") : t.gov ? t.gov + (t.city && !t.city.includes(t.gov) ? " (" + t.city + ")" : t.city ? " (" + t.city.split(" - ")[0] + ")" : "") : "";
   const money = [];
@@ -109,7 +110,7 @@ function tenderRecord(t, nowMs) {
     t.deadline ? "آخر ميعاد للتقديم " + sayDate(t.deadline, nowMs) + (STP[st] ? " " + STP[st] : "") + "." : "وميعاد التقديم مش معلن في بيانات المنصة.",
     money.length ? money.join("، و") + "." : "ومفيش مبالغ (تأمين أو ثمن كراسة) منشورة على المنصة للمناقصة دي.",
     !t.entity ? "اسم الجهة مش مذكور في بيانات المنصة." : "",
-    t.docs ? "الشروط والكراسة من الإعلان الرسمي للمناقصة." : "",
+    t.rfq && t.docs ? "الشروط والكراسة من الإعلان الرسمي للمناقصة." : "كل تفاصيل الطرح ومستنداته ومواعيده في صفحتها على المنصة، وفريق المنصة بيساعد العميل يجهّز عرضه ويقدّمه.",
   ]);
   return rec;
 }
@@ -179,7 +180,7 @@ function cityRecord(z) {
 }
 function awardRecord(a, nowMs) {
   const rec = { section: "awards", id: a.id, title: a.title, winner: a.winner || undefined, entity: a.entity || undefined, governorate: a.gov || undefined, city: a.city || undefined, date: a.date || undefined,
-    values_million: a.values_million.length ? a.values_million.map(v => ({ currency: v[0], value_million: v[1] })) : undefined, documents_url: a.docs || undefined, open_url: absUrl(a.path), contact: CONTACT.awards };
+    values_million: a.values_million.length ? a.values_million.map(v => ({ currency: v[0], value_million: v[1] })) : undefined, open_url: absUrl(a.path), contact: CONTACT.awards }; // no source (owner 2026-12-17)
   rec.text = join([
     "الترسية دي: " + a.title + (a.winner ? "، والفايز " + a.winner : "") + (a.entity ? "، من " + a.entity : "") + (a.date ? "، بتاريخ " + sayDate(a.date, nowMs) : "") + ".",
     a.values_million.length ? "قيمة العقد المنشورة " + a.values_million.map(v => sayMillion(v[1], v[2])).join(" (أو ") + (a.values_million.length > 1 ? ")" : "") + "." : "وقيمة العقد مش منشورة.",

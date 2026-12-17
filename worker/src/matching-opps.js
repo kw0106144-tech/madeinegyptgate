@@ -31,7 +31,8 @@
    A row is kept only with a product or a sector signal and a score ≥ OPP.storeMin (40). reasons / missing are computed from the data
    (both languages); the source link is stored inside item_json.src for the team and NEVER returned, e-mailed or put in Bassem's block
    (the owner's rule: Bassem never names sources). The card may carry the platform's page and, for a tender / RFQ of the Information
-   Center, the official notice link (notice_link).
+   Center, the official notice link (notice_link) — an RFQ's only: a tender's source is for nobody (owner decision 2026-12-17; a row
+   stored before keeps it in item_json for the team, never served).
 
    API (Bearer = the member's own sign-in; his own rows only — member_id comes from the session, never from the request):
      GET  /api/me/opportunities[?status=active|new|seen|saved|dismissed][&limit≤50][&lang=en]
@@ -224,7 +225,7 @@ export function fromIntel(x, env) {
   return { key: "intel:" + String(x.id).slice(0, 64), source: "intel", kind, title: clipW(x.title_ar || x.title || x.title_orig || "", 200), title_en: clipW(x.title_en || "", 200),
     title_orig: clipW(x.title_orig || "", 200), summary: clipW(x.summary || "", 600), entity: clipW(x.entity || "", 120), sector: x.sector || "", market: x.market || "", country: x.country || "",
     market_ar: clipW(x.market_name || "", 40), deadline: dayOf(x.deadline), closed: x.status === "closed", link: page && page.startsWith(base) ? page : "",
-    notice: kind === "tender" || kind === "rfq" ? httpUrl(x.url) : "", src: httpUrl(x.url), cursor: [String(x.first_seen_at || ""), String(x.id)] };
+    notice: kind === "rfq" ? httpUrl(x.url) : "", src: httpUrl(x.url),   /* a tender's notice link is for nobody (owner 2026-12-17) */ cursor: [String(x.first_seen_at || ""), String(x.id)] };
 }
 export function fromPlatform(it, seenAt, env) {
   if (!it || (it.kind !== "tender" && it.kind !== "rfq")) return null;
@@ -345,7 +346,7 @@ export function cardOut(r, lang, nowMs = Date.now()) {
   return { key: r.item_key, source: r.source, kind: c.kind || "", kind_label: kn[en ? 1 : 0], title: (en && c.title_en) || c.title || "", ...(c.entity ? { entity: c.entity } : {}),
     market: en ? mk[1] : c.market_ar || mk[0], deadline: d, days_left: daysLeft(d, today), expired: !!(d && d < today), score: Number(r.score) || 0,
     reasons: jparse(r.reasons, []).map(x => ({ code: x.code, text: textOf(x, en), ...(x.pts ? { pts: x.pts } : {}) })), missing: jparse(r.missing, []).map(x => ({ code: x.code, text: textOf(x, en) })),
-    status: r.status, ...(c.link ? { link: c.link } : {}), ...(c.notice ? { notice_link: c.notice } : {}), created_at: r.created_at };
+    status: r.status, ...(c.link ? { link: c.link } : {}), ...(c.notice && c.kind === "rfq" ? { notice_link: c.notice } : {}), created_at: r.created_at };
 }
 /* web leads the data team rejected / hid after the match: never shown (web-public.js: only new / accepted rows are published) */
 async function dropHiddenWeb(env, rows) {
