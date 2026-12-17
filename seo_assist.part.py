@@ -98,8 +98,8 @@ def assist_module(H):
              '<p>%s</p>' % T('تتحدث جنة العامية المصرية أساساً، والعربية الفصحى والإنجليزية.', 'Janna speaks Egyptian Arabic first, as well as Modern Standard Arabic and English.')),
             (X(L, 'ما لا تفعله جنة', 'What Janna does not do'),
              ul([T('لا ترفع مستنداتك ولا تدفع نيابةً عنك، ولا تطلب بيانات بطاقتك البنكية أبداً.', 'She does not upload your documents or pay for you, and never asks for your card details.'),
-                 T('تفاصيل المناقصات وطلبات الأسعار والترسيات والمشاريع (الجهة والقيمة والمستندات ورابط الإعلان الرسمي) للأعضاء المشتركين وفق باقاتهم؛ تعرض جنة للزائر عنوان الفرصة وحالتها وتدعوه للتسجيل.',
-                   'The details of tenders, RFQs, contract awards and projects (the entity, the value, the documents and the official notice) are for subscribed members within their plans; to a visitor Janna gives the title and the status of the opportunity and invites the registration.'),
+                 T('تفاصيل المناقصات وطلبات الأسعار والترسيات والمشاريع (الجهة والقيمة والمستندات) للأعضاء المشتركين وفق باقاتهم؛ تعرض جنة للزائر عنوان الفرصة وحالتها وتدعوه للتسجيل.',
+                   'The details of tenders, RFQs, contract awards and projects (the entity, the value and the documents) are for subscribed members within their plans; to a visitor Janna gives the title and the status of the opportunity and invites the registration.'),
                  T('جنة مساعدة ذكاء اصطناعي وقد تخطئ؛ للتأكيد تواصل مع فريق المنصة.', 'Janna is an AI assistant and can make mistakes; to be sure, contact the platform team.')])
              + '<p><a href="%s">%s</a></p>' % (esc(static_url('contact', L)), T('تواصل مع فريق المنصة ←', 'Contact the platform team →'))),
             (X(L, 'الخصوصية', 'Privacy'),

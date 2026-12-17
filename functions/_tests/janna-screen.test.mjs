@@ -222,7 +222,7 @@ describe("links into messages and e-mails are percent-encoded (janna_lookup's le
     assert.equal(sb.urlsFix("الرابط: " + encd), "الرابط: " + encd);
     assert.equal(sb.urlsFix("see " + dec.replace("تسليح", "تسلح")), "see " + encd, "one letter dropped by the model");
     assert.equal(sb.enc(encd), encd); assert.equal(sb.enc("https://x.example/a b"), "https://x.example/a%20b"); assert.equal(sb.enc("https://x.example/%E2%9C%93 ✓"), "https://x.example/%E2%9C%93%20%E2%9C%93");
-    assert.match(sb.urlsFix("https://other.example/x"), /^\(الرابط الرسمي موجود على صفحة الفرصة في المنصة\)$/);
+    assert.match(sb.urlsFix("https://other.example/x"), /^\(التفاصيل موجودة على صفحة الفرصة في المنصة\)$/);
   });
   test("the opportunity's source link (itemOpp) is encoded too", () => {
     assert.match(fn(LIVE, "itemOpp"), /source_url: enc\(x\.documents_url \|\| x\.url \|\| x\.open_url \|\| ""\)/);

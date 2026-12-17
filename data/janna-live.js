@@ -3236,7 +3236,7 @@
       }
       if (best) return enc(best) + tail;
       if (h === "madeinegyptgate.com") return enc(u) + tail;
-      return T("(الرابط الرسمي موجود على صفحة الفرصة في المنصة)", "(the official link is on the opportunity's page on the platform)") + tail;
+      return T("(التفاصيل موجودة على صفحة الفرصة في المنصة)", "(the details are on the opportunity's page on the platform)") + tail;
     });
   }
   /* «ابعتلي» (bassem_notify_member — a CLIENT tool, awaitResult off): the note + up to 3 opportunities of THIS call (notifyRefs: the call's
