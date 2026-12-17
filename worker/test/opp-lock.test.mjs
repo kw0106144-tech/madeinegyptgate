@@ -85,9 +85,12 @@ describe("the build split (tools/opp_split.js)", () => {
     PF.forEach((p, i) => { const row = JSON.stringify(P[i]); for (const j of [7, 8, 9, 15]) if (p[j] && String(p[j]).length > 6 && !/^لم يُ?علن$/.test(p[j]) && !p[1].includes(p[j])) assert.ok(!row.includes(JSON.stringify(p[j]).slice(1, -1)), "project " + i + " field " + j); });
     for (const t of Object.values(r.files)) assert.doesNotThrow(() => new Function(t));
   });
-  test("the repository's full records are untouched (the daily update keeps writing them: merge.py needs no change)", () => {
-    const full = readFileSync(DATA_DIR + "oldtend.js", "utf8");
-    assert.ok(SPLIT.readJson(full, "window.MIGTEND=").some(t => t[4] && t[11]), "the repo keeps entity + source");
+  test("the repository's full records keep the entity; a tender's source is locked out of them (owner 2026-12-17)", () => {
+    const full = SPLIT.readJson(readFileSync(DATA_DIR + "oldtend.js", "utf8"), "window.MIGTEND=");
+    assert.ok(full.some(t => t[4]), "the repo keeps the entity");
+    /* tools/daily_media/merge.py seals the source into data/sources-vault.jsonl (tools/sources/sealing.py) */
+    const rfq = new Set(SPLIT.readJson(readFileSync(DATA_DIR + "real.js", "utf8"), "window.REAL=").tenders.filter(t => t && t.category === "rfq").map(t => String(t.ref)));
+    assert.deepEqual(full.filter(t => t[11] && !rfq.has(String(t[0]))).map(t => t[0]), [], "no readable tender source in the repo");
   });
   test("the Worker bundles the same locked map (items.json L)", () => {
     assert.ok(ITEMS.L && Object.keys(ITEMS.L.t).length > 100 && Object.keys(ITEMS.L.p).length > 10);
@@ -158,7 +161,9 @@ describe("the tender's source is for nobody (owner decision 2026-12-17); an RFQ 
   const leaks = text => src.urls.filter(u => text.includes(u) || text.includes(JSON.stringify(u).slice(1, -1)));
   const R = SPLIT.readJson(readFileSync(DATA_DIR + "real.js", "utf8"), "window.REAL=");
   test("the list of tender / award sources is real and leaves the RFQs out", () => {
-    assert.ok(src.urls.length > 100, "tender + award sources: " + src.urls.length);
+    /* since «شيل المصادر من الملفات» (owner 2026-12-17) the repository holds none readable: they are sealed in data/sources-vault.jsonl */
+    assert.equal(src.urls.length, 0, "tender + award sources readable in the repo: " + src.urls.slice(0, 3).join(" "));
+    assert.ok(readFileSync(DATA_DIR + "sources-vault.jsonl", "utf8").trim().split("\n").length >= 1, "the sealed vault is there");
     for (const u of src.rfq) assert.ok(!src.urls.includes(u), u);
   });
   test("no tender or award source in the members' locked data (L) nor in any public data file", () => {
