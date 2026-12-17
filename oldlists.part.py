@@ -114,8 +114,30 @@ var CTX0 = window.MIG_CTX || null;
 /* a tender's description (MIGTEND[14]) and the issuer's details (MIGTEND[15], one «label: value» per line) — owner 2026-11-25:
    this part of detail() is reached by subscribers only (the locked branch below replaces the body). data/oldtend.js is a public file,
    so [15] holds no e-mail, phone or person's name (CLAUDE.md 2.5, audit 2026-11-27): the issuer's address at most */
+/* the row's record in REAL.tenders (same title, and the same entity when both have one): its locked fields (number, booklet, bond,
+   description, the issuing entity's contacts) come back for a subscribed member through data/opp-full.js — owner 2026-12-17:
+   «فين بيانات المناقصة كامله وأرقام التواصل». A visitor's copy of REAL carries none of them, so nothing extra shows to a visitor. */
+function nrm(v) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim(); }
+function trec(x) {
+  var L = (window.REAL && REAL.tenders) || [], t = nrm(x[3]), e = nrm(x[4]), i, r, hit = null;
+  for (i = 0; i < L.length; i++) { r = L[i]; if (!r || nrm(r.title_ar) !== t) continue; if (!e || !nrm(r.entity_ar) || nrm(r.entity_ar) === e) return r; hit = hit || r; }
+  return hit;
+}
+function tcon(r) {
+  var cs = r && r.contacts && r.contacts.length ? r.contacts : [], h = "", i, j, c, a;
+  function arr(v) { return v && typeof v !== "string" && v.length !== undefined ? v : (v ? [v] : []); }
+  for (i = 0; i < cs.length; i++) {
+    c = cs[i]; if (!c || typeof c !== "object") continue;
+    if (c.name_ar || c.name) h += '<dt>' + T("المسؤول", "Contact") + '</dt><dd>' + esc(c.name_ar || c.name) + '</dd>';
+    a = arr(c.tel); for (j = 0; j < a.length; j++) h += '<dt>' + T("الهاتف", "Phone") + '</dt><dd><a dir="ltr" href="tel:' + esc(String(a[j]).replace(/[^\d+]/g, "")) + '">' + esc(a[j]) + '</a></dd>';
+    a = arr(c.fax); for (j = 0; j < a.length; j++) h += '<dt>' + T("الفاكس", "Fax") + '</dt><dd dir="ltr">' + esc(a[j]) + '</dd>';
+    a = arr(c.email); for (j = 0; j < a.length; j++) h += '<dt>' + T("البريد", "E-mail") + '</dt><dd><a dir="ltr" href="mailto:' + esc(a[j]) + '">' + esc(a[j]) + '</a></dd>';
+    if (c.address_ar) h += '<dt>' + T("العنوان", "Address") + '</dt><dd>' + esc(c.address_ar) + '</dd>';
+  }
+  return h;
+}
 function tdet(x) {
-  var h = "", d = String(x[14] || "").trim(), c = String(x[15] || "").trim();
+  var r = trec(x), h = "", d = String(x[14] || (r && (r.description_ar || r.details_ar)) || "").trim(), c = String(x[15] || "").trim(), rc = tcon(r);
   if (d) h += '<div><b style="display:block;margin-bottom:4px">' + T("تفاصيل المناقصة", "Tender details") + '</b><p style="margin:0;line-height:1.9;white-space:pre-line">' + esc(d) + '</p></div>';
   if (c) {
     var rows = c.split(/\n+/).map(function (l) {
@@ -128,6 +150,7 @@ function tdet(x) {
     }).join("");
     if (rows) h += '<div><b style="display:block;margin-bottom:4px">🏛️ ' + T("بيانات الجهة", "Issuer details") + '</b><dl>' + rows + '</dl></div>';
   }
+  if (rc) h += '<div><b style="display:block;margin-bottom:4px">📞 ' + T("بيانات التواصل مع الجهة الطارحة", "Contact details of the issuing entity") + '</b><dl>' + rc + '</dl></div>';
   return h;
 }
 function detail(x) {
@@ -139,8 +162,9 @@ function detail(x) {
   if (window.MIGINQ) MIGINQ.ctx({ type: KIND === "t" ? "tender" : "rfq", id: fid, title: ttl, url: furl });
   var fol = '<button class="mig-fbtn" type="button" style="align-self:flex-start" data-follow-kind="' + (KIND === "t" ? "tender" : "rfq") + '" data-follow-id="' + esc(fid) + '" data-follow-label="' + esc(ttl) + '" data-follow-url="' + esc(furl) + '" data-follow-text="' + (KIND === "t" ? T("تابع المناقصة", "Follow the tender") : T("تابع الطلب", "Follow the request")) + '">☆ ' + (KIND === "t" ? T("تابع المناقصة", "Follow the tender") : T("تابع الطلب", "Follow the request")) + '</button>';
   var lock = '<div class="lock">🔒 <span>' + (KIND === "t" ? T("تنبيهات المناقصات ومتابعتها وتسجيل عرضك من الباقة الأساسية وطالع.", "Tender alerts, tracking and recording your offer start with the Basic plan.") : T("تسجيل عرض سعر على الطلب متاح للأعضاء من الباقة الأساسية.", "Recording a quote on this request is available to members from the Basic plan.")) + '</span> <a href="' + esc(UPG("respond")) + '" data-mig-want="' + esc(NK("respond")) + '" style="font-weight:800;color:var(--green)">' + T("اشترك الآن ←", "Subscribe →") + '</a></div>';
+  var rr = KIND === "t" ? trec(x) : null; /* the row's REAL.tenders record (a member's copy carries the locked fields) */
   var body = KIND === "t"
-    ? '<h2 style="margin:0;font-size:1.15rem;line-height:1.7">' + esc(x[3]) + '</h2><span class="st2 ' + stc(x[2]) + '" style="align-self:flex-start">' + stt(x[2]) + '</span>' + inc(x) + '<dl><dt>' + T("رقم المناقصة", "Tender No.") + '</dt><dd class="num">' + esc(tno(x) || "—") + '</dd><dt>النوع</dt><dd>' + esc(x[1]) + '</dd><dt>الجهة</dt><dd>' + esc(x[4]) + '</dd><dt>العنوان</dt><dd>' + esc(x[5] || "—") + '</dd><dt>المحافظة</dt><dd>' + rname(x[10]) + '</dd><dt>النشاط</dt><dd>' + esc(x[6] || "—") + '</dd><dt>ثمن كراسة الشروط</dt><dd>' + (x[7] ? fmt(+x[7]) + " جنيه" : "—") + '</dd><dt>التأمين الابتدائي</dt><dd>' + (x[8] ? esc(x[8]) + (/^[0-9.]+$/.test(x[8]) ? "%" : "") : "—") + '</dd><dt>آخر موعد للعطاءات</dt><dd>' + (x[9] || "—") + '</dd></dl>' + tdet(x) + (can ? fol : lock) + (/^https?:/.test(x[11] || "") ? '<a class="btn btn-line btn-sm" href="' + esc(x[11]) + '" target="_blank" rel="noopener" style="align-self:flex-start">صفحة المناقصة ومصدرها ↗</a>' : '') + '<small class="muted">' + T("المرجع لشروط المناقصة ومواعيدها هو الجهة المالكة وكراسة الشروط المعتمدة وبوابة التعاقدات العامة المصرية (etenders.gov.eg).", "The reference for tender terms and deadlines is the owning entity, the approved tender documents and the Egyptian Public Procurement Portal (etenders.gov.eg).") + '</small>'
+    ? '<h2 style="margin:0;font-size:1.15rem;line-height:1.7">' + esc(x[3]) + '</h2><span class="st2 ' + stc(x[2]) + '" style="align-self:flex-start">' + stt(x[2]) + '</span>' + inc(x) + '<dl><dt>' + T("رقم المناقصة", "Tender No.") + '</dt><dd class="num">' + esc(tno(x) || nrm(rr && rr.ref) || "—") + '</dd><dt>النوع</dt><dd>' + esc(x[1]) + '</dd><dt>الجهة</dt><dd>' + esc(x[4]) + '</dd><dt>العنوان</dt><dd>' + esc(x[5] || "—") + '</dd><dt>المحافظة</dt><dd>' + rname(x[10]) + '</dd><dt>النشاط</dt><dd>' + esc(x[6] || "—") + '</dd><dt>ثمن كراسة الشروط</dt><dd>' + (x[7] ? fmt(+x[7]) + " جنيه" : rr && rr.booklet_price_egp != null && rr.booklet_price_egp !== "" ? fmt(+rr.booklet_price_egp) + " جنيه" : "—") + '</dd><dt>التأمين الابتدائي</dt><dd>' + (x[8] ? esc(x[8]) + (/^[0-9.]+$/.test(x[8]) ? "%" : "") : rr && rr.bid_bond_egp != null && rr.bid_bond_egp !== "" ? fmt(+rr.bid_bond_egp) + " جنيه" : rr && nrm(rr.bid_bond_note) ? esc(nrm(rr.bid_bond_note)) : "—") + '</dd><dt>آخر موعد للعطاءات</dt><dd>' + (x[9] || "—") + '</dd></dl>' + tdet(x) + (can ? fol : lock) + '<small class="muted">' + T("المرجع لشروط المناقصة ومواعيدها هو الجهة المالكة وكراسة الشروط المعتمدة.", "The reference for tender terms and deadlines is the owning entity and the approved tender documents.") + '</small>'
     : '<h2 style="margin:0;font-size:1.15rem;line-height:1.7">' + esc(x[2]) + '</h2>' + inc(x) + '<dl><dt>رقم الطلب</dt><dd class="num">' + esc(x[0]) + '</dd><dt>تاريخ النشر</dt><dd>' + (x[1] || "—") + '</dd><dt>مكان التسليم</dt><dd>' + (x[4] || x[7] ? esc(x[4] || rname(x[7])) : "—") + '</dd><dt>الكمية</dt><dd>' + esc(x[5] || "—") + '</dd><dt>الموعد النهائي</dt><dd>' + esc(x[6] || "—") + '</dd></dl>' + (x[3] ? '<p style="margin:0;font-size:.9rem;line-height:1.9;max-height:220px;overflow:auto;background:var(--sunken, #F8FAFC);padding:10px;border-radius:10px">' + esc(window.MIGLANG === "en" && x[10] ? x[10] : x[3]) + (x[3].length >= 300 ? "…" : "") + '</p>' : '') + (can ? fol + (window.MIGPLAN && MIGPLAN.can("respond") ? '<button class="btn btn-green" type="button" data-offer="1" style="align-self:flex-start">📝 ' + T("سجّل عرض سعر", "Record a quote") + '</button>' : '<div class="lock">🔒 <span>' + T("تسجيل عرض سعر على الطلب متاح من الباقة الأساسية.", "Recording a quote is available from the Basic plan.") + '</span> <a href="' + esc(UPG("respond")) + '" data-mig-want="' + esc(NK("respond")) + '" style="font-weight:800;color:var(--green)">' + T("رقّي باقتك ←", "Upgrade →") + '</a></div>') : lock);
   /* owner 2026-11-23: a visitor, or a member whose plan does not cover tenders / RFQs in Egypt, sees the title and the status only —
      the details (number, entity, dates, amounts, description) open from the plan that has them, inside its markets (Egypt = "local") */
@@ -192,8 +216,8 @@ try { var q0 = sessionStorage.getItem("mig-q"); if (q0) { $("#olQ").value = q0; 
 render();
 '''
 PAGES['tenders'] = ('المناقصات الحكومية – صنع في مصر', 'rfq', OL_CSS, _ol_body('t'), OL_JS.replace('%KIND%', 't'))
-HEROS['tenders'] = ('m1.jpg', '<a href="tenders.html">طلبات الأسعار</a> › المناقصات الحكومية', 'المناقصات الحكومية', 'المناقصات والممارسات والمزايدات الحكومية المنشورة على المنصة من المصادر الرسمية المفتوحة: بوابة التعاقدات العامة المصرية (etenders.gov.eg)، وهيئة الشراء الموحد، والشركات العامة وشركات قطاعي البترول والكهرباء؛ مقسّمة على محافظات مصر الـ27، مع الجهة والنشاط والمواعيد.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="agencies.html">الجهات الحكومية</a>')
+HEROS['tenders'] = ('m1.jpg', '<a href="tenders.html">طلبات الأسعار</a> › المناقصات الحكومية', 'المناقصات الحكومية', 'المناقصات والممارسات والمزايدات الحكومية المنشورة على المنصة، مقسّمة على محافظات مصر الـ27، مع الجهة والنشاط والمواعيد.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="agencies.html">الجهات الحكومية</a>')
 PAGES['rfqs'] = ('طلبات عروض الأسعار – صنع في مصر', 'rfq', OL_CSS, _ol_body('r'), OL_JS.replace('%KIND%', 'r'))
 HEROS['rfqs'] = ('m3.jpg', '<a href="rfqs.html">طلبات الأسعار</a> › طلبات عروض الأسعار', 'طلبات عروض الأسعار (RFQs)', 'طلبات الشراء الفعلية التي وصلت إلى المنصة من الشركات والمقاولين والجهات، مع القطاع والكمية وموعد الإغلاق.', '<a class="btn btn-gold" href="register.html#plans">📝 اشترك لتقديم العروض</a><a class="btn btn-line" style="background:#fff" href="contact.html#rfq-form">أرسل طلبك</a>')
 
-en_add([("مناقصة مفتوحة الآن", "Open now"), ("تنتهي خلال 7 أيام", "Closing within 7 days"), ("بدون موعد إغلاق معلن", "Without a published deadline"), ("جهة طارحة معلنة الاسم", "Named issuing bodies"), ("غير محدد الموعد", "No deadline given"), ("ℹ️ بيانات التواصل الشخصية لأصحاب الطلبات مش بتتعرض على المنصة؛ الأعضاء من الباقة الأساسية بيسجّلوا عروضهم على الطلب من خلال المنصة. راجع", "ℹ️ Requesters' personal contact details are not shown on the platform; members from the Basic plan record their offers on a request through the platform. See")])
+en_add([("المناقصات والممارسات والمزايدات الحكومية المنشورة على المنصة، مقسّمة على محافظات مصر الـ27، مع الجهة والنشاط والمواعيد.", "Government tenders, practices and auctions published on the platform, organized by Egypt's 27 governorates, with the entity, the activity and the deadlines."), ("مناقصة مفتوحة الآن", "Open now"), ("تنتهي خلال 7 أيام", "Closing within 7 days"), ("بدون موعد إغلاق معلن", "Without a published deadline"), ("جهة طارحة معلنة الاسم", "Named issuing bodies"), ("غير محدد الموعد", "No deadline given"), ("ℹ️ بيانات التواصل الشخصية لأصحاب الطلبات مش بتتعرض على المنصة؛ الأعضاء من الباقة الأساسية بيسجّلوا عروضهم على الطلب من خلال المنصة. راجع", "ℹ️ Requesters' personal contact details are not shown on the platform; members from the Basic plan record their offers on a request through the platform. See")])
