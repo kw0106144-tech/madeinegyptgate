@@ -25,7 +25,7 @@ const FILES = ["oldtend.js", "oldrfq.js", "real.js", "projects.js"];
 const TEND_LOCK = [4, 7, 8, 11, 14, 15];
 /* MIGRFQ: 3 details, 4 delivery, 5 quantity, 10 English details (8 = the platform's own page, kept) */
 const RFQ_LOCK = [3, 4, 5, 10];
-const RT_LOCK = ["entity_ar", "entity_en", "bid_bond_egp", "booklet_price_egp", "source_url", "detail_url", "via", "estimated_value_sar", "estimated_value", "estimated_value_egp", "currency",
+const RT_LOCK = ["entity_ar", "entity_en", "bid_bond_egp", "bid_bond_note", "booklet_price_egp", "source_url", "detail_url", "via", "estimated_value_sar", "estimated_value", "estimated_value_egp", "currency",
   "details_ar", "details_en", "description_ar", "description_en", "contacts"];
 const RI_LOCK = ["entity_ar", "entity_en", "estimated_value", "currency", "source_name", "source_url", "detail_url", "details_ar", "details_en", "description_ar", "description_en"];
 /* an award's winner, awarding entity, values (EGP / USD / EUR / its own currency: value_million + currency), source and reference
