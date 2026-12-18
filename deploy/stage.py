@@ -2145,6 +2145,8 @@ def check_pages_config(path, rep):
                       "SEO bundle")
         if PROD_D1_ID in pd1:
             rep.error("preview_isolation", "[env.preview] binds the PRODUCTION D1 database (members, sessions)")
+        if any(x.get("service") == "janna-lookup" for x in pv.get("services", []) or []):
+            rep.error("preview_isolation", "[env.preview] binds the production Worker janna-lookup (it writes company profiles)")
         if str((pv.get("vars") or {}).get("SEO_PREVIEW_WRITES", "")) == "1" and not pkv:
             rep.warn("preview_writes", "SEO_PREVIEW_WRITES = 1 without a preview KV: the preview API has nothing to write to")
     rep.stats["pages_config"] = {"name": c.get("name"), "kv": [x.get("binding") for x in c.get("kv_namespaces", [])],

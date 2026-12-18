@@ -500,3 +500,20 @@ test("keywords (seeded from the build), Search Console CSV (English + Arabic hea
   assert.deepEqual([last.status, last.data.code], [429, "rate_limited"], "120 writes per minute per member");
   assert.equal((await call("/health")).status, 200, "reads are not rate limited");
 });
+
+test("PUT /contacts: forwarded to the Worker's profiles store through the API binding (never into the override)", async () => {
+  const sent = [];
+  const API = { fetch: async (u, o) => { sent.push([u, JSON.parse(o.body)]); return new Response(JSON.stringify({ ok: true, id: "c-83gs9sxf", state: "published", phones: ["01001234567"], whatsapp: [], emails: ["s@acme.com"] }), { status: 200 }); } };
+  const { call, kv } = await setup({ API });
+  const r = await call("/contacts", { method: "PUT", body: { path: "/factories/x-83gs9sxf/", phones: ["01001234567"], emails: ["s@acme.com"] } });
+  assert.equal(r.status, 200, r.text);
+  assert.equal(sent[0][0], "https://hubcontacts.binding.invalid/contacts");
+  assert.deepEqual([sent[0][1].path, sent[0][1].phones, sent[0][1].by], ["/factories/x-83gs9sxf/", ["01001234567"], "admin@example.test"]);
+  assert.equal(kv.json("seo:bundle"), null);
+  const no = await setup();
+  assert.equal((await no.call("/contacts", { method: "PUT", body: { path: "/factories/x-83gs9sxf/" } })).status, 503);
+  const refuse = await setup({ API: { fetch: async () => new Response(JSON.stringify({ error: "مش من لوحة البروفايلات", code: "not_profile" }), { status: 404 }) } });
+  const x = await refuse.call("/contacts", { method: "PUT", body: { path: "/factories/x-aaaaaaaa/" } });
+  assert.deepEqual([x.status, x.data.code], [404, "not_profile"]);
+  assert.equal((await refuse.call("/contacts", { method: "PUT", as: refuse.member, body: { path: "/factories/x-aaaaaaaa/" } })).status, 403);
+});
