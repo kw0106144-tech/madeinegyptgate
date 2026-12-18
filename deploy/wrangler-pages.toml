@@ -29,6 +29,12 @@ binding = "DB"
 database_name = "migate-db"
 database_id = "f86e00bb-9739-4985-a149-3dddb45b2b42"
 
+# [2026-12-19] The SEO hub's company contacts (PUT /api/seo/contacts) go to the Worker's profiles store through this binding only
+# (worker/src/hub-contacts.js answers just the hostname hubcontacts.binding.invalid, which no zone route can send).
+[[services]]
+binding = "API"
+service = "janna-lookup"
+
 [vars]
 SITE_ORIGIN = "https://madeinegyptgate.com"
 ADMIN_EMAILS = "info@madeinegyptgate.com"   # keep identical to ADMIN_EMAILS in worker/wrangler.toml
@@ -45,6 +51,7 @@ ADMIN_EMAILS = "info@madeinegyptgate.com"   # keep identical to ADMIN_EMAILS in 
 [env.preview]
 kv_namespaces = []
 d1_databases = []
+services = []
 
 [env.preview.vars]
 SITE_ORIGIN = "https://madeinegyptgate.com"

@@ -613,6 +613,18 @@ async function putPage(ctx, who, patch) {
   if (b.ping_indexnow === true) res.indexnow = await indexNowSend(env, who, [absUrl(site, path)], "page", req);
   return json(res);
 }
+/* [2026-12-19] PUT /contacts {path, phones, whatsapp, emails} — the company's own phones / WhatsApp / e-mails typed on the SEO hub go to
+   its profile on «لوحة بروفايلات الشركات» through the service binding API → Worker janna-lookup (worker/src/hub-contacts.js), and
+   data/pf-box.js draws them at runtime. They never enter the SEO override, the page's HTML or its JSON-LD (owner 2026-12-16 / 2026-12-19). */
+async function putContacts({ env, request: req }, who) {
+  if (!env.API || typeof env.API.fetch !== "function") fail(503, "contacts_off", "the API service binding is missing in the Pages project");
+  const b = await readBody(req, 16384), path = checkPath(b.path);
+  const r = await env.API.fetch("https://hubcontacts.binding.invalid/contacts", { method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path, phones: b.phones, whatsapp: b.whatsapp, emails: b.emails, by: who.email || who.id || "seo-hub" }) });
+  let j = null; try { j = await r.json(); } catch (e) { j = null; }
+  if (!r.ok || !j || !j.ok) fail(r.status >= 400 && r.status < 600 ? r.status : 502, (j && j.code) || "contacts_failed", (j && j.error) || "the profiles store refused the contacts");
+  return json({ ok: true, path, id: j.id, state: j.state, phones: j.phones, whatsapp: j.whatsapp, emails: j.emails });
+}
 async function deletePage({ env, request: req }, who, url) {
   let p = url.searchParams.get("path");
   if (!p && req.headers.get("Content-Type")) { try { p = (await readBody(req)).path; } catch (e) { p = null; } }
@@ -1016,6 +1028,7 @@ async function gscGet({ env }, who, url) {
 const ROUTES = {
   "GET /": health, "GET /health": health,
   "GET /pages": pages,
+  "PUT /contacts": putContacts,
   "GET /page": getPage, "PUT /page": (c, w) => putPage(c, w, false), "PATCH /page": (c, w) => putPage(c, w, true), "DELETE /page": deletePage,
   "POST /rollback": rollback, "GET /overrides": overrides, "GET /history": history,
   "GET /export.csv": exportCsv, "GET /export.json": exportJson, "POST /import": importCsv,
@@ -1030,7 +1043,7 @@ const ROUTES = {
 const PATHS = new Set(Object.keys(ROUTES).map(k => k.slice(k.indexOf(" ") + 1)));
 const PLATFORM_ROUTES = new Set(["GET /", "GET /health", "GET /export.csv", "GET /export.json", "POST /indexnow"]);
 /* [2026-12-16] the SEO hub key reads pages and writes a page's override — nothing else. */
-const HUB_ROUTES = new Set(["GET /", "GET /health", "GET /pages", "GET /page", "PUT /page", "PATCH /page", "DELETE /page"]);
+const HUB_ROUTES = new Set(["GET /", "GET /health", "GET /pages", "GET /page", "PUT /page", "PATCH /page", "DELETE /page", "PUT /contacts"]);
 
 /* Preview deployments (<hash>.<project>.pages.dev, <branch>.<project>.pages.dev) run with the PRODUCTION KV, D1 and
    secrets unless the Pages project gives [env.preview] its own bindings. They answer reads but refuse every change

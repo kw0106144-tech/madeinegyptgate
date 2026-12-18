@@ -34,6 +34,7 @@ import { handleMeetings, meetingsCron } from "./meetings.js"; // Janna-hosted me
 import { EN, norm, STOP } from "./text.js"; // shared Arabic/English normalisation (also used by matching.js)
 import { concepts as lkConcepts, altForms, canon as lkCanon, words as lkWords, phraseTokens, phraseToken, storedForms } from "./lookup-terms.js"; // the lookup's words, forms and synonyms
 // Interactive platform (docs/janna/INTERACTIVE-PLAN.md, Phase A) — see README "Platform API"
+import { handleHubContacts, HUB_HOST } from "./hub-contacts.js"; // the SEO hub's company contacts → the profiles board (service binding only)
 import { handleAuth } from "./auth.js";             // /api/auth/*        one email-code login for every plan
 import { handleMe } from "./me.js";                 // /api/me*           account, follows, notifications, prefs, stats, incoming
 import { handleMeDeleteRequest, handleVisitorEraseRequest } from "./delete-requests.js"; // 0010: «طلب حذف الحساب» (requests only; owner switches)
@@ -860,6 +861,7 @@ const WORKER = {
     // Control Center first: the /api/me, /api/auth and /api/admin regexes below would swallow these paths (ACC-CONTRACT §3.0).
     // Every family is anchored at the start of the path (review F9): /api/janna/x/api/admin/cc/… is NOT the Control Center, so a WAF /
     // Access / IP rule written for /api/admin/* or /api/me/* cannot be bypassed through another routed prefix.
+    if (url.hostname === HUB_HOST) return handleHubContacts(req, env, CC); // only the Pages project's service binding can send this host
     if (/^\/data\/overlay\.js$/.test(url.pathname)) { if (ctx && ctx.waitUntil) ctx.waitUntil(guardTool(req, env)); return CC.content.serveOverlay(req, env, ctx); } // guard.js: wget / curl / HTTrack … (counted, never refused)
     if (/^\/media\/u\//.test(url.pathname)) return CC.content.serveMedia(req, env, ctx);
     if (/^\/api\/index\.php$/.test(url.pathname)) return CC.acc.handleOldApi(req, env, ctx);
