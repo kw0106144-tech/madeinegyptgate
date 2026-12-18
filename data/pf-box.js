@@ -48,6 +48,24 @@
     } catch (e) { /* the box below still shows it */ }
     return '<div class="' + CARD + '" style="display:flex;align-items:center;gap:12px;border:2px solid #15803D;background:#E7F6EC;color:#15803D"><span aria-hidden="true" style="font-size:2rem">🏅</span><b style="font-size:1.1rem">' + esc(txt) + "</b></div>";
   }
+  /* [2026-12-18] the board's logo and photos at the top of the page: the build knows only the directory's own media, so a logo or a
+     gallery uploaded on «لوحة بروفايلات الشركات» used to stay out of the header (initials + «لم تُضف صور…» box). */
+  function head(r) {
+    try {
+      var name = (document.querySelector("h1") || {}).textContent || "";
+      var lg = document.querySelector(".plogo");
+      if (lg && okImg(r.logo)) lg.innerHTML = '<img src="' + esc(r.logo) + '" alt="' + esc(T("شعار ", "Logo of ") + name) + '" style="width:100%;height:100%;object-fit:contain;display:block;background:#fff">';
+      var hero = document.querySelector(".fp-hero.fp-empty"), g = arr(r.gallery).filter(okImg), i, th = "";
+      if (!g.length) { var pm = arr(r.pmedia); for (i = 0; i < pm.length && g.length < 6; i++) g = g.concat(arr(pm[i] && pm[i].images).filter(okImg)); }
+      if (!hero || !g.length) return;
+      for (i = 1; i < g.length && i < 5; i++) th += '<a href="' + esc(g[i]) + '" target="_blank" rel="noopener" style="flex:1;min-width:0;display:block"><img src="' + esc(g[i]) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;border:2px solid rgba(255,255,255,.85)"></a>';
+      hero.className = hero.className.replace(/\bfp-empty\b/, "").replace(/\s+$/, "") + " fp-pf";
+      hero.setAttribute("aria-label", T("صور ", "Photos of ") + name);
+      hero.innerHTML = '<a href="' + esc(g[0]) + '" target="_blank" rel="noopener" style="position:absolute;inset:0;display:block"><img src="' + esc(g[0]) + '" alt="' + esc(name) + '" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></a>'
+        + (th ? '<div style="position:absolute;inset-inline-end:14px;top:14px;display:flex;gap:8px;width:min(46%,360px);height:22%;min-height:56px">' + th + "</div>" : "");
+      hero.style.position = "relative"; hero.style.overflow = "hidden";
+    } catch (e) { /* the page keeps its own header */ }
+  }
   function draw(r) {
     var h = badge(r), k, i;
     var tel = arr(r.phones), wap = arr(r.whatsapp), em = arr(r.emails), so = r.social && typeof r.social === "object" ? r.social : {};
@@ -59,15 +77,19 @@
     for (k in SOC) if (Object.prototype.hasOwnProperty.call(SOC, k) && okUrl(so[k])) soc.push('<a class="btn btn-sm btn-line" href="' + esc(so[k]) + '" target="_blank" rel="noopener nofollow">' + esc(T(SOC[k][0], SOC[k][1])) + "</a>");
     if (acts.length || soc.length) h += '<div class="' + CARD + '"><h2>' + esc(T("تواصل مع الشركة", "Contact the company")) + '</h2><div style="display:flex;flex-wrap:wrap;gap:8px">' + acts.join("") + "</div>"
       + (soc.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + soc.join("") + "</div>" : "") + "</div>";
-    var pm = arr(r.pmedia), cards = [];
+    head(r);
+    var pm = arr(r.pmedia), cards = [], chips = [];
     for (i = 0; i < pm.length && i < 30; i++) {
       var p = pm[i] || {}, im = arr(p.images).filter(okImg);
       if (!p.name) continue;
+      if (!im.length) { chips.push('<div style="border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;background:var(--surface,#fff)"><b style="display:block" dir="auto">📦 ' + esc(p.name) + "</b>" + (p.desc ? '<small dir="auto">' + esc(p.desc) + "</small>" : "") + "</div>"); continue; }
       cards.push('<div style="border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:8px;background:var(--surface,#fff)">' + (im[0] ? '<a href="' + esc(im[0]) + '" target="_blank" rel="noopener"><img src="' + esc(im[0]) + '" alt="' + esc(p.name) + '" loading="lazy" style="' + IMG + '"></a>' : "")
         + (im.length > 1 ? '<div style="display:flex;gap:4px;margin-top:4px">' + im.slice(1, 6).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="flex:1"><img src="' + esc(u) + '" alt="" loading="lazy" style="' + IMG + '"></a>'; }).join("") + "</div>" : "")
         + '<b style="display:block;margin-top:6px" dir="auto">' + esc(p.name) + "</b>" + (p.desc ? '<small dir="auto">' + esc(p.desc) + "</small>" : "") + "</div>");
     }
-    if (cards.length) h += '<div class="' + CARD + '"><h2>' + esc(T("منتجات الشركة", "The company's products")) + '</h2><div style="' + GRID + '">' + cards.join("") + "</div></div>";
+    if (cards.length || chips.length) h += '<div class="' + CARD + '"><h2>' + esc(T("منتجات الشركة", "The company's products")) + "</h2>"
+      + (cards.length ? '<div style="' + GRID + '">' + cards.join("") + "</div>" : "")
+      + (chips.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px' + (cards.length ? ";margin-top:12px" : "") + '">' + chips.join("") + "</div>" : "") + "</div>";
     var g = arr(r.gallery).filter(okImg);
     if (g.length) h += '<div class="' + CARD + '"><h2>' + esc(T("صور الشركة", "Company photos")) + '</h2><div style="' + GRID + '">' + g.slice(0, 20).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" loading="lazy" style="' + IMG + '"></a>'; }).join("") + "</div></div>";
     var v = arr(r.videos); if (!v.length && r.video) v = [r.video];
