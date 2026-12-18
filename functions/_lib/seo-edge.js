@@ -293,6 +293,7 @@ export function verifyMetaHtml(verify) {
   return h;
 }
 
+import { renderBody, renderExtras, renderLogo, hasRich, RICH_CSS } from "./seo-rich.js";
 /* ---------- HTML rewrite (HTMLRewriter / lol-html, streaming) ---------- */
 const META_FIELDS = [ // [attribute, name, value from the override]
   ["name", "description", o => o.description],
@@ -320,19 +321,31 @@ export function rewriteHtml(res, o, verify, opt = {}) {
   const seen = new Set();
   let introDone = false;
   const safe = fn => ({ element(e) { try { fn(e); } catch (err) { /* never break the page */ } } });
+  /* [2026-12-18] rich parts from the SEO hub (seo-rich.js): formatted body in the intro slot, gallery + links after it, logo */
+  const rich = hasRich(o), en = /^\/en(\/|$)/.test(String(opt.path || "")), body = rich ? renderBody(o) : "", extras = rich ? renderExtras(o, en) : "";
+  const slot = body || (intro ? `<p data-seo="intro">${escHtml(intro)}</p>` : "");
+  const after = extras ? `<div data-seo="extras">${extras}</div>` : "";
   let rw = new HR();
   if (title) rw = rw.on("head > title", safe(e => { seen.add("title"); e.setInnerContent(title); }));
   for (const [attr, name, val] of metas) rw = rw.on(`head > meta[${attr}="${name}"]`, safe(e => { seen.add(name); e.setAttribute("content", attrSafe(val)); }));
   if (S(o.og_image)) for (const d of ["og:image:width", "og:image:height"]) rw = rw.on(`head > meta[property="${d}"]`, safe(e => e.remove()));
   if (canonical) rw = rw.on('head > link[rel="canonical"]', safe(e => { seen.add("canonical"); e.setAttribute("href", attrSafe(canonical)); }));
-  if (h1 || (intro && ix)) rw = rw.on('h1[data-seo="h1"]', safe(e => {
+  const want = !!(slot || after);
+  if (h1 || (want && ix)) rw = rw.on('h1[data-seo="h1"]', safe(e => {
     if (h1) e.setInnerContent(h1);
-    if (intro && ix && !introDone) { introDone = true; e.after(`<p data-seo="intro">${escHtml(intro)}</p>`, { html: true }); }
+    if (want && ix && !introDone) { introDone = true; e.after(slot + after, { html: true }); }
   }));
-  if (intro) rw = rw.on('[data-seo="intro"]', safe(e => { if (introDone) e.remove(); else { introDone = true; e.setInnerContent(intro); } }));
+  if (want) rw = rw.on('[data-seo="intro"]', safe(e => {
+    if (introDone) { e.remove(); return; }
+    introDone = true;
+    if (body) { e.before(body + after, { html: true }); e.remove(); return; }
+    if (intro) e.setInnerContent(intro);
+    if (after) e.after(after, { html: true });
+  }));
+  if (rich && o.logo) { const lg = renderLogo(o, opt.logoAlt || (h1 ? (en ? "Logo of " : "شعار ") + h1 : "")); if (lg) rw = rw.on('div[class="plogo"]', safe(e => e.setInnerContent(lg, { html: true }))); }
   if (jsonld) rw = rw.on('script[type="application/ld+json"][data-seo="page"]', safe(e => { seen.add("jsonld"); e.setInnerContent(safeJsonLd(jsonld), { html: true }); }));
   const missing = () => {
-    let h = vh;
+    let h = vh + (rich ? RICH_CSS : "");
     if (title && !seen.has("title")) h += `<title>${escHtml(title)}</title>`;
     for (const [attr, name, val] of metas) if (!seen.has(name)) h += `<meta ${attr}="${name}" content="${escHtml(val)}">`;
     if (canonical && !seen.has("canonical")) h += `<link rel="canonical" href="${escHtml(canonical)}">`;

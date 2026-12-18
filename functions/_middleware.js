@@ -230,7 +230,7 @@ async function edge(ctx) {
   }
   let out;
   if (M === "HEAD") out = new Response(null, res);
-  else { const t = rewriteHtml(res, o || {}, verify); out = new Response(t.body, t); }
+  else { const t = rewriteHtml(res, o || {}, verify, { path }); out = new Response(t.body, t); }
   out.headers.delete("Content-Length");
   out.headers.delete("Last-Modified");
   if (tag) out.headers.set("ETag", tag); else out.headers.delete("ETag");

@@ -55,6 +55,7 @@ import {
 import { resolveCaller, authMode } from "./seo-auth.js";
 import { scorePage, DEFAULT_THRESHOLDS, ISSUES, normAr, clen } from "./seo-score.js";
 import { allowList, findContacts, findJsonLdContacts, CONTACT_MSG } from "./seo-privacy.js";
+import { RICH_FIELDS, validateRich } from "./seo-rich.js";
 
 const KV_LOG = "seo:log", KV_KW = "seo:keywords", KV_GSC = "seo:gsc:", KV_INX_LOG = "seo:indexnow:log", KV_INX_DAY = "seo:indexnow:day:", KV_REBUILD = "seo:rebuild:last";
 const KV_INX_SENT = "seo:indexnow:sent"; // {at, m:{path: "<manifest lastmod>|<override updated_at>"}} = the state each page was last sent in
@@ -149,6 +150,9 @@ export function validateOverride(b, site, allow = allowList()) {
       if (!u) bad(f, "og_image must be an https URL (at most 500 characters)"); else fields[f] = u;
     }
   }
+  /* [2026-12-18] rich content from the team's SEO hub: formatted body, gallery, logo, company links (seo-rich.js) */
+  const rich = validateRich(b, allow, CONTACT_MSG);
+  Object.assign(fields, rich.fields); errors.push(...rich.errors);
   return { fields, errors };
 }
 export function validateMeta(b) {
@@ -570,7 +574,7 @@ async function getPage({ env, request: req }, who, url) {
 async function putPage(ctx, who, patch) {
   const { env, request: req } = ctx, b = await readBody(req, 65536), site = siteOrigin(env);
   const path = checkPath(b.path);
-  const given = OV_FIELDS.filter(f => own(b, f));
+  const given = [...OV_FIELDS, ...RICH_FIELDS].filter(f => own(b, f));
   const { fields, errors } = validateOverride(b, site, allowList(env)), vm = validateMeta(b);
   if (errors.length || vm.errors.length) firstErr([...errors, ...vm.errors]);
   const force = b.force === true && who.role === "admin";
@@ -593,7 +597,7 @@ async function putPage(ctx, who, patch) {
     for (const k of META_FIELDS) if (own(b, k)) { if (own(vm.meta, k)) mm[k] = vm.meta[k]; else delete mm[k]; }
     vm.meta = mm;
     delete f.ix;
-    if (f.intro) {
+    if (f.intro || f.body_html || (Array.isArray(f.gallery) && f.gallery.length) || f.links) {
       if (probe.exists ? !probe.hasIntro && probe.hasH1 : !!(before && before.ix)) f.ix = 1;
       if (probe.exists && !probe.hasIntro && !probe.hasH1) warnings.push({ field: "intro", msg: "the page has no data-seo=intro or data-seo=h1 element, so the intro cannot be shown" });
     }
