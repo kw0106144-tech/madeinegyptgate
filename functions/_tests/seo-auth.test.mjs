@@ -208,3 +208,15 @@ test("worker mode: /api/me not admin → GET /api/team/whoami decides (seo/edito
   resetAuthCache(); who = { role: "seo", user: { id: "someone-else" } };
   assert.equal((await resolveCaller(reqWith(t), env)).status, 403);
 });
+
+/* [2026-12-16] the SEO hub key: off unless SEO_HUB_KEY is set, role "seo", never admin. */
+test("hub key: only when SEO_HUB_KEY is set, and only as the seo role", async () => {
+  const hub = t => new Request("https://x.example/api/seo/page", { headers: { "X-Hub-Key": t } });
+  assert.equal((await resolveCaller(hub("k"), { ADVISOR_SECRET: SECRET })).status, 401, "unset = the key does not exist");
+  assert.equal((await resolveCaller(hub("k"), { ADVISOR_SECRET: SECRET, SEO_HUB_KEY: "" })).status, 401, "empty = off");
+  assert.equal((await resolveCaller(hub("wrong"), { ADVISOR_SECRET: SECRET, SEO_HUB_KEY: "right" })).status, 401);
+  const ok = await resolveCaller(hub("right"), { ADVISOR_SECRET: SECRET, SEO_HUB_KEY: "right" });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.role, "seo", "never admin");
+  assert.equal(ok.hub, true);
+});
