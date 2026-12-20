@@ -2361,7 +2361,8 @@ def check_counts(site, stats_path, rep):
                 if n not in ok[kind]:
                     bad.append("%s: «%s» (%s: computed %s)" % (rel, m.group(0).strip(), kind, ", ".join(str(x) for x in sorted(ok[kind]))))
                     continue
-            if " " in label and t[max(0, m.start() - 3):m.start()].strip()[-1:] not in ("·", ":"):
+            # «(منها 6 منشآت في الدليل)» is a part of a bigger count, not the same figure as «3304 منشآت في الدليل» elsewhere
+            if " " in label and t[max(0, m.start() - 3):m.start()].strip()[-1:] not in ("·", ":") and not t[max(0, m.start() - 6):m.start()].rstrip().endswith("منها"):
                 seen.setdefault((kind, label), {}).setdefault(n, set()).add(rel)
     if bad:
         rep.error("hand_counts", "a number on an app page next to a count word is not a count computed from the data: compute it in its "
