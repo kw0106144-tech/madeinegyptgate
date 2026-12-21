@@ -13,6 +13,7 @@ for _d in ('img', 'media'):
 # which then finds it fresh). Home and about count from it, so a listing added or hidden in the Control Center moves their counts
 # together with the hubs. None when the dump cannot be made: the callers then read data/oldfac.js itself.
 _DIR_EARLY = []
+_PROD_EARLY = []   # the products (MIGOLDP) after the overlay, from the same dump: the home counter counts them as /products/ does
 def _dir_listings():
     if _DIR_EARLY:
         return _DIR_EARLY[0]
@@ -34,13 +35,19 @@ def _dir_listings():
         if not os.path.exists(out) or os.path.getmtime(out) < newest:
             os.makedirs(os.path.dirname(out), exist_ok=True)
             _sp.run(['node', B + 'tools/dump-data.mjs', data_dir, out], check=True, stdout=_sys.stderr)
-        fac = _jx.load(open(out, encoding='utf-8')).get('fac')
+        dd = _jx.load(open(out, encoding='utf-8'))
+        fac, prod = dd.get('fac'), dd.get('prod')
         if isinstance(fac, list):
             res = [o for o in fac if o]   # a null slot = a removed or hidden listing
+        if isinstance(prod, list):
+            _PROD_EARLY.append([o for o in prod if o])   # a null slot = a removed or hidden product
     except Exception as e:
         print('site.py: directory counts from data/oldfac.js (no data dump: %s)' % e, file=_sys.stderr)
     _DIR_EARLY.append(res)
     return res
+def _prod_listings():
+    _dir_listings()
+    return _PROD_EARLY[0] if _PROD_EARLY else None
 # data/: members-only opportunities (owner decision 2026-11-28) — tenders, RFQs, project and procurement news, contract awards and the
 # contractors' material requests are for members. The published copies of data/oldtend.js, oldrfq.js, real.js and projects.js carry the
 # teaser fields only (title, sector, governorate, country, dates, status: tools/opp_split.js writes them here as real files); the locked
@@ -617,6 +624,8 @@ pages['home'] = ('منصة صنع في مصر', 'home', css, fix(body), js.repla
 def _data_len(fn, var):
     if var == 'MIGOLDFAC' and _dir_listings() is not None:
         return len(_dir_listings())   # the directory after the Control Center overlay, as the hubs count it
+    if var == 'MIGOLDP' and _prod_listings() is not None:
+        return len(_prod_listings())   # the products after the Control Center overlay, as /products/ counts them
     try:
         import json as _jd
         _s = open(B + 'data/' + fn, encoding='utf-8').read(); _i = _s.index('window.' + var + '=') + len('window.' + var + '=')
