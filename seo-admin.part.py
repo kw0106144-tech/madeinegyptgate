@@ -217,7 +217,7 @@ SWK_BODY = '''
 <div class="swk-root" id="swkRoot" translate="no">
 <section class="swk-top"><div class="wrap"><div class="swk-hd"><nav class="crumb" id="swkCrumb"><a href="home.html">الرئيسية</a> › <a href="dashboard.html">لوحتي</a> › <span>مساحة عمل SEO</span></nav>
 <h1 id="swkH1">مساحة عمل SEO</h1><p id="swkLead">عناوين الصفحات ووصفها وفهرستها، التحويلات، robots وخرائط الموقع، والتحقق في محركات البحث — لفريق المنصة.</p>
-<nav class="swk-staff" id="swkStaff" aria-label="أدوات فريق المنصة"><a href="inbox.html" rel="nofollow" id="swkLinkInbox">📥 <span>صندوق الطلبات ومتابعة المطابقة</span></a><a href="/panel.html" rel="nofollow" id="swkLinkPanel">🛠️ <span>لوحة الإدارة (الأعضاء والشركات والباقات والدفع والبريد)</span></a></nav></div>
+<nav class="swk-staff" id="swkStaff" aria-label="أدوات فريق المنصة"><a href="/inbox/" rel="nofollow" id="swkLinkInbox">📥 <span>صندوق الطلبات ومتابعة المطابقة</span></a><a href="/admin/" rel="nofollow" id="swkLinkPanel">🛠️ <span>لوحة الإدارة (الأعضاء والشركات والباقات والدفع والبريد)</span></a></nav></div>
 <div class="swk-who" id="swkWho"></div></div></section>
 <main class="wrap swk-main" id="top"><div id="swkApp" aria-live="polite" aria-busy="true"><p class="muted">⏳ جارٍ التحميل…</p></div>
 <noscript><p class="muted">مساحة عمل SEO محتاجة JavaScript. The SEO workspace needs JavaScript.</p></noscript></main>

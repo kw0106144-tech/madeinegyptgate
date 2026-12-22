@@ -782,7 +782,7 @@
     else if (r === "seo") out.push(["/seo-team/", "🔎", "لوحة فريق الـ SEO", "SEO team board"]);
     else if (r === "data") out.push(["/data-desk/", "🗂️", "لوحة فريق الداتا", "Data team desk"]);
     else if (r === "profiles") out.push(["/profiles-desk/", "🏭", "لوحة بروفايلات الشركات", "Company profiles board"]);
-    if (ME.role === "admin") out.push(["inbox.html", "🛰️", "متابعة الطلبات (إدارة)", "Requests console (admin)"], ["seo-admin.html", "🔎", "مساحة SEO (إدارة)", "SEO workspace (admin)"], ["panel.html", "🗂️", "لوحة الإدارة (النظام القديم)", "Old admin panel (previous system)"]);
+    if (ME.role === "admin") out.push(["/inbox/", "🛰️", "متابعة الطلبات (إدارة)", "Requests console (admin)"], ["/seo-admin/", "🔎", "مساحة SEO (إدارة)", "SEO workspace (admin)"]);
     return out;
   }
   function acctHTML() {
@@ -792,7 +792,7 @@
         .map(function (x) { return '<li><a href="' + esc(fixUrl(x[0])) + '"><span aria-hidden="true">' + x[1] + "</span><span>" + esc(T(x[2], x[3])) + "</span></a></li>"; }).join("")
       /* the platform team (deploy 2): «لوحة التحكم» (/admin/, the Admin Control Center) for owner / admin / editor / support, the team
          boards for seo / data (GET /api/me user.staff_role; before migration 0006 the old members.role "admin" flag), then — for admins —
-         the requests console, the SEO workspace and the owner's old admin panel (/panel.html, the old system, kept as it is) */
+         the requests console and the SEO workspace (the old admin panel is linked from inside /admin/ only, khaled 2026-12-22) */
       + staffLinks().map(function (x) { return '<li><a href="' + x[0] + '" rel="nofollow"><span aria-hidden="true">' + x[1] + "</span><span>" + esc(T(x[2], x[3])) + "</span></a></li>"; }).join("")
       + '<li><button type="button" data-n="out"><span aria-hidden="true">🚪</span><span>' + esc(T("تسجيل الخروج", "Sign out")) + "</span></button></li></ul>";
   }

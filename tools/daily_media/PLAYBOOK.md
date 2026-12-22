@@ -1,5 +1,10 @@
 # «التحديث اليومي» — the daily content update of madeinegyptgate.com
 
+**Page addresses (khaled, 2026-12-22: «مش عايز ولا منصة ولا صفحة فيها index.html»):** never write `.html`, `.htm` or `index.html`
+in an address of THIS site: not in data, pages, scripts, messages or reports (write `/tenders/`, `/news/<slug>/`, `/dashboard/#products`).
+Old addresses answer with a permanent redirect; `/panel.html` and `/login.html` stay the owner's old system and are never linked from a page.
+Only the source addresses of other companies' sites keep their own ending.
+
 Every day a scheduled Claude session adds the NEW real items of the last days and pushes them to `main` itself
 (owner's explicit decision, 2026-11-27: «انشر مصر مباشرة من غير موافقة» — publish the daily update directly, without a pull request;
 it covers ONLY this daily data update, after the checks below). `deploy-site` publishes the site; the data files below are also in

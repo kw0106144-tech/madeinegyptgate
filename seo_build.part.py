@@ -2650,14 +2650,14 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
                  % (T('روابط سريعة', 'Quick links'), T('روابط سريعة', 'Quick links'),
                     ('<div class="fq-row"><span>%s</span><ul>%s</ul></div>' % (T('المحافظات', 'Governorates'), gov_li)) if gov_li else '',
                     T('أدلة المنصة', 'Platform guides'), guide_li))
-        # bottom bar (the factory dashboard and the owner's admin panel — the admin entry the site already has, the Arabic legacy
-        # /panel.html: hreflang="ar" keeps shell() from adding lang=en to it — are not for crawlers)
+        # bottom bar (the factory dashboard and the Admin Control Center /admin/ (owner 2026-12-22: no .html address on any platform; the
+        # old /panel.html stays reachable from inside /admin/); hreflang="ar" keeps shell() from adding lang=en to it — not for crawlers)
         year = (S.get('today') or datetime.date.today()).year
         note = '' if app else '<small class="fnote">%s</small>' % T('كل الأرقام في الصفحات محسوبة من بيانات المنصة وقت آخر تحديث.', 'All figures are computed from the platform data at the last update.')
         # inside the platform's own app only (html.mig-app, pwa_head APP_HEAD_JS; hidden everywhere else): «دخول فريق المنصة» — the app has
         # no address bar, so the team reaches its boards (/admin/, /seo-team/, /data-desk/ …) through the sign-in page's team mode
         team = '/en/login/?team=1' if (en and not app) else '/login/?team=1'
-        bottom = ('<div class="bottom"><span>%s%s</span><span><a href="%s">%s</a> · <a href="%s">%s</a> · <a href="%s">%s</a> · <a href="%s" rel="nofollow">%s</a> · <a href="/panel.html" rel="nofollow" hreflang="ar">%s</a>'
+        bottom = ('<div class="bottom"><span>%s%s</span><span><a href="%s">%s</a> · <a href="%s">%s</a> · <a href="%s">%s</a> · <a href="%s" rel="nofollow">%s</a> · <a href="/admin/" rel="nofollow" hreflang="ar">%s</a>'
                   '<span class="ftr-team" data-mig-app-only hidden> · <a href="%s" rel="nofollow">%s</a></span></span></div>'
                   % (T('جميع الحقوق محفوظة © %d لمنصة صنع في مصر' % year, 'All rights reserved © %d Made in Egypt Gate' % year), note,
                      stat('legal', '#privacy'), T('سياسة الخصوصية', 'Privacy Policy'), stat('legal', '#terms'), T('الشروط والأحكام', 'Terms & Conditions'),
@@ -6544,7 +6544,7 @@ if(EN){fetch("/_seo/hash/"+t+".en.json",{credentials:"omit"}).then(function(r){r
             # noindex,follow with a self canonical (a canonical to the hub would send the opposite signal: "index that one instead")
             # article.html#<id> of a news item with no public page («أخبار المشتريات»): the news page reads it in place (#read=<id>)
             miss = (cfg.get('app_paths') or {}).get('news', '') if key == 'article' else ''
-            page_ = SHIM_TPL % {'title': 'جاري التحويل – منصة صنع في مصر', 'canon': esc(abs_url('/%s.html' % key)), 'type': json.dumps(key), 'hub': json.dumps(hub), 'hub_en': json.dumps(hub_en), 'hubrel': esc(hub), 'miss': json.dumps(miss),
+            page_ = SHIM_TPL % {'title': 'جاري التحويل – منصة صنع في مصر', 'canon': esc(abs_url('/%s' % key)), 'type': json.dumps(key), 'hub': json.dumps(hub), 'hub_en': json.dumps(hub_en), 'hubrel': esc(hub), 'miss': json.dumps(miss),
                                 'msg': 'ثواني… · One moment…', 'link': 'لو الصفحة مافتحتش، افتح القسم من هنا ←'}   # owner 2026-11-18: no error-looking screen while it jumps
             write_page('/%s.html' % key, page_)
             n += 1

@@ -216,12 +216,13 @@
     });
     /* the platform team (review UX-4, the same rule as mig-api.js staffLinks()): «لوحة التحكم» (/admin/, the Admin Control Center) for
        staff_role owner / admin / editor / support, the team boards for seo / data (before migration 0006: the old members.role "admin"
-       flag), then — for admins — the requests console, the SEO workspace and the owner's OLD admin panel (/panel.html, the old system) */
+       flag), then — for admins — the requests console, the SEO workspace (the old admin panel is linked from inside /admin/ only:
+       no page shows an address with a file extension, khaled 2026-12-22) */
     var sr = typeof u.staff_role === "string" ? u.staff_role : (u.role === "admin" ? "admin" : ""), team = [];
     if (sr === "owner" || sr === "admin" || sr === "editor" || sr === "support") team.push(["/admin/", "🛠️", "لوحة التحكم", "Control Center"]);
     else if (sr === "seo") team.push(["/seo-team/", "🔎", "لوحة فريق الـ SEO", "SEO team board"]);
     else if (sr === "data") team.push(["/data-desk/", "🗂️", "لوحة فريق الداتا", "Data team desk"]);
-    if (u.role === "admin") team.push(["inbox.html", "🛰️", "متابعة الطلبات", "Requests console"], ["seo-admin.html", "🔎", "مساحة SEO", "SEO workspace"], ["panel.html", "🗂️", "لوحة الإدارة (النظام القديم)", "Old admin panel (previous system)"]);
+    if (u.role === "admin") team.push(["/inbox/", "🛰️", "متابعة الطلبات", "Requests console"], ["/seo-admin/", "🔎", "مساحة SEO", "SEO workspace"]);
     if (team.length) h += '<span class="sep">' + T("الإدارة", "Admin") + "</span>" + team.map(function (x) { return '<a class="nv" href="' + x[0] + '" rel="nofollow">' + x[1] + " " + T(x[2], x[3]) + "</a>"; }).join("");
     h += '<button type="button" class="logout" data-out>🚪 ' + T("تسجيل الخروج", "Sign out") + "</button>";
     n.innerHTML = h; n.hidden = false; n.setAttribute("aria-label", T("لوحتي", "My dashboard"));
