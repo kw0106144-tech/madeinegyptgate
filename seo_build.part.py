@@ -2504,13 +2504,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     # ------------------------------------------------------------------ the platform footer (every page)
     # the platform's own accounts, in the order of the footer icons: (href, label AR, label EN, icon key). The icons and their brand
     # colours are site.py SHARED_CSS .soc-ic .s-<key> (CSS masks: drawn from the cached stylesheet, not repeated in every page)
-    FTR_SOCIAL = [
+    FTR_SOCIAL = [   # owner 2026-12-23: only the platform's own accounts (the X / Instagram / LinkedIn / YouTube links belonged to the tenders platform)
         ('https://wa.me/201552207793', 'واتساب', 'WhatsApp', 'wa'),
-        ('https://x.com/egy_business_eg', 'إكس (تويتر)', 'X (Twitter)', 'x'),
-        ('https://www.instagram.com/mnstmsrllmnaqsat/', 'إنستغرام', 'Instagram', 'ig'),
-        ('https://www.linkedin.com/in/%D9%85%D9%86%D8%B5%D8%A9-%D9%85%D8%B5%D8%B1-%D9%84%D9%84%D9%85%D9%86%D8%A7%D9%82%D8%B5%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%B1%D8%AF%D9%8A%D9%86-egyptbusinessgate-8a6346450/',
-         'لينكدإن', 'LinkedIn', 'in'),
-        ('https://www.youtube.com/@egyptbusinessgate', 'يوتيوب', 'YouTube', 'yt'),
         ('https://www.facebook.com/profile.php?id=61595683961104', 'فيسبوك', 'Facebook', 'fb'),
     ]
     # the eight market sections the footer listed before the sector hubs existed: only used when the build has no hub data

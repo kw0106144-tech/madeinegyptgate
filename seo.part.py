@@ -21,7 +21,7 @@ _POSTAL_AR = {"@type": "PostalAddress", "streetAddress": "عمارة 56 (الد�
 _POSTAL_EN = {"@type": "PostalAddress", "streetAddress": "Building 56 (third floor), Culture and Science Area, 11th District", "addressLocality": "6th of October City", "addressRegion": "Giza", "addressCountry": "EG"}
 _HOURS_LD = [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "08:00", "closes": "16:00"}]
 ORG = {
-    "@type": "Organization", "@id": SITE + "#org", "sameAs": ["https://x.com/egy_business_eg", "https://www.instagram.com/mnstmsrllmnaqsat/", "https://www.youtube.com/@egyptbusinessgate", "https://www.facebook.com/profile.php?id=61595683961104", "https://www.linkedin.com/in/%D9%85%D9%86%D8%B5%D8%A9-%D9%85%D8%B5%D8%B1-%D9%84%D9%84%D9%85%D9%86%D8%A7%D9%82%D8%B5%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%B1%D8%AF%D9%8A%D9%86-egyptbusinessgate-8a6346450/"], "name": "منصة صنع في مصر", "alternateName": ["Made in Egypt Gate", "صنع في مصر", "Made in Egypt"],
+    "@type": "Organization", "@id": SITE + "#org", "sameAs": ["https://www.facebook.com/profile.php?id=61595683961104"], "name": "منصة صنع في مصر", "alternateName": ["Made in Egypt Gate", "صنع في مصر", "Made in Egypt"],
     "legalName": "الجمعية المصرية للتنمية الصناعية", "parentOrganization": {"@type": "NGO", "name": "الجمعية المصرية للتنمية الصناعية", "alternateName": "Egypt Industrial Development Association", "url": "https://eafid.org/", "nonprofitStatus": "Nonprofit", "identifier": {"@type": "PropertyValue", "propertyID": "رقم الإشهار – وزارة التضامن الاجتماعي", "value": "6189 لسنة 2017"}},
     "url": SITE, "logo": SITE + "img/logo-site.png", "image": OG_IMG, "foundingDate": "2020",
     "description": IDENTITY_AR,
