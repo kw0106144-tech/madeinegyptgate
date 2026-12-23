@@ -129,7 +129,8 @@ export async function reportCsv(env, url, dataset, helpers) {
   }
   if (dataset === "payments") {
     const cols = ["id", "invoice_id", "provider", "mode", "provider_ref", "amount_minor", "currency", "status", "raw_status", "verified_via", "error", "created_at", "updated_at"];
-    return csvText(cols, await all(env, `SELECT ${cols.join(", ")} FROM cc_payments WHERE created_at >= ? AND created_at < ? ORDER BY created_at DESC LIMIT 20000`, r.fromIso, r.toIso));
+    // EasyKash attempts are stored as provider 'manual' + provider_order 'easykash:…' (payments.js, EK)
+    return csvText(cols, await all(env, `SELECT ${cols.map(c => (c === "provider" ? "CASE WHEN provider_order LIKE 'easykash:%' THEN 'easykash' ELSE provider END AS provider" : c)).join(", ")} FROM cc_payments WHERE created_at >= ? AND created_at < ? ORDER BY created_at DESC LIMIT 20000`, r.fromIso, r.toIso));
   }
   if (dataset === "members") return helpers.membersCsv(env, new URL("https://x/"));
   if (dataset === "customers") return helpers.customersCsv(env, url);

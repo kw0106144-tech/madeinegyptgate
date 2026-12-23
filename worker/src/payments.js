@@ -6,7 +6,8 @@
      · POST webhook/:provider · GET health
    Providers (one adapter each, §5.2): Paymob (Intention API → Unified Checkout; HMAC-SHA512 transaction callback = authoritative),
      N-Genius (access token → order → hosted payment page; the state is ALWAYS re-queried server-side), PayTabs (PT2 payment/request;
-     callback `Signature` HMAC-SHA256 over the raw body + return-form signature, then payment/query), manual (bank transfer / InstaPay
+     callback `Signature` HMAC-SHA256 over the raw body + return-form signature, then payment/query), EasyKash (Direct Pay → hosted page with
+     card, wallet, cash and instalments; the state is ALWAYS re-queried server-side by our own reference), manual (bank transfer / InstaPay
      instructions; an admin records the payment with a reference — the only human step, and only for that method).
    Invariants: no card data ever reaches our pages or API (card fields → 400); test mode is never public (only test=1 invoices pay in
      Sandbox, and they never activate a plan); every provider result is verified (HMAC or server-side re-query) and idempotent
@@ -30,11 +31,12 @@ const PROVIDERS = {
   ngenius: { label: "N-Genius (Network International)", label_ar: "N-Genius (Network International)", online: true },
   paymob: { label: "Paymob", label_ar: "Paymob", online: true },
   paytabs: { label: "PayTabs", label_ar: "PayTabs", online: true },
+  easykash: { label: "EasyKash", label_ar: "EasyKash (إيزي كاش)", online: true },
   manual: { label: "Bank transfer / manual", label_ar: "تحويل بنكي / يدوي", online: false },
 };
-const ONLINE = ["ngenius", "paymob", "paytabs"];
-const SLOT = { ngenius: { api_key: "pay.ngenius.api_key", webhook_secret: "pay.ngenius.webhook_value" }, paymob: { api_key: "pay.paymob.secret_key", webhook_secret: "pay.paymob.hmac_secret" }, paytabs: { api_key: "pay.paytabs.server_key" } };
-export const PAY_SLOTS = ["pay.ngenius.api_key", "pay.ngenius.webhook_value", "pay.paymob.secret_key", "pay.paymob.hmac_secret", "pay.paytabs.server_key"];
+const ONLINE = ["ngenius", "paymob", "paytabs", "easykash"];
+const SLOT = { ngenius: { api_key: "pay.ngenius.api_key", webhook_secret: "pay.ngenius.webhook_value" }, paymob: { api_key: "pay.paymob.secret_key", webhook_secret: "pay.paymob.hmac_secret" }, paytabs: { api_key: "pay.paytabs.server_key" }, easykash: { api_key: "pay.easykash.api_key", webhook_secret: "pay.easykash.hmac_secret" } };
+export const PAY_SLOTS = ["pay.ngenius.api_key", "pay.ngenius.webhook_value", "pay.paymob.secret_key", "pay.paymob.hmac_secret", "pay.paytabs.server_key", "pay.easykash.api_key", "pay.easykash.hmac_secret"];
 /* cc_settings keys this module reads/writes (scope "pay", except manual_pay_ar/en + vat_bp which are scope "public") — the import maps onto them */
 export const PAY_SETTING_KEYS = ["pay.enabled", "pay.provider", "pay.mode", "pay.currency", "pay.manual_fallback", "pay.success_url", "pay.fail_url", "pay.notes", "pay.merchant_id",
   "pay.ngenius.outlet_id", "pay.ngenius.host", "pay.paymob.integration_ids", "pay.paymob.public_key", "pay.paymob.host", "pay.paytabs.profile_id", "pay.paytabs.host", "manual_pay_ar", "manual_pay_en"];
@@ -43,14 +45,27 @@ const HOST = {
   ngenius: { test: "api-gateway.sandbox.ngenius-payments.com", live: "api-gateway.ngenius-payments.com", rx: /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,4}ngenius-payments\.com$/ },
   paymob: { test: "accept.paymob.com", live: "accept.paymob.com", rx: /^[a-z0-9-]{1,40}\.paymob\.com$/ },
   paytabs: { test: "secure-egypt.paytabs.com", live: "secure-egypt.paytabs.com", rx: /^secure(?:-[a-z]{2,20})?\.paytabs\.(?:com|sa)$/ },
+  easykash: { test: "back.easykash.net", live: "back.easykash.net", rx: /^back\.easykash\.net$/ },
 };
-const PAGE_RX = { ngenius: /^(?:[a-z0-9-]+\.){1,4}ngenius-payments\.com$/, paymob: /^[a-z0-9-]{1,40}\.paymob\.com$/, paytabs: /^(?:[a-z0-9-]+\.)?paytabs\.(?:com|sa)$/ };
+const PAGE_RX = { ngenius: /^(?:[a-z0-9-]+\.){1,4}ngenius-payments\.com$/, paymob: /^[a-z0-9-]{1,40}\.paymob\.com$/, paytabs: /^(?:[a-z0-9-]+\.)?paytabs\.(?:com|sa)$/, easykash: /^(?:www\.)?easykash\.net$/ };
 const RX = {
   outlet: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
   ng_key: /^[\x21-\x7e]{16,1024}$/, ng_hook: /^[\x21-\x7e]{16,256}$/,
   pm_sk: /^egy_sk_(test|live)_[\x21-\x7e]{8,512}$/, pm_pk: /^egy_pk_(test|live)_[\x21-\x7e]{8,512}$/, pm_hmac: /^[\x21-\x7e]{8,256}$/,
   pt_key: /^[\x21-\x7e]{12,256}$/, pt_profile: /^[1-9]\d{0,9}$/,
+  ek_key: /^[\x21-\x7e]{8,1024}$/, ek_hmac: /^[\x21-\x7e]{8,512}$/,
 };
+/* EasyKash attempts in cc_payments: the table's CHECK (0006) allows only the first four providers and SQLite cannot widen a CHECK without
+   rebuilding the table, so an attempt is stored as provider 'manual' + provider_order 'easykash:<Direct Pay code>' (a real manual row
+   always has provider_order ''). provOf(row) / PROV_SQL give the real provider: never read p.provider directly. cc_invoices.provider and
+   cc_pay_events.provider have no CHECK and hold 'easykash'. */
+const EK = "easykash:";
+const provOf = p => (p && String(p.provider_order || "").startsWith(EK) ? "easykash" : (p && p.provider) || "");
+const PROV_SQL = "CASE WHEN p.provider_order LIKE 'easykash:%' THEN 'easykash' ELSE p.provider END";
+/* one EasyKash account (one Callback URL) serves two platforms: our references start with MIE-, the Egypt tenders platform's with EGT- */
+const EK_REF = /^MIE-(?:INV|TEST)-\d{4}-\d{6,7}-[a-z0-9]{8}$/, EK_PEER_REF = /^EGT-[A-Za-z0-9-]{4,60}$/;
+const EK_PEER = "https://egyptbusinessgate.com/api/account.php?action=easykash_webhook";
+const EK_PHONE = "01552207793"; // the platform's own public number: EasyKash requires a mobile and some buyers left none
 const SOURCES = ["signup", "renewal", "upgrade", "admin", "member", "test"];
 const INV_STATUS = ["open", "paid", "void", "refunded"], PAY_STATUS = ["created", "redirected", "pending", "paid", "failed", "cancelled", "expired"];
 const TOKEN_RX = /^[A-Za-z0-9_-]{32}$/, NO_RX = /^(?:INV|TEST)-\d{4}-\d{6,7}$/, REF_RX = /^MIG-\d{2}-[2-9A-HJKMNP-TV-Z]{6}$/, DAY_RX = /^\d{4}-\d{2}-\d{2}$/;
@@ -68,6 +83,7 @@ const MISSING_LABEL = {
   integration_ids: ["الـ Integration IDs بتاعة Paymob", "Paymob integration IDs"],
   public_key: ["الـ Public Key بتاع Paymob", "Paymob public key"],
   key_mode_mismatch: ["المفاتيح مش متوافقة مع الوضع", "The keys do not match the mode"],
+  no_sandbox: ["EasyKash مالهاش وضع اختبار — اختار «حقيقي (Live)»", "EasyKash has no sandbox — choose Live"],
   profile_id: ["الـ Profile ID بتاع PayTabs", "PayTabs profile ID"],
   manual_text: ["تعليمات التحويل اليدوي (عربي)", "Manual transfer instructions (Arabic)"],
 };
@@ -181,6 +197,7 @@ function cfgFrom(s) {
     ngenius: { outlet_id: s["pay.ngenius.outlet_id"] || s["pay.outlet_id"] || "", host_set: s["pay.ngenius.host"] || "", host: host("ngenius") },
     paymob: { integration_ids: s["pay.paymob.integration_ids"] || "", public_key: s["pay.paymob.public_key"] || "", host_set: s["pay.paymob.host"] || "", host: host("paymob") },
     paytabs: { profile_id: s["pay.paytabs.profile_id"] || "", host_set: s["pay.paytabs.host"] || "", host: host("paytabs") },
+    easykash: { host_set: "", host: HOST.easykash.live },
     manual_ar: s.manual_pay_ar || "", manual_en: s.manual_pay_en || "", vat_bp: vatOf(s.vat_bp) };
 }
 async function payConfig(env) { try { return cfgFrom(await settingsMap(env)); } catch (e) { if (noTable(e)) return { ...cfgFrom({}), store: false }; throw e; } }
@@ -194,6 +211,7 @@ async function providerCfg(env, provider, cfg) {
   if (provider === "ngenius") Object.assign(pc, { host: cfg.ngenius.host, outlet_id: cfg.ngenius.outlet_id });
   if (provider === "paymob") Object.assign(pc, { host: cfg.paymob.host, public_key: cfg.paymob.public_key, integration_ids: idsOf(cfg.paymob.integration_ids) });
   if (provider === "paytabs") Object.assign(pc, { host: cfg.paytabs.host, profile_id: cfg.paytabs.profile_id });
+  if (provider === "easykash") pc.host = cfg.easykash.host;
   return pc;
 }
 /* §5.4 readiness: ready = live mode + enabled + complete (customers can pay online); sandbox = test mode + complete (owner's test
@@ -214,6 +232,7 @@ async function readiness(env, cfg) {
       if (modes.some(m => m !== cfg.mode)) miss.push("key_mode_mismatch");
     }
     if (p === "paytabs") { need(RX.pt_profile.test(pc.profile_id || ""), "profile_id"); sec(pc.api_key, "api_key"); }
+    if (p === "easykash") { sec(pc.api_key, "api_key"); if (pc.webhook_secret === null) miss.push("webhook_secret_unreadable"); need(cfg.mode === "live", "no_sandbox"); } // the HMAC secret is optional: the state is re-queried
     complete = miss.length === 0;
   }
   const manualText = !!String(cfg.manual_ar || "").trim();
@@ -689,6 +708,26 @@ const ADAPTER = {
         amount_minor: Math.round(parseFloat(j.cart_amount) * 100), currency: line(j.cart_currency || "", 3).toUpperCase(), merchant_ref: line(j.cart_id || "", 80) };
     },
   },
+  easykash: { // https://easykash.gitbook.io/easykash-apis-documentation — Direct Pay + payment inquiry
+    async checkout(env, pc, inv, pay, payer) {
+      const ref = `MIE-${inv.no}-${pay.id.slice(0, 8)}`, ph = String(payer.phone || "").replace(/^\+20/, "0");
+      const b = { amount: +(inv.total_minor / 100).toFixed(2), currency: "EGP", cashExpiry: 24, name: line(payer.name || inv.company || "Customer", 80), email: inv.email, mobile: /^01[0125]\d{8}$/.test(ph) ? ph : EK_PHONE,
+        redirectUrl: site(env) + "api/pay/return/easykash?t=" + inv.pay_token, customerReference: ref };
+      const r = await pfetch(env, `https://${pc.host}/api/directpayv1/pay`, { method: "POST", headers: { authorization: pc.api_key, "Content-Type": "application/json" }, body: JSON.stringify(b) });
+      const u = String((r.json && r.json.redirectUrl) || "");
+      if (!r.ok || !u) throw provErr("easykash", r, "pay");
+      const m = /\/([A-Za-z0-9]{3,40})\/?(?:\?.*)?$/.exec(u);
+      return { redirect_url: u, provider_ref: ref, provider_order: EK + (m ? m[1] : ""), raw_status: "NEW" };
+    },
+    async query(env, pc, ref) { // authoritative status (return, webhook and cron all come here)
+      const r = await pfetch(env, `https://${pc.host}/api/cash-api/inquire`, { method: "POST", headers: { authorization: pc.api_key, "Content-Type": "application/json" }, body: JSON.stringify({ customerReference: ref }) });
+      const j = r.json;
+      if (!r.ok || !j || typeof j !== "object" || !j.status) throw provErr("easykash", r, "inquire");
+      const st = line(String(j.status), 20).toUpperCase();
+      return { event_key: `easykash:${ref}:${st}`, status: st === "PAID" || st === "DELIVERED" ? "paid" : st === "REFUNDED" ? "refunded" : /^(?:FAILED|EXPIRED|CANCELL?ED)$/.test(st) ? "failed" : "pending", raw_status: st,
+        provider_txn: line(String(j.easykashRef || ""), 120), amount_minor: Math.round(parseFloat(j.Amount) * 100), currency: "EGP", merchant_ref: ref.replace(/^MIE-/, ""), fees_on_top: true };
+    },
+  },
 };
 async function payerOf(env, inv, lang) {
   let name = "", phone = "", l = lang;
@@ -742,7 +781,10 @@ async function decide(env, CC, ev, inv) {
     if (ev.provider !== "paymob") return "rejected:reference";
   }
   if (ev.status === "paid") {
-    if (ev.amount_minor !== inv.total_minor || ev.currency !== inv.currency) {
+    // EasyKash can add its fee to what the buyer pays (an account setting) and reports the amount PAID: more than the invoice is fine, less is not
+    const over = ev.fees_on_top === true && ev.amount_minor > inv.total_minor;
+    if (over) await sysAudit(env, { ...provActor(ev.provider), action: "pay.fee", target_id: inv.id, summary: `${inv.no}: paid ${fmtMoney(ev.amount_minor)} for ${fmtMoney(inv.total_minor)} (buyer's fee)`, after: { amount_minor: ev.amount_minor, total_minor: inv.total_minor, payment: pay.id } });
+    if ((ev.amount_minor !== inv.total_minor && !over) || ev.currency !== inv.currency) {
       await env.DB.prepare("UPDATE cc_payments SET error = 'amount mismatch', raw_status = ?, updated_at = ? WHERE id = ?").bind(raw, t, pay.id).run();
       await sysAudit(env, { ...provActor(ev.provider), action: "pay.mismatch", target_id: inv.id, summary: `amount mismatch on ${inv.no}`, before: { total_minor: inv.total_minor, currency: inv.currency }, after: { amount_minor: ev.amount_minor, currency: ev.currency, payment: pay.id } });
       await teamAlert(env, inv, "amount", `وصل إشعار دفع من ${prov} للفاتورة ${inv.no} بمبلغ ${fmtMoney(ev.amount_minor)} ${ev.currency || "?"} بدل ${fmtMoney(inv.total_minor)} جنيه. الفاتورة لسه مفتوحة ومفيش باقة اتفعّلت — راجع لوحة البوابة.`,
@@ -984,7 +1026,7 @@ async function publicInvoice(req, env, url) {
   let inv = null; try { inv = TOKEN_RX.test(t) ? await invByToken(env, t) : null; } catch (e) { if (!noTable(e)) throw e; }
   if (!inv) throw new PayError(404, "not_found", "this payment link is not valid");
   const cfg = await payConfig(env), r = await readiness(env, cfg), online = inv.test ? r.sandbox : r.ready, pr = await planRow(env, inv.plan);
-  const last = await env.DB.prepare("SELECT status, provider, updated_at FROM cc_payments WHERE invoice_id = ? ORDER BY created_at DESC LIMIT 1").bind(inv.id).first();
+  const last = await env.DB.prepare("SELECT status, provider, provider_order, updated_at FROM cc_payments WHERE invoice_id = ? ORDER BY created_at DESC LIMIT 1").bind(inv.id).first();
   let activation = null;
   if (inv.status === "paid" && !inv.test) {
     const l = await ledger(env, inv.id), m = l && /^activated:(.*)$/.exec(l.result);
@@ -996,7 +1038,7 @@ async function publicInvoice(req, env, url) {
       vat_minor: inv.vat_minor, total_minor: inv.total_minor, currency: inv.currency, company: inv.company, issued_at: inv.issued_at, paid_at: inv.paid_at, test: !!inv.test },
     gateway: { ready: inv.status === "open" && online, provider_label: online ? PROVIDERS[cfg.provider].label + (inv.test ? " — Sandbox" : "") : "" },
     manual: inv.status === "open" && r.manual ? { enabled: true, ar: neutralN(cfg.manual_ar, 2000), en: neutralN(cfg.manual_en, 2000) } : { enabled: false, ar: "", en: "" },
-    email_masked: maskEmail(inv.email), last_attempt: last ? { status: last.status, provider: last.provider, at: last.updated_at } : null, activation,
+    email_masked: maskEmail(inv.email), last_attempt: last ? { status: last.status, provider: provOf(last), at: last.updated_at } : null, activation,
     next: { success_url: siteUrl(env, cfg.success_url) || `${S}dashboard.html#plan`, fail_url: siteUrl(env, cfg.fail_url) || `${S}register.html#plans` }, // same-site only (imported values too)
   };
 }
@@ -1016,7 +1058,7 @@ async function checkout(req, env, CC) {
   const provider = cfg.provider, pc = await providerCfg(env, provider, cfg), pid = rid(16), t0 = now();
   await env.DB.batch([ // one row per attempt; an older unfinished attempt is cancelled (bookkeeping only: a late verified payment for it still counts)
     env.DB.prepare("UPDATE cc_payments SET status = 'cancelled', updated_at = ? WHERE invoice_id = ? AND status IN ('created', 'redirected')").bind(t0, inv.id),
-    env.DB.prepare("INSERT INTO cc_payments (id, invoice_id, provider, mode, amount_minor, currency, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'created', ?, ?)").bind(pid, inv.id, provider, inv.test ? "test" : cfg.mode, inv.total_minor, inv.currency, t0, t0),
+    env.DB.prepare("INSERT INTO cc_payments (id, invoice_id, provider, provider_order, mode, amount_minor, currency, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?)").bind(pid, inv.id, provider === "easykash" ? "manual" : provider, provider === "easykash" ? EK : "", inv.test ? "test" : cfg.mode, inv.total_minor, inv.currency, t0, t0),
   ]);
   try {
     const res = await ADAPTER[provider].checkout(env, pc, inv, { id: pid }, await payerOf(env, inv, line(b.lang, 5)));
@@ -1086,6 +1128,30 @@ const HOOK = {
     return null;
   },
 };
+/* EasyKash: the callback is only a trigger — the state is re-queried with our key. When the HMAC secret is saved the signature must match too
+   (SHA-512 over seven values in the documented order). An EGT- reference belongs to the Egypt tenders platform: the same bytes go to its own
+   fixed address, and it re-queries for itself (nothing here trusts or decides it). */
+export const easykashHmacString = b => ["ProductCode", "Amount", "ProductType", "PaymentMethod", "status", "easykashRef", "customerReference"].map(k => (b[k] == null ? "" : String(b[k]))).join("");
+HOOK.easykash = async function (env, CC, req, url, b, bytes, psha, pc) {
+  const ref = String(b.customerReference || "");
+  if (pc.webhook_secret === null) { await unreadableHook(env, "easykash", psha); return RETRY; }
+  if (pc.webhook_secret && !ctEq(await hmacHex("SHA-512", pc.webhook_secret, easykashHmacString(b)), String(b.signatureHash || ""))) { await rejected(env, "easykash", "webhook", psha, "signature"); return { status: 401, body: { error: "invalid signature", code: "invalid_signature" } }; }
+  if (EK_PEER_REF.test(ref)) {
+    if (!(await rateOk(env, "ekpeer|" + ref, 6, 600))) return null;
+    let ok = false; try { ok = (await fetch(EK_PEER, { method: "POST", headers: { "Content-Type": "application/json" }, body: bytes, redirect: "manual", signal: AbortSignal.timeout(10000) })).ok; } catch (e) { ok = false; }
+    await logEvent(env, { provider: "easykash", event_key: "peer:" + psha, kind: "webhook", verified: pc.webhook_secret ? 1 : 0, result: ok ? "forwarded" : "forward_failed", payload_sha: psha });
+    return ok ? null : { status: 502, body: { error: "try again", code: "retry" } };
+  }
+  if (!EK_REF.test(ref)) return null;
+  const pay = await ekPayment(env, ref);
+  if (!pay) return null; // a reference we never created: no outbound call, no oracle
+  if (pc.api_key === null) { await unreadableHook(env, "easykash", psha); return RETRY; }
+  if (!pc.api_key) { await rejected(env, "easykash", "webhook", psha, "unconfigured"); return null; }
+  if (!(await rateOk(env, "ekq|" + ref, 6, 600))) return null;
+  await applyResult(env, CC, { ...(await ADAPTER.easykash.query(env, pc, ref)), provider: "easykash", kind: "webhook", verified: 1, payment: pay, payload_sha: psha });
+  return null;
+};
+const ekPayment = (env, ref) => env.DB.prepare("SELECT * FROM cc_payments WHERE provider = 'manual' AND provider_ref = ? AND provider_order LIKE 'easykash:%' LIMIT 1").bind(ref).first();
 /* a Paymob transaction belongs to the attempt whose stored provider_order (the intention's order) equals its HMAC-covered order.id — never
    to one picked by order.merchant_order_id, which the HMAC does not cover (review L3): no match → "unknown", logged, nothing applied */
 async function pmPayment(env, ev) {
@@ -1167,6 +1233,15 @@ async function processReturn(env, CC, provider, inv, params) {
     await applyResult(env, CC, { ...(await ADAPTER.paytabs.query(env, pc, tr)), provider: "paytabs", kind: "return", verified: 1, payment: pay, payload_sha: "" });
     return "ok";
   }
+  if (provider === "easykash") { // the status in the address is for display only: our own attempt is re-queried
+    const pc = await providerCfg(env, "easykash"), ref = params.get("customerReference") || "";
+    const { results } = await env.DB.prepare("SELECT * FROM cc_payments WHERE invoice_id = ? AND provider_order LIKE 'easykash:%' AND provider_ref != '' ORDER BY created_at DESC LIMIT 10").bind(inv.id).all();
+    const pay = (results || []).find(p => ref && p.provider_ref === ref) || (results || []).find(p => /^(created|redirected|pending)$/.test(p.status));
+    if (!pay || !pc.api_key) return "unknown";
+    if (!(await rateOk(env, "ekq|" + pay.provider_ref, 6, 600))) return "limited";
+    await applyResult(env, CC, { ...(await ADAPTER.easykash.query(env, pc, pay.provider_ref)), provider: "easykash", kind: "return", verified: 1, payment: pay, payload_sha: "" });
+    return "ok";
+  }
   return "unknown";
 }
 
@@ -1229,8 +1304,8 @@ async function configOut(env, adm) {
       paytabs: { profile_id: cfg.paytabs.profile_id, host: cfg.paytabs.host_set, host_effective: cfg.paytabs.host } },
     secrets, ready: r.ready, sandbox_ready: r.sandbox, manual: !!r.manual, state: r.state, missing: r.missing,
     missing_labels: Object.fromEntries(r.missing.map(k => [k, { ar: (MISSING_LABEL[k] || [k])[0], en: (MISSING_LABEL[k] || [k, k])[1] }])),
-    webhooks: { paymob: `${S}api/pay/webhook/paymob`, ngenius: `${S}api/pay/webhook/ngenius`, ngenius_header: "X-MIG-Webhook", paytabs: `${S}api/pay/webhook/paytabs`,
-      returns: { paymob: `${S}api/pay/return/paymob`, ngenius: `${S}api/pay/return/ngenius`, paytabs: `${S}api/pay/return/paytabs` } },
+    webhooks: { paymob: `${S}api/pay/webhook/paymob`, ngenius: `${S}api/pay/webhook/ngenius`, ngenius_header: "X-MIG-Webhook", paytabs: `${S}api/pay/webhook/paytabs`, easykash: `${S}api/pay/webhook/easykash`,
+      returns: { paymob: `${S}api/pay/return/paymob`, ngenius: `${S}api/pay/return/ngenius`, paytabs: `${S}api/pay/return/paytabs`, easykash: `${S}api/pay/return/easykash` } },
     providers: Object.keys(PROVIDERS).map(k => ({ key: k, label: PROVIDERS[k].label, label_ar: PROVIDERS[k].label_ar, implemented: true })),
     config_secret: configSecretOk(env), sandbox_verified: await sandboxVerified(env), vat_bp: cfg.vat_bp, store: cfg.store !== false,
     can_config: !!(adm && typeof adm.can === "function" && adm.can("pay.config")) };
@@ -1248,7 +1323,7 @@ async function putConfig(req, env, adm, CC) {
   if (cur.store === false) throw new PayError(503, "store_off", "payments store not configured — run migration 0006");
   const errors = [], set = {}, err = (field, msg) => errors.push({ field, msg });
   const provider = "provider" in b ? line(b.provider, 20).toLowerCase() : cur.provider;
-  if (provider && !PROVIDERS[provider]) throw new PayError(400, "invalid_provider", "only N-Genius, Paymob, PayTabs or manual transfer are available", { providers: Object.keys(PROVIDERS) });
+  if (provider && !PROVIDERS[provider]) throw new PayError(400, "invalid_provider", "only N-Genius, Paymob, PayTabs, EasyKash or manual transfer are available", { providers: Object.keys(PROVIDERS) });
   const mode = "mode" in b ? (/^live$/i.test(String(b.mode)) ? "live" : /^(test|sandbox)$/i.test(String(b.mode)) ? "test" : "") : cur.mode;
   if (!mode) err("mode", "test | live");
   if ("currency" in b && b.currency !== "" && line(b.currency, 5).toUpperCase() !== "EGP") err("currency", "EGP only");
@@ -1279,8 +1354,8 @@ async function putConfig(req, env, adm, CC) {
   }
   const secrets = [], key = line(b.api_key, 1024), hook = line(b.webhook_secret, 512);
   if (ONLINE.includes(provider)) {
-    if (key) { const rx = provider === "ngenius" ? RX.ng_key : provider === "paymob" ? RX.pm_sk : RX.pt_key; if (!rx.test(key)) err("api_key", provider === "paymob" ? "egy_sk_test_… / egy_sk_live_… (the secret key)" : "the API key as the portal shows it"); else secrets.push([SLOT[provider].api_key, key]); }
-    if (hook && SLOT[provider].webhook_secret) { const rx = provider === "ngenius" ? RX.ng_hook : RX.pm_hmac; if (!rx.test(hook)) err("webhook_secret", provider === "ngenius" ? "at least 16 visible characters, no spaces" : "the HMAC secret from Paymob (Settings → Account info)"); else secrets.push([SLOT[provider].webhook_secret, hook]); }
+    if (key) { const rx = provider === "ngenius" ? RX.ng_key : provider === "paymob" ? RX.pm_sk : provider === "easykash" ? RX.ek_key : RX.pt_key; if (!rx.test(key)) err("api_key", provider === "paymob" ? "egy_sk_test_… / egy_sk_live_… (the secret key)" : "the API key as the portal shows it"); else secrets.push([SLOT[provider].api_key, key]); }
+    if (hook && SLOT[provider].webhook_secret) { const rx = provider === "ngenius" ? RX.ng_hook : provider === "easykash" ? RX.ek_hmac : RX.pm_hmac; if (!rx.test(hook)) err("webhook_secret", provider === "ngenius" ? "at least 16 visible characters, no spaces" : provider === "easykash" ? "the HMAC secret from EasyKash (integration settings)" : "the HMAC secret from Paymob (Settings → Account info)"); else secrets.push([SLOT[provider].webhook_secret, hook]); }
   }
   if (errors.length) throw new PayError(422, "invalid", "check the highlighted fields", { errors });
   if (secrets.length && !configSecretOk(env)) throw new PayError(503, "config_secret_missing", "add the Worker secret CONFIG_SECRET first — keys are only stored encrypted");
@@ -1321,13 +1396,13 @@ async function listInvoices(env, url, csv = false) {
 async function listPayments(env, url, csv = false) {
   const q = url.searchParams, where = [], args = [], { page, limit } = paging(q, csv);
   const st = line(q.get("status"), 20); if (st) { if (!PAY_STATUS.includes(st)) throw new PayError(400, "invalid_status", "invalid status"); where.push("p.status = ?"); args.push(st); }
-  const pv = line(q.get("provider"), 20); if (pv) { if (!PROVIDERS[pv]) throw new PayError(400, "invalid_provider", "invalid provider"); where.push("p.provider = ?"); args.push(pv); }
+  const pv = line(q.get("provider"), 20); if (pv) { if (!PROVIDERS[pv]) throw new PayError(400, "invalid_provider", "invalid provider"); where.push(`${PROV_SQL} = ?`); args.push(pv); }
   const no = line(q.get("invoice"), 20); if (no) { where.push("i.no = ?"); args.push(no); }
   const W = where.length ? "WHERE " + where.join(" AND ") : "";
   try {
     const total = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM cc_payments p LEFT JOIN cc_invoices i ON i.id = p.invoice_id ${W}`).bind(...args).first("n")) || 0;
     const { results } = await env.DB.prepare(`SELECT p.*, i.no AS invoice_no, i.email AS invoice_email, i.company AS invoice_company, i.test AS invoice_test FROM cc_payments p LEFT JOIN cc_invoices i ON i.id = p.invoice_id ${W} ORDER BY p.created_at DESC LIMIT ? OFFSET ?`).bind(...args, limit, page * limit).all();
-    return { items: (results || []).map(r => ({ ...r, invoice_test: !!r.invoice_test })), total, page, limit };
+    return { items: (results || []).map(r => ({ ...r, provider: provOf(r), invoice_test: !!r.invoice_test })), total, page, limit };
   } catch (e) { if (noTable(e)) return { items: [], total: 0, page, limit }; throw e; }
 }
 async function invoiceDetail(env, no) {
@@ -1339,7 +1414,7 @@ async function invoiceDetail(env, no) {
   try { const { results } = await env.DB.prepare("SELECT at, template, list, to_masked, subject, provider, provider_id, status, error FROM cc_mail_log WHERE msg_id LIKE ? OR msg_id LIKE ? OR msg_id LIKE ? OR msg_id LIKE ? OR msg_id LIKE ? OR msg_id LIKE ? ORDER BY id DESC LIMIT 50").bind(`inv-${inv.id}-%`, `paylink-${inv.id}%`, `paid-${inv.id}%`, `paidrv-${inv.id}%`, `payfail-${inv.id}-%`, `renew-${inv.id}-%`).all(); mails = results || []; } catch (e) { mails = []; }
   const m = inv.member_id ? await env.DB.prepare("SELECT id, email, company, plan, plan_expires, activated_at FROM members WHERE id = ?").bind(inv.member_id).first() : null;
   const l = await ledger(env, inv.id);
-  return { invoice: invOut(env, { ...inv, m_email: m ? m.email : "", m_company: m ? m.company : "", m_plan: m ? m.plan : "", m_plan_expires: m ? m.plan_expires : "" }), payments: payments || [], events: events || [], mails,
+  return { invoice: invOut(env, { ...inv, m_email: m ? m.email : "", m_company: m ? m.company : "", m_plan: m ? m.plan : "", m_plan_expires: m ? m.plan_expires : "" }), payments: (payments || []).map(p => ({ ...p, provider: provOf(p) })), events: events || [], mails,
     activation: l ? { result: l.result, at: l.created_at } : null, member: m };
 }
 async function adminIssue(req, env, adm, CC) {
@@ -1465,7 +1540,7 @@ async function cronRequery(env, nowMs, CC) {
      lost webhook and a browser that never came back leave no trace here, and Paymob has no server-side re-query in this Worker. The owners
      get one alert per attempt to check the gateway's dashboard before the customer pays twice (/pay/ also warns for 48 h). */
   const t = iso(nowMs), cut = iso(nowMs - 2 * DAY_MS);
-  const { results: stale } = await env.DB.prepare("SELECT p.id, p.provider, p.invoice_id, p.provider_ref, p.created_at FROM cc_payments p JOIN cc_invoices i ON i.id = p.invoice_id WHERE p.status IN ('redirected', 'pending') AND p.created_at < ? AND i.status = 'open' AND i.test = 0 ORDER BY p.created_at LIMIT 20").bind(cut).all();
+  const { results: stale } = await env.DB.prepare(`SELECT p.id, ${PROV_SQL} AS provider, p.invoice_id, p.provider_ref, p.created_at FROM cc_payments p JOIN cc_invoices i ON i.id = p.invoice_id WHERE p.status IN ('redirected', 'pending') AND p.created_at < ? AND i.status = 'open' AND i.test = 0 ORDER BY p.created_at LIMIT 20`).bind(cut).all();
   const x = await env.DB.prepare("UPDATE cc_payments SET status = 'expired', updated_at = ? WHERE status IN ('created', 'redirected', 'pending') AND created_at < ?").bind(t, cut).run();
   for (const p of stale || []) {
     const inv = await getInv(env, p.invoice_id); if (!inv || inv.status !== "open") continue;
@@ -1474,15 +1549,16 @@ async function cronRequery(env, nowMs, CC) {
       `محاولة دفع للفاتورة ${inv.no} عن طريق ${p.provider}${ref} وصلت لصفحة البوابة يوم ${at} (UTC) ومااتأكدتش خلال 48 ساعة، فاتعلّمت «منتهية». افتح لوحة ${p.provider} ودوّر على المعاملة: لو العميل دفع فعلاً، سجّل الدفع من «الفواتير» ← «💵 تسجيل دفع يدوي» برقم المعاملة؛ ولو ماندفعش مفيش حاجة مطلوبة.`,
       `A payment attempt for invoice ${inv.no} through ${p.provider}${ref} reached the gateway's page on ${at} (UTC) and was not confirmed within 48 hours, so it is marked expired. Open the ${p.provider} dashboard and look for the transaction: if the customer did pay, record it under «Invoices» → «💵 Record a manual payment» with the transaction number; if not, nothing is needed.`);
   }
-  const { results } = await env.DB.prepare("SELECT * FROM cc_payments WHERE provider IN ('ngenius', 'paytabs') AND status IN ('redirected', 'pending') AND provider_ref != '' AND created_at > ? AND updated_at < ? AND (created_at > ? OR updated_at < ?) ORDER BY updated_at LIMIT 20")
+  const { results } = await env.DB.prepare("SELECT * FROM cc_payments WHERE (provider IN ('ngenius', 'paytabs') OR provider_order LIKE 'easykash:%') AND status IN ('redirected', 'pending') AND provider_ref != '' AND created_at > ? AND updated_at < ? AND (created_at > ? OR updated_at < ?) ORDER BY updated_at LIMIT 20")
     .bind(iso(nowMs - 2 * DAY_MS), iso(nowMs - 600000), iso(nowMs - 7200000), iso(nowMs - 3600000)).all();
   let queried = 0, paid = 0; const pcs = {};
   for (const p of results || []) {
+    const prov = provOf(p);
     try {
-      const pc = pcs[p.provider] || (pcs[p.provider] = await providerCfg(env, p.provider));
-      if (!pc.api_key || (p.provider === "ngenius" && !RX.outlet.test(pc.outlet_id || ""))) continue;
-      const q = await ADAPTER[p.provider].query(env, pc, p.provider_ref); queried++;
-      const r = await applyResult(env, CC, { ...q, provider: p.provider, kind: "query", verified: 1, payment: p, payload_sha: "" });
+      const pc = pcs[prov] || (pcs[prov] = await providerCfg(env, prov));
+      if (!pc.api_key || (prov === "ngenius" && !RX.outlet.test(pc.outlet_id || ""))) continue;
+      const q = await ADAPTER[prov].query(env, pc, p.provider_ref); queried++;
+      const r = await applyResult(env, CC, { ...q, provider: prov, kind: "query", verified: 1, payment: p, payload_sha: "" });
       if (r && /^paid/.test(r.result || "")) paid++;
     } catch (e) { console.warn("payments requery", p.id, (e && (e.code || e.message)) || e); }
     await env.DB.prepare("UPDATE cc_payments SET updated_at = ? WHERE id = ? AND status IN ('redirected', 'pending')").bind(iso(nowMs), p.id).run(); // back-off marker

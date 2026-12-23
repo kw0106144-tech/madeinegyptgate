@@ -82,11 +82,13 @@ function fakeCC({ failSetPlan = 0 } = {}) {
 const PM = { secret: "egy_sk_live_a1b2c3d4e5f6a7b8c9d0e1f2", pub: "egy_pk_live_Qw3rTy7uIoP9aSdF", hmac: "7F2D9E1B6C3A8F0E4D5C6B7A8F9E0D1C", ids: "4567, 8910" };
 const NG = { key: "OGQ5YjI0ZTQtMjE5OS00ZmY3LWI2N2EtMmJiNzA3ZTdlNzg3OmFiY2RlZjEyMw==", outlet: "5edab6d7-5946-43f4-b8c7-06b29c272bdd", hook: "mig-hook-value-0123456789" };
 const PT = { key: "SJJN9M6R2B-JHBZ6TL2NW-TKHBRBKZ2M", profile: "123456" };
+const EKT = { key: "ek-test-key-0123456789", hmac: "ek-hmac-0123456789" };
 async function configure(env, CC, provider, mode = "live", extra = {}) {
   const owner = await ownerOf(env, CC);
   const body = provider === "paymob" ? { enabled: 1, provider, mode, integration_ids: PM.ids, public_key: mode === "live" ? PM.pub : PM.pub.replace("_live_", "_test_"), api_key: mode === "live" ? PM.secret : PM.secret.replace("_live_", "_test_"), webhook_secret: PM.hmac }
     : provider === "ngenius" ? { enabled: 1, provider, mode, outlet_id: NG.outlet, api_key: NG.key, webhook_secret: NG.hook }
-    : provider === "paytabs" ? { enabled: 1, provider, mode, profile_id: PT.profile, api_key: PT.key } : { enabled: 1, provider, mode, manual_ar: "حوّل على بنك مصر — حساب رقم 123", manual_en: "Transfer to Banque Misr — account 123" };
+    : provider === "paytabs" ? { enabled: 1, provider, mode, profile_id: PT.profile, api_key: PT.key }
+    : provider === "easykash" ? { enabled: 1, provider, mode, api_key: EKT.key, webhook_secret: EKT.hmac } : { enabled: 1, provider, mode, manual_ar: "حوّل على بنك مصر — حساب رقم 123", manual_en: "Transfer to Banque Misr — account 123" };
   const r = await admin(env, owner, "/config", { method: "PUT", body: { ...body, ...extra } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   return r.data;
@@ -161,7 +163,7 @@ test("config: GET never returns a secret; PUT validates, encrypts, keeps blank k
     let r = await admin(env, owner, "/config");
     assert.equal(r.status, 200);
     assert.deepEqual([r.data.enabled, r.data.provider, r.data.mode, r.data.currency, r.data.ready], [false, "", "test", "EGP", false]);
-    assert.deepEqual(r.data.providers.map(p => p.key), ["ngenius", "paymob", "paytabs", "manual"], "only implemented gateways");
+    assert.deepEqual(r.data.providers.map(p => p.key), ["ngenius", "paymob", "paytabs", "easykash", "manual"], "only implemented gateways");
     assert.equal(r.data.webhooks.paymob, SITE + "/api/pay/webhook/paymob"); assert.equal(r.data.webhooks.ngenius_header, "X-MIG-Webhook");
     // not allowed
     assert.equal((await admin(env, owner, "/config", { method: "PUT", body: { provider: "moyasar" } })).data.code, "invalid_provider");
@@ -473,6 +475,67 @@ test("PayTabs: payment/request exactly as §5.2; callback Signature over the raw
     assert.deepEqual([(await getInv(env, i.id)).status, (await getInv(env, i.id)).paid_via], ["paid", "return"]);
     assert.equal(CC.calls.setPlan.length, 1);
     assert.deepEqual(m.unexpected, []);
+  } finally { m.restore(); }
+});
+
+/* =============================================================== EasyKash =============================================================== */
+const ekMac = b => createHmac("sha512", EKT.hmac).update(b.ProductCode + b.Amount + b.ProductType + b.PaymentMethod + b.status + b.easykashRef + b.customerReference).digest("hex");
+const ekHook = (ref, over = {}) => { const b = { ProductCode: "ABC1234", PaymentMethod: "ValU", ProductType: "Direct Pay", Amount: "11400.00", BuyerEmail: "x@example.com", BuyerMobile: "01001234567", BuyerName: "x", Timestamp: "1626166791", status: "PAID", voucher: "", easykashRef: "2911105009", VoucherData: "Direct Pay", customerReference: ref, ...over }; return { ...b, signatureHash: ekMac(b) }; };
+const ekPay = c => (c.url === "https://back.easykash.net/api/directpayv1/pay" && c.method === "POST" ? jres({ redirectUrl: "https://www.easykash.net/DirectPayV1/ABC1234" }) : null);
+const ekInq = st => c => (c.url === "https://back.easykash.net/api/cash-api/inquire" && c.method === "POST" ? jres({ PaymentMethod: "ValU", Amount: st.amount, status: st.status, easykashRef: "2911105009" }) : null);
+test("EasyKash: Direct Pay request; stored within the 0006 CHECK; signature AND re-query decide; paid once", async () => {
+  const env = mkEnv(), CC = fakeCC(), st = { status: "NEW", amount: "11400" }, m = mockFetch(resend([]), ekPay, ekInq(st));
+  try {
+    const cfg = await configure(env, CC, "easykash"); assert.equal(cfg.ready, true);
+    const mem = await mkMember(env, { email: "ek@example.com" }), i = await inv(env, CC, { member: mem });
+    assert.equal((await checkoutOk(env, CC, i)).redirect_url, "https://www.easykash.net/DirectPayV1/ABC1234");
+    const req = m.calls.find(c => c.url.endsWith("/directpayv1/pay")), pay = await lastPayment(env, i.id), ref = `MIE-${i.no}-${pay.id.slice(0, 8)}`;
+    assert.equal(req.headers.get("authorization"), EKT.key);
+    assert.deepEqual(req.json, { amount: 11400, currency: "EGP", cashExpiry: 24, name: "أحمد علي", email: "ek@example.com", mobile: "01001234567", redirectUrl: SITE + "/api/pay/return/easykash?t=" + i.pay_token, customerReference: ref });
+    assert.deepEqual([pay.provider, pay.provider_order, pay.provider_ref, pay.status], ["manual", "easykash:ABC1234", ref, "redirected"]);
+    const owner = await ownerOf(env, CC), list = await admin(env, owner, "/payments?provider=easykash");
+    assert.deepEqual(list.data.items.map(p => p.provider), ["easykash"]);
+    assert.equal((await admin(env, owner, "/payments?provider=manual")).data.items.length, 0);
+    assert.equal((await pub(env, CC, "/webhook/easykash", { method: "POST", body: { ...ekHook(ref), signatureHash: "00" } })).status, 401);
+    // correctly signed "PAID" while the inquiry says NEW → nothing is activated
+    assert.equal((await pub(env, CC, "/webhook/easykash", { method: "POST", body: ekHook(ref) })).status, 200);
+    assert.equal((await getInv(env, i.id)).status, "open"); assert.equal(CC.calls.setPlan.length, 0);
+    // a "status=success" in the address proves nothing either
+    await PAY.handlePay(rq(`/api/pay/return/easykash?t=${i.pay_token}&status=success&customerReference=${ref}`), env, ctx, CC);
+    assert.equal((await getInv(env, i.id)).status, "open");
+    st.status = "PAID";
+    await pub(env, CC, "/webhook/easykash", { method: "POST", body: ekHook(ref) });
+    await pub(env, CC, "/webhook/easykash", { method: "POST", body: ekHook(ref) });
+    const f = await getInv(env, i.id); assert.deepEqual([f.status, f.provider, f.paid_via], ["paid", "easykash", "webhook"]); assert.equal(CC.calls.setPlan.length, 1);
+    assert.deepEqual(m.unexpected, []);
+  } finally { m.restore(); }
+});
+test("EasyKash: buyer's fee on top is accepted, less than the invoice never; no HMAC secret → the re-query alone; cron recovers a lost callback", async () => {
+  const env = mkEnv(), CC = fakeCC(), st = { status: "PAID", amount: "11399.99" }, m = mockFetch(resend([]), ekPay, ekInq(st));
+  try {
+    await configure(env, CC, "easykash", "live", { webhook_secret: "" });
+    const a = await inv(env, CC, { email: "ek2@example.com" }); await checkoutOk(env, CC, a);
+    await pub(env, CC, "/webhook/easykash", { method: "POST", body: { status: "PAID", customerReference: (await lastPayment(env, a.id)).provider_ref } });
+    assert.equal((await getInv(env, a.id)).status, "open");
+    st.amount = "11685.50";
+    const b = await inv(env, CC, { email: "ek3@example.com" }); await checkoutOk(env, CC, b);
+    await PAY.paymentsCron(env, Date.now() + 11 * 60000, CC);
+    const f = await getInv(env, b.id); assert.deepEqual([f.status, f.paid_via], ["paid", "query"]);
+    const n = m.calls.length;
+    assert.equal((await pub(env, CC, "/webhook/easykash", { method: "POST", body: { status: "PAID", customerReference: "MIE-INV-2026-999999-abcdefgh" } })).status, 200);
+    assert.equal(m.calls.length, n, "an unknown reference causes no outbound call");
+  } finally { m.restore(); }
+});
+test("EasyKash: an EGT- callback goes to the tenders platform's fixed address, a failed hand-over asks for a retry; no sandbox", async () => {
+  const env = mkEnv(), CC = fakeCC(); let ok = true;
+  const m = mockFetch(resend([]), c => (c.url === "https://egyptbusinessgate.com/api/account.php?action=easykash_webhook" ? jres({ ok }, ok ? 200 : 500) : null));
+  try {
+    await configure(env, CC, "easykash");
+    assert.equal((await pub(env, CC, "/webhook/easykash", { method: "POST", body: ekHook("EGT-O-2600001-ab12") })).status, 200);
+    assert.equal(m.calls.filter(c => c.url.includes("egyptbusinessgate")).length, 1);
+    ok = false;
+    assert.equal((await pub(env, CC, "/webhook/easykash", { method: "POST", body: ekHook("EGT-O-2600002-ab12") })).status, 502);
+    const r = await configure(env, CC, "easykash", "test"); assert.deepEqual([r.ready, r.sandbox_ready], [false, false]); assert.ok(r.missing.includes("no_sandbox"));
   } finally { m.restore(); }
 });
 

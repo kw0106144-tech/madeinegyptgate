@@ -2182,7 +2182,7 @@
      ===================================================================================================================== */
   var INVS = { open: ["مفتوحة", "Open", "p"], paid: ["مدفوعة", "Paid", "ok"], void: ["ملغاة", "Void", "g"], refunded: ["مستردّة", "Refunded", "b"] };
   var INVSRC = { signup: ["طلب اشتراك", "Sign-up"], renewal: ["تجديد", "Renewal"], upgrade: ["ترقية", "Upgrade"], admin: ["من الإدارة", "Admin"], member: ["من العضو", "Member"], test: ["تجريبية", "Test"] };
-  var PROV = { ngenius: ["N-Genius (Network International)", "N-Genius (Network International)"], paymob: ["Paymob", "Paymob"], paytabs: ["PayTabs", "PayTabs"], manual: ["تحويل بنكي / يدوي", "Bank transfer / manual"] };
+  var PROV = { ngenius: ["N-Genius (Network International)", "N-Genius (Network International)"], paymob: ["Paymob", "Paymob"], paytabs: ["PayTabs", "PayTabs"], easykash: ["EasyKash (إيزي كاش)", "EasyKash"], manual: ["تحويل بنكي / يدوي", "Bank transfer / manual"] };
   function invChip(s) { var x = INVS[s]; return tag(x ? L2(x) : s, x ? x[2] : "g"); }
   SEC.invoices = function () {
     var c = CUR, F2 = c.st.f = { tab: "inv", status: "", source: "", provider: "", from: "", to: "", q: "" };
@@ -2235,7 +2235,7 @@
   /* =====================================================================================================================
      payments — بوابة الدفع (the live view, same fields and order; implemented providers only)
      ===================================================================================================================== */
-  var SLOTS = { ngenius: ["pay.ngenius.api_key", "pay.ngenius.webhook_value"], paymob: ["pay.paymob.secret_key", "pay.paymob.hmac_secret"], paytabs: ["pay.paytabs.server_key", ""], manual: ["", ""] };
+  var SLOTS = { ngenius: ["pay.ngenius.api_key", "pay.ngenius.webhook_value"], paymob: ["pay.paymob.secret_key", "pay.paymob.hmac_secret"], paytabs: ["pay.paytabs.server_key", ""], easykash: ["pay.easykash.api_key", "pay.easykash.hmac_secret"], manual: ["", ""] };
   function secretLab(base, info) { if (!info || !info.set) return base; if (info.readable === false) return base + T(" — المفتاح المحفوظ مش مقروء (اتغيّر CONFIG_SECRET): دخّله تاني", " — the saved key cannot be read (CONFIG_SECRET changed): enter it again"); return base + T(" (محفوظ ····", " (saved ····") + (info.tail || "") + T(" — اتركه فارغاً للإبقاء)", " — leave empty to keep it)"); }
   SEC.payments = function () {
     var c = CUR, OW = can("pay.config");
@@ -2243,17 +2243,17 @@
     var load = function () { setCt(loadingH()); GET("/admin/cc/pay/config").then(function (j) { if (!alive(c)) return; c.st.j = j; c.st.prov = j.provider || ""; paint(); }, function (e) { if (alive(c)) setCt(errH(e)); }); };
     var paint = function () {
       var j = c.st.j || {}, fl = j.fields || {}, sc = j.secrets || {}, pv = c.st.prov, sl = SLOTS[pv] || ["", ""], dis = OW ? "" : " disabled", noSec = ST.features.config_secret === false;
-      var provs = (j.providers && j.providers.length ? j.providers.filter(function (p) { return p.implemented !== false; }).map(function (p) { return p.key; }) : ["ngenius", "paymob", "paytabs", "manual"]).filter(function (k) { return PROV[k]; });
+      var provs = (j.providers && j.providers.length ? j.providers.filter(function (p) { return p.implemented !== false; }).map(function (p) { return p.key; }) : ["ngenius", "paymob", "paytabs", "easykash", "manual"]).filter(function (k) { return PROV[k]; });
       var Fi = function (l, id, v, t, ph, extra) { return '<label style="display:block;margin:10px 0"><span style="display:block;font-weight:700;margin-bottom:4px">' + h(l) + '</span><input id="py_' + id + '" type="' + (t || "text") + '" value="' + h(t === "password" ? "" : v || "") + '" placeholder="' + h(ph || "") + '" dir="ltr" style="padding:9px;border:1px solid #cfd8d3;border-radius:8px"' + dis + (extra || "") + (t === "password" ? ' autocomplete="new-password"' : "") + "></label>"; };
       var merchLab = pv === "paymob" ? "Integration IDs " + T("(أرقام مفصولة بفاصلة)", "(comma separated)") : pv === "paytabs" ? "Profile ID" : "Merchant / Account ID";
-      var keyLab = pv === "ngenius" ? "N-Genius API Key" : pv === "paymob" ? "Paymob Secret Key" : pv === "paytabs" ? "PayTabs Server Key" : "API Key / Secret Key";
-      var whLab = pv === "ngenius" ? "Webhook Secret " + T("(قيمة الهيدر X-MIG-Webhook في بوابة N-Genius)", "(the X-MIG-Webhook header value set in the N-Genius portal)") : pv === "paymob" ? "Webhook Secret (Paymob HMAC)" : "Webhook Secret";
+      var keyLab = pv === "ngenius" ? "N-Genius API Key" : pv === "paymob" ? "Paymob Secret Key" : pv === "paytabs" ? "PayTabs Server Key" : pv === "easykash" ? "EasyKash API Key" : "API Key / Secret Key";
+      var whLab = pv === "ngenius" ? "Webhook Secret " + T("(قيمة الهيدر X-MIG-Webhook في بوابة N-Genius)", "(the X-MIG-Webhook header value set in the N-Genius portal)") : pv === "paymob" ? "Webhook Secret (Paymob HMAC)" : pv === "easykash" ? "EasyKash HMAC Secret " + T("(اختياري — حطّه أول ما إيزي كاش تديهولك)", "(optional — add it once EasyKash issues it)") : "Webhook Secret";
       var ready = !!j.ready, miss = j.missing || [], ml = j.missing_labels || {};
       /* review UX-1: the Worker's labels (payments.js MISSING_LABEL), the code only as a fallback */
       var missTxt = miss.map(function (k) { var x = ml[k]; return x ? L2([x.ar || k, x.en || x.ar || k]) : k; }).join("، ");
       var sandbox = !ready && (j.state === "sandbox" || j.sandbox_ready === true), manualOn = !ready && !!j.manual;
       var wh = j.webhooks || {};
-      var whList = []; ["paymob", "ngenius", "paytabs"].forEach(function (k) { if (wh[k]) whList.push([PROV[k][0] + " webhook", wh[k]]); }); if (wh.returns) Object.keys(wh.returns).forEach(function (k) { whList.push([(PROV[k] ? PROV[k][0] : k) + " return", wh.returns[k]]); });
+      var whList = []; ["paymob", "ngenius", "paytabs", "easykash"].forEach(function (k) { if (wh[k]) whList.push([PROV[k][0] + " webhook", wh[k]]); }); if (wh.returns) Object.keys(wh.returns).forEach(function (k) { whList.push([(PROV[k] ? PROV[k][0] : k) + " return", wh.returns[k]]); });
       var t = '<style>#ct .pyf input,#ct .pyf select,#ct .pyf textarea{width:100%!important;max-width:100%!important;box-sizing:border-box}#ct .pyf input[type=checkbox]{width:auto!important}</style>'
         + '<div class="note">' + h(T("مفاتيح الـ API بتتحفظ على السيرفر متشفّرة ومش بتظهر تاني بعد الحفظ. جرّب في وضع الاختبار (Sandbox) الأول، والدفع الحقيقي بيشتغل بعد ما البوابة توافق على حسابك وتديك مفاتيح الـ Live.", "API keys are stored encrypted on the server and never shown again after saving. Try test (Sandbox) mode first; real payments start once the gateway approves your account and gives you the Live keys.")) + "</div>"
         + (ready ? '<div class="okc">✓ ' + h(T("جاهز للدفع — العملاء يقدروا يدفعوا أونلاين دلوقتي", "Ready — customers can pay online now")) + "</div>"
@@ -2271,7 +2271,8 @@
         + (pv === "ngenius" ? Fi("Outlet / Reference ID", "outlet_id", fl.outlet_id) : "")
         + (pv && pv !== "manual" ? Fi(secretLab(keyLab, sc[sl[0]]), "api_key", "", "password", "", noSec ? " disabled" : "") : "")
         + (pv === "paymob" ? Fi("Paymob Public Key", "public_key", fl.public_key, "text", "egy_pk_test_… / egy_pk_live_…") : "")
-        + (pv === "ngenius" || pv === "paymob" ? Fi(secretLab(whLab, sc[sl[1]]), "webhook_secret", "", "password", "", noSec ? " disabled" : "") : pv === "paytabs" ? '<p class="mut sm">Webhook Secret: ' + h(T("مش مستخدم في PayTabs — مفتاح السيرفر هو اللي بيوقّع الإشعارات.", "Not used by PayTabs — the server key signs the notifications.")) + "</p>" : "")
+        + (pv === "ngenius" || pv === "paymob" || pv === "easykash" ? Fi(secretLab(whLab, sc[sl[1]]), "webhook_secret", "", "password", "", noSec ? " disabled" : "") : pv === "paytabs" ? '<p class="mut sm">Webhook Secret: ' + h(T("مش مستخدم في PayTabs — مفتاح السيرفر هو اللي بيوقّع الإشعارات.", "Not used by PayTabs — the server key signs the notifications.")) + "</p>" : "")
+        + (pv === "easykash" ? '<p class="mut sm">' + h(T("إيزي كاش مالهاش وضع اختبار: اختار «حقيقي (Live)»، وجرّب بفاتورة صغيرة. انسخ رابط «EasyKash webhook» اللي تحت في خانة Callback URL في حسابك على إيزي كاش.", "EasyKash has no sandbox: choose «Live» and try a small invoice. Paste the «EasyKash webhook» address below into the Callback URL of your EasyKash account.")) + "</p>" : "")
         + Fi(T("رابط النجاح", "Success URL"), "success_url", fl.success_url, "text", "https://madeinegyptgate.com/dashboard.html#plan") + Fi(T("رابط الفشل", "Failure URL"), "fail_url", fl.fail_url, "text", "https://madeinegyptgate.com/register.html#plans")
         + '<label style="display:block;margin:10px 0"><span style="display:block;font-weight:700;margin-bottom:4px">' + h(T("ملاحظات", "Notes")) + '</span><textarea id="py_notes" rows="3" style="padding:9px;border:1px solid #cfd8d3;border-radius:8px" dir="auto"' + dis + ">" + h(fl.notes || "") + "</textarea></label>"
         + '<details style="margin-top:12px"' + (miss.indexOf("manual_text") >= 0 ? " open" : "") + "><summary><b>" + h(T("إعدادات إضافية", "More settings")) + "</b></summary>"

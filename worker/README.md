@@ -1291,3 +1291,12 @@ References: Anam API — [get session recording](https://anam.ai/docs/api-refere
 [get session](https://anam.ai/docs/api-reference/sessions/get-session), [widget events](https://anam.ai/docs/embed/widget/events);
 Resend attachments (`attachments[{filename, content(base64), content_type}]`); Cloudflare R2 `get(key, {range: headers})`,
 Cron Triggers; WhatsApp Cloud API `POST /{phone-number-id}/messages` with `type:"template"`.
+
+## EasyKash (payment provider `easykash`)
+
+- API: Direct Pay `POST https://back.easykash.net/api/directpayv1/pay`, inquiry `POST …/api/cash-api/inquire` (header `authorization: <API key>`). No sandbox: live mode only.
+- Keys (owner, `/admin/` → «بوابة الدفع»): `pay.easykash.api_key`, and `pay.easykash.hmac_secret` (optional; once saved, every callback must carry a valid `signatureHash`).
+- The state is always re-queried by our reference `MIE-<invoice no>-<attempt>` (callback, browser return, cron every 15 min for 48 h). A callback or a `status=` in the return address never activates a plan by itself. More than the invoice (the buyer's fee) is accepted and audited as `pay.fee`; less is refused.
+- Callback URL to enter at EasyKash: `https://madeinegyptgate.com/api/pay/webhook/easykash`. The account has one Callback URL for two platforms: references starting with `EGT-` are handed over to `egyptbusinessgate.com` (fixed address `EK_PEER`), which re-queries for itself.
+- Storage: `cc_payments.provider` has a CHECK without `easykash`, so an attempt is a row with provider `manual` and provider_order `easykash:<code>`. Read it through `provOf()` / `PROV_SQL`. No migration needed.
+- One gateway is active at a time: choosing EasyKash replaces N-Genius for new payments.
