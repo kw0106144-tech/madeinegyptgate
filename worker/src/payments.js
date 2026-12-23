@@ -301,6 +301,7 @@ export async function issueInvoice(env, o, CC) {
   if (source !== "test" && !/^admin|^platform/.test(String(o.auditedBy || ""))) { const mine = source === "member" || source === "upgrade" || (source === "renewal" && /^u/.test(String(o.by || "")));
     await sysAudit(env, { actor_id: mine ? o.by : "system", actor_role: mine ? "member" : "system", action: "pay.invoice", target_id: inv.id, summary: `${inv.no} ${plan} (${source})`, after: { no: inv.no, plan, total_minor: inv.total_minor, source, inquiry_ref: inv.inquiry_ref } }); }
   if (o.send && !test) { try { await sendInvoiceMail(env, CC, inv, { reason: "issued", lang: o.lang }); inv = await getInv(env, row.id); } catch (e) { console.warn("payments invoice mail", inv.id, (e && e.message) || e); } }
+  await ownerNote(env, "order", inv);
   return { invoice: inv };
 }
 function invOut(env, r) {
@@ -385,6 +386,25 @@ async function sendLinkMail(env, CC, inv, { resend = false } = {}) {
 }
 async function sendFailedMail(env, CC, inv, pay) {
   try { const [va, ve] = await baseVars(env, inv); await sendTpl(env, CC, "payment_failed", inv.email, { id: `payfail-${inv.id}-${pay.id.slice(0, 8)}`, lang: await langOf(env, inv), va, ve }); } catch (e) { /* optional template, best effort */ }
+}
+/* owner 2026-12-23 «أي محاولة دفع أو أي اشتراك يجيلي إشعار بيه»: every subscription order (a new registration with a package, an upgrade,
+   a renewal, an invoice the team issues), every payment attempt and every paid invoice is e-mailed to ONE mailbox, OWNER_NOTICE_EMAIL
+   (wrangler.toml), and to nobody else. Best effort: it never stops an order or a payment. Test invoices are not reported. */
+const ownerNoticeTo = env => { const a = line((env && env.OWNER_NOTICE_EMAIL) || "", 254).toLowerCase(); return isEmail(a) ? a : ""; };
+const OWNER_NOTE = { order: ["طلب اشتراك جديد", "New subscription order"], attempt: ["محاولة دفع", "Payment attempt"], paid: ["تم الدفع", "Payment received"] };
+const SOURCE_AR = { signup: "تسجيل جديد من الموقع", member: "عضو من لوحته", upgrade: "ترقية باقة", renewal: "تجديد", admin: "فاتورة من الإدارة" };
+async function ownerNote(env, kind, inv, more = {}) {
+  try {
+    const to = ownerNoticeTo(env); if (!to || !inv || inv.test || !OWNER_NOTE[kind]) return;
+    const [ar, en] = OWNER_NOTE[kind], who = line(inv.company, 160) || inv.email, total = `${fmtMoney(inv.total_minor)} ${inv.currency}`;
+    const via = line(more.provider || inv.provider || inv.paid_via || "", 40);
+    const rowsAr = [`الفاتورة: ${inv.no}`, `الشركة: ${line(inv.company, 160) || "—"}`, `البريد: ${inv.email}`, `الباقة: ${inv.plan_name || inv.plan}`, `الإجمالي: ${total}`,
+      `المصدر: ${SOURCE_AR[inv.source] || inv.source || "—"}`, ...(via ? [`وسيلة الدفع: ${via}`] : [])];
+    const rowsEn = [`Invoice: ${inv.no}`, `Company: ${line(inv.company, 160) || "—"}`, `E-mail: ${inv.email}`, `Plan: ${(PLAN_NAME[inv.plan] || [])[1] || inv.plan}`, `Total: ${total}`,
+      `Source: ${inv.source || "—"}`, ...(via ? [`Paid through: ${via}`] : [])];
+    await mail(env, { id: `ownerpay-${kind}-${String(inv.id).slice(0, 16)}-${hex(3)}`, tpl: "owner_pay_notice", to, lang: "ar", company: line(inv.company, 120),
+      subject: `[${ar}] ${who} — ${inv.no} — ${total} / [${en}] ${inv.no}`, ar: `${ar}\n\n${rowsAr.join("\n")}`, en: `${en}\n\n${rowsEn.join("\n")}` });
+  } catch (e) { /* best effort */ }
 }
 /* «محتاج تدخّل»: payment anomalies (amount mismatch, double payment, payment for a void invoice, lower plan) → TEAM_EMAIL + ADMIN_EMAILS */
 async function teamAlert(env, inv, what, ar, en) {
@@ -586,6 +606,7 @@ async function markPaid(env, CC, inv, o) {
     .bind(o.via, o.txn || "", o.txn || "", o.raw || "", o.raw || "", t, o.payment.id).run();
   const fresh = await getInv(env, inv.id);
   let activation = null;
+  await ownerNote(env, "paid", fresh, { provider: o.provider || o.via });
   if (fresh.test) await sysAudit(env, { actor_id: o.actor.id, actor_email: o.actor.email, actor_role: o.actor.role, action: "pay.paid", target_id: fresh.id, summary: `${fresh.no} (test) paid — no plan change`, after: { status: "paid", test: true } });
   else { try { activation = await startActivation(env, CC, fresh, o.actor); } catch (e) { console.warn("payments activation", fresh.id, (e && e.message) || e); activation = { activated: false, retry: true }; } }
   return { changed: true, invoice: fresh, activation };
@@ -1064,6 +1085,7 @@ async function checkout(req, env, CC) {
     const res = await ADAPTER[provider].checkout(env, pc, inv, { id: pid }, await payerOf(env, inv, line(b.lang, 5)));
     if (!okRedirect(env, provider, res.redirect_url)) throw new PayError(502, "provider_error", "unexpected payment page address", { provider_code: "redirect_url" });
     await env.DB.prepare("UPDATE cc_payments SET status = 'redirected', provider_ref = ?, provider_order = ?, raw_status = ?, updated_at = ? WHERE id = ?").bind(res.provider_ref, res.provider_order || "", res.raw_status || "", now(), pid).run();
+    await ownerNote(env, "attempt", inv, { provider });
     return { redirect_url: res.redirect_url };
   } catch (e) {
     const code = e instanceof PayError ? String((e.extra && e.extra.provider_code) || e.code) : "exception";

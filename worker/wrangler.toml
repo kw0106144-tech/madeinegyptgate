@@ -139,6 +139,7 @@ SITE_URL = "https://madeinegyptgate.com/"
 MAIL_FROM = "منصة صنع في مصر <noreply@madeinegyptgate.com>" # the ONE sender (domain verified at Resend); Reply-To set per email
 TEAM_EMAIL = "info@madeinegyptgate.com"        # no-match "action needed" notices, meeting bookings, Reply-To of team answers
 ADMIN_EMAILS = "info@madeinegyptgate.com"      # admin console access (they sign in with an email code) + no-match notices
+OWNER_NOTICE_EMAIL = "nexus@elhousenigroup.com" # owner 2026-12-23: every subscription order, payment attempt and paid invoice is e-mailed here ONLY (payments.js ownerNote)
 RESPONDIO_CHANNEL_ID = "580384"                # respond.io WhatsApp channel ("Whatsapp Business"); a channel saved in «مفاتيح الخدمات» wins
 WA_DRY_RUN = "0"                               # deploy 2: the PANEL switch «تشغيل إرسال واتساب الحقيقي» decides (Control Center → «مفاتيح الخدمات»,
                                                # owner only, OFF by default). It stays OFF until the owner's respond.io token test passes AND one

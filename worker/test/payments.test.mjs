@@ -950,3 +950,23 @@ test("no secret, card data or address of a payer in console output", () => {
   const all = logs.join("\n");
   for (const s of [PM.secret, PM.hmac, NG.key, NG.hook, PT.key, SECRETS.cfg, "4111111111111111", "buyer@example.com", "manual@example.com"]) assert.ok(!all.includes(s), "leaked: " + s.slice(0, 6));
 });
+
+/* owner 2026-12-23: every subscription order is e-mailed to OWNER_NOTICE_EMAIL only (payments.js ownerNote) */
+test("owner notice: a new order goes to OWNER_NOTICE_EMAIL and to nobody else; a test invoice and an unset mailbox send nothing", async () => {
+  const BOX = "owner.box@example.org", mails = [], m = mockFetch(resend(mails));
+  try {
+    const env = mkEnv({ OWNER_NOTICE_EMAIL: BOX }), CC = fakeCC();
+    const i = await inv(env, CC, { email: "buyer@example.com", plan: "basic", source: "signup" });
+    const mine = mails.filter(x => /^ownerpay-order-/.test(x.id));
+    assert.equal(mine.length, 1, "one notice");
+    assert.deepEqual(mine[0].to, [BOX], "only the owner's mailbox");
+    assert.ok(mine[0].subject.includes(i.no) && mine[0].text.includes("buyer@example.com") && mine[0].text.includes("تسجيل جديد من الموقع"), "the invoice, the buyer and the source");
+    assert.equal(mails.filter(x => x.to.includes(BOX)).length, 1, "nothing else reaches that mailbox");
+    await inv(env, CC, { email: "t@example.com", test: true });
+    assert.equal(mails.filter(x => /^ownerpay-/.test(x.id)).length, 1, "a test invoice is not reported");
+    const env2 = mkEnv(), n0 = mails.length;
+    await inv(env2, fakeCC(), { email: "other@example.com" });
+    assert.equal(mails.slice(n0).filter(x => /^ownerpay-/.test(x.id)).length, 0, "no mailbox set → no notice");
+    assert.deepEqual(m.unexpected, []);
+  } finally { m.restore(); }
+});
