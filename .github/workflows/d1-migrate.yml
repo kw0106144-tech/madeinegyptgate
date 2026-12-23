@@ -1,7 +1,7 @@
 # ONE D1 migration on the Worker database migate-db — manual only (Actions → d1-migrate → Run workflow), never on push.
 # Order: check the request → export a full backup (wrangler d1 export) → keep it as an artifact → run the one chosen file.
 # Logic: deploy/ci/ci-d1-migrate.sh. Run migrations in number order, one at a time, after the Worker code that tolerates
-# them is live. The backup holds member data: 7-day artifact, never commit it or attach it anywhere.
+# them is live. The backup holds member data: locked with the owner's key, 7-day artifact, never commit it or attach it anywhere.
 name: d1-migrate
 
 on:

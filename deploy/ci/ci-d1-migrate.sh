@@ -10,7 +10,9 @@
 # check   the file is a plain name in worker/migrations/ (nothing else is accepted), the database comes from
 #         worker/wrangler.toml (binding DB = migate-db); statements are counted and destructive ones listed
 # backup  the D1 Time Travel bookmark of "now" (restore point), then wrangler d1 export migate-db --remote (schema + data)
-#         → <work>/backup/migate-db-<time>.sql + BACKUP.json (size, sha256, bookmark)
+#         → checked (backup_check.py: it loads, every table is there), then locked with the owner's public key
+#         (backup_lock.mjs, tools/sources/lock.pub; khaled 2026-12-23) → <work>/backup/migate-db-<time>.sql.locked + BACKUP.json
+#         (size and sha256 of the locked file, sha256 of the export, bookmark). The readable export never reaches <work>/backup.
 # apply   only with CONFIRM=migate-db and this run's BACKUP.json for the same file; a file with DROP / DELETE / UPDATE /
 #         INSERT OR REPLACE / ALTER … DROP|RENAME is refused unless ALLOW_DESTRUCTIVE=1; then
 #         wrangler d1 execute migate-db --remote --file worker/migrations/<file> --yes
@@ -19,8 +21,9 @@
 # Environment: MIGRATION (required) · CONFIRM (apply) · ALLOW_DESTRUCTIVE=1 · DRY_RUN=1 (apply stops before executing;
 # backup still exports when a token is present) · CLOUDFLARE_API_TOKEN (backup + apply) · CI_WORK_DIR (default
 # $RUNNER_TEMP/migate-d1, else <repo>/build/ci-d1; "backup" wipes it, "apply" reuses it) · WRANGLER
-# The backup holds member data: it stays in the work dir and the short-lived workflow artifact; never commit it (.gitignore
-# blocks *d1-backup*.sql) and never attach it anywhere.
+# The backup holds member data: only the locked copy leaves the work dir, in the short-lived workflow artifact; never commit it
+# (.gitignore blocks *d1-backup*.sql) and never attach it anywhere. To open one: node deploy/ci/backup_lock.mjs open <file> <the
+# owner's private key, kept outside every repository> <out.sql>
 # Exit: 0 = done, 1 = failed or refused, 2 = usage, 3 = no usable Cloudflare token
 set -euo pipefail
 CI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -117,24 +120,31 @@ if [ "$PHASE" = backup ]; then
               | json_get "print(d.get('bookmark') or '')" || true)
   if [ -n "$BOOKMARK" ]; then ok "bookmark $BOOKMARK (restore: wrangler d1 time-travel restore $DB_NAME --bookmark=$BOOKMARK)"
   else warn "no Time Travel bookmark ($(tail -c 200 "$WORK/logs/bookmark.err" | tr '\n' ' ')) — the export below is the backup"; fi
-  OUT="$WORK/backup/$DB_NAME-d1-backup-$TS.sql"
+  mkdir -p "$WORK/plain"; trap 'rm -rf "$WORK/plain" "$WORK/logs/export.log"' EXIT   # the readable export, and wrangler's one-hour link to it
+  OUT="$WORK/plain/$DB_NAME-d1-backup-$TS.sql"
   say "export: wrangler d1 export $DB_NAME --remote (schema + data) → $(basename "$OUT")"
   (cd "$WORK/d1-ops" && wr_cf d1 export "$DB_NAME" --remote --output "$OUT" --skip-confirmation) >"$WORK/logs/export.log" 2>&1 \
     || { tail -n 30 "$WORK/logs/export.log"; die "the backup export failed — the migration was NOT run"; }
   [ -s "$OUT" ] || die "the export wrote no file — the migration was NOT run"
   grep -qiE '^CREATE TABLE' "$OUT" || die "the export has no CREATE TABLE — not a usable backup, the migration was NOT run"
+  NT=$(grep -ciE '^CREATE TABLE' "$OUT" || true); PSHA=$(sha256sum "$OUT" | cut -d' ' -f1)
+  (cd "$WORK/d1-ops" && env CLOUDFLARE_API_TOKEN="$_CF_TOKEN" WR="${WR[*]}" python3 -I "$CI_DIR/backup_check.py" "$OUT" "$DB_NAME") \
+    || die "the export is not whole — the migration was NOT run"
+  LOCKED="$WORK/backup/$(basename "$OUT").locked"
+  node "$CI_DIR/backup_lock.mjs" lock "$OUT" "$LOCKED" "$REPO/tools/sources/lock.pub" \
+    || die "the backup could not be locked — nothing is kept, the migration was NOT run"
+  OUT="$LOCKED"
   BYTES=$(wc -c < "$OUT" | tr -d ' '); BSHA=$(sha256sum "$OUT" | cut -d' ' -f1)
-  NT=$(grep -ciE '^CREATE TABLE' "$OUT" || true)
   python3 - "$WORK/backup/BACKUP.json" "$DB_NAME" "$DB_ID" "$MIGRATION" "$SHA256" "$(basename "$OUT")" "$BYTES" "$BSHA" \
-    "$NT" "$BOOKMARK" "$TS" "${GITHUB_RUN_ID:-local}" <<'PY'
+    "$NT" "$BOOKMARK" "$TS" "${GITHUB_RUN_ID:-local}" "$PSHA" <<'PY'
 import json, sys
-p, db, dbid, mig, msha, f, size, sha, nt, bm, ts, run = sys.argv[1:]
+p, db, dbid, mig, msha, f, size, sha, nt, bm, ts, run, psha = sys.argv[1:]
 json.dump({"database": db, "database_id": dbid, "migration": mig, "migration_sha256": msha, "file": f, "bytes": int(size),
-           "sha256": sha, "tables": int(nt or 0), "bookmark": bm, "at": ts, "run": run}, open(p, "w"), indent=1)
+           "sha256": sha, "export_sha256": psha, "locked": True, "tables": int(nt or 0), "bookmark": bm, "at": ts, "run": run}, open(p, "w"), indent=1)
 PY
   ok "backup: $(basename "$OUT"), $BYTES bytes, $NT tables, sha256 ${BSHA:0:16}…"
   summary "## D1 $DB_NAME: backup before $MIGRATION" "" "| | |" "|---|---|" \
-    "| Backup | \`$(basename "$OUT")\` ($BYTES bytes, $NT tables) — artifact *d1-backup-$DB_NAME-${GITHUB_RUN_ID:-local}* (member data: short retention) |" \
+    "| Backup | \`$(basename "$OUT")\` ($BYTES bytes, $NT tables) — artifact *d1-backup-$DB_NAME-${GITHUB_RUN_ID:-local}* (member data: locked with the owner's key, short retention) |" \
     "| Restore point | $(restore_hint "$BOOKMARK") |" \
     "| Migration | \`worker/migrations/$MIGRATION\` (~$N_STMT statements${DESTRUCTIVE:+, destructive: $DESTRUCTIVE}) |"
   exit 0

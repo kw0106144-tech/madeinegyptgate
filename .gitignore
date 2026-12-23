@@ -19,3 +19,4 @@ serve.pid
 deploy-secrets/
 # database exports hold member data — never commit
 *d1-backup*.sql
+*d1-backup*.sql.locked

@@ -699,8 +699,9 @@ Tools → `npm ci` only if `worker-intel/` has a lockfile (today it has none and
 Started by a person: Actions → `d1-migrate` → «Run workflow» with `migration` (a plain file name in `worker/migrations/`),
 `confirm` (type `migate-db`), `backup_only` (export only) and `allow_destructive` (off). Phases: **check** (offline: the name, the
 database from `worker/wrangler.toml`, statement count, destructive statements listed) → **backup** (a D1 Time Travel bookmark of
-"now" as the restore point, then `wrangler d1 export migate-db --remote` → `BACKUP.json` with size, sha256, bookmark) → the backup
-kept as a 7-day artifact (member data: never download it to a shared place, never commit it) → **apply** (only with `confirm` and
+"now" as the restore point, then `wrangler d1 export migate-db --remote` → `BACKUP.json` with size, sha256, bookmark; the export is checked, then locked with
+`tools/sources/lock.pub`, and only the locked copy is kept: the repository is public, owner 2026-12-23) → the locked backup
+kept as a 7-day artifact (opened only with the owner's private key: `node deploy/ci/backup_lock.mjs open …`; never commit it) → **apply** (only with `confirm` and
 this run's backup; a file with `DROP`, `DELETE`, `UPDATE`, `INSERT OR REPLACE`, `ALTER … DROP|RENAME` is refused unless
 `allow_destructive` is set) = `wrangler d1 execute migate-db --remote --file worker/migrations/<file>`. Migrations go in number
 order, one per run, after the Worker code that tolerates them is live. A migration is never part of a push. The D1 `migate-intel`
