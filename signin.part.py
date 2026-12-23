@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # «دخول المصانع» — the factory sign-in page: /login/ (Arabic) and /en/login/ (English «Factory sign-in»), made like the owner's
-# reference madeinsaudigate.com/login.html: a light grey page with ONE centred white card (soft shadow, 16px corners) — our logo in
+# reference madesaudi.org/login: a light grey page with ONE centred white card (soft shadow, 16px corners) — our logo in
 # line with «دخول المصانع» / «منصة صنع في مصر» (one start-aligned head), the form, a full-width button and «ليس لديك حساب؟ سجّل مصنعك ·
 # الرئيسية» — with our maroon where the Saudi page has its dark green; under the card the one-line privacy consent and the language
 # switch. No site header / footer / assistants, as on the Saudi page.

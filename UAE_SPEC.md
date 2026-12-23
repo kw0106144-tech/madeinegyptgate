@@ -56,7 +56,7 @@ MIGREG (data/regions.js, 7 emirates), MIGZONES (zones.js), MIGFAC (factories.js)
 - Facts must be real and verifiable; if you need a number you don't have from the research files, use a qualitative sentence instead of inventing it.
 - Keep every element id/class/data-attribute and JS function name unchanged unless the spec requires otherwise; keep pages working (no JS errors).
 - Keep MSA for site copy. Keep "Made in Egypt Gate" naming consistent.
-- International platforms list (intl.html): the Saudi gate (منصة صنع في السعودية – madeinsaudigate.com) replaces the UAE gate entry; keep the other GCC/international gates.
+- International platforms list (intl.html): the Saudi gate (منصة صنع في السعودية – madesaudi.org) replaces the UAE gate entry; keep the other GCC/international gates.
 - Saudi-specific sample content (e.g. Obeikan glass factory profile, Saudi stock tickers, Saudi cities, Saudi megaprojects like NEOM/Qiddiya, Saudi chambers, Saudi banks, Saudi laws/decrees, Hijri-only Saudi references, «المملكة» meaning KSA) must not remain. «المملكة» → «الدولة» or «الإمارات» as appropriate.
 
 ## Assets

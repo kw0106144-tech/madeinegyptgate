@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Rich company profile for the static SEO pages /factories/<slug>/ (+ /en/ twins): the layout of the sister site's factory page
-(madeinsaudigate.com/factory.html, adapted in factory-profile.html) built on REAL data only.
+(madesaudi.org/factory, adapted in factory-profile.html) built on REAL data only.
 
     breadcrumb → media carousel (counter, prev/next, swipe, keyboard, «فيديو»/«صورة» badge, caption per slide)
     → overlapping identity card (logo or monogram, honest badges, H1, other-language name, location, sector › sub-sector, RFQ,

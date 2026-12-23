@@ -479,7 +479,7 @@ def _seo_build_module(HOST):
                        (re.compile(r'\bDubai', re.I), re.compile('دبي')), (re.compile(r'\bAbu\s*Dhabi', re.I), re.compile('ظبي')),
                        (re.compile(r'\bSharjah', re.I), re.compile('شارق')), (re.compile(r'\bAjman', re.I), re.compile('عجمان')),
                        (re.compile(r'\bAED\b|\bDirhams?\b', re.I), re.compile('درهم')), (re.compile(r'\bNahyan|\bbin Zayed', re.I), re.compile('نهيان|زايد')),
-                       (re.compile(r'madeinsaudigate|madeinuaegate', re.I), re.compile(r'madeinsaudigate|madeinuaegate', re.I))]
+                       (re.compile(r'madeinsaudigate|madesaudi|madeinuaegate', re.I), re.compile(r'madeinsaudigate|madesaudi|madeinuaegate', re.I))]
     EGYPT_AR_RX = re.compile(r'(?<![ء-ي])[وبلفك]?(?:ال)?مصر(?:ي|ية|يه|يين|يون|يا)?(?![ء-ي])')
 
     def tr_ok(ar, en):

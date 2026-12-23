@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PPROF — the product view («صفحة المنتج») in the layout of the sister platform's product quick view (madeinsaudigate.com/market.html):
+"""PPROF — the product view («صفحة المنتج») in the layout of the sister platform's product quick view (madesaudi.org/market):
 gallery │ info │ buy box, one design (same classes, same section order, same «more» strip) for
   1. the /market/ quick view of a price-on-request product — market.part.html renders it in JS with these classes, and
   2. the full product page /industrial_products/<slug>/ (+ /en/ twin) — rendered here at build time, crawlable without JS.

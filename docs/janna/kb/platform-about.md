@@ -125,7 +125,7 @@
 |---|---|---|
 | منصة صنع في مصر (أنت هنا) | madeinegyptgate.com | غذائية، منسوجات، كيماويات وأسمدة، هندسية وكهربائية |
 | منصة صنع في الإمارات | madeinuaegate.ae | ألمنيوم ومعادن، بتروكيماويات، دوائية، غذائية |
-| منصة صنع في السعودية | madeinsaudigate.com | صناعات ثقيلة، بتروكيماويات، تعدين، أغذية ومشروبات |
+| منصة صنع في السعودية | madesaudi.org | صناعات ثقيلة، بتروكيماويات، تعدين، أغذية ومشروبات |
 | التكامل الخليجي | madeingcc.org | تكامل صناعي وتبادل تجاري وسلاسل إمداد |
 | منصة صنع في قطر | madeinqatar.qa | غاز، أسمدة، حديد وصلب، دوائية |
 | منصة صنع في الكويت | madeinkuwaitgate.com | نفطية، مواد بناء، بلاستيك، كهربائية |
@@ -195,7 +195,7 @@
 
 **Partners** (home page banners): Strategic — Arab Contractors, Elsewedy Electric, Soul Water. Core — ELMALEKA metal forming (since 2005), Trust Office and Hotel furniture, Lacto Misr dairy, El Helal & Silver Star Egypt (since 1945). Banner slots come with the Strategic Partner plan (register.html#strategic) and Core Partner plan (register.html#partner).
 
-**International platforms** (https://madeinegyptgate.com/intl.html): sister "Made in" platforms listed for UAE (madeinuaegate.ae), Saudi Arabia (madeinsaudigate.com), GCC (madeingcc.org), Qatar, Kuwait, Bahrain, Oman, Africa, Asia and Europe, each an independent external website.
+**International platforms** (https://madeinegyptgate.com/intl.html): sister "Made in" platforms listed for UAE (madeinuaegate.ae), Saudi Arabia (madesaudi.org), GCC (madeingcc.org), Qatar, Kuwait, Bahrain, Oman, Africa, Asia and Europe, each an independent external website.
 
 **Contact** (https://madeinegyptgate.com/contact.html): mobile/WhatsApp 01279188996; hotline 02 38346757; info@madeinegyptgate.com; support@madeinegyptgate.com; address: Building 56 (third floor), Culture and Science Area, 11th District, 6th of October City, Giza, Egypt. Channels also include the inquiry and RFQ forms, order tracking and the Janna assistant. Working hours: Sunday to Thursday, 8 am to 4 pm; Friday and Saturday closed. Not offered: training/employment, financing, free registration, cash/bank-transfer payment.
 

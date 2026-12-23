@@ -179,7 +179,7 @@
     + '.mig-box .er{color:#B42318;font-weight:700;font-size:.86rem;min-height:1.2em}.mig-box .ok{color:var(--green,#0b5d47);font-weight:700}'
     + '.mig-box .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.mig-box .lnk{border:0;background:none;color:var(--green,#8E0B20);font:inherit;font-weight:700;font-size:.84rem;cursor:pointer;padding:0;text-decoration:underline}'
     + '.mig-box .lnk[disabled]{color:var(--muted,#888);text-decoration:none;cursor:default}.mig-box .fine{font-size:.76rem;color:var(--muted,#666)}'
-    /* the sign-in card — one look for the sign-in page (/login/, like madeinsaudigate.com/login.html with our maroon for their
+    /* the sign-in card — one look for the sign-in page (/login/, like madesaudi.org/login with our maroon for their
        dark green) and for the sign-in dialog: white card, 16px corners, soft shadow, maroon title and full-width button */
     + '.mig-card{--mig-brand:#8E0B20;--mig-btn:#8E0B20;--mig-btn-h:#6E0A18;--mig-line:#CDD3DA;--mig-err:#B00020;--mig-ok:#0B6B3A;box-sizing:border-box;background:var(--surface,#fff);color:var(--fg,#0F172A);border-radius:16px;box-shadow:0 8px 30px rgba(15,23,42,.08);padding:28px;text-align:start}'
     + 'html[data-theme="dark"] .mig-card{--mig-brand:#F0566A;--mig-btn:#A50E26;--mig-btn-h:#C8102E;--mig-line:#4A3033;--mig-err:#FF8A96;--mig-ok:#7BD9A1}'

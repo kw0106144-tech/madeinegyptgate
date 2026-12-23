@@ -21,9 +21,9 @@
                               (invoice_link), urgency + payment words (urgent_payment), risky links (risky_link), spam (spam). */
 
 /* the six platforms (and their pages.dev hosts): links to them are the platforms' own; hosts that imitate them are lookalikes */
-export const OWN_DOMAINS = Object.freeze(["madeinegyptgate.com", "madeinuaegate.ae", "madeinsaudigate.com", "madeinqatar.qa", "madeinomangate.com", "madeinkuwaitgate.com",
+export const OWN_DOMAINS = Object.freeze(["madeinegyptgate.com", "madeinuaegate.ae", "madesaudi.org", "madeinqatar.qa", "madeinomangate.com", "madeinkuwaitgate.com",
   "madeinegyptgate.pages.dev", "madeinuaegate.pages.dev", "madeinsaudigate.pages.dev", "madeinqatargate.pages.dev", "madeinomangate.pages.dev", "madeinkuwaitgate.pages.dev"]);
-const BRANDS = ["madeinegyptgate", "madeinuaegate", "madeinsaudigate", "madeinqatar", "madeinqatargate", "madeinomangate", "madeinkuwaitgate"];
+const BRANDS = ["madeinegyptgate", "madeinuaegate", "madeinsaudigate", "madesaudi", "madeinqatar", "madeinqatargate", "madeinomangate", "madeinkuwaitgate"];
 export const SHORTENERS = Object.freeze(["bit.ly", "bitly.com", "bitly.is", "t.co", "tinyurl.com", "goo.gl", "g.co", "ow.ly", "is.gd", "v.gd", "buff.ly", "cutt.ly", "rebrand.ly", "shorturl.at",
   "rb.gy", "t.ly", "tiny.cc", "s.id", "lnkd.in", "shorte.st", "adf.ly", "bl.ink", "short.io", "shorturl.com", "cli.re", "clck.ru", "qr.ae", "trib.al", "soo.gd", "u.to", "x.co",
   "tr.im", "po.st", "mcaf.ee", "su.pr", "1url.com", "2u.pm", "urlz.fr", "lc.chat", "linktr.ee", "wa.link", "rotf.lol", "urlr.me", "shrtco.de", "kutt.it", "gg.gg", "chilp.it", "zpr.io"]);

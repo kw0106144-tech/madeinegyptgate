@@ -48,7 +48,7 @@ MIGREG (data/regions.js, 27 governorates), MIGZONES (zones.js), MIGFAC (factorie
 - Facts must be real and verifiable; if you need a number you don't have, use a qualitative sentence instead of inventing it.
 - Keep every element id/class/data-attribute and JS function name unchanged unless the spec requires otherwise; keep pages working (no JS errors).
 - Keep MSA for site copy. Keep "Made in Egypt Gate" naming consistent.
-- International platforms list (intl.html): include the UAE gate (منصة صنع في الإمارات – madeinuaegate.ae, logo img/pl-ae.png) and the Saudi gate (منصة صنع في السعودية – madeinsaudigate.com, logo img/pl-sa.png) plus the other existing gates; remove the Egypt gate from the list (we are it).
+- International platforms list (intl.html): include the UAE gate (منصة صنع في الإمارات – madeinuaegate.ae, logo img/pl-ae.png) and the Saudi gate (منصة صنع في السعودية – madesaudi.org, logo img/pl-sa.png) plus the other existing gates; remove the Egypt gate from the list (we are it).
 - UAE-specific sample content (UAE factories/brands as samples, ADX/DFM tickers, emirates, KEZAD/JAFZA, DEWA/ADNOC tenders, AED prices, ICV, Operation 300bn, We the UAE 2031, MoIAT, UAE laws, Dubai addresses, «الدولة» meaning UAE) must not remain. «الدولة» may stay when it means Egypt.
 
 ## Assets
