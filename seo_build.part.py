@@ -2650,6 +2650,10 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
                  % (T('روابط سريعة', 'Quick links'), T('روابط سريعة', 'Quick links'),
                     ('<div class="fq-row"><span>%s</span><ul>%s</ul></div>' % (T('المحافظات', 'Governorates'), gov_li)) if gov_li else '',
                     T('أدلة المنصة', 'Platform guides'), guide_li))
+        # «طرق الدفع والتقسيط»: the logos of the live payment methods (pages.part.py PAY_*; hidden inside a store app while its buying is off)
+        chips = HOST.get('pay_chips')
+        pay = ('<div class="ftr-pay" data-mig-buy><b>%s</b>%s</div>' % (T('طرق الدفع والتقسيط', 'Payment and instalments'),
+               chips(HOST['PAY_NOW'] + HOST['PAY_INST'], T('محافظ إلكترونية', 'Mobile wallets')))) if chips else ''
         # bottom bar (the factory dashboard and the Admin Control Center /admin/ (owner 2026-12-22: no .html address on any platform; the
         # old /panel.html stays reachable from inside /admin/); hreflang="ar" keeps shell() from adding lang=en to it — not for crawlers)
         year = (S.get('today') or datetime.date.today()).year
@@ -2663,8 +2667,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
                      stat('legal', '#privacy'), T('سياسة الخصوصية', 'Privacy Policy'), stat('legal', '#terms'), T('الشروط والأحكام', 'Terms & Conditions'),
                      stat('legal'), T('المركز القانوني', 'Legal Center'), stat('dashboard'), T('لوحة المصنع', 'Factory dashboard'), T('لوحة الإدارة', 'Admin dashboard'),
                      esc(team), T('دخول فريق المنصة', 'Platform team sign-in')))
-        return ('<footer class="site-ftr%s">%s<div class="wrap ftr-main"><div class="cols">%s%s%s%s</div><div class="ftr-end">%s<div class="ftr-dock">%s%s</div></div></div></footer>'
-                % (' ftr-app' if app else '', strip, c1, c2, c3, c4, refs, quick, bottom))
+        return ('<footer class="site-ftr%s">%s<div class="wrap ftr-main"><div class="cols">%s%s%s%s</div>%s<div class="ftr-end">%s<div class="ftr-dock">%s%s</div></div></div></footer>'
+                % (' ftr-app' if app else '', strip, c1, c2, c3, c4, pay, refs, quick, bottom))
 
     def footer_html(L):
         return site_footer(L)

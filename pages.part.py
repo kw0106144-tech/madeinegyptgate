@@ -19,6 +19,14 @@ function KEYN(s) { s = String(s || "").replace(/[٠-٩]/g, function (d) { return
 # text nodes from window.I18N_EN; these entries are merged into it by every page (winner.part.py appends EN_JS() to all pages).
 import re as _re_en, json as _json_en
 EN_NEW = {}
+# the payment methods switched on in the platform's EasyKash account (owner 2026-12-23: under the packages and in the footer of every page).
+# (file in img/pay/, name, width, height); the first list is paid at once, the second in instalments. A method switched off there leaves here too.
+PAY_NOW = [('visa', 'Visa', 197, 64), ('mastercard', 'Mastercard', 93, 72), ('meeza', 'Meeza', 154, 72), ('applepay', 'Apple Pay', 112, 72), ('fawry', 'Fawry', 198, 62)]
+PAY_INST = [('valu', 'valU', 198, 44), ('tru', 'TRU', 200, 51), ('souhoola', 'Souhoola', 109, 72), ('aman', 'Aman', 151, 73), ('contact', 'Contact', 156, 43), ('nbe', 'National Bank of Egypt', 197, 52), ('klivvr', 'Klivvr', 198, 62)]
+def pay_chips(rows, wallets=''):
+    """the logos as a list of white chips; wallets = the text of the «محافظ إلكترونية» chip (no single logo stands for them)"""
+    return '<ul class="payl">%s%s</ul>' % (''.join('<li><img src="/img/pay/%s.webp" alt="%s" title="%s" width="%d" height="%d" loading="lazy" decoding="async"></li>' % (k, n, n, w, h) for k, n, w, h in rows),
+                                           '<li class="w">%s</li>' % wallets if wallets else '')
 def en_add(pairs):
     for a, b in pairs:
         k = _re_en.sub(r'[0-9٠-٩][0-9٠-٩,.:%/\-]*', '{n}', _re_en.sub(r'\s+', ' ', a).strip())

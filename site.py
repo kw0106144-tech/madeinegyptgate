@@ -258,6 +258,13 @@ html.jw-on .wa-float, html.jw-on .totop { inset-inline-start: auto; left: auto; 
 .ftr-refs a:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
 .ftr-refs a > span:first-child { font-size: 1.5rem; } .ftr-refs b { display: block; } .ftr-refs small { opacity: .8; font-size: .8rem; } .ftr-refs em { margin-inline-start: auto; font-style: normal; font-weight: 900; }
 .ftr-refs .fr1 { background: var(--gold, #C09300); color: #fff; border-color: transparent; } .ftr-refs .fr1:hover { background: #D6AC2A; }
+.payl { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.payl li { display: inline-flex; align-items: center; justify-content: center; margin: 0; height: 42px; min-width: 64px; padding: 0 10px; background: #fff; border: 1px solid #E3DADB; border-radius: 10px; }
+.payl img { width: auto; height: auto; max-width: 82px; max-height: 26px; display: block; } .payl .w { color: #1C1C1C; font-size: .8rem; font-weight: 800; }
+.ftr-pay { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; } .ftr-pay[hidden] { display: none; } .ftr-pay > b { color: var(--gold, #C09300); font-size: .9rem; } .site-ftr .ftr-pay .payl { flex-direction: row; flex-wrap: wrap; gap: 8px; opacity: 1; } .site-ftr .ftr-pay .payl li { border: 0; opacity: 1; }
+.paybox { margin-top: 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); } .paybox h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 12px; }
+.paybox .g { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; } .paybox .g b { display: block; margin-bottom: 8px; color: var(--green); font-size: .88rem; } .paybox small { display: block; margin-top: 12px; }
+@media (max-width: 760px) { .paybox .g { grid-template-columns: 1fr; } .paybox { padding: 15px 14px; } }
 .soc-ic { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
 .soc-ic b { color: var(--gold, #C09300); font-size: .9rem; }
 .soc-ic div { display: flex; flex-wrap: wrap; gap: 8px; }
