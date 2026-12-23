@@ -2253,7 +2253,7 @@
       var missTxt = miss.map(function (k) { var x = ml[k]; return x ? L2([x.ar || k, x.en || x.ar || k]) : k; }).join("، ");
       var sandbox = !ready && (j.state === "sandbox" || j.sandbox_ready === true), manualOn = !ready && !!j.manual;
       var wh = j.webhooks || {};
-      var whList = []; ["paymob", "ngenius", "paytabs", "easykash"].forEach(function (k) { if (wh[k]) whList.push([PROV[k][0] + " webhook", wh[k]]); }); if (wh.returns) Object.keys(wh.returns).forEach(function (k) { whList.push([(PROV[k] ? PROV[k][0] : k) + " return", wh.returns[k]]); });
+      var whList = []; ["paymob", "ngenius", "paytabs", "easykash"].forEach(function (k) { if (wh[k] && provs.indexOf(k) >= 0) whList.push([PROV[k][0] + " webhook", wh[k]]); }); if (wh.returns) Object.keys(wh.returns).forEach(function (k) { if (provs.indexOf(k) >= 0) whList.push([(PROV[k] ? PROV[k][0] : k) + " return", wh.returns[k]]); });
       var t = '<style>#ct .pyf input,#ct .pyf select,#ct .pyf textarea{width:100%!important;max-width:100%!important;box-sizing:border-box}#ct .pyf input[type=checkbox]{width:auto!important}</style>'
         + '<div class="note">' + h(T("مفاتيح الـ API بتتحفظ على السيرفر متشفّرة ومش بتظهر تاني بعد الحفظ. جرّب في وضع الاختبار (Sandbox) الأول، والدفع الحقيقي بيشتغل بعد ما البوابة توافق على حسابك وتديك مفاتيح الـ Live.", "API keys are stored encrypted on the server and never shown again after saving. Try test (Sandbox) mode first; real payments start once the gateway approves your account and gives you the Live keys.")) + "</div>"
         + (ready ? '<div class="okc">✓ ' + h(T("جاهز للدفع — العملاء يقدروا يدفعوا أونلاين دلوقتي", "Ready — customers can pay online now")) + "</div>"

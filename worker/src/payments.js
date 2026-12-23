@@ -28,7 +28,7 @@ import { appBuyOff, APP_BUY_OFF_MSG } from "./app-ua.js"; // «🛠️ المط�
 
 /* ---------------------------------------------------------------- constants ---------------------------------------------------------------- */
 const PROVIDERS = {
-  ngenius: { label: "N-Genius (Network International)", label_ar: "N-Genius (Network International)", online: true },
+  ngenius: { label: "N-Genius (Network International)", label_ar: "N-Genius (Network International)", online: true, retired: true }, // owner 2026-12-23: replaced by EasyKash; the adapter stays for history and for payments still open at the switch
   paymob: { label: "Paymob", label_ar: "Paymob", online: true },
   paytabs: { label: "PayTabs", label_ar: "PayTabs", online: true },
   easykash: { label: "EasyKash", label_ar: "EasyKash (إيزي كاش)", online: true },
@@ -1306,7 +1306,7 @@ async function configOut(env, adm) {
     missing_labels: Object.fromEntries(r.missing.map(k => [k, { ar: (MISSING_LABEL[k] || [k])[0], en: (MISSING_LABEL[k] || [k, k])[1] }])),
     webhooks: { paymob: `${S}api/pay/webhook/paymob`, ngenius: `${S}api/pay/webhook/ngenius`, ngenius_header: "X-MIG-Webhook", paytabs: `${S}api/pay/webhook/paytabs`, easykash: `${S}api/pay/webhook/easykash`,
       returns: { paymob: `${S}api/pay/return/paymob`, ngenius: `${S}api/pay/return/ngenius`, paytabs: `${S}api/pay/return/paytabs`, easykash: `${S}api/pay/return/easykash` } },
-    providers: Object.keys(PROVIDERS).map(k => ({ key: k, label: PROVIDERS[k].label, label_ar: PROVIDERS[k].label_ar, implemented: true })),
+    providers: Object.keys(PROVIDERS).map(k => ({ key: k, label: PROVIDERS[k].label, label_ar: PROVIDERS[k].label_ar, implemented: !PROVIDERS[k].retired || k === p })),
     config_secret: configSecretOk(env), sandbox_verified: await sandboxVerified(env), vat_bp: cfg.vat_bp, store: cfg.store !== false,
     can_config: !!(adm && typeof adm.can === "function" && adm.can("pay.config")) };
 }
@@ -1324,6 +1324,7 @@ async function putConfig(req, env, adm, CC) {
   const errors = [], set = {}, err = (field, msg) => errors.push({ field, msg });
   const provider = "provider" in b ? line(b.provider, 20).toLowerCase() : cur.provider;
   if (provider && !PROVIDERS[provider]) throw new PayError(400, "invalid_provider", "only N-Genius, Paymob, PayTabs, EasyKash or manual transfer are available", { providers: Object.keys(PROVIDERS) });
+  if (provider && PROVIDERS[provider].retired && provider !== cur.provider) throw new PayError(400, "invalid_provider", "this gateway was removed — choose EasyKash");
   const mode = "mode" in b ? (/^live$/i.test(String(b.mode)) ? "live" : /^(test|sandbox)$/i.test(String(b.mode)) ? "test" : "") : cur.mode;
   if (!mode) err("mode", "test | live");
   if ("currency" in b && b.currency !== "" && line(b.currency, 5).toUpperCase() !== "EGP") err("currency", "EGP only");
@@ -1499,7 +1500,7 @@ export async function paymentsCron(env, nowMs = Date.now(), CC) {
   const out = {};
   if (!env || !env.DB) return out;
   try { await env.DB.prepare("SELECT 1 AS x FROM cc_invoices LIMIT 1").first(); } catch (e) { if (noTable(e)) return { skipped: "store_off" }; throw e; }
-  for (const [k, fn] of [["activations", () => cronActivations(env, nowMs, CC)], ["signups", () => cronSignups(env, nowMs, CC)], ["requery", () => cronRequery(env, nowMs, CC)], ["links", () => cronLinks(env, nowMs, CC)], ["renewals", () => cronRenewals(env, nowMs, CC)]]) {
+  for (const [k, fn] of [["activations", () => cronActivations(env, nowMs, CC)], ["signups", () => cronSignups(env, nowMs, CC)], ["requery", () => cronRequery(env, nowMs, CC)], ["retire", () => cronRetire(env, nowMs)], ["links", () => cronLinks(env, nowMs, CC)], ["renewals", () => cronRenewals(env, nowMs, CC)]]) {
     try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 200) }; console.warn("payments cron " + k, (e && e.message) || e); }
   }
   return out;
@@ -1564,6 +1565,18 @@ async function cronRequery(env, nowMs, CC) {
     await env.DB.prepare("UPDATE cc_payments SET updated_at = ? WHERE id = ? AND status IN ('redirected', 'pending')").bind(iso(nowMs), p.id).run(); // back-off marker
   }
   return { queried, paid, expired: (x.meta && x.meta.changes) || 0 };
+}
+/* owner 2026-12-23 «امسح N-Genius»: once EasyKash takes the payments and no N-Genius attempt of the last 48 h can still turn into a paid
+   one, its stored keys and settings are deleted for good (history rows stay) */
+async function cronRetire(env, nowMs) {
+  const cfg = await payConfig(env); if (cfg.provider !== "easykash" || !(await readiness(env, cfg)).ready) return { done: false };
+  const info = await secretInfo(env, ["pay.ngenius.api_key", "pay.ngenius.webhook_value"]), set = Object.keys(info || {}).filter(k => info[k] && info[k].set);
+  if (!set.length && !cfg.ngenius.outlet_id) return { done: true };
+  if (await env.DB.prepare("SELECT id FROM cc_payments WHERE provider = 'ngenius' AND status NOT IN ('paid', 'failed') AND created_at > ? LIMIT 1").bind(iso(nowMs - 2 * DAY_MS)).first("id")) return { done: false, waiting: true };
+  await sysAudit(env, { actor_id: "system", actor_role: "system", action: "pay.retire", target_id: "ngenius", summary: "N-Genius keys and settings deleted (replaced by EasyKash)" });
+  for (const k of set) await putSecret(env, k, "", "system");
+  await env.DB.prepare("DELETE FROM cc_settings WHERE k IN ('pay.ngenius.outlet_id', 'pay.ngenius.host', 'pay.outlet_id')").run();
+  return { done: true, deleted: set.length };
 }
 async function cronLinks(env, nowMs, CC) {
   const r = await readiness(env, await payConfig(env));

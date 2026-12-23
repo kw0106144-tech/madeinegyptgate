@@ -89,6 +89,7 @@ async function configure(env, CC, provider, mode = "live", extra = {}) {
     : provider === "ngenius" ? { enabled: 1, provider, mode, outlet_id: NG.outlet, api_key: NG.key, webhook_secret: NG.hook }
     : provider === "paytabs" ? { enabled: 1, provider, mode, profile_id: PT.profile, api_key: PT.key }
     : provider === "easykash" ? { enabled: 1, provider, mode, api_key: EKT.key, webhook_secret: EKT.hmac } : { enabled: 1, provider, mode, manual_ar: "حوّل على بنك مصر — حساب رقم 123", manual_en: "Transfer to Banque Misr — account 123" };
+  if (provider === "ngenius") await env.DB.prepare("INSERT INTO cc_settings (k, scope, v, updated_by, updated_at) VALUES ('pay.provider', 'pay', 'ngenius', 't', ?) ON CONFLICT(k) DO UPDATE SET v = 'ngenius'").bind(NOW()).run(); // retired: only an installation that already uses it keeps it
   const r = await admin(env, owner, "/config", { method: "PUT", body: { ...body, ...extra } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   return r.data;
@@ -199,7 +200,7 @@ test("config: GET never returns a secret; PUT validates, encrypts, keeps blank k
     r = await admin({ ...env, CONFIG_SECRET: "z".repeat(40) }, owner, "/config");
     assert.equal(r.data.secrets["pay.paymob.secret_key"].readable, false);
     // switching provider keeps the other provider's fields
-    await admin(env, owner, "/config", { method: "PUT", body: { provider: "ngenius", outlet_id: NG.outlet, mode: "live" } });
+    await admin(env, owner, "/config", { method: "PUT", body: { provider: "easykash", mode: "live" } });
     r = await admin(env, owner, "/config");
     assert.equal(r.data.provider_fields.paymob.integration_ids, "4567,8910");
     assert.ok(r.data.missing.includes("api_key"));
@@ -524,6 +525,19 @@ test("EasyKash: buyer's fee on top is accepted, less than the invoice never; no 
     const n = m.calls.length;
     assert.equal((await pub(env, CC, "/webhook/easykash", { method: "POST", body: { status: "PAID", customerReference: "MIE-INV-2026-999999-abcdefgh" } })).status, 200);
     assert.equal(m.calls.length, n, "an unknown reference causes no outbound call");
+  } finally { m.restore(); }
+});
+test("N-Genius retired: keeps working until the switch, cannot be chosen again, its keys are deleted once nothing is open", async () => {
+  const env = mkEnv(), CC = fakeCC(), m = mockFetch(resend([]), ngToken, ngOrder);
+  try {
+    await configure(env, CC, "ngenius"); const owner = await ownerOf(env, CC), i = await inv(env, CC, { email: "old@example.com" }); await checkoutOk(env, CC, i);
+    await configure(env, CC, "easykash");
+    const cfg = (await admin(env, owner, "/config")).data; assert.equal(cfg.providers.find(p => p.key === "ngenius").implemented, false);
+    assert.equal((await admin(env, owner, "/config", { method: "PUT", body: { provider: "ngenius" } })).status, 400);
+    let r = await PAY.paymentsCron(env, Date.now(), CC); assert.deepEqual(r.retire, { done: false, waiting: true });
+    assert.equal(await CRYPTO.getSecret(env, "pay.ngenius.api_key"), NG.key);
+    r = await PAY.paymentsCron(env, Date.now() + 49 * 3600000, CC); assert.deepEqual(r.retire, { done: true, deleted: 2 });
+    assert.equal(await CRYPTO.getSecret(env, "pay.ngenius.api_key"), ""); assert.equal(await CRYPTO.getSecret(env, "pay.easykash.api_key"), EKT.key);
   } finally { m.restore(); }
 });
 test("EasyKash: an EGT- callback goes to the tenders platform's fixed address, a failed hand-over asks for a retry; no sandbox", async () => {
