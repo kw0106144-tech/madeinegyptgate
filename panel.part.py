@@ -3,7 +3,7 @@
 # §1.1–§1.5 + the owner's decisions of 2026-11-18 («مفاتيح الخدمات», the WhatsApp switch, team roles seo / data).
 # A STANDALONE page (never page()) with the look of the owner's live panel (docs/janna/legacy-live/panel.html: its CSS verbatim, below),
 # its navigation, labels and order — every section backed by the Worker (/api/admin/cc/*, /api/seo/*, existing /api/admin/*) — plus every
-# new section in the same navigation. The live panel itself stays where it is: /panel.html and /login.html are the owner's old system
+# new section in the same navigation. The old panel was closed by the owner on 2026-12-23: /panel.html and /login.html only forward here, still from the old host
 # (deploy/legacy-live.txt, legacy routes — never built here). The logic is data/acc.js, the additions to the live CSS are data/acc.css.
 # Page scripts, in order: data/mig-api.js (session `mig-tok`, e-mail-code dialog), data/mig-overlay.js with window.MIGOVL_ADMIN = 1
 # (schema + row mappers, no setters; only when the file exists), data/acc.js, data/acc-dev.js («🛠️ المطوّر», owner only: registers its
@@ -82,7 +82,7 @@ def _acc_cfg():
         'cats': _acc_cats(),
         'banners': _acc_banners(),
         'site': 'https://madeinegyptgate.com/',
-        'legacy_panel': '/panel.html',              # the owner's old admin (legacy route, kept as it is) — linked from «استيراد من النظام القديم»
+        'legacy_panel': '',                         # the owner closed the old admin on 2026-12-23 (CLAUDE.md 2.8): no link to it
     }
 
 # The live panel's CSS, verbatim (docs/janna/legacy-live/panel.html). Additions live in data/acc.css.

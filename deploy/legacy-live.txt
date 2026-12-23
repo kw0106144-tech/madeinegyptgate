@@ -18,6 +18,8 @@
 # DEPLOY 2 keeps every path below on the old system: the new Admin Control Center is /admin/ and the new sign-in page /login/
 # (Cloudflare Pages); no mis-egypt route changes hands (the Worker janna-lookup can serve /api/index.php — handleOldApi — but is
 # deliberately not routed for it).
+# 2026-12-23: the owner closed the old admin. /panel.html and /login.html now only forward to /admin/ and /login/ (two small pages on the old
+# host; the originals are kept there, see CLAUDE.md 2.8). The routes stay as they are.
 /panel.html
 /login.html
 /api/index.php*

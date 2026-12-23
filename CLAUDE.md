@@ -477,6 +477,10 @@ conversational UI (Janna, Bassem, dashboards, the Control Center) is Egyptian Ar
 - The six paths of `deploy/legacy-live.txt` belong to `mis-egypt`. The build never writes `panel.html`, `login.html` or
   `admin.html` (`site.py` pops `panel` and `login`; `stage.py` refuses `legacy_live_pages`), and no Worker route may cover them.
   The new sign-in page is `/login/` and the new Control Center is `/admin/`.
+- The owner closed the old admin on 2026-12-23. On its Hostinger host, `egypt/panel.html` and `egypt/login.html` are now two small
+  pages that forward to `/admin/` and `/login/`; the originals are kept there in `public_html/.bak-egypt-old-panel-20261223/` (move them
+  back over the small ones to reopen it). `/api/index.php*` and the three scripts are unchanged: the import tool and the old-password sign-in
+  use them. Reopen only when the owner asks, and never link the two pages.
 - A new Worker API family needs one route per host in `worker/wrangler.toml` (`madeinegyptgate.com/api/<family>/*` or
   `…/api/<family>*`, like the existing lines, plus the `www.` twin) and a dispatch line in `worker/src/index.js`. Never `/*`,
   `/api/*`, or anything that covers `/api/seo`. Check with `bash deploy/deploy.sh worker-config` (read-only, offline) and

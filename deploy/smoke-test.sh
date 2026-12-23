@@ -175,8 +175,8 @@ if [ "$API_ONLY" = 0 ]; then
       case "$lp" in /*) ;; *) continue ;; esac
       u="${lp%\*}"; mark="" ; kind=page
       case "$u" in
-        /panel.html) mark='api/index.php' ;;
-        /login.html) mark='api/index.php?a=login' ;;
+        /panel.html) mark='https://madeinegyptgate.com/admin/' ;;   # closed by the owner 2026-12-23: forwards
+        /login.html) mark='https://madeinegyptgate.com/login/' ;;   # closed by the owner 2026-12-23: forwards
         /api/index.php) u="/api/index.php?a=me"; kind=api ;;
         /data/auth.js) mark='api/index.php' ;;
         /data/me.js) mark='api/index.php?a=me' ;;
