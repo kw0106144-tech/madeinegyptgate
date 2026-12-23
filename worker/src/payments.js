@@ -391,7 +391,7 @@ async function sendFailedMail(env, CC, inv, pay) {
    a renewal, an invoice the team issues), every payment attempt and every paid invoice is e-mailed to ONE mailbox, OWNER_NOTICE_EMAIL
    (wrangler.toml), and to nobody else. Best effort: it never stops an order or a payment. Test invoices are not reported. */
 const ownerNoticeTo = env => { const a = line((env && env.OWNER_NOTICE_EMAIL) || "", 254).toLowerCase(); return isEmail(a) ? a : ""; };
-const OWNER_NOTE = { order: ["طلب اشتراك جديد", "New subscription order"], attempt: ["محاولة دفع", "Payment attempt"], paid: ["تم الدفع", "Payment received"] };
+const OWNER_NOTE = { order: ["طلب اشتراك جديد", "New subscription order"], attempt: ["محاولة دفع", "Payment attempt"], account: ["حساب جديد", "New account"], paid: ["تم الدفع", "Payment received"] };
 const SOURCE_AR = { signup: "تسجيل جديد من الموقع", member: "عضو من لوحته", upgrade: "ترقية باقة", renewal: "تجديد", admin: "فاتورة من الإدارة" };
 async function ownerNote(env, kind, inv, more = {}) {
   try {
@@ -406,11 +406,13 @@ async function ownerNote(env, kind, inv, more = {}) {
       subject: `[${ar}] ${who} — ${inv.no} — ${total} / [${en}] ${inv.no}`, ar: `${ar}\n\n${rowsAr.join("\n")}`, en: `${en}\n\n${rowsEn.join("\n")}` });
   } catch (e) { /* best effort */ }
 }
-/* «محتاج تدخّل»: payment anomalies (amount mismatch, double payment, payment for a void invoice, lower plan) → TEAM_EMAIL + ADMIN_EMAILS */
+/* «محتاج تدخّل»: payment anomalies (amount mismatch, double payment, payment for a void invoice, lower plan) → OWNER_NOTICE_EMAIL only
+   (owner 2026-12-23: payment mail goes to his mailbox and nowhere else); TEAM_EMAIL + ADMIN_EMAILS only while that mailbox is not set */
+const payAlertTo = env => { const o = ownerNoticeTo(env); return o ? [o] : adminEmails(env); };
 async function teamAlert(env, inv, what, ar, en) {
   try {
     let i = 0;
-    for (const to of adminEmails(env)) await mail(env, { id: `teamneed-pay-${inv.id}-${what}-${i++}`, tpl: "team_needs_alert", to, lang: "ar", subject: `[محتاج تدخّل] الدفع — فاتورة ${inv.no} / [Action needed] payment — invoice ${inv.no}`, ar, en });
+    for (const to of payAlertTo(env)) await mail(env, { id: `teamneed-pay-${inv.id}-${what}-${i++}`, tpl: "team_needs_alert", to, lang: "ar", subject: `[محتاج تدخّل] الدفع — فاتورة ${inv.no} / [Action needed] payment — invoice ${inv.no}`, ar, en });
   } catch (e) { /* best effort */ }
 }
 
@@ -488,6 +490,7 @@ async function ensureMember(env, inv) {
     const id = "u" + hex(8), t = now();
     await env.DB.prepare("INSERT INTO members (id, company, email, plan, verified, created_at, updated_at, email_verified_at) VALUES (?, ?, ?, 'visitor', 1, ?, ?, '')").bind(id, line(inv.company, 160), inv.email, t, t).run();
     m = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(id).first();
+    await ownerNote(env, "account", inv); // owner 2026-12-23: a new account opened by a payment is reported to the owner's mailbox
   }
   await env.DB.prepare("UPDATE cc_invoices SET member_id = ?, updated_at = ? WHERE id = ? AND member_id = ''").bind(m.id, now(), inv.id).run();
   return m;
@@ -1106,7 +1109,7 @@ async function unreadableHook(env, provider, psha) {
   try {
     if (!(await rateOk(env, "payunread|" + provider, 1, 3600))) return;
     let i = 0;
-    for (const to of adminEmails(env)) await mail(env, { id: `teamneed-payunread-${provider}-${Date.now().toString(36)}-${i++}`, tpl: "team_needs_alert", to, lang: "ar",
+    for (const to of payAlertTo(env)) await mail(env, { id: `teamneed-payunread-${provider}-${Date.now().toString(36)}-${i++}`, tpl: "team_needs_alert", to, lang: "ar",
       subject: `[محتاج تدخّل] مفتاح بوابة الدفع مش مقروء (${provider}) / [Action needed] payment gateway key unreadable (${provider})`,
       ar: `بوابة الدفع (${provider}) بعتت إشعار دفع، بس المفتاح المحفوظ في «بوابة الدفع» مش مقروء (غالباً CONFIG_SECRET اتغيّر). رجّعنا للبوابة 503 عشان تعيد الإرسال. ادخل لوحة التحكم ← «بوابة الدفع» ودخّل المفاتيح تاني دلوقتي، وبعدها راجع آخر المعاملات في لوحة البوابة.`,
       en: `The payment gateway (${provider}) sent a payment notification, but the key saved in «Payment gateway» cannot be read (most likely CONFIG_SECRET changed). We answered 503 so the gateway re-sends it. Open the Control Center → «Payment gateway» and enter the keys again now, then check the latest transactions in the gateway's dashboard.` });

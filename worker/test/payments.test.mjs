@@ -17,6 +17,7 @@ import { cairoDay } from "../src/common.js";
 const MIG_URL = new URL("../migrations/0006_admin_center.sql", import.meta.url);
 const MIG = existsSync(MIG_URL) ? readFileSync(MIG_URL, "utf8")
   : /## 2\. D1 migration[\s\S]*?```sql\n([\s\S]*?)```/.exec(readFileSync(new URL("../../docs/janna/ACC-CONTRACT.md", import.meta.url), "utf8"))[1];
+const PAYSRC = readFileSync(new URL("../src/payments.js", import.meta.url), "utf8");
 const SITE = "https://madeinegyptgate.com";
 const OWNER = "owner@madeinegyptgate.com";
 const SECRETS = { cfg: "c".repeat(40), auth: "a".repeat(40) };
@@ -967,6 +968,10 @@ test("owner notice: a new order goes to OWNER_NOTICE_EMAIL and to nobody else; a
     const env2 = mkEnv(), n0 = mails.length;
     await inv(env2, fakeCC(), { email: "other@example.com" });
     assert.equal(mails.slice(n0).filter(x => /^ownerpay-/.test(x.id)).length, 0, "no mailbox set → no notice");
+    // payment alerts («محتاج تدخّل») follow the same mailbox: only the owner's while it is set, the team's otherwise
+    assert.deepEqual(PAYSRC.match(/for \(const to of (\w+)\(env\)\) await mail\(env, \{ id: `teamneed-pay/g).length, 2);
+    assert.ok(!/for \(const to of adminEmails\(env\)\) await mail\(env, \{ id: `teamneed-pay/.test(PAYSRC), "no payment alert goes straight to the team");
+    assert.ok(/account: \["حساب جديد"/.test(PAYSRC) && /await ownerNote\(env, "account", inv\)/.test(PAYSRC), "a new account opened by a payment is reported");
     assert.deepEqual(m.unexpected, []);
   } finally { m.restore(); }
 });
