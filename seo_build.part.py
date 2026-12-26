@@ -5021,8 +5021,8 @@ x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j
         LC = S.get('lock_counts') or {}   # members-only (owner 2026-11-28): the counts of the full records, the details for members
         n_val = LC.get('pj_val', sum(1 for p in Pj if p['value'] not in (None, '')))
         n_ctr = LC.get('pj_ctr', sum(1 for p in Pj if p['contractor'] and not re.match(r'^\s*(?:لم يُ?علن|غير معلن|غير معروف|غير محدد|[-—–])\s*$', str(p['contractor']))))
-        intro = X(L, '%d مشروعاً في مصر من مصادر منشورة بمرحلتها حسب آخر خبر؛ المالك والمقاول والقيمة والأخبار ورابط المصدر للأعضاء المشتركين. المقاول مذكور في %d منها، والقيمة معلنة في %d فقط.',
-                  '%d projects in Egypt from published sources with their stage per the latest news; the owner, the contractor, the value, the news and the source are for members. The contractor is named for %d of them and the value is published for %d only.') % (len(Pj), n_ctr, n_val)
+        intro = X(L, '%d مشروعاً في مصر من مصادر منشورة بمرحلتها حسب آخر خبر؛ المالك والمقاول والقيمة والأخبار للأعضاء المشتركين. المقاول مذكور في %d منها، والقيمة معلنة في %d فقط.',
+                  '%d projects in Egypt from published sources with their stage per the latest news; the owner, the contractor, the value and the news are for members. The contractor is named for %d of them and the value is published for %d only.') % (len(Pj), n_ctr, n_val)
         tot_v = LC.get('pj_tot', sum(float(p['value']) for p in Pj if p['value'] not in (None, '') and re.match(r'^[\d.]+$', str(p['value']))))
         top = stats_html([(str(len(Pj)), X(L, ar_noun(len(Pj), 'مشروع', 'مشروعان', 'مشروعات', 'مشروعاً') + ' من مصادر منشورة', 'projects from published sources'), app or ''),
                           (money_m(tot_v, L) if tot_v else '', X(L, 'القيمة المعلنة لـ%s' % ar_count(n_val, 'مشروع واحد', 'مشروعين', 'مشروعات', 'مشروعاً'), 'declared value of %d projects' % n_val), ''),
@@ -5479,7 +5479,7 @@ x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j
                        'the issuing entity, the document price, the bid bond, the value, the description and the contacts'),
                 'r': X(L, 'وصف الطلب الكامل والكمية ومكان التسليم وتسجيل عرض سعرك', 'the full description, the quantity, the delivery place and recording your quote'),
                 'a': X(L, 'الشركة الفائزة والجهة المسندة وقيمة العقد', 'the winning company, the awarding entity and the contract value'),
-                'p': X(L, 'المالك والمقاول والاستشاري والقيمة وأخبار المشروع ورابط المصدر', 'the owner, the contractor, the consultant, the value, the project news and the source')}.get(kind, '')
+                'p': X(L, 'المالك والمقاول والاستشاري والقيمة وأخبار المشروع', 'the owner, the contractor, the consultant, the value and the project news')}.get(kind, '')
         plan = {'basic': X(L, 'الباقة الأساسية', 'the Basic plan'), 'premium': X(L, 'الباقة المميزة', 'the Premium plan'), 'partner': X(L, 'باقة الشريك الأساسي', 'the Core Partner plan'),
                 'strategic': X(L, 'باقة الشريك الاستراتيجي', 'the Strategic Partner plan')}.get(need) or X(L, 'الباقة الأساسية', 'the Basic plan')
         btn2 = ('<a class="btn btn-line" href="%s" rel="nofollow">%s</a>' % (esc(href), X(L, 'مشترك؟ افتح التفاصيل', 'A member? Open the details'))) if href else ''

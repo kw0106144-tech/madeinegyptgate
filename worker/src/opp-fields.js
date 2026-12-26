@@ -16,7 +16,7 @@ export const OVL_KIND = { tend: "tenders", rfq: "rfqs", award: "awards", opp: "t
    of a contract award (award) loses its source fields in BOTH parts — never in the public overlay, never in what a member reads; the
    Control Center's own copy (cc_content) keeps them for the team. An RFQ keeps its source: the rfq collection, and a tender record whose
    category is «rfq». A tender's contacts keep their phones / e-mails / address, never the notice's link. */
-export const SRC_COLLS = ["tend", "opp", "intl", "award"];
+export const SRC_COLLS = ["tend", "opp", "intl", "award", "proj"];   // proj: khaled 2026-12-26, a project's source is for nobody
 export const SRC_KEY = /^(?:source_url|source_name|source_name_en|source|detail_url|notice_url|via)$/;
 const isRfqRec = rec => String((rec && rec.category) || "").trim().toLowerCase() === "rfq";
 export const srcHidden = (coll, rec) => SRC_COLLS.includes(coll) && !(coll !== "award" && coll !== "tend" && isRfqRec(rec));
