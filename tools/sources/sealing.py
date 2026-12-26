@@ -158,6 +158,23 @@ def readable(R):
     out += labelled(R)
     return out
 
+# ---- the projects' sources (data/projects.js column 15): never readable in this public repository, like the tenders'. The link is locked
+# into the same vault; its hash goes to data/project-source-keys.jsonl (not published), so merge.py still drops the same news.
+PKEYS = os.path.join('data', 'project-source-keys.jsonl')
+
+def project_keys(repo):
+    p = os.path.join(repo, PKEYS)
+    return set(l.strip() for l in open(p, encoding='utf-8') if l.strip()) if os.path.exists(p) else set()
+
+def seal_projects(P, repo):
+    """lock the source of every project row that still shows one; returns how many"""
+    todo = [p for p in P if len(p) > 15 and clean(p[15])]
+    seal([{'row': {'list': 'projects', 'id': p[0], 'title_ar': p[1]}, 'source': {'url': p[15]}} for p in todo], repo)
+    keys = project_keys(repo) | set(hkey(clean(p[15])) for p in todo)
+    if todo: open(os.path.join(repo, PKEYS), 'w', encoding='utf-8').write(''.join(k + '\n' for k in sorted(keys)))
+    for p in todo: p[15] = ''
+    return len(todo)
+
 def _load(path, var):
     s = open(path, encoding='utf-8').read()
     pre = 'window.%s=' % var

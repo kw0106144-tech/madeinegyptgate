@@ -33,6 +33,7 @@ data/i18n-real.json
 
 # --- the locked sources of the tenders / awards (tools/sources/sealing.py, owner 2026-12-17): kept in the repository only ---
 data/sources-vault.jsonl
+data/project-source-keys.jsonl
 
 # --- retired demo / duplicate pages (SEO-SPEC 1.2–1.3): the edge answers them with a 301 ---
 # factory.html = the hard-coded demo profile «إيجيتك/السويدي» → /factories/ ; home.html = old copy of the home page → /

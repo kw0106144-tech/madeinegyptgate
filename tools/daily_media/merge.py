@@ -215,14 +215,14 @@ REGNAME = dict((k, 'محافظة ' + v) for k, v in GOV.items())
 SECT = ["سكني", "تجاري", "بنية تحتية", "صناعي", "صحي", "تعليمي", "ضيافة وسياحة", "طاقة ومرافق"]
 for l in pj_lines:
     if l.startswith('MIG.SECTORS = '): SECT = json.loads(l[len('MIG.SECTORS = '):].rstrip().rstrip(';'))
-seen_p = set(p[15] for p in P) | set(clean(p[1]) for p in P)
+seen_p = set(p[15] for p in P if p[15]) | set(clean(p[1]) for p in P) | sealing.project_keys(REPO)
 nxt = max(int(p[0][1:]) for p in P) + 1
 for p in read('new-projects.json'):
     name, url, date, upd = clean(p.get('name_ar')), clean(p.get('source_url')), clean(p.get('update_date')), clean(p.get('update_ar'))
     why = None
     if not (name and HTTPS.match(url) and re.match(r'^\d{4}-\d{2}-\d{2}$', date) and upd): why = 'missing field (or the source is not https)'
     elif date > TODAY: why = 'future date'
-    elif url in seen_p or name in seen_p: why = 'duplicate'
+    elif url in seen_p or sealing.hkey(url) in seen_p or name in seen_p: why = 'duplicate'
     elif p.get('region_code') not in REGS: why = 'region'
     elif p.get('sector_ar') not in SECT: why = 'sector ' + str(p.get('sector_ar'))
     elif not isinstance(p.get('stage'), int) or not 0 <= p['stage'] <= 6: why = 'stage'
@@ -681,6 +681,8 @@ if OFF is not None:
 sealing.unlabel_real(R)  # no portal / publisher name in a tender's entity or reference (owner 2026-12-17)
 added['sources_locked'] = sealing.seal_real(R, REPO, ())
 dump_js(REPO + '/data/real.js', rhead, 'REAL', R)
+added['project_sources_locked'] = sealing.seal_projects(P, REPO)  # raises (and writes nothing below) when they could not be locked
+pj_lines[PJI] = 'MIG.PROJECTS_REAL = ' + json.dumps(P, ensure_ascii=False, separators=(',', ':')) + ';'
 open(PJ, 'w', encoding='utf-8').write('\n'.join(pj_lines))
 dump_js(REPO + '/data/videos.js', vhead, 'MIGVIDS', V)
 dump_js(REPO + '/data/i18n-en.js', dhead, 'I18N_EN', D)

@@ -2,24 +2,24 @@
 "_about": "Persisted lastmod per path (seo_build.part.py): the date is kept while the content hash is unchanged; \"en\": an English twin was published; \"gone\": first build without the page (kept 400 days for redirects).",
 "pages": {
 "/": {
-"hash": "9a80c4ed0fd8",
-"lastmod": "2026-12-17"
+"hash": "a011fd8e5dc9",
+"lastmod": "2026-12-26"
 },
 "/about/": {
-"hash": "56576ae1350b",
-"lastmod": "2026-12-17"
+"hash": "7b3048405964",
+"lastmod": "2026-12-26"
 },
 "/admin/": {
 "hash": "53d604a9ad91",
 "lastmod": "2026-11-18"
 },
 "/advisor/": {
-"hash": "bd3c8066ee92",
-"lastmod": "2026-12-17"
+"hash": "58625a854f0e",
+"lastmod": "2026-12-26"
 },
 "/agencies/": {
-"hash": "5a507353543e",
-"lastmod": "2026-12-17"
+"hash": "6159defa06da",
+"lastmod": "2026-12-26"
 },
 "/app/": {
 "hash": "6cd5dbebea1e",
@@ -27,168 +27,287 @@
 "en": 1
 },
 "/awards/": {
-"hash": "7ef80040679d",
-"lastmod": "2026-12-17",
+"hash": "c75e529e2ed7",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/awards/2025-06-04-de2a2a/": {
+"hash": "2bed323ec0dc",
+"lastmod": "2025-06-04",
+"en": 1
+},
+"/awards/2025-06-19-759ed6/": {
+"hash": "1ba81c761ca1",
+"lastmod": "2025-06-19",
+"en": 1
+},
+"/awards/2025-06-30-733a6f/": {
+"hash": "8c3450c58802",
+"lastmod": "2025-06-30",
+"en": 1
+},
+"/awards/2025-06-d5e792/": {
+"hash": "ee2a3f556e68",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/awards/2025-11-11-1624d4/": {
+"hash": "da00359d6b1f",
+"lastmod": "2025-11-11",
+"en": 1
+},
+"/awards/2025-12-14-c378f5/": {
+"hash": "52711c74b80f",
+"lastmod": "2025-12-14",
+"en": 1
+},
+"/awards/2025-12-28-676441/": {
+"hash": "0d403a5280c0",
+"lastmod": "2025-12-28",
+"en": 1
+},
+"/awards/2026-01-06-8d9d9a/": {
+"hash": "9eb999ef3a5a",
+"lastmod": "2026-01-06",
+"en": 1
+},
+"/awards/2026-05-06-4d1bd7/": {
+"hash": "1a10d97bad61",
+"lastmod": "2026-05-06",
+"en": 1
+},
+"/awards/2026-06-08-18aaad/": {
+"hash": "2d1bd1f0d61c",
+"lastmod": "2026-06-08",
+"en": 1
+},
+"/awards/2026-06-22-f915d3/": {
+"hash": "e3ea0b6a5ab2",
+"lastmod": "2026-06-22",
 "en": 1
 },
 "/awards/2026-07-07-739f0f/": {
-"hash": "492f467e2052",
-"lastmod": "2026-12-17",
+"hash": "a76bf3a05110",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/awards/2026-07-14-45ecb4/": {
+"hash": "351328c11cd5",
+"lastmod": "2026-07-14",
+"en": 1
+},
+"/awards/2026-07-15-b7dbba/": {
+"hash": "0b9c02c0aa0f",
+"lastmod": "2026-07-15",
+"en": 1
+},
+"/awards/2026-07-16-70dfb3/": {
+"hash": "27f68c2c0944",
+"lastmod": "2026-07-16",
+"en": 1
+},
+"/awards/2026-07-27-f9a175/": {
+"hash": "ff58f1f75f68",
+"lastmod": "2026-07-27",
+"en": 1
+},
+"/awards/2026-09-01-bcc094/": {
+"hash": "30d2693c873d",
+"lastmod": "2026-09-01",
 "en": 1
 },
 "/awards/2026-09-30-3f48bb/": {
-"hash": "689b0c807bf3",
-"lastmod": "2026-12-17",
+"hash": "676073b8d636",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/awards/2026-09-30-b4f74e/": {
+"hash": "04d6143d2036",
+"lastmod": "2026-09-30",
+"en": 1
+},
+"/awards/2026-09-73d677/": {
+"hash": "7b72ccba5aad",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-11-17-f380af/": {
-"hash": "4cf6601b6741",
-"lastmod": "2026-11-17",
+"hash": "97b8adf63fe7",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/awards/2026-11-21-fd0af9/": {
+"hash": "27cf0da0fdcf",
+"lastmod": "2026-11-21",
 "en": 1
 },
 "/awards/2026-11-26-4c7fec/": {
-"hash": "aa6d8a71fa57",
-"lastmod": "2026-11-26",
+"hash": "531c9a31b460",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-11-26-686891/": {
-"hash": "0b1c10f31148",
-"lastmod": "2026-11-26",
+"hash": "be4fc9bfee96",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-11-27-cb9646/": {
-"hash": "0547b115055e",
-"lastmod": "2026-11-27",
+"hash": "f5e2f96bb46f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-11-27-e7781d/": {
-"hash": "8beda4a0f81b",
-"lastmod": "2026-11-27",
+"hash": "d43d02e12aa1",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-11-30-9af026/": {
-"hash": "a0eaece37d81",
-"lastmod": "2026-11-30",
+"hash": "9fc895723510",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-12-01-c0b240/": {
-"hash": "cc83badccf7f",
-"lastmod": "2026-12-01",
+"hash": "22bb069a69a6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-12-03-8a932b/": {
-"hash": "720c40a15fd1",
-"lastmod": "2026-12-03",
+"hash": "77a78cdbd9f1",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-12-03-d35c5f/": {
-"hash": "79eb684d4719",
-"lastmod": "2026-12-03",
+"hash": "32f958d12680",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/awards/2026-12-03-e0c85f/": {
-"hash": "70b6cf918bb3",
-"lastmod": "2026-12-03",
+"hash": "f02917479c83",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/awards/2026-12-21-fdd579/": {
+"hash": "33ecdbb02c3a",
+"lastmod": "2026-12-21",
 "en": 1
 },
 "/awards/amea-power-signs-epc-agreement-for-us650-million-500mw-wind-project-in/": {
 "hash": "2b01361d891b",
 "lastmod": "2026-11-21",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/china-energy-wins-egypts-first-waste-to-energy-project/": {
 "hash": "f354e79c7a34",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/egypt-firm-wins-south-med-desalination-design-contract/": {
 "hash": "79de9298f6f2",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/egypts-eetc-awards-transmission-contracts-for-wind-integration/": {
 "hash": "8259f0cd320d",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/elsewedy-utilities-wins-three-year-om-contract-for-egypts-40000-m3-day/": {
 "hash": "0a5fcc2eaf90",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-and-wetico-jv-awarded-epc-contract-for-abu-qir-desalinati/": {
 "hash": "bf1280efe8ca",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-construction-and-metipro-awarded-wastewater-treatment-pro/": {
 "hash": "077f95b03af2",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-construction-metito-utilities-alexandria-west-wastewater/": {
 "hash": "751dd2f55e3b",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-construction-to-construct-afreximbank/": {
 "hash": "dcbd9e1141f9",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-construction-wins-560-million-contract-to-build-egypts-we/": {
 "hash": "03438e77968b",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-deliver-grova-westfields/": {
 "hash": "13cf11cdc97e",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-holding-awarded-turnkey-gis-substation-project-at-damiett/": {
 "hash": "6e832ad2f47d",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hassan-allam-wins-contract-for-mopcos-damietta-complex-overhaul/": {
 "hash": "ce6aca2bd892",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/hitachi-rail-to-modernise-alexandria-raml-tram-doubling-capacity-and-e/": {
 "hash": "6792fceb08d4",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/joint-venture-wins-egypt-water-treatment-plant-deal/": {
 "hash": "9c91e5d80726",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/kharafi-wins-egypt-wastewater-deal/": {
 "hash": "87ab4092648a",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/modon-awards-200m-ras-el-hekma-infrastructure-deal/": {
 "hash": "942ed7bd8322",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/qatari-diar-egypt-awards-citygate-project-to-concrete-plus/": {
 "hash": "b00b08385e78",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/awards/search/": {
-"hash": "b74d3e540a21",
-"lastmod": "2026-12-17"
+"hash": "f2cd9fd05646",
+"lastmod": "2026-12-26"
 },
 "/awards/uaes-modon-awards-316mln-contract-for-project-in-egypts-ras-el-hekma-r/": {
 "hash": "108c780baa09",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/bassem-advisor/": {
 "hash": "617dc1e6a65a",
@@ -196,48 +315,48 @@
 "en": 1
 },
 "/bourse/": {
-"hash": "bd3c8066ee92",
-"lastmod": "2026-12-17"
+"hash": "58625a854f0e",
+"lastmod": "2026-12-26"
 },
 "/consultant-leads/": {
-"hash": "41de97dc36af",
-"lastmod": "2026-12-17"
+"hash": "c640e1f7b7f9",
+"lastmod": "2026-12-26"
 },
 "/contact/": {
-"hash": "058881644c75",
-"lastmod": "2026-12-17"
+"hash": "11c92f43e9b7",
+"lastmod": "2026-12-26"
 },
 "/contractor-leads/": {
-"hash": "350daeb70914",
-"lastmod": "2026-12-17"
+"hash": "30dc37e55ad6",
+"lastmod": "2026-12-26"
 },
 "/contractors/": {
-"hash": "b00010690a41",
-"lastmod": "2026-12-17"
+"hash": "3d864b67ad86",
+"lastmod": "2026-12-26"
 },
 "/dashboard/": {
-"hash": "c96c169c2be4",
-"lastmod": "2026-12-17"
+"hash": "15544fd3c140",
+"lastmod": "2026-12-26"
 },
 "/data-desk/": {
-"hash": "1935fec777f8",
-"lastmod": "2026-12-17"
+"hash": "4c89a419a580",
+"lastmod": "2026-12-26"
 },
 "/deal/": {
-"hash": "bd3c8066ee92",
-"lastmod": "2026-12-17"
+"hash": "58625a854f0e",
+"lastmod": "2026-12-26"
 },
 "/delete-account/": {
-"hash": "0db6410476d0",
-"lastmod": "2026-12-17"
+"hash": "9e325b97dc0d",
+"lastmod": "2026-12-26"
 },
 "/en/": {
-"hash": "4c5ac5941802",
-"lastmod": "2026-12-17"
+"hash": "3f781e3f4e36",
+"lastmod": "2026-12-26"
 },
 "/events/": {
-"hash": "6a019cfe93c0",
-"lastmod": "2026-12-17",
+"hash": "e9d98f10b912",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/events/africa-health-excon-2027/": {
@@ -266,8 +385,8 @@
 "en": 1
 },
 "/events/calendar/": {
-"hash": "43a90bbacfb9",
-"lastmod": "2026-12-17"
+"hash": "206c720b8794",
+"lastmod": "2026-12-26"
 },
 "/events/edex-2027/": {
 "hash": "60b7dcdafd7d",
@@ -370,8 +489,8 @@
 "en": 1
 },
 "/factories/": {
-"hash": "c0233434db43",
-"lastmod": "2026-12-17",
+"hash": "01d6a2e89e97",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/2m-electric/": {
@@ -1143,8 +1262,8 @@
 "en": 1
 },
 "/factories/chemicals/": {
-"hash": "05cd01a55d33",
-"lastmod": "2026-12-17",
+"hash": "7c7df34092e6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/alexandria/": {
@@ -1161,13 +1280,13 @@
 "lastmod": "2026-11-18"
 },
 "/factories/chemicals/cairo/": {
-"hash": "cd5534e3f950",
-"lastmod": "2026-12-17",
+"hash": "9699b8aee3db",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/cairo/page/2/": {
-"hash": "5384cfa254a1",
-"lastmod": "2026-12-17",
+"hash": "ec6d2191dbe0",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/dakahlia/": {
@@ -1202,33 +1321,33 @@
 "lastmod": "2026-11-28"
 },
 "/factories/chemicals/page/2/": {
-"hash": "a9ffb7355b2a",
-"lastmod": "2026-12-17",
+"hash": "85832bb15a82",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/page/3/": {
-"hash": "be357b8bf5d9",
-"lastmod": "2026-12-17",
+"hash": "369f2d074b69",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/page/4/": {
-"hash": "6a2ae4c328bf",
-"lastmod": "2026-12-17",
+"hash": "b48591a147bf",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/page/5/": {
-"hash": "f24dbf3aa337",
-"lastmod": "2026-12-17",
+"hash": "9e1ba9e6b2bc",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/page/6/": {
-"hash": "2c0a9ad1e991",
-"lastmod": "2026-12-17",
+"hash": "97f0ef50bffd",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/page/7/": {
-"hash": "8f16035e91c4",
-"lastmod": "2026-12-17",
+"hash": "079ab1386dac",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/chemicals/page/8/": {
@@ -1884,8 +2003,8 @@
 "lastmod": "2026-11-18"
 },
 "/factories/electrical/": {
-"hash": "ee71332715de",
-"lastmod": "2026-12-17",
+"hash": "7d241ea962c5",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/electrical/alexandria/": {
@@ -1901,14 +2020,15 @@
 "lastmod": "2026-11-18"
 },
 "/factories/electrical/cairo/": {
-"hash": "e7408ef89137",
-"lastmod": "2026-12-17",
+"hash": "0476643c64f3",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/electrical/cairo/page/2/": {
 "hash": "27401ac93d2c",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/factories/electrical/dakahlia/": {
 "hash": "227be4444398",
@@ -1936,13 +2056,13 @@
 "lastmod": "2026-11-28"
 },
 "/factories/electrical/page/2/": {
-"hash": "fa8aa3a0f3e2",
-"lastmod": "2026-12-17",
+"hash": "b6aa44bc9685",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/electrical/page/3/": {
-"hash": "9db94187d31c",
-"lastmod": "2026-12-17",
+"hash": "cdbe1dd1ef80",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/electrical/qalyubia/": {
@@ -3759,313 +3879,313 @@
 "lastmod": "2026-11-28"
 },
 "/factories/page/10/": {
-"hash": "acb37d9c05e4",
-"lastmod": "2026-12-17",
+"hash": "99f0055cf66d",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/11/": {
-"hash": "7a1cd9ab1da3",
-"lastmod": "2026-12-17",
+"hash": "e1e96c1a6667",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/12/": {
-"hash": "76f1917c9c97",
-"lastmod": "2026-12-17",
+"hash": "32f27dd69bab",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/13/": {
-"hash": "25b3cecbfce5",
-"lastmod": "2026-12-17",
+"hash": "c6a22dc6eefa",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/14/": {
-"hash": "2b10f345e94c",
-"lastmod": "2026-12-17",
+"hash": "a1365d1e0698",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/15/": {
-"hash": "287a735c4bcd",
-"lastmod": "2026-12-17",
+"hash": "8772780f73dd",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/16/": {
-"hash": "bbb5c5e2a776",
-"lastmod": "2026-12-17",
+"hash": "a77adb2009b2",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/17/": {
-"hash": "ad7c9dd95a28",
-"lastmod": "2026-12-17",
+"hash": "303b5848b050",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/18/": {
-"hash": "89e6d136ac6c",
-"lastmod": "2026-12-17",
+"hash": "7f2b2c77219f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/19/": {
-"hash": "ba98fed6c70a",
-"lastmod": "2026-12-17",
+"hash": "e28f6f9c14ff",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/2/": {
-"hash": "6ba4ddf4dabe",
-"lastmod": "2026-12-17",
+"hash": "896992bbd3ba",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/20/": {
-"hash": "84dc0455bbf5",
-"lastmod": "2026-12-17",
+"hash": "9e19a98a8b54",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/21/": {
-"hash": "470a54749a29",
-"lastmod": "2026-12-17",
+"hash": "5849b21c48fb",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/22/": {
-"hash": "68ad97521f03",
-"lastmod": "2026-12-17",
+"hash": "86c112689e2e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/23/": {
-"hash": "45b379c8d87d",
-"lastmod": "2026-12-17",
+"hash": "edf46c5e3fca",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/24/": {
-"hash": "ba97d851e038",
-"lastmod": "2026-12-17",
+"hash": "dadfe0210892",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/25/": {
-"hash": "11058ca00421",
-"lastmod": "2026-12-17",
+"hash": "345dc7881295",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/26/": {
-"hash": "10157b34c97d",
-"lastmod": "2026-12-17",
+"hash": "745547702b2f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/27/": {
-"hash": "5c428e9beab2",
-"lastmod": "2026-12-17",
+"hash": "a5dc78143719",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/28/": {
-"hash": "6e7c62bcd28e",
-"lastmod": "2026-12-17",
+"hash": "8e8a23bfd126",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/29/": {
-"hash": "09ed115511fb",
-"lastmod": "2026-12-17",
+"hash": "c01518134c3d",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/3/": {
-"hash": "1186d2fe4866",
-"lastmod": "2026-12-17",
+"hash": "753c6e6cf89f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/30/": {
-"hash": "109aa317f12c",
-"lastmod": "2026-12-17",
+"hash": "caf7acbf4a18",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/31/": {
-"hash": "986b71dd35b0",
-"lastmod": "2026-12-17",
+"hash": "0029f36fe946",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/32/": {
-"hash": "33d62340c0c9",
-"lastmod": "2026-12-17",
+"hash": "ad541e6e1f99",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/33/": {
-"hash": "a4077f811163",
-"lastmod": "2026-12-17",
+"hash": "c2fd1e9dbf4a",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/34/": {
-"hash": "d20eae2a7cab",
-"lastmod": "2026-12-17",
+"hash": "9313a0d9b120",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/35/": {
-"hash": "b6dbd38416f8",
-"lastmod": "2026-12-17",
+"hash": "00bca0875046",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/36/": {
-"hash": "d07fdea61cc7",
-"lastmod": "2026-12-17",
+"hash": "5ef103c40848",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/37/": {
-"hash": "5ba80e890340",
-"lastmod": "2026-12-17",
+"hash": "c9aac6835b09",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/38/": {
-"hash": "708586c7236e",
-"lastmod": "2026-12-17",
+"hash": "2c118b81ffba",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/39/": {
-"hash": "21bac45f3bcd",
-"lastmod": "2026-12-17",
+"hash": "1f61bb73883f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/4/": {
-"hash": "7d87f5142c23",
-"lastmod": "2026-12-17",
+"hash": "a0eed525b5d5",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/40/": {
-"hash": "9cebd70be7cc",
-"lastmod": "2026-12-17",
+"hash": "b45e75f506d7",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/41/": {
-"hash": "ff766dd04acc",
-"lastmod": "2026-12-17",
+"hash": "95527b9633c3",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/42/": {
-"hash": "6c913bd1e0d6",
-"lastmod": "2026-12-17",
+"hash": "805e904e5dc6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/43/": {
-"hash": "f6228a5e7ab9",
-"lastmod": "2026-12-17",
+"hash": "a7fe4e9b2096",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/44/": {
-"hash": "54152eea670b",
-"lastmod": "2026-12-17",
+"hash": "02c8286d2cba",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/45/": {
-"hash": "ea7c1fd385f3",
-"lastmod": "2026-12-17",
+"hash": "5e9b9b8e76bb",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/46/": {
-"hash": "f190f03eb528",
-"lastmod": "2026-12-17",
+"hash": "39eedcc841f6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/47/": {
-"hash": "6eecc115c2c8",
-"lastmod": "2026-12-17",
+"hash": "42afd2d8b2a6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/48/": {
-"hash": "10e85e8de354",
-"lastmod": "2026-12-17",
+"hash": "df6c08d26edd",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/49/": {
-"hash": "d298920e69f0",
-"lastmod": "2026-12-17",
+"hash": "f6d9578db560",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/5/": {
-"hash": "6fa5dc14578b",
-"lastmod": "2026-12-17",
+"hash": "1ff843091a81",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/50/": {
-"hash": "aadfc3303fc9",
-"lastmod": "2026-12-17",
+"hash": "2b7debb099ce",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/51/": {
-"hash": "36ef35af92ec",
-"lastmod": "2026-12-17",
+"hash": "c595302ccd7c",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/52/": {
-"hash": "4537595aba3a",
-"lastmod": "2026-12-17",
+"hash": "881f16e24e2c",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/53/": {
-"hash": "346cdb7f79b0",
-"lastmod": "2026-12-17",
+"hash": "56065a96e948",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/54/": {
-"hash": "ab729829fc78",
-"lastmod": "2026-12-17",
+"hash": "96ce8aeff6b4",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/55/": {
-"hash": "1821d5576159",
-"lastmod": "2026-12-17",
+"hash": "5cd192072309",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/56/": {
-"hash": "ae98d1aa3ec0",
-"lastmod": "2026-12-17",
+"hash": "f948c80f4707",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/57/": {
-"hash": "c3d8e4aba127",
-"lastmod": "2026-12-17",
+"hash": "a1d4db5ea773",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/58/": {
-"hash": "279638c6daad",
-"lastmod": "2026-12-17",
+"hash": "0531e3d2058e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/59/": {
-"hash": "c263eca00db9",
-"lastmod": "2026-12-17",
+"hash": "4df19f678c0e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/6/": {
-"hash": "2dac53d574c4",
-"lastmod": "2026-12-17",
+"hash": "bf91f730a04d",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/60/": {
-"hash": "5535cd404efa",
-"lastmod": "2026-12-17",
+"hash": "9e3681d53c18",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/61/": {
-"hash": "21c220778bc3",
-"lastmod": "2026-12-17",
+"hash": "e8127e8c0231",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/62/": {
-"hash": "3376a97ae99c",
-"lastmod": "2026-12-17",
+"hash": "d4479c8a9777",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/63/": {
-"hash": "eacf094c7dbb",
-"lastmod": "2026-12-17",
+"hash": "88e2b3924fe6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/64/": {
-"hash": "adea27e3359d",
-"lastmod": "2026-12-17",
+"hash": "6a3f91723faa",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/65/": {
-"hash": "f61560df95c9",
-"lastmod": "2026-12-17",
+"hash": "9e60d8cb891e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/66/": {
-"hash": "203e3660c87a",
-"lastmod": "2026-12-17",
+"hash": "be7d926f0423",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/67/": {
@@ -4081,18 +4201,18 @@
 "gone": "2026-12-17"
 },
 "/factories/page/7/": {
-"hash": "ffc9bdd8a1b3",
-"lastmod": "2026-12-17",
+"hash": "1b0e88fc4226",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/8/": {
-"hash": "746c05831b97",
-"lastmod": "2026-12-17",
+"hash": "5bc6ed5296f8",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/page/9/": {
-"hash": "dd337ed1ec15",
-"lastmod": "2026-12-17",
+"hash": "b0512039f45e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/factories/paints-inks/": {
@@ -4702,8 +4822,8 @@
 "en": 1
 },
 "/factories/search/": {
-"hash": "1e50e1f448b2",
-"lastmod": "2026-12-17"
+"hash": "f3b7bd32045e",
+"lastmod": "2026-12-26"
 },
 "/factories/seifeldin-for-industry-commerce-seifeldin-fashion/": {
 "hash": "7d2a0130282b",
@@ -7396,12 +7516,14 @@
 "/factories/الفا-كيميكال-جروب-2buqnwn4/": {
 "hash": "ad7ba12ab7e2",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/factories/الفا-كيميكال-جروب-7d35m56y/": {
 "hash": "da40c3febbcb",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/factories/الفتح-بلاست-لصناعة-الأكياس-البلاستيك/": {
 "hash": "2ba137151988",
@@ -8112,7 +8234,8 @@
 "/factories/النيل-للصناعات-الإلكترونية-32d93v57/": {
 "hash": "40906245abeb",
 "lastmod": "2026-12-17",
-"en": 1
+"en": 1,
+"gone": "2026-12-26"
 },
 "/factories/النيل-للصناعات-الكيماوية/": {
 "hash": "68ea22127d8a",
@@ -18384,7 +18507,8 @@
 },
 "/factories/ميتانويا-v5mywyuu/": {
 "hash": "26584e48dd30",
-"lastmod": "2026-12-17"
+"lastmod": "2026-12-17",
+"gone": "2026-12-26"
 },
 "/factories/ميدل-إيست-تريدنج-ميتكو/": {
 "hash": "c0e160dec03f",
@@ -18659,8 +18783,8 @@
 "en": 1
 },
 "/governorates/": {
-"hash": "7989625fe551",
-"lastmod": "2026-12-17",
+"hash": "eef12d25a601",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/alexandria/": {
@@ -18710,8 +18834,8 @@
 "gone": "2026-12-17"
 },
 "/governorates/aswan/": {
-"hash": "eb3650dfd7a7",
-"lastmod": "2026-12-17",
+"hash": "18f0b40fb453",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/asyut/": {
@@ -18730,133 +18854,133 @@
 "en": 1
 },
 "/governorates/cairo/": {
-"hash": "d8958bbd62cd",
-"lastmod": "2026-12-17",
+"hash": "95e217c81fa0",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/10/": {
-"hash": "cf5b50449521",
-"lastmod": "2026-12-17",
+"hash": "b5da181188ff",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/11/": {
-"hash": "b131d67d4468",
-"lastmod": "2026-12-17",
+"hash": "044c6ff3604d",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/12/": {
-"hash": "a6ce4378c939",
-"lastmod": "2026-12-17",
+"hash": "99484264c332",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/13/": {
-"hash": "1313cd4a6b7d",
-"lastmod": "2026-12-17",
+"hash": "825f75b2ba33",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/14/": {
-"hash": "dee35e13e91f",
-"lastmod": "2026-12-17",
+"hash": "46e1159b07ce",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/15/": {
-"hash": "7096dc155f20",
-"lastmod": "2026-12-17",
+"hash": "4e0ed0fa5e37",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/16/": {
-"hash": "9d96625048c8",
-"lastmod": "2026-12-17",
+"hash": "c7ef3b8ba718",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/17/": {
-"hash": "7757a4e60cfc",
-"lastmod": "2026-12-17",
+"hash": "1b80681f9eda",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/18/": {
-"hash": "8523ea1b6941",
-"lastmod": "2026-12-17",
+"hash": "db82de681f6e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/19/": {
-"hash": "0d58b0d606e1",
-"lastmod": "2026-12-17",
+"hash": "1998e9875235",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/2/": {
-"hash": "43f92ed8bc7a",
-"lastmod": "2026-12-17",
+"hash": "4dbd873d9c1b",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/20/": {
-"hash": "ba55a7a13f3f",
-"lastmod": "2026-12-17",
+"hash": "398ce6274405",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/21/": {
-"hash": "b32a5cfdc41c",
-"lastmod": "2026-12-17",
+"hash": "1a5d4c9fd0b1",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/22/": {
-"hash": "b1035a2ed47f",
-"lastmod": "2026-12-17",
+"hash": "30ff8fc29ca2",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/23/": {
-"hash": "21a4b27d4934",
-"lastmod": "2026-12-17",
+"hash": "00bab759c7f6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/24/": {
-"hash": "288d8bdf2bfb",
-"lastmod": "2026-12-17",
+"hash": "d778dd478721",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/25/": {
-"hash": "ffc516b9ce74",
-"lastmod": "2026-12-17",
+"hash": "08f0bb107f89",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/26/": {
-"hash": "1e5a4a6ad473",
-"lastmod": "2026-12-17",
+"hash": "9c5d39af36bc",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/3/": {
-"hash": "8933658af550",
-"lastmod": "2026-12-17",
+"hash": "acbaf38b8a91",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/4/": {
-"hash": "dc4effc57a14",
-"lastmod": "2026-12-17",
+"hash": "abed8ae6706a",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/5/": {
-"hash": "21b64ea6bb1d",
-"lastmod": "2026-12-17",
+"hash": "d2847c711f20",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/6/": {
-"hash": "5ef21668f7bb",
-"lastmod": "2026-12-17",
+"hash": "90d099ef5cfa",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/7/": {
-"hash": "3f72eefe72ef",
-"lastmod": "2026-12-17",
+"hash": "15c8158c4d27",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/8/": {
-"hash": "838c27a12969",
-"lastmod": "2026-12-17",
+"hash": "20cb7d26f160",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/cairo/page/9/": {
-"hash": "f1e3180861c6",
-"lastmod": "2026-12-17",
+"hash": "f458f5f1180f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/dakahlia/": {
@@ -18865,13 +18989,13 @@
 "en": 1
 },
 "/governorates/damietta/": {
-"hash": "f5838d73c76c",
-"lastmod": "2026-12-17",
+"hash": "0d6776318039",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/explore/": {
-"hash": "424f944f6a93",
-"lastmod": "2026-12-17"
+"hash": "12e7dcdf1fed",
+"lastmod": "2026-12-26"
 },
 "/governorates/faiyum/": {
 "hash": "3747f76fb2a5",
@@ -18884,13 +19008,13 @@
 "en": 1
 },
 "/governorates/giza/": {
-"hash": "145978f97def",
-"lastmod": "2026-12-17",
+"hash": "e6406abc56f1",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/10/": {
-"hash": "dea8001d0b08",
-"lastmod": "2026-12-17",
+"hash": "e593e80328b3",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/11/": {
@@ -18900,43 +19024,43 @@
 "gone": "2026-12-17"
 },
 "/governorates/giza/page/2/": {
-"hash": "e148d2158190",
-"lastmod": "2026-12-17",
+"hash": "306769e9a7d0",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/3/": {
-"hash": "5fe9b839d90d",
-"lastmod": "2026-12-17",
+"hash": "867b8d823e39",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/4/": {
-"hash": "5831149dfed4",
-"lastmod": "2026-12-17",
+"hash": "86805a59e935",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/5/": {
-"hash": "a8df1d668119",
-"lastmod": "2026-12-17",
+"hash": "7e4e4c31b719",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/6/": {
-"hash": "f4f81bc8d0bc",
-"lastmod": "2026-12-17",
+"hash": "3151d3735ec3",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/7/": {
-"hash": "6814083a4056",
-"lastmod": "2026-12-17",
+"hash": "63b333a829de",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/8/": {
-"hash": "51044af96f34",
-"lastmod": "2026-12-17",
+"hash": "948cb9868e17",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/giza/page/9/": {
-"hash": "2460052c96e1",
-"lastmod": "2026-12-17",
+"hash": "64c7cb53050b",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/ismailia/": {
@@ -18965,13 +19089,13 @@
 "en": 1
 },
 "/governorates/monufia/": {
-"hash": "ddec51da282b",
-"lastmod": "2026-12-17",
+"hash": "bc1c2ddfc4a5",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/monufia/page/2/": {
-"hash": "6b6321c18633",
-"lastmod": "2026-12-17",
+"hash": "c541feb0f877",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/new-valley/": {
@@ -18985,33 +19109,33 @@
 "en": 1
 },
 "/governorates/port-said/": {
-"hash": "fb02b9d3aba4",
-"lastmod": "2026-12-17",
+"hash": "237b70013f05",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/qalyubia/": {
-"hash": "732a8bcc7085",
-"lastmod": "2026-12-17",
+"hash": "8e4cb00aec50",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/qalyubia/page/2/": {
-"hash": "e54c4f57fa41",
-"lastmod": "2026-12-17",
+"hash": "a2d11e221063",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/qalyubia/page/3/": {
-"hash": "3400c019957c",
-"lastmod": "2026-12-17",
+"hash": "9b1b8f326630",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/qalyubia/page/4/": {
-"hash": "e5f0be389c3d",
-"lastmod": "2026-12-17",
+"hash": "b0ad5c165db6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/qalyubia/page/5/": {
-"hash": "7ed68d13e4f5",
-"lastmod": "2026-12-17",
+"hash": "e061115f2f25",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/qena/": {
@@ -19020,33 +19144,33 @@
 "en": 1
 },
 "/governorates/red-sea/": {
-"hash": "017cb3633f38",
-"lastmod": "2026-11-28",
+"hash": "6d5baa00c961",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/sharqia/": {
-"hash": "858cf81e0c44",
-"lastmod": "2026-12-17",
+"hash": "dffb5d532e1b",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/sharqia/page/2/": {
-"hash": "b48cc96d7798",
-"lastmod": "2026-12-17",
+"hash": "bc2063f716f2",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/sharqia/page/3/": {
-"hash": "0afe96a25cfa",
-"lastmod": "2026-12-17",
+"hash": "83406942349e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/sharqia/page/4/": {
-"hash": "297c8f27f50c",
-"lastmod": "2026-12-17",
+"hash": "4d11cce1fe04",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/sharqia/page/5/": {
-"hash": "a3a2e89102bb",
-"lastmod": "2026-12-17",
+"hash": "c17a679218eb",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/governorates/sharqia/page/6/": {
@@ -19066,13 +19190,13 @@
 "en": 1
 },
 "/governorates/suez/": {
-"hash": "624d9922986c",
-"lastmod": "2026-12-17",
+"hash": "311530cdfd72",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/inbox/": {
-"hash": "bfae023028ee",
-"lastmod": "2026-12-17"
+"hash": "729154f891af",
+"lastmod": "2026-12-26"
 },
 "/industrial-zones/": {
 "hash": "378f3e128b8f",
@@ -19080,8 +19204,8 @@
 "en": 1
 },
 "/industrial-zones/explore/": {
-"hash": "ad0b5a4d7b96",
-"lastmod": "2026-12-17"
+"hash": "2390e272f98e",
+"lastmod": "2026-12-26"
 },
 "/industrial-zones/fz-alexandria/": {
 "hash": "f09126732990",
@@ -20280,8 +20404,8 @@
 "lastmod": "2026-11-18"
 },
 "/intl/": {
-"hash": "0276d82dfdc1",
-"lastmod": "2026-12-17"
+"hash": "c0f1a5834ca8",
+"lastmod": "2026-12-26"
 },
 "/janna-assistant/": {
 "hash": "d30b78e52832",
@@ -20289,49 +20413,49 @@
 "en": 1
 },
 "/leads/": {
-"hash": "e51e51727030",
-"lastmod": "2026-12-17"
+"hash": "1f2f65d72914",
+"lastmod": "2026-12-26"
 },
 "/legal/": {
-"hash": "65a926efb657",
-"lastmod": "2026-12-17"
+"hash": "b9140057cdfd",
+"lastmod": "2026-12-26"
 },
 "/login/": {
 "hash": "8327b499037a",
 "lastmod": "2026-11-28"
 },
 "/map/": {
-"hash": "06bfac05f989",
-"lastmod": "2026-12-17"
+"hash": "7e6e42881f73",
+"lastmod": "2026-12-26"
 },
 "/market-opportunities/": {
-"hash": "ee3caae6e7d1",
-"lastmod": "2026-12-17"
+"hash": "8e5878624daa",
+"lastmod": "2026-12-26"
 },
 "/market/": {
-"hash": "de324458a1e4",
-"lastmod": "2026-12-17"
+"hash": "a2c7d13029b3",
+"lastmod": "2026-12-26"
 },
 "/master-taxonomy/": {
-"hash": "3499df03fb1b",
-"lastmod": "2026-12-17"
+"hash": "96aae7312896",
+"lastmod": "2026-12-26"
 },
 "/media-center/": {
-"hash": "486e3dfa27d4",
-"lastmod": "2026-12-17"
+"hash": "81202ccb20dd",
+"lastmod": "2026-12-26"
 },
 "/meeting/": {
-"hash": "bd3c8066ee92",
-"lastmod": "2026-12-17"
+"hash": "58625a854f0e",
+"lastmod": "2026-12-26"
 },
 "/news/": {
-"hash": "5046a3774869",
-"lastmod": "2026-12-17",
+"hash": "84cfe51144a4",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/news/2026-07-25-9792c4/": {
-"hash": "0b5cd957b3a1",
-"lastmod": "2026-12-17"
+"hash": "b88cd2a82f96",
+"lastmod": "2026-12-26"
 },
 "/news/2026-08-05-6c7546/": {
 "hash": "4bf7a20459ce",
@@ -21321,54 +21445,175 @@
 "hash": "20ae6d127eb7",
 "lastmod": "2026-12-16"
 },
+"/news/2026-12-16-c01864/": {
+"hash": "321c20705f0e",
+"lastmod": "2026-12-16"
+},
+"/news/2026-12-16-dbf2b6/": {
+"hash": "d1648c4fdb87",
+"lastmod": "2026-12-16"
+},
+"/news/2026-12-16-e96d89/": {
+"hash": "b312d8eebffd",
+"lastmod": "2026-12-16"
+},
+"/news/2026-12-17-15fe3f/": {
+"hash": "0869d8a582a1",
+"lastmod": "2026-12-17"
+},
+"/news/2026-12-17-75cc32/": {
+"hash": "86d64dd6aa6d",
+"lastmod": "2026-12-17"
+},
+"/news/2026-12-17-bd8c67/": {
+"hash": "5d9cd7bcf8f9",
+"lastmod": "2026-12-17"
+},
+"/news/2026-12-17-f413ed/": {
+"hash": "0c0adfdab1e8",
+"lastmod": "2026-12-17"
+},
+"/news/2026-12-18-b4db91/": {
+"hash": "2633f871cd0b",
+"lastmod": "2026-12-18"
+},
+"/news/2026-12-18-f5f31b/": {
+"hash": "9edf4060d33f",
+"lastmod": "2026-12-18"
+},
+"/news/2026-12-19-cf06b6/": {
+"hash": "5b815e188337",
+"lastmod": "2026-12-19"
+},
+"/news/2026-12-19-e61113/": {
+"hash": "bb0aeeb127a0",
+"lastmod": "2026-12-19"
+},
+"/news/2026-12-20-3a547b/": {
+"hash": "8750cbf3e36d",
+"lastmod": "2026-12-20"
+},
+"/news/2026-12-20-e47fff/": {
+"hash": "a36bf7f6a512",
+"lastmod": "2026-12-20"
+},
+"/news/2026-12-20-efef90/": {
+"hash": "c55e04c6b60b",
+"lastmod": "2026-12-20"
+},
+"/news/2026-12-20-f2c499/": {
+"hash": "dade18604556",
+"lastmod": "2026-12-20"
+},
+"/news/2026-12-21-1f9794/": {
+"hash": "7822dcbca88b",
+"lastmod": "2026-12-21"
+},
+"/news/2026-12-21-3e27b4/": {
+"hash": "e6232e449a13",
+"lastmod": "2026-12-21"
+},
+"/news/2026-12-21-8e4b1e/": {
+"hash": "8ea451acf178",
+"lastmod": "2026-12-21"
+},
+"/news/2026-12-21-d331b7/": {
+"hash": "786cb92049ea",
+"lastmod": "2026-12-21"
+},
+"/news/2026-12-21-f26862/": {
+"hash": "cdedcb513abc",
+"lastmod": "2026-12-21"
+},
+"/news/2026-12-22-54f368/": {
+"hash": "31fc1b796b22",
+"lastmod": "2026-12-22"
+},
+"/news/2026-12-22-8b292f/": {
+"hash": "d8d5bd2a5a11",
+"lastmod": "2026-12-22"
+},
+"/news/2026-12-22-c40c72/": {
+"hash": "18de84980eb6",
+"lastmod": "2026-12-22"
+},
+"/news/2026-12-23-26e2ad/": {
+"hash": "94cae2154142",
+"lastmod": "2026-12-23"
+},
+"/news/2026-12-24-0e6399/": {
+"hash": "ee723e2241bd",
+"lastmod": "2026-12-24"
+},
+"/news/2026-12-24-8429d9/": {
+"hash": "6f2e65f8b134",
+"lastmod": "2026-12-24"
+},
+"/news/2026-12-24-de441c/": {
+"hash": "ef569a8110ca",
+"lastmod": "2026-12-24"
+},
 "/news/page/2/": {
-"hash": "f48dfff06b1e",
-"lastmod": "2026-12-17",
+"hash": "ebc8c3220efc",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/news/page/3/": {
-"hash": "af26fb87dc87",
-"lastmod": "2026-12-17",
+"hash": "145dad62556f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/news/page/4/": {
-"hash": "5b63bbcfedb1",
-"lastmod": "2026-12-17",
+"hash": "0fb718a97822",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/news/page/5/": {
-"hash": "5d6971e93e3f",
-"lastmod": "2026-12-17",
+"hash": "e9a7dad6e6b5",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/news/page/6/": {
+"hash": "62fc014555fa",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/news/search/": {
-"hash": "885c0382c9a5",
-"lastmod": "2026-12-17"
+"hash": "e3380bfa435d",
+"lastmod": "2026-12-26"
 },
 "/offers/": {
-"hash": "410c88ebf25a",
-"lastmod": "2026-12-17",
+"hash": "685d008d0c92",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/offers/ariika-bobbin-side-table-set/": {
-"hash": "d49dfaaca35b",
-"lastmod": "2026-12-12"
+"hash": "780298478ace",
+"lastmod": "2026-12-26"
+},
+"/offers/ariika-bubble-vase/": {
+"hash": "11aa70bb6120",
+"lastmod": "2026-12-22"
+},
+"/offers/ariika-cove-table-lamp/": {
+"hash": "21fa391f18b3",
+"lastmod": "2026-12-22"
 },
 "/offers/ariika-dune-table-lamp/": {
-"hash": "7c7778ba8c9d",
-"lastmod": "2026-12-12"
+"hash": "cf881cd4ae6d",
+"lastmod": "2026-12-26"
 },
 "/offers/ariika-fringe-honeycomb-throw-blanket/": {
-"hash": "030e99fbc5da",
-"lastmod": "2026-12-17"
+"hash": "6eeb1811dfe5",
+"lastmod": "2026-12-26"
 },
 "/offers/ariika-janubi-kilim-cushion/": {
-"hash": "ea03237887e2",
-"lastmod": "2026-12-12"
+"hash": "625641467c2f",
+"lastmod": "2026-12-26"
 },
 "/offers/ariika-kids-bathrobe/": {
-"hash": "bed0d778db9d",
-"lastmod": "2026-12-17"
+"hash": "46253766d23c",
+"lastmod": "2026-12-26"
 },
 "/offers/ariika-king-percale-essentials-set/": {
 "hash": "224fcf4150dc",
@@ -21380,9 +21625,13 @@
 "lastmod": "2026-11-28",
 "gone": "2026-12-17"
 },
+"/offers/ariika-tamra-cushion/": {
+"hash": "5c2599f5bccc",
+"lastmod": "2026-12-22"
+},
 "/offers/ariika-travertine-dome-pendant-light/": {
-"hash": "6fa734bc328b",
-"lastmod": "2026-12-12"
+"hash": "fd6a99a33b7e",
+"lastmod": "2026-12-26"
 },
 "/offers/btech-alaska-chest-freezer-ch200/": {
 "hash": "73424624c65c",
@@ -21415,8 +21664,8 @@
 "gone": "2026-12-17"
 },
 "/offers/btech-fresh-jumbo-air-cooler-120l/": {
-"hash": "ef16d50a7dd8",
-"lastmod": "2026-12-17"
+"hash": "395be81736cb",
+"lastmod": "2026-12-26"
 },
 "/offers/btech-fresh-relax-led-50-water-heater/": {
 "hash": "09f1d8bcc21c",
@@ -21450,15 +21699,16 @@
 },
 "/offers/btech-ph-hot-cold-water-dispenser-wd2tsbph/": {
 "hash": "c0b3e5f2c693",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/btech-philips-stylecare-straightening-brush-bhh880/": {
-"hash": "858ed95fe305",
-"lastmod": "2026-12-12"
+"hash": "b7cc21f13f71",
+"lastmod": "2026-12-26"
 },
 "/offers/btech-rovo-granite-electric-kettle-1-8l-eb-180g/": {
-"hash": "c0c890e6c7d5",
-"lastmod": "2026-12-12"
+"hash": "cf24e7b63a6a",
+"lastmod": "2026-12-26"
 },
 "/offers/btech-tornado-drum-vacuum-1800w/": {
 "hash": "9db44588665d",
@@ -21491,32 +21741,40 @@
 "gone": "2026-12-17"
 },
 "/offers/elsallab-househub-g-line-sofa-set-3-pieces/": {
-"hash": "28afa638ed92",
-"lastmod": "2026-12-12"
+"hash": "0f017a3a62b0",
+"lastmod": "2026-12-26"
 },
 "/offers/elsallab-ideal-standard-sophia-toilet-set/": {
-"hash": "6633b76a649c",
-"lastmod": "2026-12-12"
+"hash": "2222b3f3fd92",
+"lastmod": "2026-12-26"
 },
 "/offers/elsallab-ideal-standard-space-basin-60cm/": {
-"hash": "514485077e8b",
-"lastmod": "2026-12-12"
+"hash": "e9126d2e097c",
+"lastmod": "2026-12-26"
+},
+"/offers/elsallab-mac-qoot-rug-set-2-pieces-150x200/": {
+"hash": "89bd9dbbcb0f",
+"lastmod": "2026-12-22"
 },
 "/offers/elsallab-mac-qoot-rug-set-2-pieces/": {
-"hash": "b4857409917b",
-"lastmod": "2026-12-12"
+"hash": "71e9ae514e18",
+"lastmod": "2026-12-26"
+},
+"/offers/elsallab-mac-qoot-rug-set-3-pieces-120x80-150x200/": {
+"hash": "93428c473b13",
+"lastmod": "2026-12-22"
 },
 "/offers/elsallab-mac-qoot-rug-set-3-pieces/": {
-"hash": "aaec7e15eeb0",
-"lastmod": "2026-12-12"
+"hash": "9f551c0b4936",
+"lastmod": "2026-12-26"
 },
 "/offers/elsallab-white-ville-smart-sanitaryware-set/": {
-"hash": "5e14c528a2ba",
-"lastmod": "2026-12-12"
+"hash": "952097519c7a",
+"lastmod": "2026-12-26"
 },
 "/offers/gourmet-batchelors-cup-a-soup-oxtail/": {
-"hash": "eec2609ade34",
-"lastmod": "2026-12-17"
+"hash": "900caf9ab826",
+"lastmod": "2026-12-26"
 },
 "/offers/gourmet-danone-activia-natural-plain-yogurt/": {
 "hash": "c84a296253c5",
@@ -21529,12 +21787,12 @@
 "gone": "2026-12-17"
 },
 "/offers/gourmet-el-doha-fajita-seasoning/": {
-"hash": "1d059101241b",
-"lastmod": "2026-12-17"
+"hash": "e4c03cb439c1",
+"lastmod": "2026-12-26"
 },
 "/offers/gourmet-el-doha-shawarma-mix/": {
-"hash": "11a43145d8f0",
-"lastmod": "2026-12-17"
+"hash": "b0787dd191bf",
+"lastmod": "2026-12-26"
 },
 "/offers/gourmet-organic-nation-rice-cake-cheese-bites/": {
 "hash": "ccb2958ec37e",
@@ -21542,12 +21800,12 @@
 "gone": "2026-12-17"
 },
 "/offers/homzmart-englander-victoria-single-mattress/": {
-"hash": "6b63ef313efe",
-"lastmod": "2026-12-17"
+"hash": "aa05e5e0771d",
+"lastmod": "2026-12-26"
 },
 "/offers/homzmart-mattress-180x200-connected-coils/": {
-"hash": "5a7bc6ee4355",
-"lastmod": "2026-12-17"
+"hash": "2b426266f0f6",
+"lastmod": "2026-12-26"
 },
 "/offers/homzmart-mdf-buffet-brown-white/": {
 "hash": "dfaab3c6222b",
@@ -21560,8 +21818,8 @@
 "gone": "2026-12-17"
 },
 "/offers/homzmart-mdf-single-bed-pink-100x200/": {
-"hash": "fc218d15b4ab",
-"lastmod": "2026-12-17"
+"hash": "84fec64b8680",
+"lastmod": "2026-12-26"
 },
 "/offers/homzmart-metal-mdf-dining-set-3pcs/": {
 "hash": "bdbc3e89119e",
@@ -21574,26 +21832,39 @@
 "gone": "2026-12-17"
 },
 "/offers/homzmart-steel-glass-console-black-gold/": {
-"hash": "1d65a15f395d",
-"lastmod": "2026-12-17"
+"hash": "19cabdf6215e",
+"lastmod": "2026-12-26"
 },
 "/offers/inyourshoe-black-border-washed-straight-jeans/": {
 "hash": "2216bc90702b",
 "lastmod": "2026-11-18",
 "gone": "2026-12-17"
 },
+"/offers/inyourshoe-black-worldwide-oversized-mock-neck/": {
+"hash": "365d3e3509dc",
+"lastmod": "2026-12-22"
+},
 "/offers/inyourshoe-brown-oversized-coat/": {
 "hash": "37417f120e51",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/inyourshoe-counting-sheeps-fluffy-pjoys/": {
 "hash": "c662d1caa816",
 "lastmod": "2026-11-18",
 "gone": "2026-12-17"
 },
+"/offers/inyourshoe-female-black-leather-pants/": {
+"hash": "507d2a6cfb48",
+"lastmod": "2026-12-22"
+},
 "/offers/inyourshoe-off-white-super-oversized-kids-tee/": {
-"hash": "6469a1cc818c",
-"lastmod": "2026-12-12"
+"hash": "5d8eea3cb607",
+"lastmod": "2026-12-26"
+},
+"/offers/inyourshoe-olive-mini-skort/": {
+"hash": "9ea989b77853",
+"lastmod": "2026-12-22"
 },
 "/offers/inyourshoe-olive-regular-windbreaker/": {
 "hash": "bd33b05e76b1",
@@ -21602,15 +21873,21 @@
 },
 "/offers/inyourshoe-orange-denim-jacket/": {
 "hash": "bb4035ec7867",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/inyourshoe-pack-of-6-fluffy-socks/": {
-"hash": "e8e212d66517",
-"lastmod": "2026-12-17"
+"hash": "b1a04a6d4002",
+"lastmod": "2026-12-26"
 },
 "/offers/inyourshoe-pastel-yellow-corduroy-hand-bag/": {
 "hash": "b989422a4462",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
+},
+"/offers/inyourshoe-the-archives-boxy-shirt/": {
+"hash": "c038b3c5293c",
+"lastmod": "2026-12-22"
 },
 "/offers/mahgoub-bathroom-unit-80cm-sink-2-drawers/": {
 "hash": "d412361464b2",
@@ -21619,7 +21896,8 @@
 },
 "/offers/mahgoub-cleopatra-floor-porcelain-traventino-ivory-60x120/": {
 "hash": "85ea81046635",
-"lastmod": "2026-12-17"
+"lastmod": "2026-12-17",
+"gone": "2026-12-26"
 },
 "/offers/mahgoub-cleopatra-floor-porcelain-urano-60x120/": {
 "hash": "ff3bb02129da",
@@ -21628,19 +21906,21 @@
 },
 "/offers/mahgoub-cleopatra-wall-ceramic-lucy-30x60/": {
 "hash": "647d1487e96f",
-"lastmod": "2026-12-17"
+"lastmod": "2026-12-17",
+"gone": "2026-12-26"
 },
 "/offers/mahgoub-gemma-wall-ceramic-lugano-60x180/": {
 "hash": "6930b08d44b7",
-"lastmod": "2026-12-17"
+"lastmod": "2026-12-17",
+"gone": "2026-12-26"
 },
 "/offers/mahgoub-ideal-standard-europa-kitchen-mixer/": {
-"hash": "1e5fcd5653d2",
-"lastmod": "2026-12-17"
+"hash": "988c48550b8e",
+"lastmod": "2026-12-26"
 },
 "/offers/mahgoub-ideal-standard-san-remo-toilet-tank/": {
-"hash": "aa40b7ef9ba4",
-"lastmod": "2026-12-17"
+"hash": "737bb4e90e08",
+"lastmod": "2026-12-26"
 },
 "/offers/mahgoub-lecico-toilet-set-matrix-sprayer/": {
 "hash": "fcf46b3f01cd",
@@ -21649,27 +21929,31 @@
 },
 "/offers/mahgoub-lecico-toilet-set-zara-white/": {
 "hash": "413a6843143f",
-"lastmod": "2026-12-17"
+"lastmod": "2026-12-17",
+"gone": "2026-12-26"
 },
 "/offers/mahgoub-marble-toilet-paper-holder/": {
-"hash": "bc66733fe2f1",
-"lastmod": "2026-12-17"
+"hash": "9d954e46152d",
+"lastmod": "2026-12-26"
 },
 "/offers/metro-abu-auf-coffee-espresso-barista-can-200g/": {
 "hash": "34287f9f97d4",
-"lastmod": "2026-12-17"
+"lastmod": "2026-12-17",
+"gone": "2026-12-26"
 },
 "/offers/metro-al-doha-fine-flour-1kg/": {
-"hash": "4a9f886b306e",
-"lastmod": "2026-12-17"
+"hash": "c8d33c0b10ac",
+"lastmod": "2026-12-26"
 },
 "/offers/metro-al-doha-penne-pasta-400g/": {
 "hash": "1d971013d047",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-atyab-beef-burger-1kg-20pc/": {
 "hash": "5c3f6e4914f9",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-domty-feta-plus-cheese-500g/": {
 "hash": "ecbbdefa5b3d",
@@ -21678,23 +21962,27 @@
 },
 "/offers/metro-el-bawadi-halawa-550g/": {
 "hash": "fa4a9fc0e4f4",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-el-rashidi-halawa-plain-900g/": {
 "hash": "e4531114bcc0",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-el-rashidi-tahina-450g/": {
 "hash": "e1e32ac4ccc4",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-imtenan-clover-pure-bee-honey-800g/": {
 "hash": "05caac36bf96",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-isis-natura-fennel-20-bags/": {
-"hash": "5ac9b1ac2f12",
-"lastmod": "2026-12-17"
+"hash": "655efa58e30b",
+"lastmod": "2026-12-26"
 },
 "/offers/metro-juhayna-full-cream-milk-1l-6pc-s-o/": {
 "hash": "7f99cf88fb65",
@@ -21702,20 +21990,23 @@
 "gone": "2026-12-17"
 },
 "/offers/metro-koki-chicken-nuggets-60pc/": {
-"hash": "fad8b2c3d554",
-"lastmod": "2026-12-17"
+"hash": "225324dcc0dd",
+"lastmod": "2026-12-26"
 },
 "/offers/metro-lurpak-unsalted-butter-400g/": {
 "hash": "7262ebf3c6d4",
-"lastmod": "2026-12-17"
+"lastmod": "2026-12-17",
+"gone": "2026-12-26"
 },
 "/offers/metro-nivea-soft-moisturising-cream-100ml/": {
 "hash": "e679c4443d26",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-persil-power-washing-gel-2-6l/": {
 "hash": "15f5da86e71a",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-regina-spaghetti/": {
 "hash": "11d03a9ac3f6",
@@ -21724,19 +22015,20 @@
 },
 "/offers/metro-rehana-egyptian-white-rice-5kg/": {
 "hash": "b61cf7bee7df",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/metro-sekem-organic-hibiscus-tea-20-bags/": {
-"hash": "c3457b763aeb",
-"lastmod": "2026-12-17"
+"hash": "045edcf5c304",
+"lastmod": "2026-12-26"
 },
 "/offers/metro-shamadan-new-katakito-chocolate-1pc/": {
-"hash": "991e2c8fc223",
-"lastmod": "2026-12-17"
+"hash": "39dd89caac90",
+"lastmod": "2026-12-26"
 },
 "/offers/metro-temmys-corn-flakes-300g/": {
-"hash": "6d60e6248bc0",
-"lastmod": "2026-12-12"
+"hash": "2b94652f484f",
+"lastmod": "2026-12-26"
 },
 "/offers/nilestock-boys-gabardine-pants/": {
 "hash": "2207bee6bd49",
@@ -21744,8 +22036,12 @@
 "gone": "2026-12-17"
 },
 "/offers/nilestock-kids-cotton-sweatpants/": {
-"hash": "bfab403cb50d",
-"lastmod": "2026-12-12"
+"hash": "ea313eb50fe0",
+"lastmod": "2026-12-26"
+},
+"/offers/nilestock-kids-printed-short-sleeve-tshirt/": {
+"hash": "497c6835fe40",
+"lastmod": "2026-12-22"
 },
 "/offers/nilestock-men-s-cotton-polo-t-shirt/": {
 "hash": "0a6783809b42",
@@ -21754,20 +22050,28 @@
 },
 "/offers/nilestock-mens-cotton-polo-t-shirt/": {
 "hash": "82e48599a62a",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
 },
 "/offers/nilestock-mens-crew-neck-knit-pullover/": {
-"hash": "7d6310c01b62",
-"lastmod": "2026-12-12"
+"hash": "919d4e01c818",
+"lastmod": "2026-12-26"
 },
 "/offers/nilestock-womens-cotton-leggings/": {
-"hash": "d703200181b5",
-"lastmod": "2026-12-12"
+"hash": "ce73ee21d273",
+"lastmod": "2026-12-26"
+},
+"/offers/nilestock-womens-printed-leggings/": {
+"hash": "e276f2c05ddc",
+"lastmod": "2026-12-22"
 },
 "/offers/nilestock-womens-wide-leg-sweatpants/": {
-"hash": "836a685fd2e2",
-"lastmod": "2026-11-18",
-"gone": "2026-12-17"
+"hash": "4d132b9cb52e",
+"lastmod": "2026-12-26"
+},
+"/offers/nillens-athena-dress-white/": {
+"hash": "55920dce3256",
+"lastmod": "2026-12-22"
 },
 "/offers/nillens-blue-kaleidoscope-pillowcase-set-of-2-350-tc/": {
 "hash": "7ed5a285b9bd",
@@ -21776,7 +22080,16 @@
 },
 "/offers/nillens-blue-lotus-linen-placemats-set-of-2/": {
 "hash": "5e46565eb47e",
-"lastmod": "2026-12-12"
+"lastmod": "2026-12-12",
+"gone": "2026-12-26"
+},
+"/offers/nillens-burgundy-dalia-cotton-pants/": {
+"hash": "ee8471cedb61",
+"lastmod": "2026-12-22"
+},
+"/offers/nillens-lilac-tie-dye-midi-skirt/": {
+"hash": "472214a05087",
+"lastmod": "2026-12-22"
 },
 "/offers/nillens-mustard-ikat-flowers-printed-duvet-pillowcases/": {
 "hash": "2c1167894138",
@@ -21784,8 +22097,8 @@
 "gone": "2026-12-17"
 },
 "/offers/nillens-navy-dalia-cotton-pants/": {
-"hash": "d4de8dd18da5",
-"lastmod": "2026-12-12"
+"hash": "75002f3e2366",
+"lastmod": "2026-12-26"
 },
 "/offers/nillens-navy-hooded-sweatshirt/": {
 "hash": "0ab16391ad3f",
@@ -21798,12 +22111,12 @@
 "gone": "2026-12-17"
 },
 "/offers/nillens-sky-blue-soleil-dress/": {
-"hash": "e8b383d4f7d8",
-"lastmod": "2026-12-12"
+"hash": "ab967954597a",
+"lastmod": "2026-12-26"
 },
 "/offers/nillens-teal-cotton-napkins-set-of-2/": {
-"hash": "5ca73ee8a062",
-"lastmod": "2026-12-12"
+"hash": "71a958a54645",
+"lastmod": "2026-12-26"
 },
 "/offers/pavo-leen-slipper/": {
 "hash": "d94c517572ba",
@@ -21826,8 +22139,8 @@
 "gone": "2026-12-17"
 },
 "/offers/search/": {
-"hash": "d4a62bfb7ddd",
-"lastmod": "2026-12-17"
+"hash": "5ada47ffaf14",
+"lastmod": "2026-12-26"
 },
 "/offers/seoudi-abu-auf-classic-instant-coffee-100-g/": {
 "hash": "f12f1c0f9aec",
@@ -21980,12 +22293,12 @@
 "gone": "2026-12-17"
 },
 "/outlets/": {
-"hash": "a30031fa930f",
-"lastmod": "2026-12-17"
+"hash": "fc0c80926738",
+"lastmod": "2026-12-26"
 },
 "/pay/": {
-"hash": "cf94f05f6ed4",
-"lastmod": "2026-12-17"
+"hash": "840a7bf87c10",
+"lastmod": "2026-12-26"
 },
 "/products/": {
 "hash": "1d7fd7fa4637",
@@ -22008,16 +22321,16 @@
 "en": 1
 },
 "/profiles-desk/": {
-"hash": "c5556c36029c",
-"lastmod": "2026-12-17"
+"hash": "3050090db437",
+"lastmod": "2026-12-26"
 },
 "/project-news/": {
-"hash": "176f705468c1",
-"lastmod": "2026-12-17"
+"hash": "f818fabe6939",
+"lastmod": "2026-12-26"
 },
 "/projects/": {
-"hash": "047fb78be04d",
-"lastmod": "2026-12-17",
+"hash": "0444d25e6368",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/projects/r001/": {
@@ -22490,21 +22803,81 @@
 "lastmod": "2026-12-05",
 "en": 1
 },
+"/projects/r095/": {
+"hash": "e34f92840d10",
+"lastmod": "2026-12-26",
+"en": 1
+},
+"/projects/r096/": {
+"hash": "eca9f11761f1",
+"lastmod": "2026-05-12",
+"en": 1
+},
+"/projects/r097/": {
+"hash": "7974082310aa",
+"lastmod": "2026-05-12",
+"en": 1
+},
+"/projects/r098/": {
+"hash": "5697734d8b9a",
+"lastmod": "2026-05-12",
+"en": 1
+},
+"/projects/r099/": {
+"hash": "989ba8cc4145",
+"lastmod": "2026-03-17",
+"en": 1
+},
+"/projects/r100/": {
+"hash": "9ea13c398576",
+"lastmod": "2026-09-17",
+"en": 1
+},
+"/projects/r101/": {
+"hash": "18ea80d014f2",
+"lastmod": "2026-01-19",
+"en": 1
+},
+"/projects/r102/": {
+"hash": "8fa6e95761d1",
+"lastmod": "2026-03-12",
+"en": 1
+},
+"/projects/r103/": {
+"hash": "2c23b7065fd9",
+"lastmod": "2026-12-09",
+"en": 1
+},
+"/projects/r104/": {
+"hash": "82c7831452e2",
+"lastmod": "2026-06-17",
+"en": 1
+},
+"/projects/r105/": {
+"hash": "f0799cf263fd",
+"lastmod": "2026-12-09",
+"en": 1
+},
+"/projects/r106/": {
+"hash": "8daa45ace441",
+"lastmod": "2026-09-23",
+"en": 1
+},
 "/projects/search/": {
-"hash": "5f661ad48a23",
-"lastmod": "2026-12-17"
+"hash": "e9c3bcc081a4",
+"lastmod": "2026-12-26"
 },
 "/radar/": {
-"hash": "cc4ebe7403f6",
-"lastmod": "2026-12-17"
+"hash": "6d5398e762c7",
+"lastmod": "2026-12-26"
 },
 "/register/": {
-"hash": "00ebe7154676",
-"lastmod": "2026-12-17"
+"hash": "7d93775cb05d",
+"lastmod": "2026-12-26"
 },
 "/research/": {
-"hash": "df37865fe24c",
-"lastmod": "2026-12-17"
+"hash": "adef5f19322f",
+"lastmod": "2026-12-26"
 },
 "/rfq/": {
 "hash": "590a51566c65",
@@ -22512,8 +22885,8 @@
 "en": 1
 },
 "/rfq/search/": {
-"hash": "d50ab4513165",
-"lastmod": "2026-12-17"
+"hash": "7cf3261fef36",
+"lastmod": "2026-12-26"
 },
 "/rfq/تقرير-تحليل-طلب-عرض-سعر-توريد-غلاف-وع/": {
 "hash": "e40bb1a182e3",
@@ -22541,26 +22914,34 @@
 "en": 1
 },
 "/seo-admin/": {
-"hash": "45939471a538",
-"lastmod": "2026-12-17"
+"hash": "96c57823851f",
+"lastmod": "2026-12-26"
 },
 "/seo-team/": {
-"hash": "a4ff54f5dc8d",
-"lastmod": "2026-12-17"
+"hash": "03c3bd2e6775",
+"lastmod": "2026-12-26"
 },
 "/site-map/": {
-"hash": "d293b427a353",
-"lastmod": "2026-12-17",
+"hash": "b38f4f3261ea",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/suppliers/": {
-"hash": "a8877ae100b7",
-"lastmod": "2026-12-17"
+"hash": "70c6c6b770a4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/0232026/": {
+"hash": "76443a575b47",
+"lastmod": "2026-04-07"
 },
 "/tender-item/12-2026-bapco-br2630001687/": {
 "hash": "44e875ba981c",
 "lastmod": "2026-12-17",
 "en": 1
+},
+"/tender-item/123842610/": {
+"hash": "03ab25c726e1",
+"lastmod": "2025-08-04"
 },
 "/tender-item/13-2026-masen/": {
 "hash": "6a89a1f86d89",
@@ -22573,8 +22954,8 @@
 "en": 1
 },
 "/tender-item/16-2026-bapco-be2630001635/": {
-"hash": "4ab05c038a87",
-"lastmod": "2026-12-03",
+"hash": "b9d9cce5d15c",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/163-c1-2-g-mosap3-26/": {
@@ -22600,6 +22981,26 @@
 "/tender-item/2026-4778-512/": {
 "hash": "944db27ba86f",
 "lastmod": "2026-12-17",
+"en": 1
+},
+"/tender-item/2332602987/": {
+"hash": "4c772e9e3c8e",
+"lastmod": "2026-11-17",
+"en": 1
+},
+"/tender-item/2332603150/": {
+"hash": "a3c5393a2bfc",
+"lastmod": "2026-11-30",
+"en": 1
+},
+"/tender-item/2412602163/": {
+"hash": "dd1429e5eb9d",
+"lastmod": "2026-12-01",
+"en": 1
+},
+"/tender-item/2425644/": {
+"hash": "6cb170052365",
+"lastmod": "2026-12-02",
 "en": 1
 },
 "/tender-item/28-2026-gfg-26-gf-78298-btb/": {
@@ -22638,8 +23039,8 @@
 "en": 1
 },
 "/tender-item/549-2026-btb-be2630001002/": {
-"hash": "fc6586daf7b1",
-"lastmod": "2026-12-17",
+"hash": "9285f55afb07",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/550-2026-btb-pt-csd-mh-2026-148/": {
@@ -22653,8 +23054,8 @@
 "en": 1
 },
 "/tender-item/558-2026-btb-be2630001388/": {
-"hash": "5ad8972555d5",
-"lastmod": "2026-12-17",
+"hash": "983c93f16668",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/596-2026-btb-pt-csd-mm-2026-151/": {
@@ -22673,8 +23074,8 @@
 "en": 1
 },
 "/tender-item/600-2026-btb-tp-1405-2026/": {
-"hash": "208826973110",
-"lastmod": "2026-11-25",
+"hash": "46a8f4c6a202",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/606-2026-btb-br2630001352/": {
@@ -22688,8 +23089,8 @@
 "en": 1
 },
 "/tender-item/610-2026-btb-pt-csd-hr-2026-147-ltc/": {
-"hash": "ad593896722c",
-"lastmod": "2026-12-02",
+"hash": "51f144bff7c6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/70-2026-csd-in-csd-ay-2026-133/": {
@@ -22713,8 +23114,8 @@
 "en": 1
 },
 "/tender-item/785520-2026/": {
-"hash": "94c349ec6bb4",
-"lastmod": "2026-12-17",
+"hash": "047340885d89",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/79-2026-csd-in-csd-fn-2026-157/": {
@@ -22723,8 +23124,8 @@
 "en": 1
 },
 "/tender-item/790639-2026/": {
-"hash": "a3da340018b0",
-"lastmod": "2026-12-17",
+"hash": "398ee2108c95",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/791631-2026/": {
@@ -22738,8 +23139,8 @@
 "en": 1
 },
 "/tender-item/792576-2026/": {
-"hash": "673bc7603d6f",
-"lastmod": "2026-12-17",
+"hash": "7e5dfb7daa30",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/794742-2026/": {
@@ -22748,8 +23149,8 @@
 "en": 1
 },
 "/tender-item/795065-2026/": {
-"hash": "3f6dbc8feb44",
-"lastmod": "2026-12-17",
+"hash": "c43c40a26b3c",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/795333-2026/": {
@@ -22768,23 +23169,23 @@
 "en": 1
 },
 "/tender-item/796076-2026/": {
-"hash": "c4b17c60e76d",
-"lastmod": "2026-12-17",
+"hash": "94d24fbb8e0c",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/796087-2026/": {
-"hash": "cba68e2cd2bd",
-"lastmod": "2026-12-17",
+"hash": "67e61981b05e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/796421-2026/": {
-"hash": "2e58a0eaf5c8",
-"lastmod": "2026-12-17",
+"hash": "d43494915dcd",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/796435-2026/": {
-"hash": "813d47914ed9",
-"lastmod": "2026-12-17",
+"hash": "42300e97b40d",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/796541-2026/": {
@@ -22808,8 +23209,8 @@
 "en": 1
 },
 "/tender-item/bf-pst2-527961-cw-rfb/": {
-"hash": "1b4059fa7866",
-"lastmod": "2026-12-04",
+"hash": "d935a7369833",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/cm-camrail-438657-go-rfb/": {
@@ -22833,8 +23234,8 @@
 "en": 1
 },
 "/tender-item/drpco-sn-promoged-583336-go-rfb/": {
-"hash": "929dc0f2bda9",
-"lastmod": "2026-12-02",
+"hash": "8286ab84a5e8",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-001/": {
@@ -23054,23 +23455,19 @@
 },
 "/tender-item/eg-tnd-045/": {
 "hash": "bd32c2ec7e52",
-"lastmod": "2026-12-17",
-"en": 1
+"lastmod": "2026-12-17"
 },
 "/tender-item/eg-tnd-046/": {
 "hash": "81d46d98ef0b",
-"lastmod": "2026-12-17",
-"en": 1
+"lastmod": "2026-12-17"
 },
 "/tender-item/eg-tnd-047/": {
 "hash": "8686cb28ce2e",
-"lastmod": "2026-12-17",
-"en": 1
+"lastmod": "2026-12-17"
 },
 "/tender-item/eg-tnd-048/": {
 "hash": "7fe62b0b01d3",
-"lastmod": "2026-12-17",
-"en": 1
+"lastmod": "2026-12-17"
 },
 "/tender-item/eg-tnd-049/": {
 "hash": "29b2d973a097",
@@ -23126,8 +23523,8 @@
 "lastmod": "2026-12-17"
 },
 "/tender-item/eg-tnd-062/": {
-"hash": "282091025d9f",
-"lastmod": "2026-11-24",
+"hash": "8e8d8b3388b8",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-063/": {
@@ -23136,18 +23533,18 @@
 "en": 1
 },
 "/tender-item/eg-tnd-064/": {
-"hash": "98e75579fcca",
-"lastmod": "2026-12-02",
+"hash": "10ceaa1680d2",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-065/": {
-"hash": "c4ad44f88d9d",
-"lastmod": "2026-12-02",
+"hash": "be6e93113414",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-066/": {
-"hash": "13e085dc5e0a",
-"lastmod": "2026-11-28",
+"hash": "b5084e5e1204",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-067/": {
@@ -23176,13 +23573,13 @@
 "en": 1
 },
 "/tender-item/eg-tnd-072/": {
-"hash": "7dba77cb3960",
-"lastmod": "2026-12-02",
+"hash": "15f4008e7e01",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-073/": {
-"hash": "345dd131d0f5",
-"lastmod": "2026-12-02",
+"hash": "d7c716128199",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-074/": {
@@ -23196,8 +23593,8 @@
 "en": 1
 },
 "/tender-item/eg-tnd-076/": {
-"hash": "15906bd1822c",
-"lastmod": "2026-12-02",
+"hash": "97664d2d4a1a",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-077/": {
@@ -23231,28 +23628,28 @@
 "en": 1
 },
 "/tender-item/eg-tnd-083/": {
-"hash": "24f7fec95075",
-"lastmod": "2026-12-05",
+"hash": "f1457c84f242",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-084/": {
-"hash": "f737a7cccc83",
-"lastmod": "2026-11-22",
+"hash": "976bbdd2c1c0",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-085/": {
-"hash": "ad955a206d7d",
-"lastmod": "2026-12-05",
+"hash": "d1a4c47a6956",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-086/": {
-"hash": "348a21ace9fa",
-"lastmod": "2026-12-02",
+"hash": "117b7a4317c5",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-087/": {
-"hash": "4f53447c0303",
-"lastmod": "2026-12-01",
+"hash": "b71adddab99b",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/eg-tnd-088/": {
@@ -23370,8 +23767,7 @@
 },
 "/tender-item/eg-tnd-111/": {
 "hash": "009bd3eccb91",
-"lastmod": "2026-09-06",
-"en": 1
+"lastmod": "2026-09-06"
 },
 "/tender-item/eg-tnd-112/": {
 "hash": "fd1c99a88bee",
@@ -23396,6 +23792,66 @@
 "hash": "2f43bf2cd1e8",
 "lastmod": "2026-06-13"
 },
+"/tender-item/eg-tnd-117/": {
+"hash": "1bafa0153dee",
+"lastmod": "2026-12-17",
+"en": 1
+},
+"/tender-item/eg-tnd-118/": {
+"hash": "32abfde07605",
+"lastmod": "2026-12-17",
+"en": 1
+},
+"/tender-item/eg-tnd-119/": {
+"hash": "04897fa86154",
+"lastmod": "2026-12-21",
+"en": 1
+},
+"/tender-item/eg-tnd-120/": {
+"hash": "6acedc00627e",
+"lastmod": "2026-12-17",
+"en": 1
+},
+"/tender-item/eg-tnd-121/": {
+"hash": "93dc8e8a02c0",
+"lastmod": "2026-12-07",
+"en": 1
+},
+"/tender-item/eg-tnd-122/": {
+"hash": "4892d1c1c88d",
+"lastmod": "2026-12-21",
+"en": 1
+},
+"/tender-item/eg-tnd-123/": {
+"hash": "7fb0ca9e962f",
+"lastmod": "2026-12-21",
+"en": 1
+},
+"/tender-item/eg-tnd-124/": {
+"hash": "0b4ce6dabba7",
+"lastmod": "2026-12-21",
+"en": 1
+},
+"/tender-item/eg-tnd-125/": {
+"hash": "ddfea4086467",
+"lastmod": "2026-12-21",
+"en": 1
+},
+"/tender-item/eg-tnd-126/": {
+"hash": "7891554faf4b",
+"lastmod": "2026-11-14",
+"en": 1
+},
+"/tender-item/eg-tnd-127/": {
+"hash": "7988ffa79112",
+"lastmod": "2026-12-02",
+"en": 1
+},
+"/tender-item/eg-tnd-128/": {
+"hash": "e4461050df8c",
+"lastmod": "2026-12-26",
+"en": 1
+},
 "/tender-item/et-amhara-udib-561148-go-rfb/": {
 "hash": "19f1b8380992",
 "lastmod": "2026-12-03",
@@ -23412,8 +23868,8 @@
 "en": 1
 },
 "/tender-item/et-moa-574512-go-rfb/": {
-"hash": "39ad7ad3748b",
-"lastmod": "2026-12-01",
+"hash": "5fb0cda6e4ec",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/et-moh-537673-go-rfb/": {
@@ -23422,8 +23878,8 @@
 "en": 1
 },
 "/tender-item/et-som-rpcu-570435-go-rfb/": {
-"hash": "48a11670d999",
-"lastmod": "2026-11-27",
+"hash": "8720c5056769",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/gc2w2c/": {
@@ -23481,6 +23937,11 @@
 "lastmod": "2026-12-17",
 "en": 1
 },
+"/tender-item/mne-wbttfp-tf0d2400-g-rfb-26-2-2-2/": {
+"hash": "1c087354d1bc",
+"lastmod": "2026-12-16",
+"en": 1
+},
 "/tender-item/moes-uiherp-c2-mergers-81-r/": {
 "hash": "d47b055a2654",
 "lastmod": "2026-11-26",
@@ -23506,6 +23967,11 @@
 "lastmod": "2026-12-17",
 "en": 1
 },
+"/tender-item/mz-edm-554192-go-rfb/": {
+"hash": "1f666ab76027",
+"lastmod": "2026-12-15",
+"en": 1
+},
 "/tender-item/mz-edm-554194-go-rfb/": {
 "hash": "8bae394880b9",
 "lastmod": "2026-12-17",
@@ -23516,9 +23982,14 @@
 "lastmod": "2026-12-09",
 "en": 1
 },
+"/tender-item/mz-edm-585750-go-rfb/": {
+"hash": "d08d2e418a2a",
+"lastmod": "2026-12-15",
+"en": 1
+},
 "/tender-item/n030-2026-aon-niger-lire/": {
-"hash": "e33ad9cc1c45",
-"lastmod": "2026-12-01",
+"hash": "64e5e1ec9e0b",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/ne-p-lire-564566-go-rfb/": {
@@ -23527,8 +23998,8 @@
 "en": 1
 },
 "/tender-item/ng-kano-state-559216-go-rfb/": {
-"hash": "896c525b318f",
-"lastmod": "2026-11-30",
+"hash": "9b41a75b8675",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/pk-kp-sdu-577974-go-rfb/": {
@@ -23546,9 +24017,14 @@
 "lastmod": "2026-12-17",
 "en": 1
 },
+"/tender-item/qc-tc-mp-101-25/": {
+"hash": "7e5220dce76e",
+"lastmod": "2025-08-17"
+},
 "/tender-item/rfq-request-for-quotation-طلب-عرض-سعر-مواسير-حديدية-ملح/": {
 "hash": "91f4ab45b612",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/rw-rbc-566628-go-rfb/": {
 "hash": "e6105ca1f7aa",
@@ -23576,14 +24052,194 @@
 "en": 1
 },
 "/tender-item/sz-ecc-575165-go-rfb/": {
-"hash": "903d8793dfba",
-"lastmod": "2026-12-17",
+"hash": "7026adeeb941",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/t-03aa/": {
 "hash": "c65c6f83b0ee",
 "lastmod": "2026-12-02",
 "en": 1
+},
+"/tender-item/tender-107377397/": {
+"hash": "77a7ac816f03",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-116491345/": {
+"hash": "a403886901ed",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-116537512/": {
+"hash": "9dee822d4441",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-116537513/": {
+"hash": "37f44756c7ce",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-116537514/": {
+"hash": "32eb54eba4b2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-116647792/": {
+"hash": "af60c6b3c607",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-116737175/": {
+"hash": "648811677b1b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-117046167/": {
+"hash": "cf99d2f431d9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-117046168/": {
+"hash": "07d4efd69355",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-117257307/": {
+"hash": "c7bb107bf4b9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-117269867/": {
+"hash": "727a1a923d19",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119036150/": {
+"hash": "4405458ac914",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119144680/": {
+"hash": "321a0165bfea",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119221057/": {
+"hash": "6fcc3780c474",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119546586/": {
+"hash": "95caf805cbd4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119666609/": {
+"hash": "3bb36241646a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119666611/": {
+"hash": "0b568b4676ce",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119723634/": {
+"hash": "ef0bfd21733c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119820264/": {
+"hash": "cdd5e60a3ba4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119820265/": {
+"hash": "3b3e18be2494",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119820266/": {
+"hash": "df5be2c7fb1c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119868632/": {
+"hash": "3f3131c10762",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119956990/": {
+"hash": "9d90e0643a35",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119956992/": {
+"hash": "8d1dbc5b0f7e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119973434/": {
+"hash": "a8392026fbe3",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119973435/": {
+"hash": "7c6987e56df9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119973482/": {
+"hash": "2fb5dc1c14e8",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-119973549/": {
+"hash": "f52e3f5bae59",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120148904/": {
+"hash": "c85538f0717b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120148905/": {
+"hash": "74279ef2db1a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120210172/": {
+"hash": "16965703cf3a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120210194/": {
+"hash": "79ff257110af",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120257582/": {
+"hash": "9edbf1741a29",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120257632/": {
+"hash": "cef8815b601a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120356310/": {
+"hash": "2244906e621d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120454363/": {
+"hash": "ec3602168d8a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120454448/": {
+"hash": "03a60d940275",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120454503/": {
+"hash": "cbe7eef33423",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-120454535/": {
+"hash": "a2ecd242e548",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-13-2026/": {
+"hash": "f3c8a1d30790",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-14-2025/": {
+"hash": "4fc35569b811",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-16-2026-2027/": {
+"hash": "3691fe0a7788",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-19-2026-2027/": {
+"hash": "f7ffe0e6caa0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-2/": {
+"hash": "423132ad3b14",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-20-2026-2027/": {
+"hash": "d4fa670074ec",
+"lastmod": "2026-12-26"
 },
 "/tender-item/tender-2026-fnegy-fnegy-136742/": {
 "hash": "58a17a1fc112",
@@ -23595,9 +24251,33 @@
 "lastmod": "2026-12-17",
 "en": 1
 },
+"/tender-item/tender-23-2026-2027/": {
+"hash": "c27aa8db28a7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-24-2026-2027/": {
+"hash": "d93c4fafc444",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-26-2026-2027-2/": {
+"hash": "856bfec1189b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-26-2026-2027/": {
+"hash": "f2b4d8a2e113",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-30000031845/": {
+"hash": "1b3eca7af350",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-30000031892/": {
+"hash": "63284d067a6c",
+"lastmod": "2026-12-26"
+},
 "/tender-item/tender-30000033151/": {
-"hash": "e278aa7dd085",
-"lastmod": "2026-12-17",
+"hash": "e06fb3caaf6f",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tender-item/tender-30000036614/": {
@@ -23615,6 +24295,38 @@
 "lastmod": "2026-12-17",
 "en": 1
 },
+"/tender-item/tender-31-2026-2027/": {
+"hash": "2b4689f5443f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-35914943/": {
+"hash": "3df22dc1caeb",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-35914946/": {
+"hash": "d1cae3134f18",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-5000-3732/": {
+"hash": "4e6f8dbd9a81",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-5000-3740/": {
+"hash": "5d9153259701",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-5000-3756r/": {
+"hash": "41b0e1b5d768",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-7000008727/": {
+"hash": "8b4302304c3f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-9-2025-2026/": {
+"hash": "9e7a381ae427",
+"lastmod": "2026-12-26"
+},
 "/tender-item/tender-9207141/": {
 "hash": "d7505a1c998f",
 "lastmod": "2026-12-17",
@@ -23624,6 +24336,14 @@
 "hash": "562b0464bab5",
 "lastmod": "2026-12-17",
 "en": 1
+},
+"/tender-item/tender-caf-rfp2026-517/": {
+"hash": "c36cdb6b944e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-caf/": {
+"hash": "76f6869537d9",
+"lastmod": "2026-12-26"
 },
 "/tender-item/tender-eg-0c02bdcd/": {
 "hash": "d775de2b82f5",
@@ -23663,10 +24383,18 @@
 "lastmod": "2026-12-17",
 "en": 1
 },
+"/tender-item/tender-l0202-0202-1/": {
+"hash": "eb1f9591e488",
+"lastmod": "2026-12-26"
+},
 "/tender-item/tender-litb-2026-9207216/": {
 "hash": "efa5227488eb",
 "lastmod": "2026-12-17",
 "en": 1
+},
+"/tender-item/tender-re-inq-0963/": {
+"hash": "0c7b27387333",
+"lastmod": "2026-12-26"
 },
 "/tender-item/tender-rfq-cai-017-2026/": {
 "hash": "1e1029f2d971",
@@ -23687,6 +24415,1254 @@
 "hash": "03002ce0d5cc",
 "lastmod": "2026-12-17",
 "en": 1
+},
+"/tender-item/tender-rfx-9408-roaf/": {
+"hash": "fe8c9078f344",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-ted/": {
+"hash": "a5a15de576ae",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-ten-2026-233/": {
+"hash": "dc4c9bbde0ee",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28934/": {
+"hash": "b5c68d73ff85",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28936/": {
+"hash": "9b4cfa0d6e00",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28940/": {
+"hash": "4596a757cec6",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28944/": {
+"hash": "241f25d9b5b2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28949/": {
+"hash": "18c51690ef4a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28953/": {
+"hash": "708295200f2c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28955/": {
+"hash": "eed99940e223",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28956/": {
+"hash": "8f2c90892356",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28958/": {
+"hash": "87e2d1a9751a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28961/": {
+"hash": "2b10580c299d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-28991/": {
+"hash": "af1ef1da0078",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29017/": {
+"hash": "26cc0143ea69",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29907/": {
+"hash": "c3406e342cbb",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29919/": {
+"hash": "394850241d22",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29933/": {
+"hash": "fb627cf693aa",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29962/": {
+"hash": "a38d1d581834",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29968/": {
+"hash": "8963600b1bb0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29972/": {
+"hash": "f80f9754655b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29976/": {
+"hash": "189fa2ed64dc",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29980/": {
+"hash": "07fc6c706b2c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29984/": {
+"hash": "eed0cb9aecca",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29986/": {
+"hash": "92cf903ee48f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-29990/": {
+"hash": "ef5a34b1629d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30018/": {
+"hash": "db77c51d8803",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30022/": {
+"hash": "121567f95e78",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30024/": {
+"hash": "70a80a9a15f2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30026/": {
+"hash": "315b60f59380",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30029/": {
+"hash": "0c753ee2f062",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30033/": {
+"hash": "6ccb58eff7d5",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30035/": {
+"hash": "f5e93dc800ca",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30037/": {
+"hash": "b3566891c1b4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30039/": {
+"hash": "79c0a96befc1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30041/": {
+"hash": "687086b44310",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30043/": {
+"hash": "e3fc8ab7a112",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30047/": {
+"hash": "8bd293652bac",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30049/": {
+"hash": "a3335471b477",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30051/": {
+"hash": "a7f64054ba81",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30053/": {
+"hash": "7212d8121652",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30055/": {
+"hash": "b544ab329427",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30059/": {
+"hash": "485f6de9aae2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30061/": {
+"hash": "371f87f387ab",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30063/": {
+"hash": "4f608efdb2f7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30065/": {
+"hash": "911de796bd60",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30067/": {
+"hash": "b73caf81ea4f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30209/": {
+"hash": "5761344e809a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30211/": {
+"hash": "0657900fd354",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30314/": {
+"hash": "f0aa4f48a2e0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30316/": {
+"hash": "6f387995490b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30318/": {
+"hash": "ba0da0f58b94",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30320/": {
+"hash": "da37b2e0ebb9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30331/": {
+"hash": "7b7bf592c77e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30382/": {
+"hash": "6430b6e8edad",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30384/": {
+"hash": "8a443e3182c4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30389/": {
+"hash": "bf911e58262a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30391/": {
+"hash": "0822b95287c8",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30461/": {
+"hash": "f055d1f9421f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30481/": {
+"hash": "b65173a811f4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30488/": {
+"hash": "61dd68f1ac93",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30497/": {
+"hash": "1ea9bfa6e6db",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30504/": {
+"hash": "e10ad51bce93",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30520/": {
+"hash": "07c6bf5d3338",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30523/": {
+"hash": "997abc004dda",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30525/": {
+"hash": "16c181c02a7b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30539/": {
+"hash": "8bbe0db4a544",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30542/": {
+"hash": "45742b5e2476",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30567/": {
+"hash": "8f33ad356c70",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30571/": {
+"hash": "84acce96f576",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30588/": {
+"hash": "7e133be1cfa1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30593/": {
+"hash": "5ec0f0d0b228",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30600/": {
+"hash": "3766f1e1890f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30613/": {
+"hash": "47dbce0a6cf6",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30617/": {
+"hash": "2b83f87e49a4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30635/": {
+"hash": "11d9f56df747",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30637/": {
+"hash": "f0d1a46f5207",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30647/": {
+"hash": "2b5a2a041967",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30654/": {
+"hash": "8fe4377ad092",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30655/": {
+"hash": "83f0459a001c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30657/": {
+"hash": "37f87899c73f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30659/": {
+"hash": "2f26406d897b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30660/": {
+"hash": "60e101728a7c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30661/": {
+"hash": "e808fa4c894c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30670/": {
+"hash": "b261cdc44baf",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30673/": {
+"hash": "01d25d3ec06c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30680/": {
+"hash": "d0ce897ddd3f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30691/": {
+"hash": "e34663630040",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30711/": {
+"hash": "a61b6059da01",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30713/": {
+"hash": "382ff190d45d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30714/": {
+"hash": "efd201e07b0a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30720/": {
+"hash": "75d0c09c0c94",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30723/": {
+"hash": "16274241822b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30730/": {
+"hash": "68196d3f7d75",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30731/": {
+"hash": "2951cf31dcdd",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30754/": {
+"hash": "4bc32d0a9571",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30778/": {
+"hash": "7e0a8645e779",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30780/": {
+"hash": "e7ce9297d60b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30782/": {
+"hash": "a0167137014e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30804/": {
+"hash": "c61e1ceabcb0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30810/": {
+"hash": "0aba4b967396",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30815/": {
+"hash": "e8d3efcb8b04",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30821/": {
+"hash": "b6a6a9ea8877",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30832/": {
+"hash": "ad6236c6a44d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30838/": {
+"hash": "a50dcfecca74",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30854/": {
+"hash": "dc95092cf917",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30871/": {
+"hash": "0e50b2a4683f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30875/": {
+"hash": "409ac23802d5",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30879/": {
+"hash": "38718b059f4c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30884/": {
+"hash": "62998fdc9059",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30891/": {
+"hash": "34d32e504a6f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30904/": {
+"hash": "fe1322e8c249",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30916/": {
+"hash": "46d1e3edefda",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30941/": {
+"hash": "433102582a3f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30949/": {
+"hash": "4b5ca043bb84",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30954/": {
+"hash": "4d02e8f4ae3d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30963/": {
+"hash": "1fb7ac0352fa",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30965/": {
+"hash": "eac0531b77f9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-30967/": {
+"hash": "2cded188bc6b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31034/": {
+"hash": "0413c57b0e4d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31036/": {
+"hash": "398fd17577e4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31038/": {
+"hash": "8230d4a6ab0f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31042/": {
+"hash": "535115eadb00",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31044/": {
+"hash": "de90e9ea160c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31053/": {
+"hash": "c6ee9ff7030f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31063/": {
+"hash": "18ab25672490",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31065/": {
+"hash": "4920cc098380",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31067/": {
+"hash": "631f411b925a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31077/": {
+"hash": "b691c05e0ad1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31106/": {
+"hash": "edc18e654992",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31177/": {
+"hash": "8a56c4e5fee1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31182/": {
+"hash": "973635a25c12",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31187/": {
+"hash": "3306822b0cb2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31188/": {
+"hash": "03dc771c43cc",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31190/": {
+"hash": "eecc0df03170",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31192/": {
+"hash": "704e5e491240",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31194/": {
+"hash": "e44727f8b70b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31197/": {
+"hash": "b324032c5c07",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31199/": {
+"hash": "82828cece081",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31200/": {
+"hash": "60147b81622d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31203/": {
+"hash": "6eb793ce545d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31205/": {
+"hash": "2b4e353e0c9f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31209/": {
+"hash": "449bebcf3089",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31213/": {
+"hash": "58ee1809324a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31214/": {
+"hash": "9be99cba49f1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31215/": {
+"hash": "500643c321fd",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31216/": {
+"hash": "541a5759a39d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31219/": {
+"hash": "444870480b17",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31221/": {
+"hash": "146c56d000cd",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31224/": {
+"hash": "c871ee38274b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31231/": {
+"hash": "0b4bd46cc1bb",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31241/": {
+"hash": "4dd2ab0b6864",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31243/": {
+"hash": "e569cb976de8",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31245/": {
+"hash": "d68e74f09cf7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31248/": {
+"hash": "6c07fa323d49",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31251/": {
+"hash": "c08b9d8abc6f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31258/": {
+"hash": "41f23b661f28",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31261/": {
+"hash": "03cd9d65e485",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31264/": {
+"hash": "1c911a621a24",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31269/": {
+"hash": "86fb58a52f68",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31296/": {
+"hash": "04cd6c775a72",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31310/": {
+"hash": "e0dc7098dc0a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31311/": {
+"hash": "c574cdfbdcdb",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31313/": {
+"hash": "41e520c04767",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31319/": {
+"hash": "e6bce6303f54",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31334/": {
+"hash": "785ed8038db7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31336/": {
+"hash": "b5109efa2ab2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31338/": {
+"hash": "fca819051a87",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31339/": {
+"hash": "491aa029fc9c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31340/": {
+"hash": "a77f3cc87bb6",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31341/": {
+"hash": "307d58898d77",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31342/": {
+"hash": "daa453d75eae",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31347/": {
+"hash": "d967fc4bd514",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31353/": {
+"hash": "d866b6ac37e7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31357/": {
+"hash": "a53ffec29733",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31359/": {
+"hash": "a7d1c36b5305",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31365/": {
+"hash": "6f9f9eb71ae2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31367/": {
+"hash": "7aae45d919c2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31373/": {
+"hash": "c19db2bfc6a2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31375/": {
+"hash": "e7cba4b8df4e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31378/": {
+"hash": "bc15de682ac1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31444/": {
+"hash": "95239f884ef8",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31490/": {
+"hash": "72b705d2aa02",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31493/": {
+"hash": "38c65fa88d5a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31495/": {
+"hash": "8d0fa66b6b7b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31496/": {
+"hash": "4ca2434eefd3",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31498/": {
+"hash": "c30b8e98c3d4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31554/": {
+"hash": "c3a179f644c9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31608/": {
+"hash": "85841b236349",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31610/": {
+"hash": "69e7d23c0730",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31613/": {
+"hash": "30e0866a5a01",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31615/": {
+"hash": "bab93cdd2e4f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31617/": {
+"hash": "b52952679d39",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31619/": {
+"hash": "bb94149f288c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31620/": {
+"hash": "9a7025044926",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31661/": {
+"hash": "f49fbc047e25",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31671/": {
+"hash": "fe91790713ee",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31676/": {
+"hash": "c652a53a1667",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31677/": {
+"hash": "df75e3f7a674",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31679/": {
+"hash": "073544692e85",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31680/": {
+"hash": "fcb63b061340",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31688/": {
+"hash": "e8b0e5f83033",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31699/": {
+"hash": "9a469144954c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31701/": {
+"hash": "63fe3f99a73e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31703/": {
+"hash": "0d8bf9723ca6",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31705/": {
+"hash": "3f9156178a32",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31711/": {
+"hash": "d73a7e95f0cf",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31760/": {
+"hash": "97c5c98f86bc",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31762/": {
+"hash": "f7de329c0ea7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31773/": {
+"hash": "6e0c49b886ac",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31782/": {
+"hash": "bda904dbd95d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31948/": {
+"hash": "211ad30ed859",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31950/": {
+"hash": "70e2cf312ac0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31969/": {
+"hash": "8117f75b086e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31971/": {
+"hash": "8765c089d50a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31982/": {
+"hash": "5a156de403a6",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31986/": {
+"hash": "002e6beca18e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31988/": {
+"hash": "da5f59be495f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31989/": {
+"hash": "91f4ab45b612",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-31999/": {
+"hash": "4642f7ace71c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32056/": {
+"hash": "13ad59c54084",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32057/": {
+"hash": "32a40496201b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32157/": {
+"hash": "be7191429aad",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32159/": {
+"hash": "88ebeb33dcb2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32163/": {
+"hash": "1670d0d0f223",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32165/": {
+"hash": "e661f762a105",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32167/": {
+"hash": "d50510f1e1b2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32171/": {
+"hash": "cec1f733880c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32172/": {
+"hash": "173fd6fd38ff",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32173/": {
+"hash": "84dbf34d53f5",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32174/": {
+"hash": "dbde006eac5d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32180/": {
+"hash": "0f43d5d32fea",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32182/": {
+"hash": "4668c3ed6c1f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32216/": {
+"hash": "e53ed811e5c9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32231/": {
+"hash": "cca2bc5cef04",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32240/": {
+"hash": "692f3a3a1271",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32345/": {
+"hash": "9a64f5f882c1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32346/": {
+"hash": "bf298633aaba",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32349/": {
+"hash": "4bf0488f60c3",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32350/": {
+"hash": "0aca9f4197f2",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32356/": {
+"hash": "a30af3f7db0e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32358/": {
+"hash": "af1a9156ce59",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32360/": {
+"hash": "36e5c8d21430",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32365/": {
+"hash": "46d1fa8b09f3",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32367/": {
+"hash": "a93aba5a16df",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32369/": {
+"hash": "b8dc2e26a6b0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32370/": {
+"hash": "b364ebaed39b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32374/": {
+"hash": "ff2213c2fc9d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32376/": {
+"hash": "4ff77fcc9de4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32378/": {
+"hash": "3040248f1632",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32385/": {
+"hash": "9896ff7cf9e8",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32387/": {
+"hash": "0b059367d41d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32392/": {
+"hash": "54e7907358c0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32394/": {
+"hash": "42572db92f0a",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32398/": {
+"hash": "22e97975ea57",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32400/": {
+"hash": "2d8303c1162d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32404/": {
+"hash": "6900f4013e46",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32408/": {
+"hash": "650d3ffa0e0e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32413/": {
+"hash": "f9c72b04dc33",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32505/": {
+"hash": "ee29b9c0c3b9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32511/": {
+"hash": "a7d32fc5202f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32514/": {
+"hash": "fbd785f66a8f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32517/": {
+"hash": "61094c4cd823",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32694/": {
+"hash": "cde6eaba8c0c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32703/": {
+"hash": "51f678fa8f03",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32706/": {
+"hash": "9d710bd56f52",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32709/": {
+"hash": "a7acb323d950",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32712/": {
+"hash": "be4ef875ea0e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32714/": {
+"hash": "cbbcb38ad20c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32717/": {
+"hash": "236c1bbd58c6",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32720/": {
+"hash": "3d50d907f4df",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32727/": {
+"hash": "92db4ecaf6dc",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32731/": {
+"hash": "17a2fc29300f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32741/": {
+"hash": "bd8768fe016e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32747/": {
+"hash": "44b4ca43ca2e",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32964/": {
+"hash": "b07ef42e997d",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32970/": {
+"hash": "bce950d10e1f",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32973/": {
+"hash": "cec9c304eef7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-32988/": {
+"hash": "c9d7d6063458",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33336/": {
+"hash": "661a27444686",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33342/": {
+"hash": "318b44480425",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33344/": {
+"hash": "991c0fa533bf",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33347/": {
+"hash": "f2b1634b38dd",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33351/": {
+"hash": "70c9a0de9d58",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33353/": {
+"hash": "162ab21ac626",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33355/": {
+"hash": "df06c3f7d040",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33357/": {
+"hash": "0f05a6ff4d75",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33359/": {
+"hash": "b458f6018406",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33508/": {
+"hash": "0b190d641200",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33797/": {
+"hash": "9d46b554bf81",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33803/": {
+"hash": "45bd10f68f3b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33806/": {
+"hash": "8a5c1f31b25b",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33808/": {
+"hash": "bc53a96becf5",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33810/": {
+"hash": "1533ff3674d0",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33812/": {
+"hash": "9d718a19ed09",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33814/": {
+"hash": "bff54b94d600",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33816/": {
+"hash": "b7e87ad2ec01",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-33822/": {
+"hash": "5147576292b1",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34229/": {
+"hash": "058479e415f4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34230/": {
+"hash": "889b79128639",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34231/": {
+"hash": "0ddb26f81ba8",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34238/": {
+"hash": "e0e6ecf519a9",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34249/": {
+"hash": "841b43c33230",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34252/": {
+"hash": "33a466880965",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34254/": {
+"hash": "8c391f3b3769",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34256/": {
+"hash": "37bee6e40dcb",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34258/": {
+"hash": "68c8450c7e7c",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34259/": {
+"hash": "f92550152fc7",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34261/": {
+"hash": "c8302f8f9482",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34262/": {
+"hash": "23eaad3dfca4",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34264/": {
+"hash": "099f7926c511",
+"lastmod": "2026-12-26"
+},
+"/tender-item/tender-tnd-34268/": {
+"hash": "dc2c80aae013",
+"lastmod": "2026-12-26"
 },
 "/tender-item/tender-undp-egy-00908/": {
 "hash": "bf1c342121ea",
@@ -23785,1622 +25761,1996 @@
 },
 "/tender-item/اجهزة-لزوم-معمل-الفزياء-2-الكهرباية-وال/": {
 "hash": "a77f3cc87bb6",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عملية-تصميم-وتنفيذ-المرحلة-ال/": {
 "hash": "db77c51d8803",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عملية-توريد-endoscope-towers-2/": {
 "hash": "991c0fa533bf",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عملية-توريد-endoscope-towers/": {
 "hash": "42572db92f0a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عملية-توريد-warehouse-automation-system/": {
 "hash": "318b44480425",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عملية-توريد-قطع-غيار-وإصلاح-سي/": {
 "hash": "121567f95e78",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عملية-توريد-وتركيب-أرضيات/": {
 "hash": "0c753ee2f062",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عمليه-توريد-digital-scale/": {
 "hash": "f2b1634b38dd",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عمليه-توريد-سيارات-مكبس-6-لتر/": {
 "hash": "f80f9754655b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عمليه-توريد-مكونات-ديب-فريزر/": {
 "hash": "b65173a811f4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدراك-عمليه-توريد-نظام-المراقبه/": {
 "hash": "e7ce9297d60b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/استدرام-عمليه-توريد-أجهزة-ومستزمات-طب/": {
 "hash": "f055d1f9421f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/تصحيح-طلب-عروض-أسعار-لنحاس-الكاثود/": {
 "hash": "3691fe0a7788",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/تعلن-كلية-الحاسبات-وعلوم-المعلومات-بج/": {
 "hash": "c7bb107bf4b9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/توريد-اكياس-واستيكرات/": {
 "hash": "371f87f387ab",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/توريد-علب-فيبرجلاس/": {
 "hash": "fb627cf693aa",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/توريد-معدات-الكهرباء-والسباكة-والأرض/": {
 "hash": "2b10580c299d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/توريد-وتركيب-اجهزة-حاسب-آلى/": {
 "hash": "dc4c9bbde0ee",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/توريد-وتركيب-الأرضيات/": {
 "hash": "87e2d1a9751a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/تُعلن-الشركة-عن-طرح-مناقصات-لتوريد-وتر/": {
 "hash": "4fc35569b811",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/تُعلن-شركة-القاهرة-لتكرير-البترول-عن-ط/": {
 "hash": "3b3e18be2494",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/تُعلن-شركة-دلتا-للصناعات-الكيميائية-و/": {
 "hash": "9d90e0643a35",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/تُعلن-شركة-مصر-للطيران-عن-طرح-مناقصات-ل/": {
 "hash": "6fcc3780c474",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/تُعلن-وزارة-الزراعة-عن-طرح-مناقصات-لتو/": {
 "hash": "cdd5e60a3ba4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-رقم-itb-cai-001-2026-لإبرام-ات/": {
 "hash": "2fb5dc1c14e8",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتركيب-نظام-إنذا/": {
 "hash": "95caf805cbd4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-15-طنًا-من-غ/": {
 "hash": "d4fa670074ec",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-أعواد-الث/": {
 "hash": "37f44756c7ce",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-الفولاذ-ا/": {
 "hash": "856bfec1189b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-المطهرات/": {
 "hash": "648811677b1b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-المكونات-2/": {
 "hash": "d93c4fafc444",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-المكونات/": {
 "hash": "c27aa8db28a7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-المواد-ال-2/": {
 "hash": "77a7ac816f03",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-المواد-ال/": {
 "hash": "9e7a381ae427",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-براميل-بل/": {
 "hash": "a403886901ed",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-جهاز-جراح/": {
 "hash": "ef0bfd21733c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-جهاز-نفخ-ق/": {
 "hash": "3bb36241646a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-حلقة-الرك/": {
 "hash": "41b0e1b5d768",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-حمض-الهيد/": {
 "hash": "2b4689f5443f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-فوسفات-ثن/": {
 "hash": "32eb54eba4b2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-قطع-الغيا-2/": {
 "hash": "4e6f8dbd9a81",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-قطع-الغيا/": {
 "hash": "5d9153259701",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-قطع-غيار-ا-2/": {
 "hash": "9dee822d4441",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-قطع-غيار-ا-3/": {
 "hash": "8d1dbc5b0f7e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-قطع-غيار-ا/": {
 "hash": "f3c8a1d30790",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-لفائف-الو/": {
 "hash": "423132ad3b14",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-مبادل-حرا/": {
 "hash": "af1ef1da0078",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-مستلزمات/": {
 "hash": "4405458ac914",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-مضخات-غاط/": {
 "hash": "df5be2c7fb1c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-معدات-الإ/": {
 "hash": "cf99d2f431d9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-معدات-مكا/": {
 "hash": "07d4efd69355",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-مكونات-ckd-ل/": {
 "hash": "321a0165bfea",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-نظام-زراع/": {
 "hash": "ec3602168d8a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-نظام-كروم/": {
 "hash": "8b4302304c3f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-وتجميع-مح/": {
 "hash": "f2b4d8a2e113",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-وتركيب-نظ/": {
 "hash": "0b568b4676ce",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لتوريد-وتركيب-وت/": {
 "hash": "f52e3f5bae59",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-للشركات-المصرية-2/": {
 "hash": "9edbf1741a29",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-للشركات-المصرية/": {
 "hash": "3f3131c10762",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لنقل-وتوريد-16500-متر/": {
 "hash": "d1cae3134f18",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-العطاءات-لنقل-وتوريد-23500-متر/": {
 "hash": "3df22dc1caeb",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-عروض-أسعار-لتوريد-وتركيب-و/": {
 "hash": "cef8815b601a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-عروض-أسعار-لمجموعات-يونيس/": {
 "hash": "cbe7eef33423",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/دعوة-لتقديم-عروض-لتوريد-وتسليم-وتركيب/": {
 "hash": "a2ecd242e548",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/شراء-عدد2حبارة-hp-402/": {
 "hash": "68196d3f7d75",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-رقم-17-2026-djep-mtx-المرحلة-الثانية-و/": {
 "hash": "03a60d940275",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-رقم-rfq-cai-014-2026-لتوريد-وتسليم-وتر/": {
 "hash": "74279ef2db1a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-رقم-rfq-cai-015-2026-لتوريد-وتوصيل-معد/": {
 "hash": "c85538f0717b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لتوريد-وتوصيل-أثاث-غرف-ال/": {
 "hash": "fe8c9078f344",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لتوريد-وتوصيل-بطانيات-مز/": {
 "hash": "16965703cf3a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لتوريد-وتوصيل-وتجميع-وتر/": {
 "hash": "2244906e621d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لتوفير-أثاث-الفصول-الدرا/": {
 "hash": "63284d067a6c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لتوفير-المعدات-الرياضية/": {
 "hash": "1b3eca7af350",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لتوفير-حقائب-مدرسية/": {
 "hash": "79ff257110af",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لمحركات-أقراص-صلبة-بسعة-10/": {
 "hash": "a8392026fbe3",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-أسعار-لمعدات-الشبكة/": {
 "hash": "7c6987e56df9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-سعر-توريد-مضخات-rfq/": {
 "hash": "0c7b27387333",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عرض-سعر-لتوريد-التاليوز-والتكسابو/": {
 "hash": "0b190d641200",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلب-عروض-أسعار-لمواد-الطباعة-وملحقاته/": {
 "hash": "c36cdb6b944e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/طلبية-توريد-عبوات-تعبئة-وتغليف-للتصدي/": {
 "hash": "f9c72b04dc33",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-أجهزة-لمعمل-فيزياء-1-خواص-المادة-و/": {
 "hash": "daa453d75eae",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-إحلال-وتجديد-المحطة-الآلية/": {
 "hash": "b458f6018406",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-إحلال-وتجديد-شبكات-مياه-الحريق-ا/": {
 "hash": "631f411b925a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-إصلاح-وتغيير-قطع-غيار-لماكينة-قص/": {
 "hash": "fe1322e8c249",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-إنشاء-غرفة-الداتا-سنتر-لمجمع/": {
 "hash": "bf911e58262a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-انشاء-محطة-محولات/": {
 "hash": "4668c3ed6c1f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-تجهيز-عيادات-مركز-ومعمل/": {
 "hash": "a50dcfecca74",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-تركيب-وتطوير-نظام-إنذار-الحريق/": {
 "hash": "162ab21ac626",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-تصميم-وتوريد-وتركيب-لافتات/": {
 "hash": "bd8768fe016e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-تصنيع-وتوريد-وتركيب-مطحنة/": {
 "hash": "b73caf81ea4f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-تطوير-ورفع-كفاءة-الاناره-بمدينة/": {
 "hash": "7e0a8645e779",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-تطوير-ورفع-كفاءة-حنفيات-الحريق/": {
 "hash": "edc18e654992",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-2جهاز-بصمه/": {
 "hash": "704e5e491240",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-30-سبورة-بيضاء/": {
 "hash": "a7d1c36b5305",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أجهزة-حضور-وانصراف/": {
 "hash": "8bd293652bac",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أجهزة-علمية-لمعمل/": {
 "hash": "889b79128639",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أجولة-بلاستيك/": {
 "hash": "6ccb58eff7d5",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أحبار-epson-أبيض-وأسود-وألوان/": {
 "hash": "68c8450c7e7c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أحبار-طابعات/": {
 "hash": "22e97975ea57",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أحبار-لماكينة-الريزوغراف/": {
 "hash": "38718b059f4c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أدوات-إنارة/": {
 "hash": "ef5a34b1629d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أدوات-كتابية-2/": {
 "hash": "37bee6e40dcb",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أدوات-كتابية/": {
 "hash": "de90e9ea160c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أدوات-كتابيه/": {
 "hash": "41e520c04767",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أدوات-نظافة/": {
 "hash": "8230d4a6ab0f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أدوات-وأدوية-ومستلزمات-بي/": {
 "hash": "e6bce6303f54",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أدوات-وملابس-وأجهزة-ومعدا/": {
 "hash": "c9d7d6063458",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أرضيات-لينوليوم/": {
 "hash": "18ab25672490",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أسطوانات-الأكسجين/": {
 "hash": "692f3a3a1271",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أسلاك-وايرات-وحلقات-تعليق/": {
 "hash": "84acce96f576",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أصناف-لزوم-تركيب-ستائر/": {
 "hash": "03dc771c43cc",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أصناف-لزوم-سيارات/": {
 "hash": "e0e6ecf519a9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-أصناف-لعمل-وحدات-ارفف/": {
 "hash": "36e5c8d21430",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ألواح-أسفنج/": {
 "hash": "a93aba5a16df",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ألواح-استانلس-ستيل-كيعان-س/": {
 "hash": "189fa2ed64dc",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-إطارات-لبعض-سيارات-الجهاز/": {
 "hash": "da37b2e0ebb9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اثاث-ومفروشات/": {
 "hash": "a7d32fc5202f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اجهزة-تكيف/": {
 "hash": "0f43d5d32fea",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اجهزة-تنقية-الهواء/": {
 "hash": "211ad30ed859",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اجهزة-علمية/": {
 "hash": "5a156de403a6",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-احبار-الات-تصوير-وطابعات/": {
 "hash": "41f23b661f28",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-احبار-طابعات/": {
 "hash": "307d58898d77",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-احبار/": {
 "hash": "51f678fa8f03",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-احتياجات-إدارة-التسويق-وا/": {
 "hash": "46d1e3edefda",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-احتياجات-إدارة-التغذية/": {
 "hash": "398fd17577e4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-احتياجات-الورق/": {
 "hash": "3d50d907f4df",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-احتياجات-قسم-المولدات-واح/": {
 "hash": "a0167137014e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-النجارة-للديوان/": {
 "hash": "e8b0e5f83033",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-النظافة/": {
 "hash": "fbd785f66a8f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-صحية/": {
 "hash": "4ca2434eefd3",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-كتابية-ومكتبية/": {
 "hash": "d73a7e95f0cf",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-لزوم-باب-سيكوريت/": {
 "hash": "9a469144954c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-نظافة-2/": {
 "hash": "8a56c4e5fee1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-نظافة-وتعقيم-لتمويل/": {
 "hash": "46d1fa8b09f3",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-نظافة/": {
 "hash": "92cf903ee48f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ادوات-نظافه/": {
 "hash": "fcb63b061340",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ار-كود-وبار-كود/": {
 "hash": "a7acb323d950",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اسطوانات-فريون/": {
 "hash": "03cd9d65e485",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اصناف-السباكة/": {
 "hash": "c30b8e98c3d4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اصناف-لزوم-ادارة-السيارات/": {
 "hash": "b364ebaed39b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-اكياس-تبكيت-للتعقيم/": {
 "hash": "2f26406d897b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-الأثاث/": {
 "hash": "241f25d9b5b2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-الأكياس-البلاستيكية/": {
 "hash": "eed99940e223",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-الشبكة-الكهربائية-و-صيانة/": {
 "hash": "88ebeb33dcb2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-المعدات-الطبية/": {
 "hash": "8f2c90892356",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بانر-وكراسات-شروط-للدعايه/": {
 "hash": "4bf0488f60c3",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بدل-غطس-وملحقاتها/": {
 "hash": "79c0a96befc1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-برميل-زيت-تروس-موبيل-اتش-دى/": {
 "hash": "84dbf34d53f5",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بطاريات-أجهزة-صدمات-وإصلا/": {
 "hash": "dbde006eac5d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بطاريات-وإطارات-وإصلاح-وص/": {
 "hash": "5761344e809a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بطاريات/": {
 "hash": "37f87899c73f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بطارية-باب-داخلى-طوارئ-لمص/": {
 "hash": "b8dc2e26a6b0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بطاريتين-لجهاز-التنفس-الص/": {
 "hash": "f49fbc047e25",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بطاريه-70امبير-جافه-لسياره-ف/": {
 "hash": "cec1f733880c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-بعض-مستلزمات-التشغيل-أجهز/": {
 "hash": "45742b5e2476",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-تراب-فحم-مستورد/": {
 "hash": "8bbe0db4a544",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-تنظيف-لماكيتة-طباعة-كارني/": {
 "hash": "449bebcf3089",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-جبسية-و-أسمنتية-و-مواد-عزل/": {
 "hash": "0b4bd46cc1bb",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-جرافيت-مائي-وأسود-ناعم-وشح/": {
 "hash": "b07ef42e997d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-جهاز-تصحيح-الكتروني/": {
 "hash": "fca819051a87",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-جهاز-تقدير-الطاقة-لقسم-إنت/": {
 "hash": "07c6bf5d3338",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-جهاز-تكييف/": {
 "hash": "8d0fa66b6b7b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-جهاز-جدار-ناري/": {
 "hash": "34d32e504a6f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-حافظات-مستندات-كرتون-بربا/": {
 "hash": "e0dc7098dc0a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-حافظة-حرف-u/": {
 "hash": "efd201e07b0a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-حبر/": {
 "hash": "82828cece081",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-حيوانات-تجارب-ومستلزماته/": {
 "hash": "4bc32d0a9571",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-التجليد/": {
 "hash": "62998fdc9059",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-الترميم/": {
 "hash": "1fb7ac0352fa",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-السباكة/": {
 "hash": "4d02e8f4ae3d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-الصيانة-أدوات-كتابي/": {
 "hash": "d967fc4bd514",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-الكهرباء/": {
 "hash": "4b5ca043bb84",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-النسيج-الياباني/": {
 "hash": "2cded188bc6b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-تعليم-فنى-لامركزية/": {
 "hash": "be7191429aad",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-حدايد-وبويات-وخشب-وح/": {
 "hash": "cde6eaba8c0c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-زراعية-ومبيدات-ومست/": {
 "hash": "cec9c304eef7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-لزوم-أعمال-لف-المحرك/": {
 "hash": "16274241822b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-لعمل-قواطع-الومنيوم/": {
 "hash": "e569cb976de8",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خامات-نسيج/": {
 "hash": "3306822b0cb2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خراطيش-حبر-لماكينات/": {
 "hash": "8c391f3b3769",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خزانة-منظار-الجهاز-الهضمي/": {
 "hash": "4596a757cec6",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-خلطة-أسفلتية-جاهزة-للإصلا/": {
 "hash": "7212d8121652",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-دبابيس-بوكلت/": {
 "hash": "4642f7ace71c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-دهان-همر-فنيش/": {
 "hash": "e8d3efcb8b04",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-دهانات-جوتن/": {
 "hash": "4920cc098380",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-دوسية-كرتون-بالدوبارة-و-اس/": {
 "hash": "0aca9f4197f2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-زجاج-أمامي-وخلفي-لسيارة/": {
 "hash": "c8302f8f9482",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-زى-جولين-ـ-مرشدات/": {
 "hash": "cbbcb38ad20c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-زيت-محرك-الجرارات/": {
 "hash": "9d710bd56f52",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-زيوت-وشحوم/": {
 "hash": "4ff77fcc9de4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ستائر-رول/": {
 "hash": "1670d0d0f223",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-سماد-سوبر-فوسفات/": {
 "hash": "f5e93dc800ca",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-سنترال-تليفوني/": {
 "hash": "b6a6a9ea8877",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-سيارة-مجهزة/": {
 "hash": "ad6236c6a44d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-سيارة-نصف-نقل-للتبريد-وسيا/": {
 "hash": "61094c4cd823",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-شاشات-عرض-لجهات-مختلفة/": {
 "hash": "a53ffec29733",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-شاشات-لقسم-تكنولوجيا-التع/": {
 "hash": "af1a9156ce59",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-شاور/": {
 "hash": "e34663630040",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-شرائح-كور-بورد-لزوم-مصنع-ال/": {
 "hash": "5ec0f0d0b228",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-شريط-طباعة-بيانات/": {
 "hash": "70e2cf312ac0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-صابون/": {
 "hash": "d0ce897ddd3f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-صفائح-مغناطيسية/": {
 "hash": "ba0da0f58b94",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-صفيحة-منشار/": {
 "hash": "38c65fa88d5a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-طفايات-حريق-لكلية-العلوم-ا/": {
 "hash": "3040248f1632",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ظرف-دوبل-فلوسكاب/": {
 "hash": "e661f762a105",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-عبوة-خبر-اصلى/": {
 "hash": "b5109efa2ab2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-عجلة-صلب-للعبار/": {
 "hash": "8f33ad356c70",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-عفشة-كاملة-للسيارة/": {
 "hash": "146c56d000cd",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-علب-آلات-مايكرو-لمركز-الجر/": {
 "hash": "75d0c09c0c94",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-غراء-ابيض/": {
 "hash": "95239f884ef8",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-فرن-غاز/": {
 "hash": "a61b6059da01",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-فلاتر-وزيوت-وكاوتش/": {
 "hash": "9be99cba49f1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-فنيك-لمبنى-الأبحاث/": {
 "hash": "e44727f8b70b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-الغيار-لاصلاح-أجهزة-ال/": {
 "hash": "c08b9d8abc6f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-الغيار-لزوم-إصلاح-بعض-أ/": {
 "hash": "17a2fc29300f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-البدالات/": {
 "hash": "a7f64054ba81",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-اللازمة-لاصلاح-اج/": {
 "hash": "d68e74f09cf7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-تصنيع/": {
 "hash": "8963600b1bb0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-سيارات-بنزين/": {
 "hash": "b544ab329427",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-كباشات-ونافوري/": {
 "hash": "4f608efdb2f7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-لزوم-اصلاح-ونش/": {
 "hash": "04cd6c775a72",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-لزوم-عملية-الصيان/": {
 "hash": "eecc0df03170",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-للصيانة/": {
 "hash": "c6ee9ff7030f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-لمولد-مستشفى/": {
 "hash": "92db4ecaf6dc",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-و-طقم-احبار-الوان/": {
 "hash": "491aa029fc9c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-وصيانة/": {
 "hash": "13ad59c54084",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار-ومستلزمات-لأتوبي/": {
 "hash": "0657900fd354",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قطع-غيار/": {
 "hash": "8117f75b086e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-قلب-كالون-الاهرام/": {
 "hash": "df75e3f7a674",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كابلات-وكافات-مونيتر/": {
 "hash": "c652a53a1667",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كاوتش-بمقاسات-مختلفة-وبطا/": {
 "hash": "0ddb26f81ba8",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كاوتش-وبطاريات/": {
 "hash": "c574cdfbdcdb",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كاووتش-وبطاريات/": {
 "hash": "44b4ca43ca2e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كروت-العضوية-ومستلزماتها/": {
 "hash": "bce950d10e1f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كشاف-اضاءه/": {
 "hash": "002e6beca18e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كشافات-ليد-ولمبات-ليد/": {
 "hash": "61dd68f1ac93",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كشافات-ليد/": {
 "hash": "b3566891c1b4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كشافات-ولمبات/": {
 "hash": "2d8303c1162d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كمياويات/": {
 "hash": "d50510f1e1b2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-كيماويات-وتوريد-وتركيب-مه/": {
 "hash": "394850241d22",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-لصيانة-دورات-المياه/": {
 "hash": "1c911a621a24",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-لنشات-فيبر-جلاس/": {
 "hash": "ee29b9c0c3b9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-لوحات-مفاتيح-وماوسات-ووحد/": {
 "hash": "f92550152fc7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ماوس-كمبيوتر/": {
 "hash": "23eaad3dfca4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مبعد-مضىء-منحنى-للنساء/": {
 "hash": "9a64f5f882c1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مبيدات-حشري-و-حشائش/": {
 "hash": "60147b81622d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مبيدات-لمكافحة-الامراض/": {
 "hash": "d866b6ac37e7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مجففات-هواء-لزوم-كمبروسور/": {
 "hash": "33a466880965",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-محفظة-كرتون/": {
 "hash": "be4ef875ea0e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-محولات-أوتو-ترانسفورمر-avr-و/": {
 "hash": "8a443e3182c4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-محولات-تيار-جهد-منخفض/": {
 "hash": "0aba4b967396",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مراوح-حائطي/": {
 "hash": "f7de329c0ea7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مركبة-مزودة-بسلة-تلسكوبية/": {
 "hash": "708295200f2c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-أبحاث-قسم-الجراح/": {
 "hash": "099f7926c511",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-التشغيل-لجهاز-رس/": {
 "hash": "2b4e353e0c9f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-الثلاجات-والكول/": {
 "hash": "97c5c98f86bc",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-دهان-مدرجات-و-معم/": {
 "hash": "b324032c5c07",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-طبيه-وغير-طبية/": {
 "hash": "da5f59be495f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-لزوم-أعمال-الصيا/": {
 "hash": "fe91790713ee",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-لقسم-العقاقير/": {
 "hash": "073544692e85",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-نظافة/": {
 "hash": "32a40496201b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مستلزمات-ورش/": {
 "hash": "07fc6c706b2c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مشترك-5-عين/": {
 "hash": "72b705d2aa02",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مشروبات-وماكولات/": {
 "hash": "173fd6fd38ff",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مطبوعات/": {
 "hash": "0d8bf9723ca6",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ملابس-الفرق-الرياضية-والأ/": {
 "hash": "0413c57b0e4d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ملابس-ومفروشات/": {
 "hash": "535115eadb00",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ملايات-قماش-وبطاطين/": {
 "hash": "e53ed811e5c9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-منظومات-إطفاء-فاير-سيرش-وق/": {
 "hash": "7b7bf592c77e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مواتير-مياه-ومراوح-ستاند-و/": {
 "hash": "236c1bbd58c6",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مواد-خام-سن-ورمال/": {
 "hash": "cca2bc5cef04",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-مواد-ومهمات-لمستشفى/": {
 "hash": "63fe3f99a73e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-نسبة-20-في-المائة-من-الكاوتش/": {
 "hash": "0b059367d41d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-نيتروجين-سائل-لجهاز-الرني/": {
 "hash": "6eb793ce545d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وإحلال-وتجديد-الأثاث-باله/": {
 "hash": "df06c3f7d040",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-والتدريب-الأجهزة-اللازمة/": {
 "hash": "0822b95287c8",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-إنارة/": {
 "hash": "e808fa4c894c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-التكييف-المركزي/": {
 "hash": "6f387995490b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-الخلايا-الشمسية/": {
 "hash": "b5c68d73ff85",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-تكييف-اسبليت/": {
 "hash": "7aae45d919c2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-جهاز-نداء/": {
 "hash": "c3a179f644c9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-خزانات-مياه/": {
 "hash": "c3406e342cbb",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-عدد-13-ماجنترون/": {
 "hash": "785ed8038db7",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-فاصل-زيت/": {
 "hash": "6f9f9eb71ae2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-قطع-غيار-لاصلاح-ماك/": {
 "hash": "86fb58a52f68",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-قطع-غيار-مكيفات/": {
 "hash": "2b83f87e49a4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-كاميرات-مراقبة/": {
 "hash": "8765c089d50a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-لوحات-تحسين-معامل-ا/": {
 "hash": "b691c05e0ad1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-محرك-ديزل/": {
 "hash": "e3fc8ab7a112",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-مصعد-كهربائي-وتوري/": {
 "hash": "6430b6e8edad",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-نظام-ups/": {
 "hash": "9b4cfa0d6e00",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-نظام-السماعات/": {
 "hash": "bda904dbd95d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-وتشغيل-أجهزة-رقمية/": {
 "hash": "70c9a0de9d58",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتركيب-وحدات-الصوت-والتصو/": {
 "hash": "54e7907358c0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وتشغيل-نظام-اللاسلكي-والص/": {
 "hash": "0f05a6ff4d75",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ورق-ترشيح/": {
 "hash": "1ea9bfa6e6db",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ورق-تغليف-كرافت-لايذر-مميز/": {
 "hash": "7e133be1cfa1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ورق-شفاف-وابيض-لاصق-استيكر/": {
 "hash": "c19db2bfc6a2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ورق-طباعة/": {
 "hash": "ff2213c2fc9d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ورق-للمطبعة-المركزية/": {
 "hash": "6c07fa323d49",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-ورق-للمطبعة/": {
 "hash": "409ac23802d5",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-وفرش-تربة-زلتية/": {
 "hash": "a38d1d581834",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريد-يونيفورم-العاملين/": {
 "hash": "6e0c49b886ac",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توريدا-دويه-ومستحضرات-بيطرية/": {
 "hash": "bf298633aaba",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-توفير-زي/": {
 "hash": "9896ff7cf9e8",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-تويد-سيور-مسننة-وشرائط-مبططة/": {
 "hash": "841b43c33230",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-جهاز-حاسب-لوحي-تابلت/": {
 "hash": "eed0cb9aecca",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-خامات-الصيانة-البسيطة-بمدرسة/": {
 "hash": "058479e415f4",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-خامات-الصيانة-البسيطة/": {
 "hash": "58ee1809324a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-رفع-الكفاءة-التقنية-من-خلال-تزوي/": {
 "hash": "18c51690ef4a",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-رفع-كفاءة-حنفيات-الحريق/": {
 "hash": "f0aa4f48a2e0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-صيانة-لشبكة-الحريق-وتوريد-قطع-غي/": {
 "hash": "500643c321fd",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-قطع-غيار-غسالة-اتوماتك-مركزي/": {
 "hash": "a30af3f7db0e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-قطع-غيار-لإعادة-لف-وإصلاح-مواتير/": {
 "hash": "dc2c80aae013",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عملية-مايك-سلكي-لمكبرات-الصوت/": {
 "hash": "3f9156178a32",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-تجهيز-غرفه-طلمبات-حريق/": {
 "hash": "485f6de9aae2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-أجهزة-حاسب-آلي-وكاميرات-مر/": {
 "hash": "5147576292b1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-اجهزة-لمعمل-القياسات-الصو/": {
 "hash": "8fe4377ad092",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-اجهزه-حراره/": {
 "hash": "661a27444686",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-احبار-طابعات/": {
 "hash": "60e101728a7c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-ادوات-صحية/": {
 "hash": "973635a25c12",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-ادوات-نظافه/": {
 "hash": "650d3ffa0e0e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-اطارات-وبطاريات/": {
 "hash": "c61e1ceabcb0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-اقفال-حديد-مجلفن-لغلق-صناد/": {
 "hash": "4dd2ab0b6864",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-الات-ومعدات-لمراكز-الخدمه/": {
 "hash": "70a80a9a15f2",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-انتيمون/": {
 "hash": "2b5a2a041967",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-بطاطين/": {
 "hash": "bb94149f288c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-بلوف/": {
 "hash": "9d718a19ed09",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-جبس-غير-معالج-حرارياً/": {
 "hash": "1533ff3674d0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-جهاز-gps/": {
 "hash": "0e50b2a4683f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-جهاز-علمي-لمشروع-سماد-حيوي/": {
 "hash": "541a5759a39d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-جهاز-قياس-وتحليل-شدة-الاهت/": {
 "hash": "2951cf31dcdd",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-حامض-هيدروكلوريك/": {
 "hash": "bc53a96becf5",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-حاويات-بلاستيك/": {
 "hash": "6900f4013e46",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-ديب-فريزر/": {
 "hash": "16c181c02a7b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-رولمان-بلي/": {
 "hash": "bc15de682ac1",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-زيت-محولات/": {
 "hash": "433102582a3f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-زيوت-عطرية-ومكسبات-طعم-ورا/": {
 "hash": "bff54b94d600",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-سيور/": {
 "hash": "dc95092cf917",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-شاشة-ال-اي-دي-55-بوصة/": {
 "hash": "83f0459a001c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-شتلات-لمراكز-الخدمات-التن/": {
 "hash": "315b60f59380",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-شحم-حراري/": {
 "hash": "e7cba4b8df4e",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-شنطة-قماش-كبير/": {
 "hash": "382ff190d45d",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-عدد250-ترابيزة-للمدن-الجامعي/": {
 "hash": "30e0866a5a01",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-فلاتر-وكاوتش/": {
 "hash": "c871ee38274b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-قاعدة-كرسى-لفاف/": {
 "hash": "b52952679d39",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-قطع-غيار-تكييف-اسبليت/": {
 "hash": "997abc004dda",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-قطع-غيار-طلمبات-الفيناس/": {
 "hash": "45bd10f68f3b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-قوالب-زهر-خام/": {
 "hash": "b7e87ad2ec01",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-كاوتش-وجنوط/": {
 "hash": "444870480b17",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-كبسولات-انفجاريه/": {
 "hash": "3766f1e1890f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-كيس-شفاف-بسوسته/": {
 "hash": "687086b44310",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-لمبة-زينون-لجهاز-الميكروس/": {
 "hash": "b261cdc44baf",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-مستلزمات-حاسب-الي/": {
 "hash": "eac0531b77f9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-مستلزمات-صيانة/": {
 "hash": "bab93cdd2e4f",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-مشتركات-كهربائية-وجرس-مكت/": {
 "hash": "9a7025044926",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-معدات-تكنولوجيا-المعلوما/": {
 "hash": "e10ad51bce93",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-ملابس-النشاط-الفني/": {
 "hash": "01d25d3ec06c",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-مونو-أمونيوم-فوسفات/": {
 "hash": "8a5c1f31b25b",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-هواتف-محمولة-وأجهزة-لابتو/": {
 "hash": "9d46b554bf81",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-وتركيب-اعمده-اناره/": {
 "hash": "47dbce0a6cf6",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-وتركيب-عتب-خرساني/": {
 "hash": "911de796bd60",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-توريد-وركيب-انظمه-اطفاء/": {
 "hash": "a3335471b477",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-جهاز-اتش-بى-تى-ال-سى/": {
 "hash": "69e7d23c0730",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-رفع-كفاءه-منظومه-الاناره/": {
 "hash": "f0d1a46f5207",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-رفع-كفاءه-منظومه-الحمايه-المدني/": {
 "hash": "11d9f56df747",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/عمليه-فلاتر-وزيوت-وكاوتش/": {
 "hash": "85841b236349",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/مطلوب-تقديم-عروض-أسعار-لتوريد-أجهزة-وم/": {
 "hash": "76f6869537d9",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/مطلوب-تقديم-عروض-أسعار-لزيت-فول-الصويا/": {
 "hash": "727a1a923d19",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/مطلوب-تقديم-عروض-أسعار-لمرشحات-بلاستي/": {
 "hash": "af60c6b3c607",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/مطلوب-تقديم-عروض-لتوريد-مكونات-وقطع-غي/": {
 "hash": "f7ffe0e6caa0",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/مناقصة-توريد-اجهزة-لوزارة-التعليم-الع/": {
 "hash": "a5a15de576ae",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/ندعو-لتقديم-عروض-أسعار-لتوريد-كراتين-ب/": {
 "hash": "eb1f9591e488",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-item/ندعوكم-لتقديم-عروض-أسعار-لتوريد-معدات/": {
 "hash": "26cc0143ea69",
-"lastmod": "2026-11-18"
+"lastmod": "2026-11-18",
+"gone": "2026-12-26"
 },
 "/tender-request/": {
-"hash": "1d3703f48214",
-"lastmod": "2026-12-17"
+"hash": "c4396aab51e3",
+"lastmod": "2026-12-26"
 },
 "/tenders/": {
-"hash": "fae9356754e6",
-"lastmod": "2026-12-17",
+"hash": "02c81d33d186",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/chemicals-water/": {
-"hash": "7be8f0a204bd",
-"lastmod": "2026-12-17",
+"hash": "6a521e22cce0",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/construction/": {
-"hash": "d70498c78303",
-"lastmod": "2026-12-17",
+"hash": "988e7ba73a25",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/electrical/": {
-"hash": "e1e52fe399b3",
-"lastmod": "2026-12-17",
+"hash": "9ec612687356",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/electrical/page/2/": {
-"hash": "b183a29515d1",
-"lastmod": "2026-12-17",
+"hash": "39b5b5a93fc4",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/food-agri/": {
-"hash": "eb8867471661",
-"lastmod": "2026-11-28",
+"hash": "fbdb6efabac6",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/furniture/": {
-"hash": "3d01b1fd7162",
-"lastmod": "2026-11-18",
+"hash": "11bf90158a3e",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/general-supplies/": {
-"hash": "fd08d9712336",
-"lastmod": "2026-12-17",
+"hash": "8b37f32dc346",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/hvac/": {
-"hash": "547a152bd899",
-"lastmod": "2026-12-17",
+"hash": "16faffa6de06",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/international/": {
-"hash": "51836f3711a5",
-"lastmod": "2026-12-17",
+"hash": "8cba42c2c12a",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/international/page/2/": {
-"hash": "367f0d5eb797",
-"lastmod": "2026-12-17",
+"hash": "8d94dc695a0c",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/international/page/3/": {
-"hash": "8bd71ca35941",
-"lastmod": "2026-12-17",
+"hash": "63f11ee5332b",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/it-computers/": {
-"hash": "1ba22d3e9b86",
-"lastmod": "2026-12-17",
+"hash": "dd4a5875a42a",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/machinery-equipment/": {
-"hash": "de65495c0b69",
-"lastmod": "2026-12-17",
+"hash": "b12ee5432423",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/machinery-equipment/page/2/": {
-"hash": "71e90170db61",
-"lastmod": "2026-12-17",
+"hash": "fe146bb1e8a8",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/medical-supplies/": {
-"hash": "0d647b31870d",
-"lastmod": "2026-12-17",
+"hash": "bf5a7a1fb3a3",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/packaging-printing/": {
-"hash": "47e9cf5aac1b",
-"lastmod": "2026-12-17",
+"hash": "b693c673f673",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/packaging-printing/page/2/": {
-"hash": "0203e68b0d91",
-"lastmod": "2026-12-17",
+"hash": "492c5262fb4d",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/petroleum/": {
-"hash": "8403085d3377",
-"lastmod": "2026-12-17",
+"hash": "eb1972799c69",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/safety-fire/": {
-"hash": "c2fc50fafc9b",
-"lastmod": "2026-12-17",
+"hash": "96c870fd85ec",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/services/": {
-"hash": "22147fed1163",
-"lastmod": "2026-12-17",
+"hash": "7f99db2a01c7",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/steel-metal/": {
-"hash": "615673e99c8d",
-"lastmod": "2026-12-17",
+"hash": "7942b07bb92d",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/textiles/": {
-"hash": "89e5e1dbd240",
-"lastmod": "2026-11-18",
+"hash": "39f75aa0bd44",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/category/vehicles/": {
-"hash": "756f8f1dab09",
-"lastmod": "2026-12-17",
+"hash": "df8ee6250227",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/entity/assiut-governorate-stores-department/": {
@@ -25452,13 +27802,18 @@
 "en": 1
 },
 "/tenders/entity/international-organization-for-migration/": {
-"hash": "1c9040cdfe5a",
-"lastmod": "2026-12-17",
+"hash": "9134f59c2301",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/entity/medical-centre-for-egypt-railways/": {
 "hash": "ac03027f070e",
 "lastmod": "2026-12-17"
+},
+"/tenders/entity/menoufia-water-and-wastewater-company/": {
+"hash": "a6c06a2c8a7a",
+"lastmod": "2026-12-26",
+"en": 1
 },
 "/tenders/entity/micro-small-and-medium-enterprises-development-agency/": {
 "hash": "c3f11aa83566",
@@ -25470,8 +27825,8 @@
 "en": 1
 },
 "/tenders/entity/misr-petroleum-company/": {
-"hash": "2a1dd44bf3a4",
-"lastmod": "2026-12-17",
+"hash": "23380f17ebc4",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/entity/north-delta-electricity-distribution-company/": {
@@ -25479,8 +27834,8 @@
 "lastmod": "2026-11-19"
 },
 "/tenders/entity/petroleum-gases-company-petrogas/": {
-"hash": "bfbc9c491ebb",
-"lastmod": "2026-12-17",
+"hash": "4c24c5d321db",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/entity/suez-canal-economic-zone-sczone/": {
@@ -25489,8 +27844,8 @@
 "en": 1
 },
 "/tenders/entity/suez-oil-processing-company/": {
-"hash": "030a018d3907",
-"lastmod": "2026-12-17",
+"hash": "c8720b28337c",
+"lastmod": "2026-12-26",
 "en": 1
 },
 "/tenders/entity/united-nations-children-s-fund/": {
@@ -25506,29 +27861,33 @@
 "hash": "7a221bc91422",
 "lastmod": "2026-12-17"
 },
+"/tenders/entity/upper-egypt-electricity-distribution-company/": {
+"hash": "0b671270449d",
+"lastmod": "2026-12-26"
+},
 "/tenders/entity/upper-egypt-flour-mills-company/": {
-"hash": "dbc5988e8ba1",
-"lastmod": "2026-12-17"
+"hash": "df109872cd48",
+"lastmod": "2026-12-26"
 },
 "/tenders/entity/world-health-organization/": {
 "hash": "f682766f9fac",
 "lastmod": "2026-12-17"
 },
 "/tenders/search/": {
-"hash": "414ef9a81ed5",
-"lastmod": "2026-12-17"
+"hash": "b90a420ebef5",
+"lastmod": "2026-12-26"
 },
 "/track/": {
-"hash": "60a2a72d3df4",
-"lastmod": "2026-12-17"
+"hash": "0d24b99237f6",
+"lastmod": "2026-12-26"
 },
 "/useful-links/": {
-"hash": "5310deae9803",
-"lastmod": "2026-12-17"
+"hash": "f15cbd5b2b79",
+"lastmod": "2026-12-26"
 },
 "/videos/": {
-"hash": "17fc17b5c1e0",
-"lastmod": "2026-12-17"
+"hash": "e510cca0ae84",
+"lastmod": "2026-12-26"
 }
 }
 }
