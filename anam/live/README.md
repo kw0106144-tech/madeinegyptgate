@@ -578,4 +578,8 @@ Rollback: send back the previous versions of the three files from git history (`
 
 ## 2026-12-26 — WhatsApp number, payment methods, what is new, quote form fields
 
-Janna AR, Janna EN and Bassem: systemPrompt = the files in this folder (32,359 → 33,565, 38,283 → 39,795, 36,543 → 37,335). WhatsApp 01552207793, the live payment gateway and its methods, the December features. `janna_fill_rfq` takes name, phone, email and company; `janna_fill_contact` takes email. The files in docs/janna/kb-upload are corrected the same way and wait for the owner's approval to upload.
+Janna AR, Janna EN and Bassem: systemPrompt = the files in this folder (32,359 → 33,565, 38,283 → 39,795, 36,543 → 37,335). WhatsApp 01552207793, the live payment gateway and its methods, the December features. `janna_fill_rfq` takes name, phone, email and company; `janna_fill_contact` takes email. The files in docs/janna/kb-upload are corrected the same way.
+
+Knowledge (owner «نزل الملفات وحدثهم», 2026-12-26 15:29 UTC): the six files were joined into three and uploaded to the new folder "Janna knowledge 2026-12" (`a9e159f5-3687-42ec-9e6e-952a0a9fb069`): janna-1-about-and-faq `a0bdd87d-0bd5-4f87-a3a1-0b569f06600a`, janna-2-registration-payment-legal `69b73e33-0d3e-4864-ae74-c5e4de5b8118`, janna-3-services-tenders-export `3c2c51ac-ca7e-4992-9e60-5be4fc45a2d9`. All READY and identical to the files. Both Janna knowledge tools (`950ad71d-…`, `325357e9-…`) now search this folder, and their descriptions say that the prompt wins and that the only mobile/WhatsApp number is 01552207793. Nothing deleted: the old folder `b8113c0c-bc86-4c14-bb09-9980216b7394` keeps the six old documents and no Janna tool uses it.
+Known: one English line in the uploaded janna-3 ("Not offered … Contact") still has the old mobile number; corrected here in kb-upload/platform-tenders-trade-export.md, so the next upload is right.
+Rollback: anam_tool_update with documentFolderIds set back to the old folder.

@@ -177,7 +177,7 @@ https://madeinegyptgate.com/intl.html
 - **Projects & leads** (projects.html, contractor-leads.html, consultant-leads.html): Partner & Strategic only; project data is currently sample data, and leads are expected supply items derived from announced projects, not official requests.
 - **Matchmaking:** via directory, RFQs, marketplace, contact form (investors, supply partnerships) and member events (Partner & Strategic). No B2B-meetings programme or investment-deal listings.
 - **International platforms** (intl.html): sister "Made in" platforms (UAE, Saudi, GCC, Qatar, Kuwait, Bahrain, Oman, Africa, Asia, Europe).
-- **Not offered:** training, employment/job listings, finance or brokerage, tender submission through the platform. Contact: info@madeinegyptgate.com, +20 1279188996 (mobile/WhatsApp), 02 38346757.
+- **Not offered:** training, employment/job listings, finance or brokerage, tender submission through the platform. Contact: info@madeinegyptgate.com, +20 1552207793 (mobile/WhatsApp), 02 38346757.
 
 ---
 
