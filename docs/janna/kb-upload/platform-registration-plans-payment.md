@@ -1,19 +1,17 @@
 # التسجيل والباقات والدفع (Registration, Plans & Payment)
 
-> مصادر المستند: register.html (register.part.py: PLANS / ALL / LIM وخطوات الاستمارة)، data/plan.js، site.py (GATES)، legal.html (legal.part.py: membership / refund / terms / privacy / status)، dashboard.html (dash.part.html)، data/bot.js (PKG / PAY / CONTACT).
-
 ---
 
 ## 1. نظرة عامة (Overview)
-الرابط: https://madeinegyptgate.com/register.html#plans
+الرابط: https://madeinegyptgate.com/register#plans
 - **لا يوجد تسجيل مجاني.** التسجيل عبر **5 باقات سنوية** بالجنيه المصري حسب حجم المنشأة وطاقتها الإنتاجية وأسواقها.
 - الأسعار **غير شاملة ضريبة القيمة المضافة 14%** (القانون رقم 67 لسنة 2016)، ومدة الاشتراك **سنة واحدة من تاريخ التفعيل**.
-- الدفع **إلكتروني فقط**، والحساب يتفعّل فور نجاح الدفع، وتصل الفاتورة وبيانات الدخول على البريد. وقبل الدفع يظهر اسم الباقة ورسومها ومدتها ونطاقها ومقدّم الخدمة.
+- الدفع **إلكتروني فقط**. بعد طلب التسجيل لينك الدفع الآمن بيوصل على إيميل الشركة، والحساب يتفعّل بعد الدفع، وتوصل الفاتورة على البريد. وقبل الدفع يظهر اسم الباقة ورسومها ومدتها ونطاقها ومقدّم الخدمة.
 
 ---
 
 ## 2. جدول الباقات والأسعار (Plans at a Glance)
-الرابط: https://madeinegyptgate.com/register.html#plans
+الرابط: https://madeinegyptgate.com/register#plans
 
 | الباقة | السعر السنوي (بدون الضريبة) | الضريبة 14% | الإجمالي المدفوع | الأسواق | عدد المنتجات |
 |---|---|---|---|---|---|
@@ -30,25 +28,25 @@
 ## 3. تفاصيل كل باقة (Plan Details)
 
 ### 3.1 تسجيل بيانات الشركة فقط (Company Profile Only) – 4,000 جنيه
-الرابط: https://madeinegyptgate.com/register.html#profile
+الرابط: https://madeinegyptgate.com/register#profile
 خيار مبدئي **للظهور دون دخول السوق أو المناقصات**: اسم الشركة، بيانات التواصل، الشعار، نبذة تعريفية. **بدون** منتجات أو مناقصات أو طلبات أسعار.
 
 ### 3.2 الباقة الأساسية (Basic) – 10,000 جنيه
-الرابط: https://madeinegyptgate.com/register.html#basic
+الرابط: https://madeinegyptgate.com/register#basic
 - **لمين:** المصانع الصغيرة والمتوسطة اللي بتدور على ظهور أساسي. **السوق:** المصري. **المنتجات:** حتى 30.
 - **المزايا:** ملف تعريفي في دليل المصانع · حتى 30 منتجاً في السوق الإلكتروني بمواصفات أساسية · المناقصات وطلبات عروض الأسعار في السوق المصري · مناقصات محلية شهرية حسب القطاع · شعار الشركة في تذييل المنصة · عرض بيانات التواصل وموقع الشركة · ظهور في نتائج البحث وقوائم الموردين.
 - **مقفول:** الشركات الفائزة والترسيات · أخبار المشاريع والمشتريات · التصدير والأسواق الخارجية.
 - **القيمة:** وجود رسمي للمنشأة مع الوصول لفرص التوريد المحلية.
 
 ### 3.3 الباقة المميزة (Premium) – 25,000 جنيه
-الرابط: https://madeinegyptgate.com/register.html#premium
+الرابط: https://madeinegyptgate.com/register#premium
 - **لمين:** المصانع اللي عايزة حضور قوي محلياً وفي أسواق الخليج. **الأسواق:** مصر + الخليج. **المنتجات:** حتى 80.
 - **كل مزايا الأساسية، بالإضافة إلى:** تكامل كامل في كتالوج المنتجات · المناقصات وطلبات الأسعار في مصر ودول الخليج · أولوية في عرض المنتجات لمشتري الأسواق الخليجية · بانر إعلاني (728×90) بالتناوب · أولوية في ترتيب نتائج البحث · شعار الشركة أسفل صفحات المنتجات · ترويج تسويقي أساسي لملف الشركة.
 - **مقفول:** الشركات الفائزة والترسيات · أخبار المشاريع والمشتريات · التصدير لأفريقيا والعالم.
 - **القيمة:** حضور رقمي أقوى واتصال بمشتري القطاعين الحكومي والخاص محلياً وخليجياً.
 
 ### 3.4 باقة الشريك الأساسي (Core Partner) – 50,000 جنيه
-الرابط: https://madeinegyptgate.com/register.html#partner
+الرابط: https://madeinegyptgate.com/register#partner
 - **لمين:** الشركات الكبرى المستعدة للتوسع إقليمياً. **الأسواق:** مصر + الخليج + أفريقيا. **المنتجات:** حتى 200.
 - **كل مزايا المميزة، بالإضافة إلى:** فتح السوق الأفريقي للتصدير · الشركات الفائزة والترسيات وأخبار المشاريع والمشتريات · حضور فعاليات المنصة والجمعية المصرية للتنمية الصناعية · شهادة «شريك أساسي» وشعار الشركة على المنصة وخارجها · بانر في الصفحة الرئيسية كشريك · ملف متقدم بموقع على الخريطة · تنبيهات شهرية بالمناقصات الحكومية والخاصة في مصر والأسواق الخليجية · ترويج في النشرة البريدية الشهرية · إدراج في دليل المصدّرين · خاصية «استفسر عن المنتج» لطلبات مباشرة.
 - **مقفول:** التصدير لآسيا وأوروبا ودول العالم.
@@ -56,7 +54,7 @@
 - **القيمة:** صفة المورد المفضل محلياً وإقليمياً مع الوصول لبيانات السوق الكاملة.
 
 ### 3.5 باقة الشريك الاستراتيجي (Strategic Partner) – 100,000 جنيه
-الرابط: https://madeinegyptgate.com/register.html#strategic
+الرابط: https://madeinegyptgate.com/register#strategic
 - **لمين:** الشركات القابضة والمصدّرين الكبار. **الأسواق:** كل الأسواق وكل دول العالم. **المنتجات:** غير محدودة.
 - **كل مزايا الشريك الأساسي، بالإضافة إلى:** التصدير لكل دول العالم · بانر «شريك استراتيجي» في كل صفحات المنصة · تكريم من الجمعية المصرية للتنمية الصناعية · مكان مخصص في كل فعاليات المنصة · ملفات مستقلة لكل مجموعة منتجات · رعاية أقسام المنصة حسب القطاع · عرض شهادات الجودة (ISO، حلال…) · دعوات للمعارض والمؤتمرات الصناعية في مصر والخارج · فيديو تعريفي للشركة لمدة شهرين · الصفوف الأولى في البحث والكتالوجات.
 - **القيمة:** أعلى مستويات الظهور والثقة المؤسسية، واتصال مباشر بأصحاب القرار.
@@ -71,12 +69,12 @@
 - الاستمارة بتنبّه لو عدد المنتجات أكبر من حد الباقة.
 
 **س: أنا مشتري، لازم أشترك عشان أطلب عرض سعر؟**
-ج: لا، طلب عرض السعر مجاني من https://madeinegyptgate.com/contact.html#rfq-form، وتتابعه من https://madeinegyptgate.com/track.html.
+ج: لا، طلب عرض السعر مجاني من https://madeinegyptgate.com/contact#rfq-form، وتتابعه من https://madeinegyptgate.com/track.
 
 ---
 
 ## 5. خطوات التسجيل (Registration Wizard)
-الرابط: https://madeinegyptgate.com/register.html#form
+الرابط: https://madeinegyptgate.com/register#form
 ممكن التسجيل إلكترونياً أو **بالحضور لمقر المنصة** في مدينة السادس من أكتوبر بالجيزة، بنفس الحساب والمزايا.
 1. **اختيار الباقة** ودوس «سجّل الآن».
 2. **بيانات الشركة:** الاسم، اسم المدير، الهاتف، المحافظة (من الـ27)، العنوان، رقم السجل التجاري، رقم التسجيل الضريبي (9 أرقام)، البريد الإلكتروني (إجبارية)؛ والرمز البريدي ورقم الرخصة الصناعية والموقع الإلكتروني اختيارية.
@@ -84,7 +82,7 @@
 4. **المستندات** (القسم 6).
 5. **مسؤول التسجيل والتوقيع والختم** (القسم 7).
 6. **الملخص والدفع:** الباقة، الشركة، المحافظة، المدة، الرسوم، الضريبة 14%، الإجمالي.
-7. **التفعيل** وإرسال الفاتورة وبيانات الدخول (القسم 9).
+7. **التفعيل** بعد الدفع، وإرسال الفاتورة (القسم 9).
 
 ---
 
@@ -103,33 +101,33 @@
 
 ## 7. مسؤول التسجيل والتوقيع (Registration Officer & Signature)
 - اسم مسؤول التسجيل وموبايله وبريده، و**التوقيع** على الشاشة، و**ختم الشركة** (صورة أو PDF)، و**الإقرار** بصحة البيانات والموافقة على الشروط والأحكام واتفاقية العضوية وسياسة الخصوصية (كلها إجبارية).
-- العضو مسؤول عن سرية بيانات الدخول وعن كل ما يتم عبر حسابه.
+- العضو مسؤول عن حماية بريده المسجّل وعن كل ما يتم عبر حسابه.
 
 ---
 
 ## 8. طرق الدفع (Payment Methods)
-- **إلكتروني فقط عبر بوابة الدفع:** 💳 بطاقة بنكية (Visa · Mastercard · ميزة) أو 📱 محفظة إلكترونية على الموبايل، والتفعيل فوري في الحالتين.
+- الدفع إلكتروني: فيزا، ماستركارد، ميزة، Apple Pay، فوري، أو محفظة إلكترونية، أو بالتقسيط مع جهات التقسيط اللي ظاهرة في صفحة التسجيل (زي valU وسهولة وأمان وكونتكت) بشروط الجهة وموافقتها هي. بعد طلب التسجيل لينك الدفع الآمن بيوصل تلقائي على إيميل الشركة، والحساب يتفعّل بعد الدفع.
 - **لا دفع نقدي ولا تحويل بنكي، ولا يوجد حساب بنكي للتحويل عليه.**
 - بيانات البطاقة أو المحفظة يعالجها مزوّد بوابة الدفع، والمنصة **لا تحتفظ** بها.
 
 **س: ينفع أدفع فوري أو إنستاباي؟**
-ج: المنصة بتذكر البطاقات البنكية (فيزا، ماستركارد، ميزة) والمحافظ الإلكترونية فقط. للتأكد من وسيلة معيّنة تواصل مع خدمة العملاء.
+ج: فوري أيوه، من لينك الدفع الآمن. إنستاباي مش مذكور في وسائل الدفع، فللتأكد تواصل مع خدمة العملاء.
 
 **س: في تقسيط؟**
-ج: المنصة لا تذكر حالياً أي تقسيط؛ الرسوم سنوية. للاستفسار تواصل مع خدمة العملاء.
+ج: أيوه، مع جهات التقسيط اللي ظاهرة في صفحة التسجيل (زي valU وسهولة وأمان وكونتكت)، بشروط الجهة وموافقتها هي. الفايدة والمدة بتحددهم الجهة، والموافقة مش مضمونة.
 
 ---
 
 ## 9. التفعيل والفاتورة (Activation & Invoice)
-- **الحساب يتفعّل فور نجاح الدفع**، وبتوصل رسالتين على البريد:
+- **الحساب يتفعّل بعد نجاح الدفع**، وبيوصل على البريد:
   1. **الفاتورة الإلكترونية وإيصال الدفع** (billing@madeinegyptgate.com) وفق منظومة الفاتورة الإلكترونية لمصلحة الضرائب المصرية، شاملة الضريبة 14%، والمورّد: **الجمعية المصرية للتنمية الصناعية**.
-  2. **بيانات الحساب** (accounts@madeinegyptgate.com): اسم المستخدم وكلمة المرور وتاريخ انتهاء الصلاحية، و**يُطلب تغيير كلمة المرور عند أول دخول**.
+  2. **رسالة تفعيل الحساب** وفيها تاريخ انتهاء الاشتراك. الدخول بكود بيوصل على الإيميل المسجّل كل مرة، من غير كلمة مرور.
 - حسب اتفاقية العضوية: الطلبات تُراجع خلال 3 أيام عمل، ومن حق المنصة الرفض أو طلب استكمال المستندات. شارة «موثّق» تعني اكتمال المستندات الرسمية، لا ضمان المنتجات.
 
 ---
 
 ## 10. المدة والتجديد والترقية (Duration, Renewal & Upgrade)
-الرابط: https://madeinegyptgate.com/legal.html#membership
+الرابط: https://madeinegyptgate.com/legal#membership
 - **المدة:** 12 شهراً من التفعيل، مع إشعار قبل الانتهاء بـ 30 يوماً.
 - **عدم التجديد:** يوقف ظهور الملف وتلقي الطلبات، **مع حفظ البيانات 90 يوماً**.
 - **الترقية:** لباقة أعلى في أي وقت بفرق نسبي للمدة الباقية، من زر «ترقية الباقة».
@@ -137,7 +135,7 @@
 ---
 
 ## 11. الإلغاء والاسترداد (Cancellation & Refunds)
-الرابط: https://madeinegyptgate.com/legal.html#refund
+الرابط: https://madeinegyptgate.com/legal#refund
 1. **رفض الطلب بعد الدفع** لعدم استيفاء المستندات ← استرداد كامل.
 2. **الإلغاء قبل التفعيل** خلال **يومي عمل** من الدفع، قبل تفعيل الخدمات الجوهرية ← استرداد كامل.
 3. **بعد التفعيل** وبدء الخدمات ← كقاعدة عامة **لا استرداد** ويستمر الاشتراك لنهايته، دون إخلال بقانون حماية المستهلك رقم 181 لسنة 2018 متى انطبق.
@@ -147,10 +145,10 @@
 ---
 
 ## 12. لوحة المصنع بعد التسجيل (Factory Dashboard)
-الرابط: https://madeinegyptgate.com/dashboard.html
-- **الدخول:** باسم المستخدم وكلمة المرور اللي وصلوا على البريد. «نسيت كلمة المرور؟» بيفتح واتساب الدعم 01279188996.
+الرابط: https://madeinegyptgate.com/dashboard
+- **الدخول:** بكود بيوصل على الإيميل المسجّل، من غير كلمة مرور. لو الكود ماوصلش، واتساب الدعم 01552207793.
 - **الأقسام:** الفرص (المناقصات الحكومية، طلبات عروض الأسعار، المشاريع الكبرى، نتائج الترسيات، أسواق التصدير) · الخدمات (المقاولون والاستشاريون والشحن، طلب استشارة) · مصنعي (ملف المصنع، طلبات واردة لي مع «ردّ بعرض سعر»، منتجاتي، أوامر التوريد، الإحصاءات، SEO صفحة مصنعي) · الحساب.
-- **اشتراكي وفواتيري** (https://madeinegyptgate.com/dashboard.html#billing): الباقة الحالية والرسوم وتاريخ البداية والنهاية مع تذكير قبل 30 يوماً، تنزيل الفاتورة الضريبية PDF، وزر «ترقية الباقة».
+- **اشتراكي وفواتيري** (https://madeinegyptgate.com/dashboard#billing): الباقة الحالية والرسوم وتاريخ البداية والنهاية مع تذكير قبل 30 يوماً، تنزيل الفاتورة الضريبية PDF، وزر «ترقية الباقة».
 - **المستخدمون والإشعارات:** مستخدمين بأدوار، وإشعارات (مناقصات القطاع، طلبات أسعار واردة، ترسيات، تقرير أسبوعي) بالبريد أو واتساب أو SMS.
 
 ---
@@ -158,13 +156,13 @@
 ## 13. حدود مهمة (Important Limits)
 - الرسوم مقابل خدمات المنصة الرقمية والظهور ودعم الأعمال.
 - المالك (الجمعية المصرية للتنمية الصناعية) مابيقدّمش تمويل.
-- **مش متاح حالياً:** تسجيل مجاني، دفع نقدي، تحويل بنكي، تقسيط، خدمات تدريب أو توظيف. للاستفسار تواصل مع خدمة العملاء.
+- **مش متاح حالياً:** تسجيل من غير باقة، دفع نقدي، تحويل بنكي، خدمات تدريب أو توظيف. للاستفسار تواصل مع خدمة العملاء.
 
 ---
 
 ## 14. أسئلة متكررة (FAQ)
 **س: إزاي أسجّل مصنعي؟**
-ج: اختار الباقة ودوس «سجّل الآن»، املا بيانات الشركة والنشاط، ارفع المستندات، وقّع واختم، وادفع إلكترونياً. الحساب يتفعّل فور نجاح الدفع وتوصلك الفاتورة وبيانات الدخول على الإيميل.
+ج: اختار الباقة ودوس «سجّل الآن»، املا بيانات الشركة والنشاط، ارفع المستندات، وقّع واختم، وادفع إلكترونياً من اللينك اللي بيوصل على إيميل الشركة. الحساب يتفعّل بعد الدفع وتوصلك الفاتورة، والدخول بكود على الإيميل.
 
 **س: مصنعي صغير، أختار إيه؟**
 ج: الأساسية (10,000 جنيه + الضريبة = 11,400) معمولة للمصانع الصغيرة والمتوسطة. ولو عايز ظهور فقط من غير منتجات ولا مناقصات، فيه «تسجيل بيانات الشركة فقط» (4,000 جنيه).
@@ -179,26 +177,25 @@
 ج: بعد 12 شهر من التفعيل، وبنبلغك قبلها بـ 30 يوم. لو مجددتش، الملف بيتوقف ظهوره وبياناتك بتتحفظ 90 يوم. والترقية متاحة في أي وقت بالفرق النسبي.
 
 **س: عندي مشكلة في الدفع أو التسجيل؟**
-ج: ابعت للدعم على support@madeinegyptgate.com أو واتساب 01279188996 أو الخط الساخن 02 38346757، مع اسم الشركة ورقم الطلب أو الفاتورة لو موجود.
+ج: ابعت للدعم على support@madeinegyptgate.com أو واتساب 01552207793 أو الخط الساخن 02 38346757، مع اسم الشركة ورقم الطلب أو الفاتورة لو موجود.
 
 ---
 
 ## 15. التواصل (Contact)
-الرابط: https://madeinegyptgate.com/contact.html
-البريد: info@madeinegyptgate.com · الدعم: support@madeinegyptgate.com · موبايل/واتساب: 01279188996 · الخط الساخن: 02 38346757 · العنوان: عمارة 56 (الدور الثالث)، وجه الثقافة والعلوم، الحي 11، السادس من أكتوبر، الجيزة.
+الرابط: https://madeinegyptgate.com/contact
+البريد: info@madeinegyptgate.com · الدعم: support@madeinegyptgate.com · موبايل/واتساب: 01552207793 · الخط الساخن: 02 38346757 · العنوان: عمارة 56 (الدور الثالث)، وجه الثقافة والعلوم، الحي 11، السادس من أكتوبر، الجيزة.
 
 ---
 
 ## English Summary
-- **Basics** (register.html#plans): no free registration; 5 annual plans in EGP, excluding 14% VAT (Law 67/2016); term 12 months from activation; online payment only; account activates on successful payment.
+- **Basics** (register#plans): no free registration; 5 annual plans in EGP, excluding 14% VAT (Law 67/2016); term 12 months from activation; online payment only; the account is activated after payment.
 - **Plans** (price / incl. VAT / markets / products): Company Profile Only (#profile) 4,000 / 4,560, visibility only (name, contacts, logo, short profile), no products or tenders · Basic (#basic) 10,000 / 11,400, Egypt, 30 products, for SMEs: directory profile, marketplace, Egyptian tenders & RFQs, monthly local tenders, footer logo, search visibility · Premium (#premium) 25,000 / 28,500, Egypt + Gulf, 80 products: full catalog, Gulf tenders/RFQs, priority to Gulf buyers, rotating 728×90 banner, search priority, logo under product pages, basic promotion · Core Partner (#partner) 50,000 / 57,000, + Africa, 200 products: awards/winners, project & procurement news, events, "Core Partner" certificate, home-page banner, map profile, monthly tender alerts, newsletter, exporters directory, "Ask about this product" (the full Opportunity Radar report is also Core Partner+, see Access) · Strategic Partner (#strategic) 100,000 / 114,000, all markets, unlimited products: worldwide export, banner on all pages, honor from the Association, reserved event place, per-group profiles, sector sponsorship, quality certificates (ISO, Halal…), exhibition invitations, 2-month company video, top search positions.
-- **Access:** visitors browse lists; details need a plan. Tenders/RFQs: Basic+. Markets: local Basic+, Gulf Premium+, Africa Core Partner+, Asia/Europe Strategic. Awards, project details/leads, radar report: Core Partner+. Buyers send RFQs free (contact.html#rfq-form).
-- **Steps** (register.html#form): plan → company details (incl. commercial register no., 9-digit tax no., email) → activity, products, sectors → documents → officer, on-screen signature, stamp, terms → summary & payment → activation. In-person registration at the 6th of October office gives the same account.
+- **Access:** visitors browse lists; details need a plan. Tenders/RFQs: Basic+. Markets: local Basic+, Gulf Premium+, Africa Core Partner+, Asia/Europe Strategic. Awards, project details/leads, radar report: Core Partner+. Buyers send RFQs free (contact#rfq-form).
+- **Steps** (register#form): plan → company details (incl. commercial register no., 9-digit tax no., email) → activity, products, sectors → documents → officer, on-screen signature, stamp, terms → summary & payment → activation. In-person registration at the 6th of October office gives the same account.
 - **Documents:** commercial register, tax card, VAT certificate, logo (required); industrial licence/IDA registry (if any); profile PDF (optional); PDF/image ≤ 8 MB.
-- **Payment:** gateway only: cards (Visa, Mastercard, Meeza) or mobile e-wallets; no cash, bank transfer, bank account or installments mentioned. Two emails: ETA e-invoice incl. VAT (supplier: Egypt Industrial Development Association) and login details (change password at first login). Documents reviewed within 3 business days.
-- **Renewal/refund** (legal.html#membership, #refund): reminder 30 days before expiry; non-renewal hides profile, data kept 90 days; pro-rata upgrade anytime. Full refund if rejected for documents or cancelled within 2 business days before services start; generally none after activation (Consumer Protection Law 181/2018 where applicable); ads non-refundable once live (postpone 48 h before); request via dashboard or info@; refund to original card/wallet within 14 business days with an e-credit note.
-- **Dashboard** (dashboard.html): opportunities, services, my factory, subscription & invoices (#billing), users & notifications. Forgot password → WhatsApp 01279188996.
+- **Payment:** online only. After the registration request the secure payment link reaches the company e-mail: Visa, Mastercard, Meeza, Apple Pay, Fawry or mobile e-wallets, or installments with the providers shown on the registration page (such as valU, Souhoola, Aman, Contact), on the provider's own terms and approval. No cash, no bank transfer. An e-invoice incl. VAT is sent (supplier: Egypt Industrial Development Association). Sign-in is by a code sent to the registered e-mail, no password. Documents reviewed within 3 business days.
+- **Renewal/refund** (legal#membership, #refund): reminder 30 days before expiry; non-renewal hides profile, data kept 90 days; pro-rata upgrade anytime. Full refund if rejected for documents or cancelled within 2 business days before services start; generally none after activation (Consumer Protection Law 181/2018 where applicable); ads non-refundable once live (postpone 48 h before); request via dashboard or info@; refund to original card/wallet within 14 business days with an e-credit note.
+- **Dashboard** (dashboard): opportunities, services, my factory, subscription & invoices (#billing), users & notifications. Sign-in code did not arrive → WhatsApp 01552207793.
 - **Limits:** no financing, training or employment services.
 
 ---
-

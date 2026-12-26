@@ -575,3 +575,7 @@ What was added (the AI-disclosure, owner and operator lines are unchanged):
 
 Rollback: send back the previous versions of the three files from git history (`git show <commit before this round>:anam/live/…`), with
 `expectedUpdatedAt` = the "after" value above.
+
+## 2026-12-26 — WhatsApp number, payment methods, what is new, quote form fields
+
+Janna AR, Janna EN and Bassem: systemPrompt = the files in this folder (32,359 → 33,565, 38,283 → 39,795, 36,543 → 37,335). WhatsApp 01552207793, the live payment gateway and its methods, the December features. `janna_fill_rfq` takes name, phone, email and company; `janna_fill_contact` takes email. The files in docs/janna/kb-upload are corrected the same way and wait for the owner's approval to upload.
