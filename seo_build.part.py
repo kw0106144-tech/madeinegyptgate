@@ -40,6 +40,7 @@ def _seo_build_module(HOST):
     PERSIST = {}           # survives _init(): build start time (seo_prepare), notes from seo_rewrite_links() on site.py pages
     FPROF = {}             # FPROF hook: rich company profile (seo_fprof.part.py): {'render', 'assets'}; filled at the end of this module
     ASSIST = {}            # ASSIST hook: the assistants' information pages /janna-assistant/ + /bassem-advisor/ and /llms.txt (seo_assist.part.py); filled at the end
+    SUPREG = {}            # SUPREG hook: «تسجيل الموردين» /supplier-registration/ (seo_suppliers.part.py); filled at the end
     APPDL = {}             # APPDL hook: the app download page /app/, the APK channel, assetlinks.json (seo_app.part.py); filled at the end
 
     # ------------------------------------------------------------------ small utilities
@@ -1433,6 +1434,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         css += PPROF.get('css', '')   # PPROF hook: product-view CSS (seo_pprof.part.py)
         css += APPDL.get('css', '')   # APPDL hook: the app download page (seo_app.part.py)
         css += ASSIST.get('css', '')  # ASSIST hook: the assistants' pages (seo_assist.part.py)
+        css += SUPREG.get('css', '')  # SUPREG hook: «تسجيل الموردين» (seo_suppliers.part.py)
         # same theme handling as site.py page(): dark mode only through the theme toggle (data-theme), never automatic
         css = css.replace('@media (prefers-color-scheme: dark)', '@media not all')
         fonts_local = [f for f in (os.listdir(OUT + 'fonts') if os.path.isdir(OUT + 'fonts') else []) if f.endswith('.woff2')]
@@ -2422,7 +2424,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     # dictionary's English (what data/i18n.js shows on the app pages) and links the /en/ twins where the build wrote them (else
     # keep_english() adds ?lang=en). Real <a href> links: without JS a sub-menu opens on hover / keyboard focus (CSS) and every title
     # link is the section's own page; the ☰ accordion on phones is SEO_JS (the same rules as site.py SHARED_JS).
-    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy'}   # only where the dictionary has no entry (tr() → None)
+    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy', 'تسجيل الموردين': 'Supplier registration'}   # only where the dictionary has no entry (tr() → None)
     _NAV = {}
 
     def nav_def():
@@ -2441,7 +2443,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
 
     # a generated page's section in the menu (site.py marks its own pages with the key of page(…, active)): the same keys
     NAV_ACTIVE = [('home', r'/$|/export/'), ('factories', r'/factories/'), ('market', r'/(?:products|industrial_products|offers)/'),
-                  ('rfq', r'/(?:rfq|tenders|tender-item|awards)/'), ('projects', r'/projects/'), ('cities', r'/(?:governorates|industrial-zones|free-zones)/'),
+                  ('rfq', r'/(?:rfq|tenders|tender-item|awards)/'), ('projects', r'/(?:projects|supplier-registration)/'), ('cities', r'/(?:governorates|industrial-zones|free-zones)/'),
                   ('media', r'/(?:news|events)/')]
 
     def nav_links(L, path):
@@ -5261,7 +5263,7 @@ x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j
             (X(L, 'أقسام أخرى', 'Other sections'), [(n, p, None) for n, p in [(X(L, 'المنتجات', 'Products'), '/products/'), (X(L, 'المناقصات', 'Tenders'), '/tenders/'), (X(L, 'طلب عرض سعر', 'Request a quote'), '/rfq/'),
                                                                                   (X(L, 'الترسيات', 'Awards'), '/awards/'), (X(L, 'الأخبار', 'News'), '/news/'), (X(L, 'الفعاليات', 'Events'), '/events/'),
                                                                                   (X(L, 'المشاريع', 'Projects'), '/projects/'), (X(L, 'العروض', 'Offers'), '/offers/'), (X(L, 'أسواق التصدير', 'Export markets'), '/export/'),
-                                                                                  (X(L, 'المناطق الحرة', 'Free zones'), '/free-zones/')] if ok(p)]),
+                                                                                  (X(L, 'المناطق الحرة', 'Free zones'), '/free-zones/'), (X(L, 'تسجيل الموردين', 'Supplier registration'), '/supplier-registration/')] if ok(p)]),
         ]
         html = ''.join('<section class="card2"><h2>%s</h2><div class="cols2">%s</div></section>' % (esc(t), ''.join('<a href="%s">%s%s</a>' % (esc(lk(L, p)), esc(n), (' (%d)' % k) if k else '') for n, p, k in lst)) for t, lst in groups if lst)
         h1 = X(L, 'خريطة الموقع', 'Site map')
@@ -5699,6 +5701,8 @@ x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j
             spec(APPDL['path'], 'app-download', APPDL['render'], True, 'app_download', key=APPDL['key'](), cluster='')
         for _ap, _at, _ar in (ASSIST.get('pages') or []):   # ASSIST hook: «جنة» and «باسم», one information page each (seo_assist.part.py)
             spec(_ap, _at, _ar, True, 'assistant_info', key=ASSIST['key']() + (_ap,), cluster='')
+        if SUPREG:   # SUPREG hook: «تسجيل الموردين», the standing supplier registrations (seo_suppliers.part.py)
+            spec(SUPREG['path'], 'supplier-registration', SUPREG['render'], True, 'hub', key=SUPREG['key'](), cluster='M')
         if cfg.get('en', {}).get('enabled') and cfg.get('en_home', True):
             # EN-only spec: the Arabic "/" is site.py's home page; lastmod keyed as /en/
             add_page({'path': '/', 'type': 'home', 'render': render_en_home, 'index': True, 'why': 'home_en', 'key': ('home-en', len(S['dir_members']), len(S['tenders']),
@@ -7305,6 +7309,11 @@ location.replace(%s);})();'''
         _as = {}
         exec(compile(open(B + 'seo_assist.part.py', encoding='utf-8').read(), B + 'seo_assist.part.py', 'exec'), _as)
         ASSIST.update(_as['assist_module'](locals()))
+    # SUPREG hook: «تسجيل الموردين» /supplier-registration/ + its /en/ twin (owner 2026-12-27)
+    if os.path.exists(B + 'seo_suppliers.part.py'):
+        _sr = {}
+        exec(compile(open(B + 'seo_suppliers.part.py', encoding='utf-8').read(), B + 'seo_suppliers.part.py', 'exec'), _sr)
+        SUPREG.update(_sr['supreg_module'](locals()))
     # APPDL hook: «تطبيق صنع في مصر» — /app/ + /en/app/ (Android APK download, iPhone from Safari, QR code), /downloads/android/ (the APKs
     # of the repository + latest.json, tools/publish_apk.py), the 302 /app/android.apk, /.well-known/assetlinks.json (seo/config.json "app")
     if os.path.exists(B + 'seo_app.part.py'):

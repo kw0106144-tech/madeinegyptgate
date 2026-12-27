@@ -1,0 +1,65 @@
+{
+ "_note": "Standing supplier-registration channels shown on /supplier-registration/ (seo_suppliers.part.py). This repository is public: never write a source, a portal address, a phone or an e-mail here (owner 2026-12-17: the client does not see the source).",
+ "items": [
+  {
+   "id": "unified-procurement-authority",
+   "name_ar": "الهيئة المصرية للشراء الموحد والإمداد والتموين الطبي",
+   "name_en": "Egyptian Authority for Unified Procurement, Medical Supply and Technology Management",
+   "kind_ar": "جهة حكومية",
+   "kind_en": "Government body",
+   "title_ar": "تسجيل موردي الأدوية والمستلزمات والأجهزة الطبية",
+   "title_en": "Supplier registration for medicines, medical supplies and devices",
+   "detail_ar": "تسجيل دائم للشركات الراغبة في توريد الأدوية والأجهزة والمستلزمات الطبية للقطاع الصحي الحكومي. تملأ الشركة نموذج التسجيل، ثم تتواصل معها الهيئة لترتيب سداد رسم التسجيل، وقيمته غير معلنة. هذا تسجيل وليس مناقصة.",
+   "detail_en": "Standing registration for companies that want to supply medicines, devices and medical supplies to the public health sector. The company fills in the registration form, then the authority contacts it to arrange the registration fee, whose amount is not published. This is a registration, not a tender.",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "orascom-construction",
+   "name_ar": "أوراسكوم للإنشاءات",
+   "name_en": "Orascom Construction",
+   "kind_ar": "مقاولات وهندسة",
+   "kind_en": "Contracting and engineering",
+   "title_ar": "التسجيل في منظومة المشتريات الإلكترونية لأوراسكوم للإنشاءات",
+   "title_en": "Registration on the Orascom Construction e-procurement system",
+   "detail_ar": "تسجيل دائم لموردي مواد البناء والمعدات والأعمال الكهروميكانيكية ومقاولي الباطن. يتطلب إنشاء الحساب بريدًا إلكترونيًا ورقم السجل التجاري والرقم الضريبي. هذا تسجيل وليس مناقصة.",
+   "detail_en": "Standing registration for suppliers of building materials, plant and MEP and for subcontractors. Opening an account asks for an email, the commercial registration number and the tax ID. This is a registration, not a tender.",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "elsewedy-electric",
+   "name_ar": "السويدي إليكتريك",
+   "name_en": "Elsewedy Electric",
+   "kind_ar": "كابلات ومعدات كهربائية",
+   "kind_en": "Cables and electrical equipment",
+   "title_ar": "اعتماد الموردين في السويدي إليكتريك عبر بوابة الامتثال",
+   "title_en": "Supplier onboarding at Elsewedy Electric through its compliance portal",
+   "detail_ar": "تملأ الشركة نموذج الامتثال على بوابة السويدي إليكتريك قبل أي تعامل تجاري. القناة مفتوحة دائمًا لموردي الكابلات والمعدات الكهربائية والخدمات ومقاولي الباطن. هذه خطوة اعتماد وليست مناقصة.",
+   "detail_en": "The company fills in the compliance form on the Elsewedy Electric portal before any commercial dealing. It is always open to suppliers of cables, electrical equipment and services and to subcontractors. This is an onboarding step, not a tender.",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "vodafone-egypt",
+   "name_ar": "فودافون مصر",
+   "name_en": "Vodafone Egypt",
+   "kind_ar": "اتصالات",
+   "kind_en": "Telecoms",
+   "title_ar": "التقدم للتوريد إلى فودافون عبر إدارة المشتريات المركزية للمجموعة",
+   "title_en": "Applying to supply Vodafone through the group procurement team",
+   "detail_ar": "ترسل الشركة طلبها إلى إدارة المشتريات المركزية لمجموعة فودافون، ثم تمر بتأهيل تفصيلي إذا وُجد احتياج لمنتجاتها. تشمل المشتريات معدات الشبكات وتقنية المعلومات والتسويق والمرافق. هذه قناة دائمة وليست مناقصة.",
+   "detail_en": "The company sends its request to the central procurement team of Vodafone Group, then goes through a detailed qualification if its products are needed. Purchases cover network equipment, IT, marketing and facilities. This is a standing channel, not a tender.",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "american-university-in-cairo",
+   "name_ar": "الجامعة الأمريكية بالقاهرة",
+   "name_en": "The American University in Cairo",
+   "kind_ar": "جامعة",
+   "kind_en": "University",
+   "title_ar": "التوريد للجامعة الأمريكية بالقاهرة عبر إدارة المشتريات",
+   "title_en": "Supplying the American University in Cairo through its procurement office",
+   "detail_ar": "تتيح إدارة المشتريات لكل الشركات المنافسة على قدم المساواة لتوريد المعدات والمستلزمات والخدمات للجامعة، ويتم التقدم بالتواصل مع الإدارة. هذه قناة دائمة وليست مناقصة.",
+   "detail_en": "The procurement office lets all businesses compete on an equal basis to supply equipment, supplies and services to the university. Suppliers apply by contacting the office. This is a standing channel, not a tender.",
+   "checked": "2026-12-27"
+  }
+ ]
+}

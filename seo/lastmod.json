@@ -21537,6 +21537,10 @@
 "hash": "18de84980eb6",
 "lastmod": "2026-12-22"
 },
+"/news/2026-12-23-1e991e/": {
+"hash": "99c5ed88ae6e",
+"lastmod": "2026-12-23"
+},
 "/news/2026-12-23-26e2ad/": {
 "hash": "94cae2154142",
 "lastmod": "2026-12-23"
@@ -22863,6 +22867,151 @@
 "lastmod": "2026-09-23",
 "en": 1
 },
+"/projects/r107/": {
+"hash": "45fc12a3fd88",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r108/": {
+"hash": "89d351b0758a",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r109/": {
+"hash": "f8f9851698ad",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r110/": {
+"hash": "1ddae867f6be",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r111/": {
+"hash": "70cc535b553c",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r112/": {
+"hash": "a268316092ee",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r113/": {
+"hash": "eccea53fb0f7",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r114/": {
+"hash": "fd5f12921e47",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r115/": {
+"hash": "328bf3d81579",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r116/": {
+"hash": "63f965723588",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r117/": {
+"hash": "a3133d7724f4",
+"lastmod": "2026-10-25",
+"en": 1
+},
+"/projects/r118/": {
+"hash": "f3eeefb652e8",
+"lastmod": "2026-10-25",
+"en": 1
+},
+"/projects/r119/": {
+"hash": "89526d8971d9",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r120/": {
+"hash": "8e19d73e7fac",
+"lastmod": "2026-12-24",
+"en": 1
+},
+"/projects/r121/": {
+"hash": "85b3e4c052ed",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r122/": {
+"hash": "cf593fd23f92",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r123/": {
+"hash": "be22471f629e",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r124/": {
+"hash": "e787dc604440",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r125/": {
+"hash": "1d944a4b2fae",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r126/": {
+"hash": "424587fa52e5",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r127/": {
+"hash": "f565349fd3bb",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r128/": {
+"hash": "9165aec7b1a3",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r129/": {
+"hash": "bf5e3b66ba6f",
+"lastmod": "2026-09-20",
+"en": 1
+},
+"/projects/r130/": {
+"hash": "1e04ee86a224",
+"lastmod": "2026-12-27",
+"en": 1
+},
+"/projects/r131/": {
+"hash": "cd618296fb34",
+"lastmod": "2026-12-27",
+"en": 1
+},
+"/projects/r132/": {
+"hash": "4745196fc051",
+"lastmod": "2026-12-27",
+"en": 1
+},
+"/projects/r133/": {
+"hash": "8dd712bd3570",
+"lastmod": "2026-12-27",
+"en": 1
+},
+"/projects/r134/": {
+"hash": "f366f48558a1",
+"lastmod": "2026-12-27",
+"en": 1
+},
+"/projects/r135/": {
+"hash": "073e78e540e3",
+"lastmod": "2026-12-27",
+"en": 1
+},
 "/projects/search/": {
 "hash": "e9c3bcc081a4",
 "lastmod": "2026-12-26"
@@ -22924,6 +23073,11 @@
 "/site-map/": {
 "hash": "b38f4f3261ea",
 "lastmod": "2026-12-26",
+"en": 1
+},
+"/supplier-registration/": {
+"hash": "88f25c17710b",
+"lastmod": "2026-12-27",
 "en": 1
 },
 "/suppliers/": {
