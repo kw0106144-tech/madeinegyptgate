@@ -78,6 +78,7 @@ pass  # Egypt: no umbrella affiliation (no FGCI logo); logo-site.png is the Made
 # key → fn(OUT, path): a page registered in PAGES that writes its own standalone files instead of page() (signin.part.py: /login/ + /en/login/)
 PAGE_WRITERS = {}
 exec(open(B + 'pages.part.py', encoding='utf-8').read())
+en_add([('تسجيل الموردين', 'Supplier registration')])  # menu item: /supplier-registration/ (seo_suppliers.part.py)
 exec(open(B + 'treq.part.py', encoding='utf-8').read())  # /tender-request/: «طلب مناقصة محددة» (the operator's Tender Desk)
 exec(open(B + 'projects.part.py', encoding='utf-8').read())
 exec(open(B + 'leads2.part.py', encoding='utf-8').read())
@@ -373,6 +374,7 @@ html.jw-on .site-ftr .ftr-end { --pl: 254px; --fh: 206px; }
 # the main menu of EVERY page: header() below (the app pages) and seo_build.part.py nav_links() (the generated pages: the same items,
 # sub-menus and clean URLs, English from the dictionary). Edit it here only; seo_build reads it from this file in standalone runs, so it
 # stays a plain list from «NAV = [» to the closing «]» on its own line.
+# «تسجيل الموردين» (owner 2026-12-27, seo_suppliers.part.py) sits under «المشاريع»: open to every visitor.
 # «طلبات الأسعار» (owner 2026-11-25): every item but «تتبع حالة الطلب» and «التصنيف الموحد للقطاعات» (master-taxonomy.html, a public
 # read-only reference, as on the UAE platform; not in GATES) opens for an active paid plan only — the menu points at the
 # interactive pages (/rfq/search/, /tenders/search/, /awards/search/, agencies, market-opportunities, deal), which GATES below locks
@@ -381,7 +383,7 @@ NAV = [
  ('home', 'الرئيسية', 'home.html', [('الصفحة الرئيسية', 'home.html'), ('من نحن', 'about.html'), ('الرؤية والرسالة', 'about.html#vision'), ('الباقات والتسجيل', 'register.html#plans'), ('المنصات الدولية', 'intl.html'), ('البورصة الصناعية', 'bourse.html'), ('المركز القانوني', 'legal.html'), ('المراجع الرسمية ومواقع تهمك', 'useful-links.html')]),
  ('market', 'المنتجات', 'market.html', []),
  ('rfq', 'طلبات الأسعار', '/rfq/search/', [('سوق طلبات الأسعار (RFQs)', '/rfq/search/'), ('المناقصات الحكومية', '/tenders/search/'), ('الشركات الفائزة', '/awards/search/'), ('الجهات الحكومية', 'agencies.html'), ('كل الفرص المفتوحة', '/tenders/search/'), ('فرص السوق', 'market-opportunities.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('التصنيف الموحد للقطاعات', 'master-taxonomy.html'), ('تتبع حالة الطلب', 'track.html')]),
- ('projects', 'المشاريع', 'projects.html', [('مشاريع مصر', 'projects.html'), ('طلبات المواد من المقاولين', 'contractor-leads.html'), ('طلبات الاستشاريين', 'consultant-leads.html'), ('دليل المقاولين والموردين', 'contractors.html'), ('أخبار المشاريع', 'project-news.html')]),
+ ('projects', 'المشاريع', 'projects.html', [('مشاريع مصر', 'projects.html'), ('طلبات المواد من المقاولين', 'contractor-leads.html'), ('طلبات الاستشاريين', 'consultant-leads.html'), ('دليل المقاولين والموردين', 'contractors.html'), ('تسجيل الموردين', '/supplier-registration/'), ('أخبار المشاريع', 'project-news.html')]),
  ('factories', 'المصانع', 'factories.html', []),
  ('cities', 'المحافظات', 'region.html', [('🗺️ كل المحافظات (27 محافظة)', 'region.html'), ('📍 خريطة الفرص في المدن', 'map.html')] + [(n, 'region.html#' + c) for c, n in [('CAI', 'القاهرة'), ('GIZ', 'الجيزة'), ('ALX', 'الإسكندرية'), ('QLB', 'القليوبية'), ('SHR', 'الشرقية'), ('MNF', 'المنوفية'), ('GHR', 'الغربية'), ('DKH', 'الدقهلية'), ('DMT', 'دمياط'), ('PTS', 'بورسعيد'), ('ISM', 'الإسماعيلية'), ('SUZ', 'السويس'), ('BNS', 'بني سويف'), ('AST', 'أسيوط'), ('SHG', 'سوهاج')]] + [('🏭 المناطق الصناعية والحرة والمدن الجديدة', 'cities.html')]),
  ('media', 'المركز الإعلامي', 'media-center.html', [('المركز الإعلامي', 'media-center.html'), ('البوابة الإخبارية', 'news.html'), ('المرئيات واللقاءات الصناعية', 'videos.html'), ('رزنامة المعارض والفعاليات', 'events.html')]),
