@@ -525,6 +525,22 @@
    "t_en": "General Industrial Supplies",
    "noun_en": "Companies",
    "news_kw": []
+  },
+  {
+   "n": 39,
+   "slug": "animal-production",
+   "ar": "الإنتاج الحيواني والداجني والأعلاف",
+   "en": "Animal & Poultry Production and Feed",
+   "t_ar": "الإنتاج الحيواني والداجني والأعلاف",
+   "noun_ar": "مصانع وشركات",
+   "t_en": "Animal, Poultry & Feed",
+   "noun_en": "Companies",
+   "news_kw": [
+    "الثروة الحيوانية",
+    "الإنتاج الحيواني",
+    "الإنتاج الداجني",
+    "الدواجن"
+   ]
   }
  ],
  "synonyms": {
