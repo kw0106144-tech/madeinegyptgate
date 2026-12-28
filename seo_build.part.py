@@ -1522,7 +1522,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
                    'rfq': 'img/ind/borg-farag-allah-2.jpg', 'awards': 'img/ind/dabaa-construction.jpg', 'events': 'img/e3.jpg', 'projects': 'img/ind/prj-wind.jpg',
                    'offers': 'img/m2.jpg', 'exports': 'img/ind/dekheila-port.jpg', 'home': 'img/hero.jpg', 'intl': 'img/ind/dekheila-port.jpg'}
     # sector → generic illustrative photo (company cards and company headers: never a photo of another, identifiable company's plant)
-    VIS_SEC_COVER = {'food': 'img/m2.jpg', 'agriculture': 'img/ind/prj-agri.jpg', 'feed-fertilizers': 'img/ind/prj-agri-2.jpg', 'chemicals': 'img/e1.jpg',
+    VIS_SEC_COVER = {'food': 'img/m2.jpg', 'agriculture': 'img/ind/prj-agri.jpg', 'feed-fertilizers': 'img/ind/prj-agri-2.jpg', 'animal-production': 'img/ind/prj-agri-2.jpg', 'chemicals': 'img/e1.jpg',
                      'oil-gas': 'img/ind/prj-petro.jpg', 'detergents': 'img/e1.jpg', 'paints-inks': 'img/e1.jpg', 'pharma': 'img/e1.jpg', 'medical-equipment': 'img/m0.jpg',
                      'plastics': 'img/m3.jpg', 'packaging': 'img/m3.jpg', 'printing': 'img/m3.jpg', 'steel-metals': 'img/ind/machine-workshop.jpg',
                      'mining': 'img/ind/phosphate-mine.jpg', 'building-materials': 'img/ind/prj-housing-2.jpg', 'marble-granite': 'img/ind/phosphate-mine.jpg', 'glass-ceramics': 'img/m0.jpg',
