@@ -642,7 +642,7 @@ def _data_len(fn, var):
     except Exception:
         return 0
 def _fill_counts(h):
-    for tok, fn, var in (('DIR', 'oldfac.js', 'MIGOLDFAC'), ('ZONES', 'zones.js', 'MIGZONES'), ('PROD', 'oldprod.js', 'MIGOLDP'), ('FAC', 'factories.js', 'MIGFAC')):
+    for tok, fn, var in (('ZONES', 'zones.js', 'MIGZONES'), ('PROD', 'oldprod.js', 'MIGOLDP'), ('FAC', 'factories.js', 'MIGFAC')):
         n = _data_len(fn, var)
         h = h.replace('%%N_' + tok + 'F%%', '{:,}'.format(n) if n else '—').replace('%%N_' + tok + '%%', str(n))
     return h
@@ -669,15 +669,17 @@ def _obs_fill(h):
         except Exception: return None
     mt, real, regs = _data_obj('oldtend.js', 'MIGTEND'), _data_obj('real.js', 'REAL'), _data_obj('regions.js', 'MIGREG')
     if not isinstance(mt, list) or not isinstance(real, dict):
-        for k in ('OPEN', 'LOC', 'AW', 'GOV'): h = h.replace('%%OBS_' + k + '%%', '0')
+        for k in ('OPEN', 'LOC', 'AW', 'GOV', 'N3'): h = h.replace('%%OBS_' + k + '%%', '0')
         for k in ('OPENF', 'LOCF', 'AWF'): h = h.replace('%%OBS_' + k + '%%', '—')
         return (h.replace('%%OBS_OPENL%%', 'فرصة مفتوحة الآن').replace('%%OBS_LOCL%%', 'مناقصة سارية الآن في مصر')
-                 .replace('%%OBS_OPENS%%', '').replace('%%OBS_SOONN%%', '0').replace('%%OBS_SOONL%%', 'مناقصة تنتهي خلال 7 أيام')
+                 .replace('%%OBS_OPENS1%%', 'فرصة مفتوحة')
+                 .replace('%%OBS_OPENS%%', '').replace('%%OBS_SOONN%%', '0').replace('%%OBS_SOONL%%', 'مناقصة في مصر تنتهي خلال 7 أيام')
                  .replace('%%OBS_SOON%%', '').replace('%%OBS_AWR%%', ''))
     loc = [_d(x[9]) for x in mt if isinstance(x, list) and len(x) > 9]
     loc = [d for d in loc if d and d >= today]
     intl = [d for d in (_d(t.get('closing_date')) for t in real.get('tenders_intl') or [] if isinstance(t, dict)) if d and d >= today]
     soon = sum(1 for d in loc if (d - today).days <= 7)
+    n3 = sum(1 for d in loc + intl if (d - today).days <= 3)   # the radar's «تغلق خلال 3 أيام»: Egypt and international
     aws = [a for a in real.get('awards') or [] if isinstance(a, dict)]
     awr = sum(1 for a in aws if _d(a.get('date')) and 0 <= (today - _d(a.get('date'))).days <= 30)
     gov = len((regs or {}).get('list') or []) if isinstance(regs, dict) else 0
@@ -690,12 +692,18 @@ def _obs_fill(h):
            'OPENL': arn(n_all, 'فرصة مفتوحة الآن', 'فرصتان مفتوحتان الآن', 'فرص مفتوحة الآن', 'فرصة مفتوحة الآن'),
            'LOCL': arn(len(loc), 'مناقصة سارية الآن في مصر', 'مناقصتان ساريتان الآن في مصر', 'مناقصات سارية الآن في مصر', 'مناقصة سارية الآن في مصر'),
            'OPENS': 'في مصر: {:,} · دولية: {:,}'.format(len(loc), len(intl)),
+           'N3': str(n3), 'OPENS1': arn(n_all, 'فرصة مفتوحة', 'فرصتان مفتوحتان', 'فرص مفتوحة', 'فرصة مفتوحة'),
            'SOON': 'تنتهي خلال 7 أيام: {:,}'.format(soon) if soon else '',
            'SOONN': str(soon),   # the home hero's «⏳ … تنتهي خلال 7 أيام» tile (study 2026-12-29: it showed a fixed 0 before the script ran)
-           'SOONL': arn(soon, 'مناقصة تنتهي خلال 7 أيام', 'مناقصتان تنتهيان خلال 7 أيام', 'مناقصات تنتهي خلال 7 أيام', 'مناقصة تنتهي خلال 7 أيام'),
+           'SOONL': arn(soon, 'مناقصة في مصر تنتهي خلال 7 أيام', 'مناقصتان في مصر تنتهيان خلال 7 أيام', 'مناقصات في مصر تنتهي خلال 7 أيام', 'مناقصة في مصر تنتهي خلال 7 أيام'),
            'AWR': 'آخر 30 يوماً: {:,}'.format(awr)}
     for k in sorted(rep, key=len, reverse=True): h = h.replace('%%OBS_' + k + '%%', rep[k])
     return h
+en_add([('أسواق: محلي، عربي وخليجي، أفريقي، آسيوي، أوروبي، أمريكي', 'markets: local, Arab & Gulf, African, Asian, European, American'),
+        ('شركة موثّقة من فريق المنصة', 'companies verified by the platform team'), ('تغلق خلال 3 أيام: مصرية ودولية', 'closing within 3 days, in Egypt and abroad'),
+        ('مناقصة في مصر تنتهي خلال 7 أيام', 'tenders in Egypt closing within 7 days'), ('مناقصات في مصر تنتهي خلال 7 أيام', 'tenders in Egypt closing within 7 days'),
+        ('مناقصتان في مصر تنتهيان خلال 7 أيام', 'tenders in Egypt closing within 7 days'),
+        ('فرصة مفتوحة', 'open opportunities'), ('فرص مفتوحة', 'open opportunities'), ('فرصتان مفتوحتان', 'open opportunities')])
 en_add([('فرصتان مفتوحتان الآن', 'opportunities open now'), ('فرص مفتوحة الآن', 'opportunities open now'),
         ('مناقصة سارية الآن في مصر', 'tenders open now in Egypt'), ('مناقصتان ساريتان الآن في مصر', 'tenders open now in Egypt'),
         ('مناقصات سارية الآن في مصر', 'tenders open now in Egypt'), ('في مصر: 1 · دولية: 1', '1 in Egypt · 1 international'),
@@ -803,6 +811,11 @@ for _k in ('panel', 'login'):
     pages.pop(_k, None)                        # legacy routes: /panel.html and /login.html stay on the owner's old system (deploy 2 keeps them)
 seo_prepare(OUT)                       # SEO: hash maps for seo_rewrite_links (company.html#N → /factories/<slug>/ …)
 build_tax_records(OUT)  # after seo_prepare: its links are the clean URLs (records-index.part.py)
+# %%N_ALL%% / %%N_ALLF%% (home, about): every company of the directory, the number /factories/ and /en/ show (members + verified by the
+# platform team + public-source rows, each once): the generator's own list, so the pages cannot disagree
+_n_all = len(SEO_STATE.get('dir_members') or [])
+for _k in ('home', 'about'):
+    pages[_k] = tuple(_x.replace('%%N_ALLF%%', '{:,}'.format(_n_all) if _n_all else '—').replace('%%N_ALL%%', str(_n_all)) if isinstance(_x, str) else _x for _x in pages[_k])
 if globals().get('PPROF'): pages['market'] = PPROF['market'](pages['market'])   # PPROF hook (seo_pprof.part.py): product-view CSS + quick-view data for /market/
 _SC = SEO_STATE['cfg']
 # English for the footer (site_footer: hub links, partners, quick links …): the generator renders both languages from the same data and
