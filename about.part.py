@@ -142,7 +142,7 @@ html[dir=ltr] #train text { transform-box: fill-box; transform-origin: center; t
     </div>
     <figure class="apic logo"><img src="img/about-poster.jpg" alt="شعار منصة صنع في مصر" loading="lazy"><figcaption><span class="ar-t">منصة صنع في مصر · </span>Made in Egypt Gate<small>بوابة المنتج الصناعي المصري إلى الأسواق المحلية والدولية</small></figcaption></figure>
   </div>
-  <div class="astats" id="astats"><!--AB_FAC--><!--AB_COM--><div><b data-n="27">27</b><span>محافظة</span></div><!--AB_ZONES--><div><b data-n="5">5</b><span>أسواق مستهدفة</span></div><div><b data-n="5">5</b><span>باقات اشتراك سنوية</span></div></div>
+  <div class="astats" id="astats"><!--AB_FAC--><!--AB_COM--><div><b data-n="27">27</b><span>محافظة</span></div><!--AB_ZONES--><div><b data-n="%%XM_N%%">%%XM_N%%</b><span>أسواق مستهدفة</span></div><div><b data-n="5">5</b><span>باقات اشتراك سنوية</span></div></div>
 </div></section>
 
 <section class="asec alt" id="structure"><div class="wrap">
@@ -293,9 +293,9 @@ _t = PAGES['about']; _b = _t[3]; _j4 = _t[4]
 _b = _b.replace('<!--AB_FAC-->', ('<div><b data-n="%d" id="stY">%s</b><span>مصنع في دليل المنصة</span></div>' % (_af, '{:,}'.format(_af))) if _af else '')
 _b = _b.replace('<!--AB_COM-->', ('<div><b data-n="%d">%s</b><span>شركة ومورد في دليل المنصة</span></div>' % (_ac, '{:,}'.format(_ac))) if _ac else '')
 _b = _b.replace('<!--AB_ZONES-->', ('<div><b data-n="%d" id="stZ">%d</b><span>منطقة صناعية واستثمارية وحرة</span></div>' % (_az, _az)) if _az else '')
-_b = _b.replace('<!--AB_CTA-->', ('<h2>%s مصنع وشركة ومورد في دليل المنصة — سجّل منشأتك أنت كمان</h2>' % '{:,}'.format(_af + _ac)) if (_af and _ac) else '<h2>سجّل منشأتك على المنصة</h2>')
+_b = _b.replace('<!--AB_CTA-->', '<h2>%%N_ALLF%% مصنع وشركة ومورد في دليل المنصة — سجّل منشأتك أنت كمان</h2>' if (_af and _ac) else '<h2>سجّل منشأتك على المنصة</h2>')
 if _af and _ac:
-    _j4 = _j4.replace('%%AB_DIRN%%', '{:,}'.format(_af + _ac))
+    _j4 = _j4.replace('%%AB_DIRN%%', '%%N_ALLF%%')   # the whole directory, as /factories/ counts it (site.py fills it after seo_prepare)
 else:
     _j4 = _j4.replace(', ["الدليل", "%%AB_DIRN%% مصنع وشركة ومورد"]', '').replace('ودليل يضم %%AB_DIRN%% مصنع وشركة ومورد في مختلف القطاعات.', 'ودليل للمصانع والشركات والموردين في مختلف القطاعات.')
 PAGES['about'] = (_t[0], _t[1], _t[2], _b, _j4)
