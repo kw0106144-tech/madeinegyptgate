@@ -672,7 +672,8 @@ def _obs_fill(h):
         for k in ('OPEN', 'LOC', 'AW', 'GOV'): h = h.replace('%%OBS_' + k + '%%', '0')
         for k in ('OPENF', 'LOCF', 'AWF'): h = h.replace('%%OBS_' + k + '%%', '—')
         return (h.replace('%%OBS_OPENL%%', 'فرصة مفتوحة الآن').replace('%%OBS_LOCL%%', 'مناقصة سارية الآن في مصر')
-                 .replace('%%OBS_OPENS%%', '').replace('%%OBS_SOON%%', '').replace('%%OBS_AWR%%', ''))
+                 .replace('%%OBS_OPENS%%', '').replace('%%OBS_SOONN%%', '0').replace('%%OBS_SOONL%%', 'مناقصة تنتهي خلال 7 أيام')
+                 .replace('%%OBS_SOON%%', '').replace('%%OBS_AWR%%', ''))
     loc = [_d(x[9]) for x in mt if isinstance(x, list) and len(x) > 9]
     loc = [d for d in loc if d and d >= today]
     intl = [d for d in (_d(t.get('closing_date')) for t in real.get('tenders_intl') or [] if isinstance(t, dict)) if d and d >= today]
@@ -690,13 +691,15 @@ def _obs_fill(h):
            'LOCL': arn(len(loc), 'مناقصة سارية الآن في مصر', 'مناقصتان ساريتان الآن في مصر', 'مناقصات سارية الآن في مصر', 'مناقصة سارية الآن في مصر'),
            'OPENS': 'في مصر: {:,} · دولية: {:,}'.format(len(loc), len(intl)),
            'SOON': 'تنتهي خلال 7 أيام: {:,}'.format(soon) if soon else '',
+           'SOONN': str(soon),   # the home hero's «⏳ … تنتهي خلال 7 أيام» tile (study 2026-12-29: it showed a fixed 0 before the script ran)
+           'SOONL': arn(soon, 'مناقصة تنتهي خلال 7 أيام', 'مناقصتان تنتهيان خلال 7 أيام', 'مناقصات تنتهي خلال 7 أيام', 'مناقصة تنتهي خلال 7 أيام'),
            'AWR': 'آخر 30 يوماً: {:,}'.format(awr)}
     for k in sorted(rep, key=len, reverse=True): h = h.replace('%%OBS_' + k + '%%', rep[k])
     return h
 en_add([('فرصتان مفتوحتان الآن', 'opportunities open now'), ('فرص مفتوحة الآن', 'opportunities open now'),
         ('مناقصة سارية الآن في مصر', 'tenders open now in Egypt'), ('مناقصتان ساريتان الآن في مصر', 'tenders open now in Egypt'),
         ('مناقصات سارية الآن في مصر', 'tenders open now in Egypt'), ('في مصر: 1 · دولية: 1', '1 in Egypt · 1 international'),
-        ('تنتهي خلال 7 أيام: 1', 'Closing within 7 days: 1'), ('آخر 30 يوماً: 1', 'Last 30 days: 1'),
+        ('تنتهي خلال 7 أيام: 1', 'Closing within 7 days: 1'), ('مناقصتان تنتهيان خلال 7 أيام', 'tenders closing within 7 days'), ('مناقصات تنتهي خلال 7 أيام', 'tenders closing within 7 days'), ('آخر 30 يوماً: 1', 'Last 30 days: 1'),
         ('الأرقام تُحسب عند فتح الصفحة من بيانات المنصة وتاريخ اليوم بتوقيت القاهرة؛ المفتوح = حتى نهاية يوم إغلاقه.',
          "The figures are counted when the page opens, from the platform's data and today's date in Cairo; open = until the end of its closing day.")])
 pages['home'] = pages['home'][:3] + (_obs_fill(_fill_counts(pages['home'][3])),) + pages['home'][4:]

@@ -7247,7 +7247,7 @@ location.replace(%s);})();'''
                   'dir_public': n_pub_, 'dir_with_gov': sum(g['n_members'] for g in S.get('hub_govs') or []), 'products': len(S.get('products') or []),
                   'tenders': len(T_), 'tenders_open': op_(T_), 'tenders_local': sum(1 for t in T_ if t['src'] != 'intl'),
                   'tenders_local_open': op_([t for t in T_ if t['src'] != 'intl']), 'tenders_intl': sum(1 for t in T_ if t['src'] == 'intl'),
-                  'tenders_intl_open': op_([t for t in T_ if t['src'] == 'intl']), 'rfqs': len(S.get('rfqs') or []), 'awards': len(S.get('awards') or []),
+                  'tenders_intl_open': op_([t for t in T_ if t['src'] == 'intl']), 'tenders_local_soon': sum(1 for t in T_ if t['src'] != 'intl' and t.get('status') == 'soon'), 'rfqs': len(S.get('rfqs') or []), 'awards': len(S.get('awards') or []),
                   'news': len(S.get('news') or []), 'events': len(S.get('events') or []), 'projects': len(S.get('projects') or []), 'zones': len(S.get('zones') or [])}
         out = {'pages_ar': stats['ar'], 'pages_en': stats['en'], 'indexable': stats['index'], 'noindex': stats['noindex'], 'static_rows': static_rows, 'counts': counts,
                'sitemap_urls': sm['urls'], 'sitemap_files': sm['files'], 'html_pages_written': S['files'], 'html_bytes': S['bytes'],

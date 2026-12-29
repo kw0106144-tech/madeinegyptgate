@@ -2301,7 +2301,7 @@ _COUNT_KIND = [  # (kind, the word after the number), first match wins
     ('zones', r'منطقة صناعية وحرة|مناطق صناعية وحرة'),
     ('dir', r'منشآت|منشأة|مصانع|مصنعاً|مصنع|شركات|شركة'),
 ]
-_TEND_KEYS = ('tenders', 'tenders_open', 'tenders_local', 'tenders_local_open', 'tenders_intl', 'tenders_intl_open')
+_TEND_KEYS = ('tenders', 'tenders_open', 'tenders_local', 'tenders_local_open', 'tenders_intl', 'tenders_intl_open', 'tenders_local_soon')
 _COUNT_KEYS = {'dir': ('dir', 'dir_members', 'dir_factories', 'dir_companies', 'dir_verified', 'dir_public', 'dir_with_gov'), 'prod': ('products',),
                'tend': _TEND_KEYS, 'rfq': ('rfqs',) + _TEND_KEYS, 'award': ('awards',), 'proj': ('projects',), 'news': ('news',), 'zones': ('zones',)}
 _CNUM = r'(?<![\w.,/:\-])([0-9٠-٩][0-9٠-٩,٬]*)(\s*ألف)?(\s*\+)?\s*'
