@@ -2619,7 +2619,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         c3 = '<div><h4>%s</h4><ul>%s</ul></div>' % (T('القطاعات الصناعية', 'Industrial Sectors'), c3)
         # column 4: contact + social (the icon is the link's ::before, so its name is the aria-label)
         soc = ''.join('<a href="%s" target="_blank" rel="noopener" aria-label="%s" class="s-%s"></a>' % (esc(u), T(a, e), k) for u, a, e, k in FTR_SOCIAL)
-        c4 = ('<div><h4>%s</h4><ul>%s<li><a href="mailto:info@madeinegyptgate.com">info@madeinegyptgate.com</a></li><li><a href="mailto:support@madeinegyptgate.com">support@madeinegyptgate.com</a></li>'
+        c4 = ('<div><h4>%s</h4><ul>%s<li><a href="mailto:info@madeinegyptgate.com">info@madeinegyptgate.com</a></li>'
               '<li><a href="tel:+20238346757">%s <span dir="ltr">02 38346757</span></a></li><li><a href="https://wa.me/201552207793" target="_blank" rel="noopener">%s <span dir="ltr">01552207793</span></a></li>%s%s</ul>'
               '<div class="soc-ic"><b>%s</b><div>%s</div></div></div>'
               % (T('تواصل معنا', 'Contact us'),

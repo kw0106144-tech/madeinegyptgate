@@ -27,7 +27,7 @@ ORG = {
     "description": IDENTITY_AR,
     "email": "info@madeinegyptgate.com", "telephone": "+20238346757",
     "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "telephone": "+20238346757", "email": "info@madeinegyptgate.com", "areaServed": "EG", "availableLanguage": ["ar", "en"], "hoursAvailable": _HOURS_LD},
-                     {"@type": "ContactPoint", "contactType": "customer support", "telephone": "+201552207793", "email": "support@madeinegyptgate.com", "areaServed": "EG", "availableLanguage": ["ar", "en"]}],
+                     {"@type": "ContactPoint", "contactType": "customer support", "telephone": "+201552207793", "email": "info@madeinegyptgate.com", "areaServed": "EG", "availableLanguage": ["ar", "en"]}],
     "address": _POSTAL_AR,
     "areaServed": {"@type": "Country", "name": "EG"}
 }
