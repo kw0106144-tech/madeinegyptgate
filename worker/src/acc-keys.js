@@ -45,6 +45,9 @@ import { testWebSearch, usedToday, usedTodayJanna, WS_HEADER } from "./websearch
 import { connectView } from "./acc-wsconnect.js"; // «🔗 وصّل البحث بجنة وباسم» (POST /keys/websearch/connect): its state for the panel, never a value
 // ---- «Cloudflare — لوحة المطوّر» (the developer panel's token) ----
 import { CF_SLOT, devToken, testToken as testCfToken, accountOf, PAGES_PROJECT, WORKERS } from "./cf-api.js";
+// ---- «استشارات»: the Anthropic key (its reader is a leaf module; the test reads the model card only, no tokens) ----
+import { consultKey } from "./consult-key.js";
+import { testConsultKey, capOk as consultCapOk, CONSULT_DEFAULT_CAP, CONSULT_MAX_CAP } from "./consult.js";
 
 export const SLOTS = Object.freeze({
   "respondio.token": { kind: "secret", env: "RESPONDIO_TOKEN", test: "respondio", wa: true, label_ar: "توكن respond.io (إرسال واتساب)", label_en: "respond.io API token (WhatsApp sending)" },
@@ -59,6 +62,9 @@ export const SLOTS = Object.freeze({
   "websearch.cap_janna": { kind: "setting", env: "WEBSEARCH_CAP_JANNA", wa: false, ws: true, label_ar: "بحث الإنترنت — حد جنة اليومي (من نفس الحد)", label_en: "Web search — Janna's daily share (of the same cap)" },
   // ---- «🛠️ المطوّر» (acc-dev.js): the Cloudflare API token for the deploys list + rollback — write-only, no tail ----
   "cloudflare.dev_token": { kind: "secret", env: "CF_DEV_TOKEN", test: "cloudflare", wa: false, cf: true, notail: true, label_ar: "Cloudflare — لوحة المطوّر", label_en: "Cloudflare — developer panel" },
+  // ---- «استشارات» (consult.js): the Anthropic API key Claude reads the tender booklets with, and the platform's daily cap ----
+  "anthropic.api_key": { kind: "secret", env: "ANTHROPIC_API_KEY", test: "anthropic", wa: false, ai: true, label_ar: "مفتاح Anthropic (Claude — الاستشارات وقراءة الكراسات)", label_en: "Anthropic API key (Claude — consultations, booklet reading)" },
+  "consult.cap": { kind: "setting", env: "", wa: false, ai: true, label_ar: "الاستشارات — الحد اليومي للتحليلات على المنصة كلها (0 = مقفولة)", label_en: "Consultations — the platform's daily analyses cap (0 = closed)" },
 });
 export const CF_PERMISSIONS = Object.freeze({ ar: "توكن من Cloudflare (My Profile ← API Tokens ← Create Token ← Custom) على الحساب ده بصلاحيتين: Account ← Cloudflare Pages: Edit و Account ← Workers Scripts: Edit (القراءة بتكفي لعرض النشرات، والـ Edit لازم للرجوع).",
   en: "A Cloudflare API token (My Profile → API Tokens → Create Token → Custom) on this account with two permissions: Account → Cloudflare Pages: Edit and Account → Workers Scripts: Edit (Read is enough to list the deploys; Edit is needed to roll back)." });
@@ -155,6 +161,14 @@ export async function getKeys(env, adm) {
   }
   const websearch = await wsView(env, store, sys);
   const cloudflare = await cfView(env, store, sys);
+  /* «استشارات»: the Anthropic key (the panel draws it with the generic secret card) and the daily cap */
+  try {
+    const ai = SLOTS["anthropic.api_key"], ii = (store ? await secretInfo(env, ["anthropic.api_key"]) : {})["anthropic.api_key"] || {}, envSet = !!(env && env[ai.env]);
+    slots["anthropic.api_key"] = { kind: "secret", label_ar: ai.label_ar, label_en: ai.label_en, set: !!ii.set, tail: ii.set ? String(ii.tail || "") : "", set_at: ii.set ? String(ii.set_at || "") : "", set_by: ii.set ? String(ii.set_by || "") : "",
+      readable: !!(ii.set && ii.readable), env: envSet, env_name: ai.env, effective: envSet ? "env" : ii.set && ii.readable ? "panel" : "none", testable: true, last_test: lastTest("anthropic.api_key") };
+    const cr = store ? await first(env, "SELECT v, updated_by, updated_at FROM cc_settings WHERE scope = 'system' AND k = 'consult.cap'") : null, cd = SLOTS["consult.cap"];
+    slots["consult.cap"] = { kind: "setting", label_ar: cd.label_ar, label_en: cd.label_en, value: cr ? String(cr.v) : "", set_at: cr ? String(cr.updated_at || "") : "", set_by: cr ? String(cr.updated_by || "") : "", "default": CONSULT_DEFAULT_CAP, max: CONSULT_MAX_CAP };
+  } catch (e) { /* the rest of the page still answers */ }
   return { config_secret: configSecretOk(env), store, slots, wa, payments, limits: LIMITS, websearch, cloudflare };
 }
 /* «Cloudflare — لوحة المطوّر» — presence only: never a value, never a tail */
@@ -210,7 +224,7 @@ export async function putKey(req, env, ctx, adm, slot) {
   const d = slotOf(slot); if (!d) unknownSlot(slot, adm);
   const b = await readBody(req, 8192);
   if (typeof b.value !== "string" && typeof b.value !== "number") fail(400, "required", "value: نص المفتاح مطلوب ('' بيمسحه) / value is required ('' deletes it)");
-  if (d.kind === "setting") return d.ws ? putWsSetting(env, adm, slot, String(b.value)) : putChannel(env, adm, String(b.value));
+  if (d.kind === "setting") return d.ai ? putConsultCap(env, adm, String(b.value)) : d.ws ? putWsSetting(env, adm, slot, String(b.value)) : putChannel(env, adm, String(b.value));
   const value = cleanKey(b.value);
   if (!value) return deleteKey(req, env, ctx, adm, slot);
   await needTables(env, "cc_secrets", "cc_settings", "cc_audit");
@@ -225,6 +239,18 @@ export async function putKey(req, env, ctx, adm, slot) {
   await batch(env, stmts);
   await fresh(env);
   return { body: { ok: true, slot, item: { set: true, ...(d.notail ? {} : { tail }), set_at: t, set_by: by, readable: true }, wa_reset: !!d.wa } };
+}
+/* «استشارات» — the platform's daily cap of analyses: 0–5000 (0 = the desk is closed), "" = back to the default */
+async function putConsultCap(env, adm, raw) {
+  await needTables(env, "cc_settings", "cc_audit");
+  const slot = "consult.cap", s = String(raw == null ? "" : raw).trim();
+  let val = "";
+  if (s) { const n = consultCapOk(s); if (n < 0) fail(422, "invalid", `الحد اليومي رقم من 0 لـ ${CONSULT_MAX_CAP} (0 = الاستشارات مقفولة) / the daily cap is a number from 0 to ${CONSULT_MAX_CAP} (0 = closed)`, { errors: [{ field: "value", msg: "0–" + CONSULT_MAX_CAP, code: "invalid_cap" }] }); val = String(n); }
+  const cur = await first(env, "SELECT v FROM cc_settings WHERE k = ?", slot), before = cur ? String(cur.v) : "";
+  if (before === val) return { body: { ok: true, unchanged: true, slot, item: { value: val, "default": CONSULT_DEFAULT_CAP } } };
+  const t = now(), by = byOf(adm);
+  await batch(env, [val ? setStmt(env, slot, val, by, t) : delStmt(env, slot), adm.auditStmt(val ? "keys.set" : "keys.delete", "service_key", slot, { value: before || null }, { value: val || null }, `${slot}: ${val || "default " + CONSULT_DEFAULT_CAP}`)]);
+  return { body: { ok: true, slot, item: { value: val, "default": CONSULT_DEFAULT_CAP } } };
 }
 async function putChannel(env, adm, raw) {
   await needTables(env, "cc_settings", "cc_audit");
@@ -245,7 +271,7 @@ async function putChannel(env, adm, raw) {
 }
 export async function deleteKey(req, env, ctx, adm, slot) {
   const d = slotOf(slot); if (!d) unknownSlot(slot, adm);
-  if (d.kind === "setting") return d.ws ? putWsSetting(env, adm, slot, "") : putChannel(env, adm, "");
+  if (d.kind === "setting") return d.ai ? putConsultCap(env, adm, "") : d.ws ? putWsSetting(env, adm, slot, "") : putChannel(env, adm, "");
   await needTables(env, "cc_secrets", "cc_settings", "cc_audit");
   const prev = await first(env, "SELECT set_at FROM cc_secrets WHERE name = ?", slot);
   if (!prev) return { body: { ok: true, unchanged: true, slot } };
@@ -262,19 +288,21 @@ export async function deleteKey(req, env, ctx, adm, slot) {
 export async function testKey(req, env, ctx, adm, slot) {
   const d = slotOf(slot); if (!d) unknownSlot(slot, adm);
   if (d.kind !== "secret" && d.ws) fail(400, "test_the_key", "الإعداد ده بيتجرّب مع اختبار مفتاح بحث الإنترنت / this setting is checked by the web-search key test", { slot: "websearch.key" });
+  if (d.kind !== "secret" && d.ai) fail(400, "test_the_key", "الإعداد ده مالوش اختبار — اختبر مفتاح Anthropic / this setting has no test — test the Anthropic key", { slot: "anthropic.api_key" });
   if (d.kind !== "secret") fail(400, "test_the_token", "القناة بتتجرّب مع توكن respond.io / the channel is checked by the respond.io token test", { slot: "respondio.token" });
   if (!d.test) fail(400, "no_test", "السر ده مالوش اختبار: بيتأكد لما أداة باسم أو جنة تتنادى بنفس القيمة / this secret has no test: it is checked when Bassem's or Janna's tool calls with the same value");
   await needTables(env, "cc_settings", "cc_audit");
   const v = await fresh(env), envKey = env && env[d.env] ? String(env[d.env]) : "";
   let panelKey = "", state = "none";
   if (d.cf) { const tk = await devToken(env); panelKey = tk.source === "panel" ? tk.token : ""; state = tk.set && !tk.readable ? "unreadable" : tk.set ? "ok" : "none"; }
+  else if (d.ai) { const k = await consultKey(env); panelKey = k.source === "panel" ? k.key : ""; state = k.set && !k.readable ? "unreadable" : k.set ? "ok" : "none"; }
   else { panelKey = v[PANEL[slot][0]] || ""; state = v[PANEL[slot][1]]; }
   const key = envKey || panelKey, source = envKey ? "env" : panelKey ? "panel" : "none";
   if (!key) fail(409, state === "unreadable" ? "unreadable" : "not_set", state === "unreadable" ? "المفتاح المحفوظ مش مقروء (CONFIG_SECRET اتغيّر؟) — دخّله تاني / the saved key cannot be read (CONFIG_SECRET changed?) — enter it again" : "مفيش مفتاح متضاف / no key is set");
   // the limit counts real provider calls only (10 per hour per owner)
   if (!(await rateOk(env, "cckt|" + adm.actor.actor_id, LIMITS.tests_per_hour, 3600))) fail(429, "rate_limited", "اختبارات كتير في ساعة — استنى شوية / too many tests this hour", { limit: LIMITS.tests_per_hour, window_s: 3600 });
   const channel = respondioChannel(env);
-  const res = d.test === "respondio" ? await testRespondio(key, channel) : d.test === "websearch" ? await testWebSearch(env, await webSearchConfig(env)) : d.test === "cloudflare" ? await testCfToken(env, key) : await testAnam(key);
+  const res = d.test === "respondio" ? await testRespondio(key, channel) : d.test === "websearch" ? await testWebSearch(env, await webSearchConfig(env)) : d.test === "cloudflare" ? await testCfToken(env, key) : d.test === "anthropic" ? await testConsultKey(key) : await testAnam(key);
   const t = now(), by = byOf(adm), rec = { at: t, ok: res.ok, status: res.status, detail: res.detail, source, by };
   // audit first (a failing audit = nothing recorded); the result row and, for respond.io, the "test passed" mark in the same batch
   const stmts = [adm.auditStmt("keys.test", "service_key", slot, null, { ok: res.ok, status: res.status, source, ...(d.wa ? { channel, channel_found: !!res.channel_found } : {}) }, `${slot} test: ${res.ok ? "ok" : "failed"} (${res.status || "no answer"}, ${source})`),

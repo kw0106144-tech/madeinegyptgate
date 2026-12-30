@@ -71,6 +71,7 @@
    web-leads.js, digest.js, bassem-meetings.js, calls-report.js import it). It reads the «🔗 وصّل البحث بجنة وباسم» state itself (cc_settings
    websearch.connect — nit 2: never through acc-wsconnect.js, which imports this file). */
 import { loadServiceKeys, respondioToken, webSearchConfig } from "./service-keys.js";
+import { consultKey } from "./consult-key.js"; // consult_tool's lock: the Anthropic key (imports crypto.js only — no cycle)
 import { mailReady } from "./email-center.js"; // calls_report's lock: an e-mail route exists (imports crypto.js only — no cycle)
 
 export const FEATURES_KEY = "features";
@@ -256,6 +257,17 @@ export const FEATURES = Object.freeze([
     lock_rule_ar: "مقفول لحد ما الـ Worker يتنشر بربط الذكاء الاصطناعي وربط البحث الأعمق (Workflow «migate-research») وملف قاعدة البيانات 0014_research.sql يتشغّل (GitHub ← Actions ← d1-migrate)",
     lock_rule_en: "Locked until the Worker runs with its AI and research (Workflow «migate-research») bindings and 0014_research.sql is applied (GitHub → Actions → d1-migrate)",
     enforced_by: ["POST /api/advisor/research action start → 503 feature_off", "site"] },
+  /* «استشارات» (owner 2026-12-30: a «استشارات» button — reading tender booklets, extracting the requirements, building the technical
+     proposal's structure; members by plan; Claude from Anthropic): OFF by default — the owner switches it on after he saved the Anthropic
+     key in «مفاتيح الخدمات» (its «اختبار» passed), set the monthly analyses of each plan in «الباقات» (matrix key consult) and approved
+     the page's texts. Locked without migration 0022 or the key. */
+  { key: "consult_tool", default: false, scope: "both",
+    label_ar: "استشارات: قراءة الكراسات وتفريغ المتطلبات وهيكل العرض الفني", label_en: "Consultations: booklet reading, requirements and the technical proposal outline",
+    desc_ar: "زرار «استشارات» في القائمة وصفحة /consult/: العضو يرفع كراسة الشروط (PDF أو Word أو نص لحد 15 ميجا) وClaude من Anthropic يقراها ويطلّع: ملخص الكراسة، كل المتطلبات في جدول امتثال، نقاط الاستبعاد، معايير التقييم، جدول الكميات من غير أسعار، المستندات والكوادر المطلوبة، أسئلة الاستفسار، وهيكل العرض الفني. عدد التحليلات في الشهر من «الباقات» (مفتاح consult)، والحد اليومي للمنصة كلها من «مفاتيح الخدمات». الملف نفسه مابيتحفظش؛ النتيجة بتتحفظ للعضو بس 90 يوم ويقدر يمسحها.",
+    desc_en: "The «Consultations» menu button and the /consult/ page: a member uploads a tender booklet (PDF, Word or text, up to 15 MB) and Claude from Anthropic reads it: a summary, every requirement in a compliance table, the exclusion risks, the evaluation criteria, the bill of quantities without prices, the documents and staff required, clarification questions and the technical proposal's structure. Analyses a month come from «Plans» (key consult), the platform's daily cap from «Service keys». The file itself is never stored; the result is kept for the member only, 90 days, and he can delete it.",
+    lock_rule_ar: "مقفول لحد ما ملف قاعدة البيانات 0022_consult.sql يتشغّل (GitHub ← Actions ← d1-migrate) ومفتاح Anthropic يتحفظ في «مفاتيح الخدمات»",
+    lock_rule_en: "Locked until the database file 0022_consult.sql is applied (GitHub → Actions → d1-migrate) and the Anthropic key is saved in «Service keys»",
+    enforced_by: ["POST /api/me/consult → 503 feature_off", "site"] },
   /* «فرص مناسبة لمصنعك» (owner 2026-11-26: every new opportunity matched to each member's company profile automatically, with a score and
      an alert, «so the member finds them ready»): ON by default since 2026-11-28 (the owner asked for it after migration 0016 was applied;
      he can still switch it off in «المطوّر»). Locked until 0016 is applied. */
@@ -439,6 +451,12 @@ export async function stateOf(env, d) {
       return NONE;
     }
     if (d.key === "member_daily_report" || d.key === "request_teasers" || d.key === "owner_daily_report" || d.key === "inbox_auto_reply") return (await mailStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
+    if (d.key === "consult_tool") {
+      if (!(await consultStoreOn(env))) return { locked: T("migration_needed", "مقفول لحد ما ملف قاعدة البيانات 0022_consult.sql يتشغّل (GitHub ← Actions ← d1-migrate)", "Locked until the database file 0022_consult.sql is applied (GitHub → Actions → d1-migrate)"), needs: null, ready: false };
+      const k = await consultKey(env);
+      if (!k.key) return { locked: k.set ? T("key_unreadable", "مقفول: مفتاح Anthropic المحفوظ مش مقروء — دخّله تاني في «مفاتيح الخدمات»", "Locked: the saved Anthropic key cannot be read — enter it again in «Service keys»") : T("no_key", "مقفول لحد ما مفتاح Anthropic يتحفظ في «مفاتيح الخدمات»", "Locked until the Anthropic key is saved in «Service keys»"), needs: null, ready: false };
+      return NONE;
+    }
     if (d.key === "opp_matching") return (await oppStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
     if (d.key === "web_leads" || d.key === "web_leads_public" || d.key === "web_leads_lookup") return (await leadsStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
     // the daily calls report (calls-report.js): an e-mail route (the e-mail center's config, RESEND_API_KEY or the SEND_EMAIL binding) and a recipient
@@ -496,6 +514,14 @@ export async function researchStoreOn(env) {
   const m = RESEARCH_MEMO.get(db); if (m && (m.ok || Date.now() - m.at < 60000)) return m.ok;
   let ok = false; try { await db.prepare("SELECT 1 AS x FROM research_jobs LIMIT 1").first(); ok = true; } catch (e) { ok = false; }
   RESEARCH_MEMO.set(db, { ok, at: Date.now() }); return ok;
+}
+/* migration 0022 (consult_jobs, «استشارات») applied? the same memo rule */
+const CONSULT_MEMO = new WeakMap(); // env.DB → {ok, at}
+export async function consultStoreOn(env) {
+  const db = dbOf(env); if (!db) return false;
+  const m = CONSULT_MEMO.get(db); if (m && (m.ok || Date.now() - m.at < 60000)) return m.ok;
+  let ok = false; try { await db.prepare("SELECT 1 AS x FROM consult_jobs LIMIT 1").first(); ok = true; } catch (e) { ok = false; }
+  CONSULT_MEMO.set(db, { ok, at: Date.now() }); return ok;
 }
 /* migration 0016 (opp_matches, «فرص مناسبة لمصنعك») applied? the same memo rule (matching-opps.js reads it from here) */
 const OPP_MEMO = new WeakMap(); // env.DB → {ok, at}

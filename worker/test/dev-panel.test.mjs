@@ -541,7 +541,7 @@ describe("«مفاتيح الخدمات» → cloudflare.dev_token (owner only, 
     assert.equal(row.tail, ""); assert.ok(!row.sealed.includes(TOKEN));
     assert.equal(await getSecret(env, CF_SLOT), TOKEN);
     const g = await api(env, "GET", K, { token: o.token });
-    assert.deepEqual(Object.keys(g.data.slots).sort(), ["anam.api_key", "respondio.channel", "respondio.token"], "the other blocks stay as they were");
+    assert.deepEqual(Object.keys(g.data.slots).sort(), ["anam.api_key", "anthropic.api_key", "consult.cap", "respondio.channel", "respondio.token"], "the other blocks stay as they were");
     const c = g.data.cloudflare;
     assert.deepEqual([c.token.set, c.token.readable, c.token.effective, c.token.env_name, c.token.testable, c.account_id], [true, true, "panel", "CF_DEV_TOKEN", true, ACCOUNT_ID]);
     assert.ok(!("tail" in c.token)); assert.ok(c.permissions_ar.includes("Cloudflare Pages") && c.permissions_en.includes("Workers Scripts"));

@@ -33,7 +33,8 @@ export function planCan(m, cap, nowIso) {              // nowIso: the cron's clo
   if (c && cap in c) return !!c[cap];
   return cap in CAP_DEFAULT ? PLAN_LV[p] >= CAP_DEFAULT[cap] : false;
 }
-const LIMIT_DEFAULT = { products: { profile: 0, basic: 30, premium: 80, partner: 200, strategic: -1 }, images_per_product: { basic: 1, premium: 1, partner: 1, strategic: 1 } };
+const LIMIT_DEFAULT = { products: { profile: 0, basic: 30, premium: 80, partner: 200, strategic: -1 }, images_per_product: { basic: 1, premium: 1, partner: 1, strategic: 1 },
+  consult: { profile: 0, basic: 1, premium: 3, partner: 10, strategic: 30 } }; // «استشارات» analyses a Cairo month (acc-plans.js key consult)
 export function planLimit(m, key, nowIso) {            // -1 = unlimited, 0 = not available
   const p = effPlan(m, nowIso), c = PLAN_CAPS && PLAN_CAPS[p];
   if (p === "visitor") return 0;

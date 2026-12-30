@@ -8,6 +8,7 @@
     "db:schema": "wrangler d1 execute migate-db --remote --file=./schema.sql"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "postal-mime": "4.2.1"
   },
   "devDependencies": {

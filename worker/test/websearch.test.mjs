@@ -281,7 +281,7 @@ describe("«مفاتيح الخدمات» → «بحث الإنترنت» (owner
     const env = env0(), o = await member(env, "u-owner", "owner@mig.test");
     let g = await api(env, "GET", K, { token: o.token });
     assert.equal(g.status, 200, g.text);
-    assert.deepEqual(Object.keys(g.data.slots).sort(), ["anam.api_key", "respondio.channel", "respondio.token"], "the WhatsApp / Anam slots stay as they were");
+    assert.deepEqual(Object.keys(g.data.slots).sort(), ["anam.api_key", "anthropic.api_key", "consult.cap", "respondio.channel", "respondio.token"], "the WhatsApp / Anam slots stay as they were");
     assert.deepEqual([g.data.websearch.ready, g.data.websearch.reason, g.data.websearch.cap.effective, g.data.websearch.provider.options, g.data.websearch.header], [false, "no_tool_secret", 300, ["tavily", "serper", "brave"], "X-MIG-Tool"]);
     assert.equal((await api(env, "PUT", K + "/websearch.provider", { token: o.token, body: { value: "google" } })).status, 422);
     assert.equal((await api(env, "PUT", K + "/websearch.provider", { token: o.token, body: { value: "Serper" } })).data.item.effective, "serper");

@@ -2509,7 +2509,7 @@
         + '<div class="note">' + h(T("الصفحة دي لمالك المنصة بس. المفاتيح بتتبعت للسيرفر وبتتحفظ مشفّرة؛ ماحدش يقدر يشوفها تاني (ولا إنت) — بيظهر آخر 4 حروف بس. كل حفظ أو مسح أو اختبار بيتسجّل في «سجل العمليات» من غير المفتاح.", "This page is for the platform owner only. Keys go to the server and are stored encrypted; nobody can see them again (not even you) — only the last 4 characters show. Every save, delete or test is written to the «Audit log» without the key.")) + "</div>"
         + '<div class="gr">' + secretCard("respondio.token", sl["respondio.token"], noSec) + chanCard(sl["respondio.channel"]) + "</div>"
         + waCard(j.wa) + '<div class="gr">' + secretCard("anam.api_key", sl["anam.api_key"], noSec) + payCard(j.payments) + "</div>"
-        + (j.websearch ? '<div class="gr">' + wsCard(j.websearch, noSec) + "</div>" : "") + cfCard(j.cloudflare, noSec) + moreSlots(sl, noSec));
+        + (j.websearch ? '<div class="gr">' + wsCard(j.websearch, noSec) + "</div>" : "") + cfCard(j.cloudflare, noSec) + consultCard(sl, noSec) + moreSlots(sl, noSec));
     };
     /* «Cloudflare — لوحة المطوّر» (slot cloudflare.dev_token, GET /keys → cloudflare: {token, account_id, permissions_ar/en}): the token the
        developer panel lists deploys and rolls back with — write-only like every key here, never a tail: «متسجّل ✓» only */
@@ -2520,7 +2520,19 @@
         { ok: T("متسجّل ✓", "Registered ✓"), extra: (perm ? '<p class="mut sm" dir="auto">' + h(T("الصلاحيات المطلوبة: ", "Permissions needed: ") + perm) + "</p>" : "") + (cf.account_id ? '<p class="mut sm">' + h(T("الحساب: ", "Account: ")) + '<code dir="ltr">' + h(cf.account_id) + "</code></p>" : "") + '<p class="sm"><a href="#dev/deploys">' + h(T("🛠️ افتح «النشر» في لوحة المطوّر ←", "🛠️ Open «Deploys» in the developer panel →")) + "</a></p>" }) + "</div>";
     };
     /* every other secret slot the server lists (the developer panel's «Cloudflare — لوحة المطوّر» token …) gets the same card */
-    var KNOWN = { "respondio.token": 1, "respondio.channel": 1, "anam.api_key": 1, "websearch.key": 1, "bassem.tool_secret": 1, "janna.tool_secret": 1, "websearch.provider": 1, "websearch.cap": 1, "websearch.cap_janna": 1, "cloudflare.dev_token": 1 };
+    var KNOWN = { "respondio.token": 1, "respondio.channel": 1, "anam.api_key": 1, "websearch.key": 1, "bassem.tool_secret": 1, "janna.tool_secret": 1, "websearch.provider": 1, "websearch.cap": 1, "websearch.cap_janna": 1, "cloudflare.dev_token": 1, "anthropic.api_key": 1, "consult.cap": 1 };
+    /* «استشارات» (/consult/, worker/src/consult.js): Claude from Anthropic reads the members' tender booklets — its key (a Worker secret
+       ANTHROPIC_API_KEY wins over this slot) and the platform's daily cap; the plan's monthly allowance is the matrix key «consult» */
+    var consultCard = function (sl, noSec) {
+      var k = sl && sl["anthropic.api_key"], cp = (sl && sl["consult.cap"]) || null;
+      if (!k && !cp) return "";
+      return '<div class="gr">' + cardH(T("الاستشارات — قراءة الكراسات (Claude)", "Consultations — tender booklets (Claude)"),
+        '<p class="mut sm">' + h(T("صفحة «استشارات» بتخلّي العضو يرفع كراسة الشروط وClaude من Anthropic يقراها ويطلّع جدول المتطلبات ونقاط الاستبعاد وهيكل العرض الفني. المفتاح بيفضل على السيرفر بس. الرصيد الشهري لكل باقة في «الباقات» (المفتاح consult)، والمزية نفسها بتتفتح من «🛠️ المطوّر ← المزايا» (consult_tool).",
+          "The «Consultations» page lets a member upload a tender booklet; Claude from Anthropic reads it and returns the requirements table, the exclusion risks and the technical proposal outline. The key stays on the server. Each plan's monthly allowance is in «Plans» (key consult); the feature itself is switched on in «🛠️ Developer → Features» (consult_tool).")) + "</p>"
+        + (cp ? capField("k_cscap", cp, cp["default"] || 60, T("الحد اليومي للتحليلات على المنصة كلها (0 = مقفولة)", "The platform's daily analyses cap (0 = closed)"))
+          + '<div class="acts2">' + btn("cscap", h(T("💾 حفظ الحد", "💾 Save the cap")), "r") + (cp.value ? btn("cscapdel", h(T("↺ الافتراضي", "↺ Default") + " (" + (cp["default"] || 60) + ")"), "l") : "") + "</div>" + msgH("consult") : "")
+        + (k ? secretCard("anthropic.api_key", k, noSec) : "")) + "</div>";
+    };
     var moreSlots = function (sl, noSec) {
       var ks = Object.keys(sl || {}).filter(function (k) { return !KNOWN[k] && sl[k] && typeof sl[k] === "object" && sl[k].kind !== "setting"; });
       if (!ks.length) return "";
@@ -2581,6 +2593,13 @@
       POST("/admin/cc/keys/websearch/connect", {}, { timeout: 120000 }).then(function (r) { say("wsconnect", true, connMsg(r)); reload(); },
         function (e) { say("wsconnect", false, connErr(e), connSmall(e)); reload(); });
     };
+    c.on.cscap = function (b) {
+      var inp = $("#k_cscap"), v = inp ? trim(inp.value).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }) : "";
+      if (!/^\d{1,4}$/.test(v) || +v > 5000) { toast(T("الحد اليومي رقم من 0 لـ 5000 (0 = الاستشارات مقفولة).", "The daily cap is a number from 0 to 5000 (0 = closed)."), 1); return; }
+      b.disabled = true;
+      PUT("/admin/cc/keys/consult.cap", { value: v }).then(function (r) { say("consult", true, r && r.unchanged ? T("مفيش تغيير.", "No change.") : T("اتحفظ ✓", "Saved ✓")); reload(); }, function (e) { b.disabled = false; say("consult", false, errText(e), e); paint(); });
+    };
+    c.on.cscapdel = function (b) { b.disabled = true; DEL("/admin/cc/keys/consult.cap").then(function () { say("consult", true, T("رجع للافتراضي ✓", "Back to the default ✓")); reload(); }, function (e) { b.disabled = false; say("consult", false, errText(e), e); paint(); }); };
     c.on.wscapdel = function (b) { b.disabled = true; DEL("/admin/cc/keys/websearch.cap").then(function () { say("websearch", true, T("رجع للافتراضي ✓", "Back to the default ✓")); reload(); }, function (e) { b.disabled = false; say("websearch", false, errText(e), e); paint(); }); };
     c.on.cdel = function (b) { b.disabled = true; DEL("/admin/cc/keys/respondio.channel").then(function () { say("respondio.channel", true, T("رجعت للقيمة الافتراضية ✓", "Back to the default ✓")); reload(); }, function (e) { b.disabled = false; say("respondio.channel", false, errText(e), e); paint(); }); };
     c.on.wtest = function (b) {
