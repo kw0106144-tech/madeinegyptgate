@@ -130,7 +130,8 @@ describe("tasks: the persona's tasks tool — GET|POST /api/advisor/memory/tasks
     assert.equal(a.status, 201, JSON.stringify(a.data));
     assert.equal(a.data.task.due, addDays(cairoDay(), 1) + "T10:00");
     assert.match(a.data.text, /^اتسجّلت المهمة: يجهز عرض سعر حديد تسليح/);
-    const b = await api(env, "POST", "/tasks", { token: t, body: { action: "add", title: "يتابع مناقصة رصف الطرق", due: "2026-12-31" } });
+    /* a month ahead of today (a fixed 2026-12-31 fell on A's day on 2026-12-30 and before it after that), so A stays first in the list */
+    const b = await api(env, "POST", "/tasks", { token: t, body: { action: "add", title: "يتابع مناقصة رصف الطرق", due: addDays(cairoDay(), 30) } });
     const l = await api(env, "GET", "/tasks", { token: t });
     assert.equal(l.status, 200);
     assert.equal(l.data.count, 2);
