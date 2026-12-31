@@ -37,6 +37,7 @@ import { listKnowledge, answerKnowledge } from "./knowledge.js"; // 0009: «بن
 import { loadServiceKeys } from "./service-keys.js";
 import { userOut } from "./common.js";
 import * as DREQ from "./delete-requests.js";        // 0010: «طلبات حذف الحساب» — the owner's queue (requests only: the deletion is members.delete)
+import * as PART from "./partners.js";             // 0023: «شراكات صناعية» — the team's review queue (content.publish)
 import * as OUT from "./teasers.js";                  // 0015: request teasers — the directory profiles' official addresses («/outreach/contacts»)
 import * as DEV from "./acc-dev.js";                  // «🛠️ المطوّر» — the owner-only developer panel
 import { loadFeatures } from "./flags.js";           // the feature switches (≤ 1 D1 read per isolate per 30 s)
@@ -197,6 +198,8 @@ const ROUTES = [
   // 0010 «طلبات حذف الحساب»: the queue of members' / visitors' REQUESTS (nothing is deleted here) — closed after the audited deletion / erasure
   R("GET", P("/delete-requests"), "members.delete", (q, e, c, a, u) => DREQ.listDeleteRequests(e, u)),
   R("POST", P("/delete-requests/:id"), "members.delete", (q, e, c, a, u, m) => DREQ.closeDeleteRequest(q, e, c, a, m[1])),
+  R("GET", P("/partners"), "content.publish", (q, e, c, a, u) => PART.listPartners(e, u)),
+  R("POST", P("/partners/:id"), "content.publish", (q, e, c, a, u, m) => PART.reviewPartner(q, e, c, a, m[1])),
   // 0009 «بنك المعلومات»: the questions asked to Janna / Bassem — list («محتاجة إجابة» first), answer / approve / hide (audited)
   R("GET", P("/knowledge"), "content.read", (q, e, c, a, u) => listKnowledge(e, u)),
   R("PUT", P("/knowledge/:id"), "content.write", async (q, e, c, a, u, m) => answerKnowledge(e, a.actor, m[1], await body0(q), { ipHash: a.ipHash, reqId: a.reqId })),

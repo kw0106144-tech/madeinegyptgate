@@ -113,7 +113,7 @@ describe("migration 0006", () => {
     // (code-only keys, merged by plansData / applyPlans; the Control Center PUT of DESIGN §6 brings production in line)
     const SEED_DIFF = { profile: { m_local: 1, alerts: 1 } };
     for (const p of plans) { const d = PL.DEFAULT_PLANS[p.plan]; assert.deepEqual([p.name_ar, p.name_en, p.price_egp, p.duration_days, p.sellable], [d.name_ar, d.name_en, d.price_egp, d.duration_days, d.sellable], p.plan);
-      const code = { ...d.caps, ...(SEED_DIFF[p.plan] || {}) }; delete code.gcc_pick; delete code.procurement; assert.deepEqual(JSON.parse(p.caps_json), code, p.plan); }
+      const code = { ...d.caps, ...(SEED_DIFF[p.plan] || {}) }; delete code.gcc_pick; delete code.procurement; delete code.partners; assert.deepEqual(JSON.parse(p.caps_json), code, p.plan); } // partners (2026-12-31): code-only too
     assert.deepEqual(plans.map(p => [p.plan, p.price_egp]), [["visitor", 0], ["profile", 4000], ["basic", 10000], ["premium", 25000], ["partner", 50000], ["strategic", 100000]]);
     assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM cc_plan_keys").first()).n, 17);
     const s = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM cc_settings").all()).results.map(r => [r.k, r.v]));

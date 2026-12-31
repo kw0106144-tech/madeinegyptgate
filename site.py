@@ -111,6 +111,7 @@ exec(open(B + 'seo-admin.part.py', encoding='utf-8').read())  # seo-admin.html �
 exec(open(B + 'signin.part.py', encoding='utf-8').read())  # key «signin» → /login/ + /en/login/: «دخول المصانع» (e-mail code + «حساب قديم؟» old-password card; standalone, noindex) — not the legacy /login.html
 exec(open(B + 'pay.part.py', encoding='utf-8').read())  # pay.html → /pay/: invoice payment page (public, noindex; ACC-CONTRACT §1.8)
 exec(open(B + 'delete-account.part.py', encoding='utf-8').read())  # delete-account.html → /delete-account/: «حذف الحساب» requests (app parity; noindex; switch account_delete)
+exec(open(B + 'partners.part.py', encoding='utf-8').read())  # partners.html → /partners/: «شراكات صناعية» (members by plan; noindex; switch partners_board; owner 2026-12-31)
 exec(open(B + 'research.part.py', encoding='utf-8').read())  # research.html → /research/: «بحث وكتابة عميقة», a member's document from Bassem (noindex; private: no analytics, never in the service worker)
 exec(open(B + 'market-opportunities.part.py', encoding='utf-8').read())  # market-opportunities.html → /market-opportunities/: «فرص السوق», the web opportunities published at once, never their source (noindex; switch web_leads_public)
 exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-taxonomy.html → /master-taxonomy/: «التصنيف الموحد لمنصات Made in» v0.3-r8 (GET /api/taxonomy/*, read only; visitors: tree and search only; 503 taxonomy_off until migration 0018; noindex, not paid-gated)
@@ -151,6 +152,7 @@ SHARED_CSS = '''
 
 .util button { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 6px; padding: 0 9px; cursor: pointer; font-size: .78rem; line-height: 1.8; }
 .site-nav { align-items: center; flex-wrap: nowrap !important; gap: 0 !important; }
+html:not(.mig-on-partners_board) .nav-partners { display: none !important; } /* «شراكات صناعية»: only while the owner's switch is on (data/flags.js) */
 .site-nav > a, .site-nav .dd > a { white-space: nowrap; font-size: .88rem !important; padding: 6px 8px !important; display: inline-block; }
 main#top { scroll-margin-top: 400px; }
 .site-nav .dd { position: relative; }
@@ -384,6 +386,7 @@ NAV = [
  ('market', 'المنتجات', 'market.html', []),
  ('rfq', 'طلبات الأسعار', '/rfq/search/', [('سوق طلبات الأسعار (RFQs)', '/rfq/search/'), ('المناقصات الحكومية', '/tenders/search/'), ('الشركات الفائزة', '/awards/search/'), ('الجهات الحكومية', 'agencies.html'), ('كل الفرص المفتوحة', '/tenders/search/'), ('فرص السوق', 'market-opportunities.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('التصنيف الموحد للقطاعات', 'master-taxonomy.html'), ('تتبع حالة الطلب', 'track.html')]),
  ('projects', 'المشاريع', 'projects.html', [('مشاريع مصر', 'projects.html'), ('طلبات المواد من المقاولين', 'contractor-leads.html'), ('طلبات الاستشاريين', 'consultant-leads.html'), ('دليل المقاولين والموردين', 'contractors.html'), ('تسجيل الموردين', '/supplier-registration/'), ('أخبار المشاريع', 'project-news.html')]),
+ ('partners', 'شراكات صناعية', 'partners.html', [('🤝 تحالفات المناقصات', 'partners.html#tender_alliance'), ('🏭 طاقة إنتاجية', 'partners.html#capacity'), ('🌍 وكلاء التصدير', 'partners.html#export_agent'), ('➕ انشر إعلان شراكة', 'partners.html#new')]),  # «شراكات صناعية» (owner 2026-12-31): shown only while the switch partners_board is on (html.mig-on-partners_board, data/flags.js)
  ('factories', 'المصانع', 'factories.html', []),
  ('cities', 'المحافظات', 'region.html', [('🗺️ كل المحافظات (27 محافظة)', 'region.html'), ('📍 خريطة الفرص في المدن', 'map.html')] + [(n, 'region.html#' + c) for c, n in [('CAI', 'القاهرة'), ('GIZ', 'الجيزة'), ('ALX', 'الإسكندرية'), ('QLB', 'القليوبية'), ('SHR', 'الشرقية'), ('MNF', 'المنوفية'), ('GHR', 'الغربية'), ('DKH', 'الدقهلية'), ('DMT', 'دمياط'), ('PTS', 'بورسعيد'), ('ISM', 'الإسماعيلية'), ('SUZ', 'السويس'), ('BNS', 'بني سويف'), ('AST', 'أسيوط'), ('SHG', 'سوهاج')]] + [('🏭 المناطق الصناعية والحرة والمدن الجديدة', 'cities.html')]),
  ('media', 'المركز الإعلامي', 'media-center.html', [('المركز الإعلامي', 'media-center.html'), ('البوابة الإخبارية', 'news.html'), ('المرئيات واللقاءات الصناعية', 'videos.html'), ('رزنامة المعارض والفعاليات', 'events.html')]),
@@ -397,8 +400,9 @@ def header(active):
     items = ''
     for k, name, href, sub in NAV:
         cls = ' class="on"' if k == active else ''
+        nc = ' nav-partners' if k == 'partners' else ''
         if sub:
-            items += ('<div class="dd"><a href="%s"%s>%s</a><div class="menu' + (' wide' if len(sub) > 9 else '') + '">%s</div></div>') % (href, cls, name, ''.join('<a href="%s">%s</a>' % (h, n) for n, h in sub))
+            items += ('<div class="dd' + nc + '"><a href="%s"%s>%s</a><div class="menu' + (' wide' if len(sub) > 9 else '') + '">%s</div></div>') % (href, cls, name, ''.join('<a href="%s">%s</a>' % (h, n) for n, h in sub))
         else:
             items += '<a href="%s"%s>%s</a>' % (href, cls, name)
     util = ('<div class="util"><div class="wrap"><div class="g"><a href="mailto:info@madeinegyptgate.com" data-mig-setting="contact_email">✉ info@madeinegyptgate.com</a><a href="https://wa.me/201552207793" target="_blank" rel="noopener" dir="ltr" data-mig-setting="whatsapp_number" data-mig-setting-text="whatsapp_display">01552207793</a><a href="suppliers.html">🏭 الموردون</a><a href="outlets.html">🏬 منافذ البيع</a><a href="contact.html#rfq-form">📝 إرسال طلب عرض</a><a href="tender-request.html">📌 طلب مناقصة محددة</a></div>'

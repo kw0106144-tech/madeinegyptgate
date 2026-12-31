@@ -101,7 +101,7 @@
   "profiles-desk": "/profiles-desk/",
   "signin": "/login/",
   "pay": "/pay/",
-  "delete-account": "/delete-account/", "market-opportunities": "/market-opportunities/", "research": "/research/", "master-taxonomy": "/master-taxonomy/",
+  "delete-account": "/delete-account/", "partners": "/partners/", "market-opportunities": "/market-opportunities/", "research": "/research/", "master-taxonomy": "/master-taxonomy/",
   "factories": "/factories/",
   "tenders": "/tenders/",
   "rfqs": "/rfq/",
@@ -171,6 +171,7 @@
   "signin",
   "pay",
   "delete-account",
+  "partners",
   "seo-team",
   "data-desk", "profiles-desk", "market-opportunities", "research", "master-taxonomy"
  ],

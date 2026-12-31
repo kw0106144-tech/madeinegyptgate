@@ -265,6 +265,12 @@ export const FEATURES = Object.freeze([
     desc_en: "Every new tender, RFQ or project that reaches the platform (the Information Center, the platform's own tenders and RFQs, and the published «Market opportunities») is compared automatically with the profile of every member whose plan includes Bassem: his products (with synonyms and word forms), his sector, the market — which must be inside his plan — the certificates the notice asks for against his own, and a deadline that has not passed. Each opportunity gets a score out of 100 with the reasons it fits and what is missing; it appears in the member's account, Bassem knows the top 3 the member has not seen yet (without naming any source), and those scoring 70 or more reach him in the morning e-mail («New opportunities that fit your factory», at most 5 a day, while the daily follows digest is on and he has not turned the e-mails off). No invented opportunities; an opportunity whose deadline passed is never counted. Off: no matching, no e-mail and no line for Bassem.",
     lock_rule_ar: "مقفول لحد ما ملف قاعدة البيانات 0016_opp_matches.sql يتشغّل (GitHub ← Actions ← d1-migrate)", lock_rule_en: "Locked until the database file 0016_opp_matches.sql is applied (GitHub → Actions → d1-migrate)",
     enforced_by: ["platform cron: no matching (matching-opps.js oppCron)", "the daily alert e-mail (template opp_matches)", "GET|POST /api/me/opportunities → 503 feature_off", "POST /api/janna/session (agent bassem): no opportunities line"] },
+  { key: "partners_board", default: false, scope: "both",
+    label_ar: "شراكات صناعية", label_en: "Industrial partnerships",
+    desc_ar: "زرار «شراكات صناعية» في القائمة وصفحة /partners/: العضو بينشر إنه بيدوّر على شريك (تحالف لدخول مناقصة، طاقة إنتاجية فاضية أو مطلوبة، وكيل تصدير، شريك توسعة)، وأعضاء تانيين يطلبوا ينضموا. كل إعلان بيراجعه الفريق قبل ما ينزل، ومفيش أرقام ولا إيميلات بين الطرفين: لما صاحب الإعلان يقبل طلب، الفريق بيعرّفهم ببعض. عدد الإعلانات في الشهر من «الباقات» (المفتاح partners).",
+    desc_en: "The «Industrial partnerships» menu button and the /partners/ page: a member posts that he looks for a partner (an alliance to bid for a tender, idle or needed production capacity, an export agent, an expansion partner) and other members ask to join. The team reviews every post before it goes live, and no phone numbers or e-mails pass between the two sides: once the poster accepts a request, the team introduces them. Posts a month come from «Plans» (key partners).",
+    lock_rule_ar: "مقفول لحد ما ملف قاعدة البيانات 0023_partners.sql يتشغّل (GitHub ← Actions ← d1-migrate)", lock_rule_en: "Locked until the database file 0023_partners.sql is applied (GitHub → Actions → d1-migrate)",
+    enforced_by: ["/api/me/partners* → 503 feature_off", "site"] },
   /* ---- the platform's own apps (app/: Android + iPhone, user agent «MIGApp/<v> (ios|android)», app-ua.js) and the store rules (app parity
      plan 2026-11-20). The defaults keep the apps EXACTLY like the website; the texts behind the rows that ship OFF wait for the owner's
      word-for-word approval (docs/app/OWNER-APPROVAL-AR.md). ---- */
@@ -431,6 +437,7 @@ export async function stateOf(env, d) {
     }
     // 📎 photos: the Worker's Workers AI binding ([ai] in worker/wrangler.toml) — without it nothing can read a photo
     if (d.key === "chat_photos") return env && env.AI && typeof env.AI.run === "function" ? NONE : { locked: T("no_ai", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
+    if (d.key === "partners_board") return (await partnersStoreOn(env)) ? NONE : { locked: T("migration_needed", d.lock_rule_ar, d.lock_rule_en), needs: null, ready: false };
     // «بحث وكتابة عميقة»: the AI binding, the Workflow binding (wrangler.toml [[workflows]] RESEARCH) and migration 0014 — all three
     if (d.key === "research_bassem") {
       if (!(env && env.AI && typeof env.AI.run === "function")) return { locked: T("no_ai", "مقفول: الـ Worker لسه مالوش ربط بالذكاء الاصطناعي (AI)", "Locked: the Worker has no AI binding yet"), needs: null, ready: false };
@@ -488,6 +495,14 @@ export async function mailStoreOn(env) {
   const m = MAIL_MEMO.get(db); if (m && (m.ok || Date.now() - m.at < 60000)) return m.ok;
   let ok = false; try { await db.prepare("SELECT 1 AS x FROM mail_sends LIMIT 1").first(); ok = true; } catch (e) { ok = false; }
   MAIL_MEMO.set(db, { ok, at: Date.now() }); return ok;
+}
+/* migration 0023 (partner_posts, «شراكات صناعية») applied? the same memo rule */
+const PARTNERS_MEMO = new WeakMap(); // env.DB → {ok, at}
+export async function partnersStoreOn(env) {
+  const db = dbOf(env); if (!db) return false;
+  const m = PARTNERS_MEMO.get(db); if (m && (m.ok || Date.now() - m.at < 60000)) return m.ok;
+  let ok = false; try { await db.prepare("SELECT 1 AS x FROM partner_requests LIMIT 1").first(); ok = true; } catch (e) { ok = false; }
+  PARTNERS_MEMO.set(db, { ok, at: Date.now() }); return ok;
 }
 /* migration 0014 (research_jobs, «بحث وكتابة عميقة») applied? the same memo rule */
 const RESEARCH_MEMO = new WeakMap(); // env.DB → {ok, at}

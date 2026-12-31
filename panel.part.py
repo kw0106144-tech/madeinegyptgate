@@ -135,6 +135,8 @@ def _acc_page():
     dev = '<script src="data/acc-dev.js"></script>' if _acc_os.path.exists(B + 'data/acc-dev.js') else ''   # «🛠️ المطوّر» (owner only; registers with MIGACC.use)
     if _acc_os.path.exists(B + 'data/acc-delete.js'):   # «طلبات حذف الحساب» (owner only, members.delete; registers with MIGACC.use — app parity plan)
         dev += '<script src="data/acc-delete.js"></script>'
+    if _acc_os.path.exists(B + 'data/acc-partners.js'):   # «شراكات صناعية» (content.publish; registers with MIGACC.use — owner 2026-12-31)
+        dev += '<script src="data/acc-partners.js"></script>'
     if _acc_os.path.exists(B + 'data/acc-po.js'):       # «📦 الطلبيات وأوامر الشراء» (orders.read; registers with MIGACC.use — owner 2026-11-29, migration 0017)
         dev += '<script src="data/acc-po.js"></script>'
     if _acc_os.path.exists(B + 'data/acc-pdf.js'):      # «تصدير PDF» on the statistics view (prints the view as an A4 report; reads nothing, changes nothing)
