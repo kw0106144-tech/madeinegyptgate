@@ -1038,6 +1038,7 @@ body{margin:0}
 .skip{position:absolute;inset-inline-start:-9999px;top:8px;z-index:99;background:#fff;color:#000;padding:8px 12px;border-radius:8px}.skip:focus{inset-inline-start:12px}
 .site-hdr .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
 .site-nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+html:not(.mig-on-partners_board) .nav-partners,html:not(.mig-on-partners_board) .mig-on-only-partners{display:none!important}
 .site-nav a{color:var(--fg);font-weight:700;border-radius:8px}
 .site-nav a:hover{background:var(--green-soft);color:var(--green)}
 .hdr-acts{display:flex;gap:8px;align-items:center;margin-inline-start:auto}
@@ -2424,7 +2425,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     # dictionary's English (what data/i18n.js shows on the app pages) and links the /en/ twins where the build wrote them (else
     # keep_english() adds ?lang=en). Real <a href> links: without JS a sub-menu opens on hover / keyboard focus (CSS) and every title
     # link is the section's own page; the ☰ accordion on phones is SEO_JS (the same rules as site.py SHARED_JS).
-    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy', 'تسجيل الموردين': 'Supplier registration'}   # only where the dictionary has no entry (tr() → None)
+    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'شراكات صناعية': 'Industrial partnerships', '🤝 تحالفات المناقصات': '🤝 Tender alliances', '🏭 طاقة إنتاجية': '🏭 Production capacity', '🌍 وكلاء التصدير': '🌍 Export agents', '➕ انشر إعلان شراكة': '➕ Post a partnership', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy', 'تسجيل الموردين': 'Supplier registration'}   # only where the dictionary has no entry (tr() → None)
     _NAV = {}
 
     def nav_def():
@@ -2460,8 +2461,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         for k, name, href, sub in nav_def():
             cls = ' class="on"' if k == act else ''
             if sub:
-                items += '<div class="dd"><a href="%s"%s>%s</a><div class="menu%s">%s</div></div>' % (
-                    esc(href), cls, tx(name), ' wide' if len(sub) > 9 else '', ''.join('<a href="%s">%s</a>' % (esc(h), tx(n)) for n, h in sub))
+                items += '<div class="dd%s"><a href="%s"%s>%s</a><div class="menu%s">%s</div></div>' % (
+                    ' nav-partners' if k == 'partners' else '', esc(href), cls, tx(name), ' wide' if len(sub) > 9 else '', ''.join('<a href="%s">%s</a>' % (esc(h), tx(n)) for n, h in sub))
             else:
                 items += '<a href="%s"%s>%s</a>' % (esc(href), cls, tx(name))
         items = seo_rewrite_links(items, 'ar', mark_h1=False)
@@ -4407,7 +4408,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         intro = tender_summary(t, L, with_ent=False)   # the line under the title is read by everyone: no issuing body (owner 2026-11-25)
         hp = cat_photo(cat) if cat else VIS_HUB_IMG['tenders']
         body = hero(L, ch, title, intro, img=hp, alt=photo_alt(hp, L, X(L, cat['ar'], cat['en']) if cat else ''), small=True) + '<div class="wrap sx-main">%s<div class="sx-grid"><div><div class="card2"><h2>%s</h2>%s</div>%s%s</div><aside>%s</aside></div></div>' % (
-            banner, X(L, 'بيانات المناقصة', 'Tender details'), facts_html, tender_contacts_box(t, L) + sim_html, fac_links,
+            banner, X(L, 'بيانات المناقصة', 'Tender details'), facts_html, tender_contacts_box(t, L) + tender_partner_box(t, L) + sim_html, fac_links,
             cta_box(L, X(L, 'تصلك المناقصات المناسبة لنشاطك', 'Get matching tenders for your business'),
                     X(L, 'سجّل منشأتك في المنصة لتصلك المناقصات وطلبات الشراء المطابقة لقطاعك ومحافظتك تلقائياً.', 'Register your company to receive tenders and purchase requests that match your sector and governorate automatically.'),
                     static_url('register', L, '#plans'), X(L, 'سجّل منشأتك', 'Register your company')))
@@ -4943,6 +4944,19 @@ try{var k=JSON.parse(sessionStorage.getItem("mig-opp-v1")||"null");if(k&&!k.neg&
 try{var x=new XMLHttpRequest();x.open("GET","/api/me/opps?sets=rt",true);x.setRequestHeader("Authorization","Bearer "+t);x.setRequestHeader("Accept","application/json");
 x.onreadystatechange=function(){if(x.readyState!==4||x.status!==200)return;var j=null;try{j=JSON.parse(x.responseText);}catch(e){}var cs=pick(j&&j.sets);if(cs)show(cs);};x.send(null);}catch(e){}})();"""
     TD_CONTACTS_JS = re.sub(r'[؀-ۿ]', lambda m: '\\u%04x' % ord(m.group(0)), TD_CONTACTS_JS)
+
+    def tender_partner_box(t, L):
+        """«شراكات صناعية» (worker/src/partners.js, owner 2026-12-31): an open tender links to the partnership board with this tender filled in
+        (a tender alliance for the items one factory cannot cover). Hidden by CSS until <html> carries mig-on-partners_board (data/flags.js)"""
+        if t.get('status') not in ('open', 'soon') or not t.get('page') or not t.get('path'):
+            return ''
+        base = static_url('partners', L, '')   # the English link already carries ?lang=en
+        href = base + ('&' if '?' in base else '?') + 'tender=' + quote(t['path'], safe='/') + '#new'
+        return ('<section class="card2 mig-on-only-partners"><h2>🤝 %s</h2><p>%s</p><p><a class="btn" href="%s" rel="nofollow">%s</a></p></section>'
+                % (X(L, 'دوّر على شريك للمناقصة دي', 'Find a partner for this tender'),
+                   X(L, 'مش هتقدر تغطي كل البنود لوحدك؟ انشر إعلان «تحالف لدخول مناقصة» والمصانع الأعضاء اللي عندها البنود الناقصة تطلب تنضم لك.',
+                     'Cannot cover every item on your own? Post a «tender alliance» and member factories that have the missing items can ask to join you.'),
+                   esc(href), X(L, 'انشر إعلان تحالف', 'Post an alliance')))
 
     def tender_contacts_box(t, L):
         """the members-only box of the issuing entity's contacts: the lock for everyone in the HTML, the values for a member (script)"""

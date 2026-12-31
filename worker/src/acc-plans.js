@@ -27,6 +27,7 @@ export const DEFAULT_KEYS = [
   ["bassem", "bool", "المستشار الذكي «باسم»", "AI advisor «Bassem»", "features", "worker,site,janna", 47], ["video", "bool", "فيديو في ملف الشركة", "Video on the company profile", "features", "acc,site", 48],
   ["social", "bool", "روابط السوشيال في ملف الشركة", "Social links on the company profile", "features", "acc,site", 49],
   ["procurement", "bool", "أخبار المشتريات", "Procurement news", "features", "worker,site", 50],
+  ["partners", "number", "إعلانات «شراكات صناعية» في الشهر — تحالف مناقصة، طاقة إنتاجية، وكيل تصدير، شريك توسعة (-1 = بلا حد، 0 = مش متاحة)", "«Industrial partnerships» posts a month — tender alliance, capacity, export agent, expansion partner (-1 = unlimited, 0 = none)", "limits", "worker,site", 22],
 ].map(([k, type, label_ar, label_en, grp, enforced_by, sort]) => ({ k, type, label_ar, label_en, grp, enforced_by, sort, builtin: 1, legacy_key: "" }));
 const BUILTIN = new Set(DEFAULT_KEYS.map(k => k.k));
 /* f = [alerts, listing, respond, incoming, stats, priority, featured, bassem, procurement] · g = gcc_pick */
@@ -41,6 +42,9 @@ export const DEFAULT_PLANS = {
   partner: { sort: 4, name_ar: "باقة الشريك الأساسي", name_en: "Core Partner plan", price_egp: 50000, duration_days: 365, sellable: 1, caps: cap(200, 1, [1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1, 1]) },
   strategic: { sort: 5, name_ar: "باقة الشريك الاستراتيجي", name_en: "Strategic Partner plan", price_egp: 100000, duration_days: 365, sellable: 1, caps: cap(-1, 1, [1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1]) },
 };
+/* «شراكات صناعية» (worker/src/partners.js, 2026-12-31): posts a month per plan — a code-only key like gcc_pick (proposed defaults; the owner sets them in «الباقات») */
+export const PARTNERS_DEFAULT = Object.freeze({ visitor: 0, profile: 0, basic: 2, premium: 5, partner: 15, strategic: 50 });
+for (const p of Object.keys(DEFAULT_PLANS)) DEFAULT_PLANS[p].caps.partners = PARTNERS_DEFAULT[p] || 0;
 const PLAN_KEYS = Object.keys(DEFAULT_PLANS);
 /* the built-in rows (code) ∪ the custom / legacy D1 rows; a D1 copy of a built-in row is ignored (its label/type are the code's) */
 export function mergeKeys(rows) {
@@ -53,7 +57,7 @@ const withDefaults = (plan, caps) => ({ ...((DEFAULT_PLANS[plan] && DEFAULT_PLAN
 /* ---------- capability answers (common.js planCan/planLimit after P-W2; the same rules here before it) ---------- */
 let CUR = null; // {plan: caps} applied by applyPlans (null = the original hard-coded rules)
 const CAP_DEFAULT = { alerts: 2, listing: 1, respond: 2, incoming: 2, stats: 2, priority: 3, featured: 3, procurement: 3, bassem: 4 };
-const LIMIT_DEFAULT = { products: { profile: 0, basic: 30, premium: 80, partner: 200, strategic: -1 }, images_per_product: { basic: 1, premium: 1, partner: 1, strategic: 1 } };
+const LIMIT_DEFAULT = { products: { profile: 0, basic: 30, premium: 80, partner: 200, strategic: -1 }, images_per_product: { basic: 1, premium: 1, partner: 1, strategic: 1 }, partners: { profile: 0, basic: 2, premium: 5, partner: 15, strategic: 50 } };
 export function planCanX(m, capName, nowIso) {
   if (typeof C.planCan === "function") return C.planCan(m, capName, nowIso);
   const p = effPlan(m, nowIso || undefined); if (p === "visitor") return false;
