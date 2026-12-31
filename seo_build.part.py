@@ -1038,6 +1038,7 @@ body{margin:0}
 .skip{position:absolute;inset-inline-start:-9999px;top:8px;z-index:99;background:#fff;color:#000;padding:8px 12px;border-radius:8px}.skip:focus{inset-inline-start:12px}
 .site-hdr .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
 .site-nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+html:not(.mig-on-consult_tool) .nav-consult{display:none!important}
 .site-nav a{color:var(--fg);font-weight:700;border-radius:8px}
 .site-nav a:hover{background:var(--green-soft);color:var(--green)}
 .hdr-acts{display:flex;gap:8px;align-items:center;margin-inline-start:auto}
@@ -2424,7 +2425,7 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
     # dictionary's English (what data/i18n.js shows on the app pages) and links the /en/ twins where the build wrote them (else
     # keep_english() adds ?lang=en). Real <a href> links: without JS a sub-menu opens on hover / keyboard focus (CSS) and every title
     # link is the section's own page; the ☰ accordion on phones is SEO_JS (the same rules as site.py SHARED_JS).
-    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy', 'تسجيل الموردين': 'Supplier registration'}   # only where the dictionary has no entry (tr() → None)
+    NAV_EN = {'🗺️ كل المحافظات (27 محافظة)': '🗺️ All governorates (27)', 'استشارات': 'Consultations', '📖 قراءة الكراسات': '📖 Reading tender booklets', '📋 تفريغ المتطلبات': '📋 Requirements extraction', '🧩 بناء هيكل العرض الفني': '🧩 Technical proposal outline', 'التصنيف الموحد للقطاعات': 'Unified sector taxonomy', 'تسجيل الموردين': 'Supplier registration'}   # only where the dictionary has no entry (tr() → None)
     _NAV = {}
 
     def nav_def():
@@ -2460,8 +2461,8 @@ if(!a||!a.hash||a.pathname!==location.pathname||list.contains(a))return;var id=h
         for k, name, href, sub in nav_def():
             cls = ' class="on"' if k == act else ''
             if sub:
-                items += '<div class="dd"><a href="%s"%s>%s</a><div class="menu%s">%s</div></div>' % (
-                    esc(href), cls, tx(name), ' wide' if len(sub) > 9 else '', ''.join('<a href="%s">%s</a>' % (esc(h), tx(n)) for n, h in sub))
+                items += '<div class="dd%s"><a href="%s"%s>%s</a><div class="menu%s">%s</div></div>' % (
+                    ' nav-consult' if k == 'consult' else '', esc(href), cls, tx(name), ' wide' if len(sub) > 9 else '', ''.join('<a href="%s">%s</a>' % (esc(h), tx(n)) for n, h in sub))
             else:
                 items += '<a href="%s"%s>%s</a>' % (esc(href), cls, tx(name))
         items = seo_rewrite_links(items, 'ar', mark_h1=False)

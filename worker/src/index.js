@@ -38,6 +38,7 @@ import { handleHubContacts, HUB_HOST } from "./hub-contacts.js"; // the SEO hub'
 import { handleAuth } from "./auth.js";             // /api/auth/*        one email-code login for every plan
 import { handleMe } from "./me.js";                 // /api/me*           account, follows, notifications, prefs, stats, incoming
 import { handleMeDeleteRequest, handleVisitorEraseRequest } from "./delete-requests.js"; // 0010: «طلب حذف الحساب» (requests only; owner switches)
+import { handleConsult } from "./consult.js";        // /api/me/consult*  «استشارات»: tender booklets read by Claude for members by plan
 import { handleInquiries, handleInquiryEmail, isInquiryAddress, inquiriesCron } from "./inquiries.js"; // /api/inquiries* + automatic routing
 import { handleRfqHub, isHubPath } from "./rfqhub.js"; // /api/inquiries/hub: read-only feed for the operator's RFQ Desk (owner 2026-12-04)
 import { handleBuyerOrders, isBuyerOrdersPath, handleMeOrders, isMeOrdersPath, ordersCron } from "./orders.js"; // 0017 «الطلبيات»: accept a quote → purchase order → delivery → receipt + ratings
@@ -868,6 +869,7 @@ const WORKER = {
     if (/^\/api\/admin\/cc(\/|$)/.test(url.pathname)) return CC.acc.handleCC(req, env, ctx, CC);
     if (/^\/api\/me\/(account|products|company|media|invoices|recognize|gcc)(\/|$)/.test(url.pathname)) return CC.acc.handleMeCC(req, env, ctx, CC);
     if (/^\/api\/me\/delete-request\/?$/.test(url.pathname)) return handleMeDeleteRequest(req, env, ctx); // before /api/me (handleMe would 404 it)
+    if (/^\/api\/me\/consult(\/|$)/.test(url.pathname)) return handleConsult(req, env, ctx); // «استشارات» the tender-booklet desk (consult.js, migration 0022) — before /api/me
     if (/^\/api\/me\/opportunities\/?$/.test(url.pathname)) return handleMeOpps(req, env, ctx);
     if (isMeOrdersPath(url.pathname)) return handleMeOrders(req, env, ctx); // «أوامر الشراء» of the supplier / the buyer (orders.js) — before /api/me // «فرص مناسبة لمصنعك» (matching-opps.js) — before /api/me
     if (/^\/api\/auth\/legacy(\/|$)/.test(url.pathname)) return CC.acc.handleLegacyAuth(req, env, ctx, CC);

@@ -1508,3 +1508,26 @@ CREATE TABLE IF NOT EXISTS cc_profile_clients (
   fail_day    TEXT NOT NULL DEFAULT '',
   disabled_at TEXT NOT NULL DEFAULT ''
 );
+
+-- 0022_consult.sql — «استشارات»: the tender-booklet analyses of the members (worker/src/consult.js)
+CREATE TABLE IF NOT EXISTS consult_jobs (
+  id          TEXT PRIMARY KEY,
+  member_id   TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'running',
+  file_name   TEXT NOT NULL DEFAULT '',
+  file_kind   TEXT NOT NULL DEFAULT '',
+  file_bytes  INTEGER NOT NULL DEFAULT 0,
+  lang        TEXT NOT NULL DEFAULT 'ar',
+  title       TEXT NOT NULL DEFAULT '',
+  result_json TEXT NOT NULL DEFAULT '',
+  error_code  TEXT NOT NULL DEFAULT '',
+  model       TEXT NOT NULL DEFAULT '',
+  in_tokens   INTEGER NOT NULL DEFAULT 0,
+  out_tokens  INTEGER NOT NULL DEFAULT 0,
+  ms          INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL,
+  done_at     TEXT NOT NULL DEFAULT '',
+  expires_at  TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS consult_jobs_member ON consult_jobs (member_id, created_at);
+CREATE INDEX IF NOT EXISTS consult_jobs_day ON consult_jobs (created_at);

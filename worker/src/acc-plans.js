@@ -16,6 +16,7 @@ const T0 = "2026-11-18T00:00:00.000Z";
    their values; labels, types and enforced_by are always the code's. */
 export const DEFAULT_KEYS = [
   ["products", "number", "عدد المنتجات في السوق", "Products in the marketplace", "limits", "acc,site,janna", 10], ["images_per_product", "number", "صور لكل منتج", "Images per product", "limits", "acc,site", 20],
+  ["consult", "number", "تحليلات «استشارات» في الشهر — قراءة الكراسات (-1 = بلا حد، 0 = مش متاحة)", "«Consultations» booklet analyses a month (-1 = unlimited, 0 = none)", "limits", "worker,site", 21],
   ["m_local", "bool", "فرص وبيانات مصر", "Egypt opportunities & data", "markets", "worker,site,janna", 30], ["m_gulf", "bool", "أسواق دول الخليج (مجلس التعاون الست)", "Gulf markets (the 6 GCC states)", "markets", "worker,site,janna", 31],
   ["m_africa", "bool", "أسواق أفريقيا", "African markets", "markets", "worker,site,janna", 32], ["m_asia", "bool", "أسواق آسيا", "Asian markets", "markets", "worker,site,janna", 33],
   ["m_europe", "bool", "أسواق أوروبا", "European markets", "markets", "worker,site,janna", 34],
@@ -30,16 +31,16 @@ export const DEFAULT_KEYS = [
 ].map(([k, type, label_ar, label_en, grp, enforced_by, sort]) => ({ k, type, label_ar, label_en, grp, enforced_by, sort, builtin: 1, legacy_key: "" }));
 const BUILTIN = new Set(DEFAULT_KEYS.map(k => k.k));
 /* f = [alerts, listing, respond, incoming, stats, priority, featured, bassem, procurement] · g = gcc_pick */
-const cap = (products, img, m, f, g = 0) => ({ products, images_per_product: img, m_local: m[0], m_gulf: m[1], m_africa: m[2], m_asia: m[3], m_europe: m[4], gcc_pick: g, alerts: f[0], listing: f[1], respond: f[2], incoming: f[3], stats: f[4], priority: f[5], featured: f[6], bassem: f[7], video: 0, social: 0, procurement: f[8] || 0 });
+const cap = (products, img, m, f, g = 0, cs = 0) => ({ products, images_per_product: img, consult: cs, m_local: m[0], m_gulf: m[1], m_africa: m[2], m_asia: m[3], m_europe: m[4], gcc_pick: g, alerts: f[0], listing: f[1], respond: f[2], incoming: f[3], stats: f[4], priority: f[5], featured: f[6], bassem: f[7], video: 0, social: 0, procurement: f[8] || 0 });
 /* the code defaults = the owner's matrix of 2026-11-18 (DESIGN §1.1). The 0006 seed in D1 differs only in profile (m_local 1, alerts 1) and
    has no gcc_pick / procurement: D1 values win over these defaults, so production keeps its matrix until the Control Center PUT (§6). */
 export const DEFAULT_PLANS = {
   visitor: { sort: 0, name_ar: "زائر", name_en: "Visitor", price_egp: 0, duration_days: 0, sellable: 0, caps: cap(0, 0, [0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0]) },
   profile: { sort: 1, name_ar: "تسجيل بيانات الشركة فقط", name_en: "Company data only", price_egp: 4000, duration_days: 365, sellable: 1, caps: cap(0, 0, [0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0]) },
-  basic: { sort: 2, name_ar: "الباقة الأساسية", name_en: "Basic plan", price_egp: 10000, duration_days: 365, sellable: 1, caps: cap(30, 1, [1, 0, 0, 0, 0], [1, 1, 1, 1, 1, 0, 0, 0, 0]) },
-  premium: { sort: 3, name_ar: "الباقة المميزة", name_en: "Premium plan", price_egp: 25000, duration_days: 365, sellable: 1, caps: cap(80, 1, [1, 1, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 0, 1], 3) },
-  partner: { sort: 4, name_ar: "باقة الشريك الأساسي", name_en: "Core Partner plan", price_egp: 50000, duration_days: 365, sellable: 1, caps: cap(200, 1, [1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1, 1]) },
-  strategic: { sort: 5, name_ar: "باقة الشريك الاستراتيجي", name_en: "Strategic Partner plan", price_egp: 100000, duration_days: 365, sellable: 1, caps: cap(-1, 1, [1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1]) },
+  basic: { sort: 2, name_ar: "الباقة الأساسية", name_en: "Basic plan", price_egp: 10000, duration_days: 365, sellable: 1, caps: cap(30, 1, [1, 0, 0, 0, 0], [1, 1, 1, 1, 1, 0, 0, 0, 0], 0, 1) },
+  premium: { sort: 3, name_ar: "الباقة المميزة", name_en: "Premium plan", price_egp: 25000, duration_days: 365, sellable: 1, caps: cap(80, 1, [1, 1, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 0, 1], 3, 3) },
+  partner: { sort: 4, name_ar: "باقة الشريك الأساسي", name_en: "Core Partner plan", price_egp: 50000, duration_days: 365, sellable: 1, caps: cap(200, 1, [1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1, 1], 0, 10) },
+  strategic: { sort: 5, name_ar: "باقة الشريك الاستراتيجي", name_en: "Strategic Partner plan", price_egp: 100000, duration_days: 365, sellable: 1, caps: cap(-1, 1, [1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1], 0, 30) },
 };
 const PLAN_KEYS = Object.keys(DEFAULT_PLANS);
 /* the built-in rows (code) ∪ the custom / legacy D1 rows; a D1 copy of a built-in row is ignored (its label/type are the code's) */
@@ -53,7 +54,8 @@ const withDefaults = (plan, caps) => ({ ...((DEFAULT_PLANS[plan] && DEFAULT_PLAN
 /* ---------- capability answers (common.js planCan/planLimit after P-W2; the same rules here before it) ---------- */
 let CUR = null; // {plan: caps} applied by applyPlans (null = the original hard-coded rules)
 const CAP_DEFAULT = { alerts: 2, listing: 1, respond: 2, incoming: 2, stats: 2, priority: 3, featured: 3, procurement: 3, bassem: 4 };
-const LIMIT_DEFAULT = { products: { profile: 0, basic: 30, premium: 80, partner: 200, strategic: -1 }, images_per_product: { basic: 1, premium: 1, partner: 1, strategic: 1 } };
+const LIMIT_DEFAULT = { products: { profile: 0, basic: 30, premium: 80, partner: 200, strategic: -1 }, images_per_product: { basic: 1, premium: 1, partner: 1, strategic: 1 },
+  consult: { profile: 0, basic: 1, premium: 3, partner: 10, strategic: 30 } };
 export function planCanX(m, capName, nowIso) {
   if (typeof C.planCan === "function") return C.planCan(m, capName, nowIso);
   const p = effPlan(m, nowIso || undefined); if (p === "visitor") return false;

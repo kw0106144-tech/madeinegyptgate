@@ -81,7 +81,7 @@ describe("service keys: access (owner only)", () => {
     const env = env0(), o = await owner(env);
     const r = await api(env, "GET", K, { token: o.token });
     assert.equal(r.status, 200, r.text);
-    assert.deepEqual(Object.keys(r.data.slots).sort(), ["anam.api_key", "respondio.channel", "respondio.token"]);
+    assert.deepEqual(Object.keys(r.data.slots).sort(), ["anam.api_key", "anthropic.api_key", "consult.cap", "respondio.channel", "respondio.token"]);
     assert.equal(r.headers.get("Cache-Control"), "no-store");
     assert.equal(r.headers.get("Access-Control-Allow-Origin"), SITE);
     for (const role of ["admin", "editor", "support"]) {

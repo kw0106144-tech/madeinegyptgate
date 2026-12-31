@@ -27,7 +27,8 @@
   var DEF = { janna_live: true, bassem_live: true, janna_welcome: true, standing_figures: true, noise_mode_default: false, intel_pages: true, registrations: true,
     /* the app parity plan's switches (worker/src/flags.js): their defaults keep the apps exactly like the website */
     app_buy_ios: true, app_buy_android: true, account_delete: false, visitor_erase_request: false, store_review_signin: false,
-    call_consent_app: false, call_consent_web: false, app_janna_autovoice: false };
+    call_consent_app: false, call_consent_web: false, app_janna_autovoice: false,
+    consult_tool: false };
   /* the platform's own app: "ios" | "android" | "" (the same rule as worker/src/app-ua.js and the head script of pwa_head) */
   var APP = (function () {
     var u = String((W.navigator && W.navigator.userAgent) || ""), m = /\bMIGApp\/[^\s()]*\s*\((ios|android)\)/i.exec(u);
@@ -102,6 +103,10 @@
     var de = D.documentElement, m = all();
     if (onIntel()) m.intel_pages = true;
     for (var k in m) if (own(m, k)) { var c = "mig-off-" + k; if (m[k] === false) { if ((" " + de.className + " ").indexOf(" " + c + " ") < 0) de.className = (de.className ? de.className + " " : "") + c; } else de.className = (" " + de.className + " ").replace(" " + c + " ", " ").replace(/^\s+|\s+$/g, ""); }
+    /* «استشارات»: its menu button is hidden by the pages' own CSS until <html> carries mig-on-consult_tool (no flash while it is off) */
+    var onc = "mig-on-consult_tool", hasOn = (" " + de.className + " ").indexOf(" " + onc + " ") >= 0;
+    if (m.consult_tool === true && !hasOn) de.className = (de.className ? de.className + " " : "") + onc;
+    else if (m.consult_tool !== true && hasOn) de.className = (" " + de.className + " ").replace(" " + onc + " ", " ").replace(/^\s+|\s+$/g, "");
     if (!D.body) return;
     /* the store rules (buying off inside this app): every link to the plans (/register/#plans: «سجّل منشأتك», the hubs' «🏭 سجّل منشأتك
        بالدليل الآن» …) leads to the registration form (#form) instead, and the main menu's «الباقات والتسجيل» reads «التسجيل»; a link

@@ -110,10 +110,10 @@ describe("migration 0006", () => {
     const plans = (await env.DB.prepare("SELECT * FROM cc_plans ORDER BY sort").all()).results;
     assert.equal(plans.length, 6);
     // the 0006 seed = the code defaults before the owner's matrix of 2026-11-18: profile m_local 1 / alerts 1, no built-in gcc_pick / procurement
-    // (code-only keys, merged by plansData / applyPlans; the Control Center PUT of DESIGN §6 brings production in line)
+    // (code-only keys — gcc_pick, procurement and consult — merged by plansData / applyPlans; the Control Center PUT of DESIGN §6 brings production in line)
     const SEED_DIFF = { profile: { m_local: 1, alerts: 1 } };
     for (const p of plans) { const d = PL.DEFAULT_PLANS[p.plan]; assert.deepEqual([p.name_ar, p.name_en, p.price_egp, p.duration_days, p.sellable], [d.name_ar, d.name_en, d.price_egp, d.duration_days, d.sellable], p.plan);
-      const code = { ...d.caps, ...(SEED_DIFF[p.plan] || {}) }; delete code.gcc_pick; delete code.procurement; assert.deepEqual(JSON.parse(p.caps_json), code, p.plan); }
+      const code = { ...d.caps, ...(SEED_DIFF[p.plan] || {}) }; delete code.gcc_pick; delete code.procurement; delete code.consult; assert.deepEqual(JSON.parse(p.caps_json), code, p.plan); } // consult (2026-12-30): code-only too
     assert.deepEqual(plans.map(p => [p.plan, p.price_egp]), [["visitor", 0], ["profile", 4000], ["basic", 10000], ["premium", 25000], ["partner", 50000], ["strategic", 100000]]);
     assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM cc_plan_keys").first()).n, 17);
     const s = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM cc_settings").all()).results.map(r => [r.k, r.v]));
