@@ -77,7 +77,7 @@ describe("consolidation A: Bassem's next call knows the member — profile + mem
     assert.ok(b.includes("- " + todayLineAr(Date.now()) + " (بتوقيت القاهرة)."), "today's Cairo date");
     assert.ok(b.includes(PROFILE_BLOCK[0]) && b.includes("المنتجات: حديد تسليح 3 مم، حديد تسليح 4 مم") && b.includes(PROFILE_BLOCK[1]));
     assert.ok(b.includes(MEMORY_BLOCK[0]) && b.includes("# ذاكرة باسم") && b.includes(MEMORY_BLOCK[1]));
-    assert.match(b, /- امبارح \(\d+ \S+\): /, "yesterday's call, said as «امبارح»");
+    assert.match(b, /- امبارح \(\d+ \S+(?: \d{4})?\): /, "yesterday's call, said as «امبارح»");
     assert.match(b, /متابعة حديد الصلب في الصين/);
     assert.ok(!/[«»]/.test(b), "no «» in the block: the saved prompt speaks what is between «»");
     assert.ok(b.length <= BLOCK_MAX + 2, String(b.length));

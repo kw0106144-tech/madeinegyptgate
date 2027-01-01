@@ -224,7 +224,7 @@ describe("the hunt: running it (parallel, deadline, cap units, cache)", () => {
     const d = r.data;
     assert.deepEqual([d.queries, d.sent, d.cached, d.partial, d.note, d.market], [6, 6, 0, false, WS_NOTE, "eg"]);
     assert.ok(!("origin" in d), "no «origin: web» mark");
-    assert.deepEqual(sentQ().sort(), planOf(ATLAL).map(q => q.q).sort());
+    assert.deepEqual(sentQ().sort(), planOf(ATLAL, Date.now()).map(q => q.q).sort(), "the live hunt plans with today's year");
     /* one of each type first (round robin), then the next best: 2 tenders, the buy lead, a buyer, a list of buyers, the new paper mill —
        the persona gets each one's type, the platform's short title (no site name: «… - Kompass» cut) and the place, never its link; a
        visitor's buyer / buyer list without its name (members-only, owner 2026-11-28: who the buyer is, is the detail) */
@@ -293,7 +293,7 @@ describe("the hunt: running it (parallel, deadline, cap units, cache)", () => {
     const env = hEnv(); reply.by = ATLAL_WEB; await setting(env, "websearch.cap", "4");
     const r = await bHunt(env, ATLAL);
     assert.deepEqual([r.status, r.data.sent, r.data.partial], [200, 4, true]);
-    assert.deepEqual(sentQ().sort(), planOf(ATLAL).slice(0, 4).map(q => q.q).sort(), "the highest-priority four");
+    assert.deepEqual(sentQ().sort(), planOf(ATLAL, Date.now()).slice(0, 4).map(q => q.q).sort(), "the highest-priority four");
     assert.equal(await rl(env, capKey(Date.now())), 4, "the 2 ungranted units were given back");
     calls.length = 0;
     const x = await bHunt(env, { product: "درافيل كاوتش", intents: "tenders,rfq" }); // nothing of it is cached
@@ -516,7 +516,7 @@ describe("the hunt: leads for the data desk (web-leads.js, migration 0012)", () 
     assert.deepEqual(other.data.results.map(x => x.title), ["مناقصة توريد اسطوانات اكسجين ودرافيل"], "an off-topic rejection belongs to its product; «old» to every product (T/8 stays out)");
   });
   test("a rejected link stays out however many candidates come before it (every candidate is read, not the first 40)", async () => {
-    const env = hEnv(), plan = planOf(ATLAL), REJ = "https://www.find-tender.service.gov.uk/Notice/REJECTED";
+    const env = hEnv(), plan = planOf(ATLAL, Date.now()), REJ = "https://www.find-tender.service.gov.uk/Notice/REJECTED";
     const ti = plan.findIndex(p => p.intent === "tenders" && p.lang === "en");
     assert.ok(ti >= 4, "four queries of 10 relevant results each come first: " + ti);
     const ten = (i, f) => Array.from({ length: 10 }, (x, j) => f(i + "x" + j));
