@@ -977,8 +977,8 @@ test("owner notice: a new order goes to OWNER_NOTICE_EMAIL and to nobody else; a
 });
 
 /* owner 2027-01-02: the signup answers with its own invoice's pay link (register/ sends the buyer to /pay/) — only when payment is live,
-   only for the invoice of THIS application, never a reused open invoice of the mailbox, never inside an app whose buying is off */
-test("signupPayLink: own invoice + live gateway → pay link; not live / reused open invoice / app buying off → \"\"", async () => {
+   for this application's invoice or the mailbox's reused open invoice of the same plan, never inside an app whose buying is off */
+test("signupPayLink: own or reused open invoice + live gateway → pay link; not live / not a signup → \"\"", async () => {
   const env = mkEnv(), CC = fakeCC(), mails = [], m = mockFetch(resend(mails));
   const signup = async (email, ip, ua = "test") => {
     const r = await handleInquiries(new Request(SITE + "/api/inquiries", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip, "User-Agent": ua },
@@ -997,9 +997,9 @@ test("signupPayLink: own invoice + live gateway → pay link; not live / reused 
     const link = await PAY.signupPayLink(env, rq2("test"), ref, CC);
     const tok = await env.DB.prepare("SELECT pay_token FROM cc_invoices WHERE inquiry_ref = ?").bind(ref).first("pay_token");
     assert.equal(link, SITE + "/pay.html#inv=" + tok);
-    // a second application for the same mailbox reuses the open invoice → no link (anyone can type that e-mail)
+    // a second application for the same mailbox and plan reuses the open invoice → its link (owner 2027-01-02: stuck customers)
     const ref2 = await signup("a2@example.com", "198.51.100.23");
-    assert.equal(await PAY.signupPayLink(env, rq2("test"), ref2, CC), "");
+    assert.equal(await PAY.signupPayLink(env, rq2("test"), ref2, CC), link);
     // not a signup → ""
     assert.equal(await PAY.signupPayLink(env, rq2("test"), "MIG-26-ABCDEF", CC), "");
     assert.deepEqual(m.unexpected, []);
