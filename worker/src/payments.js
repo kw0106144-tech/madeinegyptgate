@@ -911,12 +911,12 @@ export async function onInquiryCreated(env, ref, CC) {
 
 /* owner 2027-01-02 «ليه المنصة مش بتحوّل العميل على البوابة»: a signup issues its invoice inside the request (same onInquiryCreated,
    which stays idempotent) and, when online payment is live, answers with that invoice's pay link so register/ sends the buyer straight
-   to /pay/. Only an invoice issued FOR THIS inquiry — never a reused open invoice of that mailbox (anyone can type any e-mail) — never
-   inside an app whose buying is switched off, never for a test invoice. Returns "" otherwise; the invoice e-mail keeps the link anyway. */
+   to /pay/. The invoice issued for this inquiry, or (owner 2027-01-02 «عشان العملاء اللي علقوا») the mailbox's open invoice for the
+   same plan that onInquiryCreated reuses — never inside an app whose buying is switched off, never for a test invoice. Returns "" otherwise; the invoice e-mail keeps the link anyway. */
 export async function signupPayLink(env, req, ref, CC) {
   const r = await onInquiryCreated(env, ref, CC);
   const inv = r && r.invoice;
-  if (!inv || r.reused || inv.status !== "open" || inv.test || inv.inquiry_ref !== ref || !inv.pay_token) return "";
+  if (!inv || inv.status !== "open" || inv.test || !inv.pay_token || (!r.reused && inv.inquiry_ref !== ref)) return "";
   if (await appBuyOff(env, req)) return "";
   if (!(await payReady(env)).ready) return "";
   return payUrl(env, inv.pay_token);
