@@ -326,6 +326,13 @@ function finish() {
       + "<li>" + (EN ? "Then sign in with a one-time code sent to that e-mail (no password) and complete your company profile" : "بعدها تدخل بكود لمرة واحدة على نفس الإيميل (من غير باسورد) وتكمّل ملف شركتك") + (CLAIM ? (EN ? "; the platform team reviews linking your directory profile to it." : "، وفريق المنصة بيراجع ربط ملفك في الدليل بحسابك.") : ".") + "</li></ol>"
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" type="button" data-mgq-meet>📅 ' + (EN ? "Book a meeting with Janna" : "احجز اجتماع مع جنة") + '</button><a class="btn btn-line" href="home.html">' + (EN ? "Home" : "الرئيسية") + "</a></div></div>";
     go(6);
+    /* owner 2027-01-02: straight to the secure payment page when the server issued this application's invoice and online payment is live */
+    if (j && j.pay_url && /^https:\/\/[^\/]+\/pay/.test(j.pay_url) && !buyOff()) {
+      var pb = document.createElement("div"); pb.className = "card2"; pb.setAttribute("data-mig-buy", "");
+      pb.innerHTML = '<p style="margin:0 0 8px;font-weight:700">' + (EN ? "Taking you to the secure payment page…" : "بنحوّلك دلوقتي على صفحة الدفع الآمن…") + '</p><a class="btn" href="' + esc(j.pay_url) + '">' + (EN ? "Pay now" : "ادفع الآن") + "</a>";
+      $("#doneStep").insertBefore(pb, $("#doneStep").firstChild.nextSibling);
+      setTimeout(function () { location.href = j.pay_url; }, 1800);
+    }
   }, function (e) {
     b.disabled = false;
     if (e && e.code === "gcc_required" && PICK()) { go(1); $("#err").textContent = EN ? "The application was not sent: choose exactly " + gccW(PICK(), true) + "." : "الطلب ماتبعتش: اختار " + gccW(PICK(), false) + " بالظبط."; if (GB) GB.bad(); return; }
