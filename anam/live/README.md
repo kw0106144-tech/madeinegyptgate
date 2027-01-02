@@ -11,8 +11,8 @@ previous text back (the version of the file before that write, in git history).
 
 | File | Persona / tool | `updatedAt` (live since) | sha256 | Characters |
 |---|---|---|---|---|
-| `janna-ar.systemPrompt.md` | Janna AR `5f06d835-22cc-4460-b412-84cefa9e565b` | `2026-12-03T10:08:33.094Z` | `af9dba6ccb9622955d93d0c32a5b75387a83dda18f079309c0bc532c55290801` | 32,359 (a read says 32,360: 🌐 counts 2) |
-| `janna-en.systemPrompt.md` | Janna EN `e5101653-65b4-44a6-85e5-ec2e78f82685` | `2026-12-03T10:12:51.353Z` | `5ec95cf826196e5f9f1452f58c6754f791c748590546cbe9a2991cd2999d6fb4` | 38,283 (a read says 38,284) |
+| `janna-ar.systemPrompt.md` | Janna AR `5f06d835-22cc-4460-b412-84cefa9e565b` | `2027-01-02T07:10:28.103Z` | `76570dee044ef1be3dc9cede46822a89920800c9a2c6bb6d69a9fb84495939d6` | 33,715 and a final newline (a read says 33,716: 🌐 counts 2) |
+| `janna-en.systemPrompt.md` | Janna EN `e5101653-65b4-44a6-85e5-ec2e78f82685` | `2027-01-02T07:10:29.141Z` | `c2c3411e7f5b5cad2f24db22b9de7c9f763d12d782dad267b443095f2e5c4a24` | 39,974 and a final newline (a read says 39,975) |
 | `bassem.systemPrompt.md` | Bassem `19ef9078-5252-42a4-bbdf-9a3c4a38a4be` | `2026-12-03T10:16:13.082Z` | `b49f578e197f4017b52f14c86fccc720b8fabfeee6cf2c3513a08cf6faea5663` | 36,543 (the API says 36,544) |
 | `bassem_save_profile.description.md` | tool `bassem_save_profile` `4c3b35f3-0590-44d7-85d1-321eeb21c79e` | `2026-11-20T08:37:02.665Z` | `41eaa3ade439de9372710286ac29e0594d4f884b1ac0478777e5a068b829c55a` | 894 |
 | `bassem-notify-send.tools.md` | tools `bassem_notify_member` `325b182c-e5e0-42d0-a130-658919faf12f` and `bassem_send_email` `a00e4d99-df41-4a43-8c66-39bdfa3d2495` | `2026-11-21T22:06:40.549Z` / `2026-11-21T22:06:43.489Z` | (the bodies are in the file) | |
@@ -583,3 +583,22 @@ Janna AR, Janna EN and Bassem: systemPrompt = the files in this folder (32,359 �
 Knowledge (owner «نزل الملفات وحدثهم», 2026-12-26 15:29 UTC): the six files were joined into three and uploaded to the new folder "Janna knowledge 2026-12" (`a9e159f5-3687-42ec-9e6e-952a0a9fb069`): janna-1-about-and-faq `a0bdd87d-0bd5-4f87-a3a1-0b569f06600a`, janna-2-registration-payment-legal `69b73e33-0d3e-4864-ae74-c5e4de5b8118`, janna-3-services-tenders-export `3c2c51ac-ca7e-4992-9e60-5be4fc45a2d9`. All READY and identical to the files. Both Janna knowledge tools (`950ad71d-…`, `325357e9-…`) now search this folder, and their descriptions say that the prompt wins and that the only mobile/WhatsApp number is 01552207793. Nothing deleted: the old folder `b8113c0c-bc86-4c14-bb09-9980216b7394` keeps the six old documents and no Janna tool uses it.
 Known: one English line in the uploaded janna-3 ("Not offered … Contact") still has the old mobile number; corrected here in kb-upload/platform-tenders-trade-export.md, so the next upload is right.
 Rollback: anam_tool_update with documentFolderIds set back to the old folder.
+
+## Round 2027-01-02 — no words before a tool, and the booking date
+
+Owner's OK 2027-01-02 07:06 UTC («موافق»). `systemPrompt` only, each with `expectedUpdatedAt`; the lengths the API returned matched the files.
+
+| UTC | Write | `updatedAt` before → after | Length the API returned |
+|---|---|---|---|
+| 07:10:28 | Janna AR | `2026-12-26T14:27:49.365Z` → `2027-01-02T07:10:28.103Z` | 33,716 |
+| 07:10:29 | Janna EN | `2026-12-26T14:29:32.427Z` → `2027-01-02T07:10:29.141Z` | 39,975 |
+
+- Why: she said a holding line («ثواني، بدوّرلك») before a tool call, and the call then failed: silence, or the call spoken as text (8 of 10
+  searches on 1-2 January). Now she calls the tools with no words first, and her first words are the result.
+- Booking: she works the date out from the page's TODAY line, does not say a meeting is confirmed while booking, and corrects it on a
+  NOT BOOKED line. The page sends both lines since `bb10f95` (`data/janna-live.js`).
+- Live test the same morning, typed, one call each: Arabic 4 of 4 and English 3 of 3 tool turns answered, with no holding line; first audio
+  after 4.6 to 9.7 s. Both gave the right date for next Tuesday. No booking was sent, so NOT BOOKED is tested in code only.
+- Seen once, in a turn with no tool: the tag written `[narm]` instead of `[warm]`.
+
+Rollback: the two files at commit `3957ed6`, with `expectedUpdatedAt` = the "after" value above; the page: revert `bb10f95`.
