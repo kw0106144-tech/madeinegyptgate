@@ -975,3 +975,33 @@ test("owner notice: a new order goes to OWNER_NOTICE_EMAIL and to nobody else; a
     assert.deepEqual(m.unexpected, []);
   } finally { m.restore(); }
 });
+
+/* owner 2027-01-02: the signup answers with its own invoice's pay link (register/ sends the buyer to /pay/) — only when payment is live,
+   only for the invoice of THIS application, never a reused open invoice of the mailbox, never inside an app whose buying is off */
+test("signupPayLink: own invoice + live gateway → pay link; not live / reused open invoice / app buying off → \"\"", async () => {
+  const env = mkEnv(), CC = fakeCC(), mails = [], m = mockFetch(resend(mails));
+  const signup = async (email, ip, ua = "test") => {
+    const r = await handleInquiries(new Request(SITE + "/api/inquiries", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip, "User-Agent": ua },
+      body: JSON.stringify({ kind: "signup", target_type: "plan", target_id: "basic", name: "أحمد علي", company: "مصنع النور", email, phone: "01001234567", message: "x", payload: { plan: "basic" } }) }), env, ctx);
+    await drain(); assert.equal(r.status, 201); return (await r.json()).ref;
+  };
+  const rq2 = ua => new Request(SITE + "/api/inquiries", { method: "POST", headers: { "User-Agent": ua } });
+  try {
+    // payment not live → no link, but the invoice is issued as before
+    let ref = await signup("a1@example.com", "198.51.100.21");
+    assert.equal(await PAY.signupPayLink(env, rq2("test"), ref, CC), "");
+    assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM cc_invoices WHERE inquiry_ref = ?").bind(ref).first("n"), 1);
+    await configure(env, CC, "easykash", "live"); await PAY.payReady(env, { fresh: true });
+    // live → the link of this application's invoice
+    ref = await signup("a2@example.com", "198.51.100.22");
+    const link = await PAY.signupPayLink(env, rq2("test"), ref, CC);
+    const tok = await env.DB.prepare("SELECT pay_token FROM cc_invoices WHERE inquiry_ref = ?").bind(ref).first("pay_token");
+    assert.equal(link, SITE + "/pay.html#inv=" + tok);
+    // a second application for the same mailbox reuses the open invoice → no link (anyone can type that e-mail)
+    const ref2 = await signup("a2@example.com", "198.51.100.23");
+    assert.equal(await PAY.signupPayLink(env, rq2("test"), ref2, CC), "");
+    // not a signup → ""
+    assert.equal(await PAY.signupPayLink(env, rq2("test"), "MIG-26-ABCDEF", CC), "");
+    assert.deepEqual(m.unexpected, []);
+  } finally { m.restore(); }
+});

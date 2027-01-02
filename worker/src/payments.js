@@ -909,6 +909,19 @@ export async function onInquiryCreated(env, ref, CC) {
   }
 }
 
+/* owner 2027-01-02 «ليه المنصة مش بتحوّل العميل على البوابة»: a signup issues its invoice inside the request (same onInquiryCreated,
+   which stays idempotent) and, when online payment is live, answers with that invoice's pay link so register/ sends the buyer straight
+   to /pay/. Only an invoice issued FOR THIS inquiry — never a reused open invoice of that mailbox (anyone can type any e-mail) — never
+   inside an app whose buying is switched off, never for a test invoice. Returns "" otherwise; the invoice e-mail keeps the link anyway. */
+export async function signupPayLink(env, req, ref, CC) {
+  const r = await onInquiryCreated(env, ref, CC);
+  const inv = r && r.invoice;
+  if (!inv || r.reused || inv.status !== "open" || inv.test || inv.inquiry_ref !== ref || !inv.pay_token) return "";
+  if (await appBuyOff(env, req)) return "";
+  if (!(await payReady(env)).ready) return "";
+  return payUrl(env, inv.pay_token);
+}
+
 /* ---------------------------------------------------------------- member self-service (acc.js routes /api/me/invoices through these) ---------------------------------------------------------------- */
 const memberItem = (env, r) => ({ no: r.no, status: r.status, plan: r.plan, plan_name: r.plan_name, source: r.source, period_days: r.period_days, period_end: r.period_end || "", net_minor: r.net_minor, vat_bp: r.vat_bp, vat_minor: r.vat_minor, total_minor: r.total_minor, currency: r.currency, issued_at: r.issued_at, paid_at: r.paid_at, pay_url: r.status === "open" ? payUrl(env, r.pay_token) : "" });
 export async function memberInvoices(env, member) {

@@ -892,7 +892,7 @@ const WORKER = {
     if (/^\/api\/me(\/|$)/.test(url.pathname)) return handleMe(req, env, ctx);
     if (isBuyerOrdersPath(url.pathname)) return handleBuyerOrders(req, env, ctx); // the buyer's quotes / purchase order / receipt / ratings (orders.js)
     if (isHubPath(url.pathname)) return handleRfqHub(req, env); // the RFQ Desk feed (rfqhub.js) — before the inquiries family
-    if (/^\/api\/inquiries(\/|$)/.test(url.pathname)) { const res = await handleInquiries(req, env, ctx); if (req.method === "POST" && res.status === 201) { try { const j = await res.clone().json(); if (j && j.ref) ctx.waitUntil(CC.payments.onInquiryCreated(env, j.ref, CC)); } catch (e) { /* ignore */ } } return res; }
+    if (/^\/api\/inquiries(\/|$)/.test(url.pathname)) { const res = await handleInquiries(req, env, ctx); if (req.method === "POST" && res.status === 201) { try { const j = await res.clone().json(); if (j && j.ref) { const pay = await CC.payments.signupPayLink(env, req, j.ref, CC); if (pay) { const h = new Headers(res.headers); h.delete("Content-Length"); return new Response(JSON.stringify({ ...j, pay_url: pay }), { status: 201, headers: h }); } } } catch (e) { /* ignore: the invoice e-mail still carries the link */ } } return res; }
     if (/^\/api\/admin(\/|$)/.test(url.pathname)) return handleAdmin(req, env, ctx);
     if (/^\/api\/ev\/guard\/?$/.test(url.pathname)) return handleGuardEv(req, env, ctx); // «حماية الموقع» (data/guard.js beacon)
     if (/^\/api\/ev\/?$/.test(url.pathname)) return handleEv(req, env, ctx);
