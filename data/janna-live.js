@@ -757,8 +757,9 @@
       if (me.ready) return; /* once per call, even if the engine repeats it after a reconnect */
       clearTimeout(me.connT); me.ready = true; me.st = "live"; me.sid = String(sid || ""); me.t0 = Date.now(); tmMark(me, "ready"); sdkUi("live"); sdkTimers(me);
       if (me.cont) contReady(me); else sdkFire("session-started", { sessionId: me.sid });
+      jannaToday(me);
     });
-    on("DATA_CHANNEL_OPEN", function () { me.dc = true; updCtl(); if (NUDGE && me.ready) nudge(NUDGE, 0); });
+    on("DATA_CHANNEL_OPEN", function () { me.dc = true; updCtl(); jannaToday(me); if (NUDGE && me.ready) nudge(NUDGE, 0); });
     on("VIDEO_PLAY_STARTED", function () { me.playing = true; tmMark(me, "play"); var b = sdkBox(); if (b) b.classList.add("on"); });
     on("VIDEO_STREAM_STARTED", function () { tmMark(me, "video"); setTimeout(function () { sdkPlay(me); }, 0); });
     /* complete messages, as the widget reports them (captions.js, the meeting agenda) */
@@ -3615,17 +3616,31 @@
     say(T("🎥 بدأنا الاجتماع التعريفي", "🎥 Introductory meeting started"));
   }
 
-  /* janna_schedule_meeting → POST /api/meetings + confirmation card on Janna's screen */
+  /* the 2026-12-28 call: Janna had no date in a new visitor's call, sent «tomorrow» as 2025-12-29, the booking was refused on the screen
+     only and she had already said it was confirmed. So: her call starts with today's date (once per session), a date whose YEAR is wrong
+     is moved to the next such day inside the 60 days the server takes, and what became of the booking reaches her (addContext) */
+  function jannaCtx(t) { var m = LV; if (persona !== "janna" || !m || !m.client || !m.ready || !m.dc || m.closed || !m.client.addContext) return false; try { m.client.addContext(String(t)); return true; } catch (e) { return false; } }
+  function jannaToday(me) {
+    if (persona !== "janna" || !me || me.dayTold || LV !== me) return;
+    var now = Date.now(); if (jannaCtx("TODAY: it is now " + isoCairo(now).slice(0, 16).replace("T", " ") + " in Egypt; tomorrow is " + isoCairo(now + 86400000).slice(0, 10) + ". Work every date out from this; never guess the year. Do not mention this note.")) me.dayTold = true;
+  }
+  function nextYearMs(date, time, ms, now) {
+    if (ms == null || ms >= now) return ms;
+    for (var y = cParts(now).y, i = 0; i < 2; i++) { var t = cairoToUtc((y + i) + date.slice(4), time); if (t != null && t !== ms && t >= now + 10 * 60000 && t <= now + 60 * 86400000) return t; }
+    return ms;
+  }
   function scheduleTool(a) {
-    var date = normDate(a.date), time = normTime(a.time), ms = date && time ? cairoToUtc(date, time) : null;
+    var date = normDate(a.date), time = normTime(a.time), ms = date && time ? nextYearMs(date, time, cairoToUtc(date, time), Date.now()) : null;
+    if (ms != null) date = isoCairo(ms).slice(0, 10);
     var d = { name: String(a.name || "").slice(0, 80), email: String(a.email || "").trim(), phone: String(a.phone || ""), company: String(a.company || ""), topic: String(a.topic || ""), language: /^en/i.test(a.language || "") ? "en" : /^ar/i.test(a.language || "") ? "ar" : (EN ? "en" : "ar"), date: date, time: time };
-    if (ms == null) { card({ error: T("التاريخ أو الوقت مش واضح، جنة هتأكده معاك (مثلاً 2026-12-01 الساعة 14:00 بتوقيت القاهرة).", "The date or time is unclear; Janna will confirm it with you (e.g. 2026-12-01 at 14:00 Egypt time)."), d: d }); return; }
-    if (ms < Date.now() + 10 * 60000) { card({ error: T("الموعد لازم يكون بعد 10 دقايق على الأقل من دلوقتي.", "The meeting must be at least 10 minutes from now."), d: d, ms: ms }); return; }
+    if (ms == null) { card({ error: T("التاريخ أو الوقت مش واضح، جنة هتأكده معاك (مثلاً 2026-12-01 الساعة 14:00 بتوقيت القاهرة).", "The date or time is unclear; Janna will confirm it with you (e.g. 2026-12-01 at 14:00 Egypt time)."), d: d }); jannaCtx(NOT_BOOKED + "the date or the time was not clear. Say so, ask for the day and the hour, then call janna_schedule_meeting again."); return; }
+    if (ms < Date.now() + 10 * 60000) { card({ error: T("الموعد لازم يكون بعد 10 دقايق على الأقل من دلوقتي.", "The meeting must be at least 10 minutes from now."), d: d, ms: ms }); jannaCtx(NOT_BOOKED + "that time has already passed (" + isoCairo(ms).slice(0, 16).replace("T", " ") + "). Say so, ask for another day and hour, then call janna_schedule_meeting again."); return; }
     d.starts_at = isoCairo(ms);
     say(T("📅 بحجزلك الاجتماع…", "📅 Booking your meeting…"));
-    human().then(function (tok) { if (tok) d.turnstile_token = tok; return api("POST", "", d); }).then(function (j) { delete d.turnstile_token; card({ ok: true, id: j.id, url: j.url, ms: Date.parse(j.starts_at) || ms, d: d }); },
-      function (e) { delete d.turnstile_token; card({ offline: !!e.offline, error: e.offline ? "" : apiErr(e), ms: ms, d: d }); });
+    human().then(function (tok) { if (tok) d.turnstile_token = tok; return api("POST", "", d); }).then(function (j) { delete d.turnstile_token; card({ ok: true, id: j.id, url: j.url, ms: Date.parse(j.starts_at) || ms, d: d }); jannaCtx("BOOKED: the platform saved the meeting for " + isoCairo(Date.parse(j.starts_at) || ms).slice(0, 16).replace("T", " ") + " Egypt time."); },
+      function (e) { delete d.turnstile_token; card({ offline: !!e.offline, error: e.offline ? "" : apiErr(e), ms: ms, d: d }); jannaCtx(NOT_BOOKED + (e.offline ? "the booking service is not reachable now. Say so and offer to start the meeting now." : "the platform refused it; the reason is on the visitor's screen. Say so and correct the detail with them.")); });
   }
+  var NOT_BOOKED = "NOT BOOKED: no meeting was saved and no e-mail went out; do not say it is confirmed. Reason: ";
   function apiErr(e) {
     var m = String(e.message || "");
     if (e.status === 429) return T("في طلبات حجز كتير للبريد ده النهارده — جرّب تاني بكرة، أو كلّم جنة لايف دلوقتي.", "Too many booking requests for this email today — try again tomorrow, or talk to Janna live now.");
