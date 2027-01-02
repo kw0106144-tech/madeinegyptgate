@@ -93,7 +93,7 @@ describe("daily memory: the day digest + «ملخص العميل» (once per Cai
     assert.ok(c.includes(SAID_AR + ": هبعتلك ملخص المستوردين في كينيا") && c.includes("- بيصنّع: حديد تسليح 12 مم"), c);
     const r = await recall(env, "dm2", { q: "امبارح", nowMs });
     assert.equal(r.hits[0].kind, "day", JSON.stringify(r.hits.map(h => h.kind)));
-    assert.match(r.text, /امبارح \(\d+ \S+\)، ملخص اليوم: يوم \d+ \S+: مكالمتين/);
+    assert.match(r.text, /امبارح \(\d+ \S+(?: \d{4})?\)، ملخص اليوم: يوم \d+ \S+(?: \d{4})?: مكالمتين/);
     const pc = await platformCron(env0(), nowMs);
     assert.ok(pc.memory_day && !pc.memory_day.error, JSON.stringify(pc.memory_day));
   });
